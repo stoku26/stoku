@@ -20,7 +20,11 @@ const CACHE = /var CACHE = '([^']+)'/.exec(fs.readFileSync(RR + '/sw.js', 'utf8'
     const p = await ctx.newPage();
     const gab = []; p.on('pageerror', e => gab.push(e.message));
     await p.goto('http://127.0.0.1:8765/'); await p.waitForTimeout(1500);
-    const meta = await p.getAttribute('#metaTema', 'content');
+    // v368: sa është hapur hyrja, shiriti është i zi (#000000) si hyrja; ngjyra e temës ruhet te data-ngjyra dhe rikthehet pas hyrjes
+    const mm = await p.evaluate(() => { const m = document.getElementById('metaTema'); return { c: m.getAttribute('content'), d: m.dataset.ngjyra || null,
+      porta: document.documentElement.classList.contains('porta-hapur') }; });
+    if (mm.porta) ok(mm.c === '#000000', 'telefoni ' + skema + ': me hyrjen hapur shiriti sipër i zi', mm);
+    const meta = mm.porta ? mm.d : mm.c;
     ok(meta === pritet, 'telefoni ' + skema + (tema ? ', Stoku ' + tema : ', Stoku auto') + ': shiriti sipër (meta theme-color) ' + pritet, meta);
     if (!tema && skema === 'dark') {
       const cdp = await ctx.newCDPSession(p);

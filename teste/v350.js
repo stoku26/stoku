@@ -11,7 +11,7 @@ const B = 'http://127.0.0.1:8765';
   const js = lx('logot.js'), sk = lx(K + 'ui/LogoSkanim.kt'), lo = lx(K + 'ui/Logo.kt');
   ok(/stkSkLk\{0%\{transform:translateX\(-153px\)\}50%/.test(js) && /stk-logo--koka \.sk-l\{animation:stkSkLk 2s linear both\}/.test(js) && /classList\.add\('stk-logo--koka', 'stk-logo--skanim'\)/.test(js), '0. web: koka 2 s, barkodi deri 50%');
   ok(/stkSkL\{0%\{transform:translateX\(-153px\)\}60%/.test(js) && /stkSkL 2\.5s linear both/.test(js), '0. web: hyrja e pandryshuar (1.5 s)');
-  ok(/KOHA_KOKA_MS = 2000/.test(sk) && /NIS_KOKA = \.5f/.test(sk) && /koka = true\)/.test(lo) && /KOHA_MS = 2500/.test(sk) && /luaj = true\)/.test(lo), '0. Android: koka 2 s (barkod 1 s), hyrja 2.5 s');
+  ok(/KOHA_KOKA_MS = 2000/.test(sk) && /NIS_KOKA = \.5f/.test(sk) && /koka = true\)/.test(lo) && /KOHA_MS = 2500/.test(sk) && /luaj = true(, barkodiX = -?[0-9.]+f)?\)/.test(lo), '0. Android: koka 2 s (barkod 1 s), hyrja 2.5 s');
 
   const F = krijoFirestore({ rregullat: 'reja' });
   F.S.docs.set('perdoruesit/uA', { perdoruesi: 'duli96', kycurSe: Date.now() });

@@ -56,6 +56,18 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **v368 (1.78.1) + Android Hyrja 129: barkodi i hyrjes në mes (28.11.2026)**. Pronari (foto e hyrjes, ora 23:00): "Nashta logoja
+   shkronjat jan nvi po barkodi kur hyn para se mu bo logo stoku me shkronja qeshtu osht jo ncenter". Shkaku: v367 e zhvendos logon +13 që
+   SHKRONJAT (0 → 90.87) të jenë në mes, por barkodi i skanimit shtrihet 2 → 99.2 (qendra 50.6). Tani vetëm te hyrja barkodi zhvendoset
+   -5.165 njësi (qendra 45.435 = e shkronjave): web `#porta.porta-tel .pk-logo .lg-bk { transform: translateX(-5.165px) }` + svg
+   `overflow: visible`; Android `LogoMeSkanim(barkodiX)`, `LogoEPlote` (vetëm te Porta) jep -5.165f. Koka (logoja sipër) s'ndryshoi.
+   - Pronari (foto e web app-it, vija të kuqe sipër e poshtë): "posht ... si perhimt ne web app. Edhe nalt te status bari zi bone mu dok
+     web appi". Hyrja e telefonit (web) tani #000 (si Android-i dhe si më parë), jo #0b0d10; `meta#metaTema` (theme-color) #000000 sa është
+     hapur hyrja (`ngjyraSiper()` te porta.js), pas saj ngjyra e temës (app-tel.js e ruan te `data-ngjyra`). Android: `ShiritatEErret()`
+     te Porta/DukeULidhur: ikonat e shiritave të bardha mbi hyrjen edhe me temë të çelët, rikthehen pas.
+   Testi `teste/v368.js` (barkodi dhe shkronjat 195/390, theme-color). S'është testuar në pajisje.
+   - Regresioni (203): v226 (theme-color me hyrjen hapur = #000000, ngjyra e temës te data-ngjyra), v325/v350 (`luaj = true, barkodiX`)
+     u përshtatën; v301 ra vetëm se testi kaloi mesnatën e Kosovës (23:00 UTC), veç kaloi. Krejt OK.
 0000000. **v367 (1.78.0, telefoni web) + Android Hyrja 128: hyrja e re në krejt ekranin (28.11.2026)**. Pronari zgjodhi te 5 idetë
    (artifact "Stoku hyrja me ikona", Claude Design) idenë 4: "perfekt osht ... ne stoku.site telefon edhe te appi per playstore", pastaj
    "Ikonat permas ... bonu zig zag", "Nalu veq pak", logoja "numrin 2" dhe "krejta ... i balancon djatht majt nalt posht 100% sakt".

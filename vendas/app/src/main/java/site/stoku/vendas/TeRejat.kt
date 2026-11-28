@@ -10,6 +10,10 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(129, "2026-11-28", "Barkodi në mes", listOf(
+            "Te hyrja, barkodi që kthehet në logo është tani saktë në mes të ekranit, si shkronjat.",
+            "Hyrja është e zezë deri në skaj: shiriti sipër dhe poshtë kanë të njëjtën ngjyrë."
+        )),
         Hyrja(128, "2026-11-28", "Hyrja e re", listOf(
             "Faqja e hyrjes zë tërë ekranin, pa kutinë: në sfond ikonat e Stoku-t (ushqime, pije, kutia, kamioni) lëvizin shumë ngadalë, në zig-zag.",
             "Fushat dhe butonat janë më afër njëra-tjetrës: Hyr, pastaj Krijo llogari dhe Hyr si vizitor krah për krah."

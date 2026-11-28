@@ -950,7 +950,10 @@
   function rifreskoMetaTemen() {
     var kamera = $('kamera') && $('kamera').classList.contains('hapur');
     var ST = window.StokuTemat; // v310: ngjyra e sfondit të temës së zgjedhur (Cilësimet → Pamja → Ngjyrat)
-    $('metaTema').setAttribute('content', kamera ? '#000000' : ST ? ST.sfondi(temaEfektive()) : temaEfektive() === 'dark' ? '#0f1115' : '#f6f5f2');
+    var ngjMeta = kamera ? '#000000' : ST ? ST.sfondi(temaEfektive()) : temaEfektive() === 'dark' ? '#0f1115' : '#f6f5f2';
+    // v368 (pronari, foto: shiriti sipër i zi mbi hyrjen): sa është hapur hyrja (porta.js), shiriti mbetet i zi si hyrja; kjo ngjyrë rikthehet pas
+    $('metaTema').dataset.ngjyra = ngjMeta;
+    $('metaTema').setAttribute('content', document.documentElement.classList.contains('porta-hapur') ? '#000000' : ngjMeta);
   }
   function zgjedhjaETemes() {
     var t = null;

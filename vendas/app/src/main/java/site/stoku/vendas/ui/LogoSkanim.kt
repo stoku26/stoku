@@ -61,7 +61,7 @@ object SkanimiILogos {
 
 /** Logoja "stoku." me skanimin: `luaj` = barkodi → logo një herë (2.5 s); përndryshe vetëm logoja. kurNis: thirret kur nis skanimi */
 @Composable
-fun LogoMeSkanim(ink: Color, pika: Color, pershkrimi: String, modifier: Modifier = Modifier, luaj: Boolean = false, kurNis: () -> Unit = {}, koka: Boolean = false) {
+fun LogoMeSkanim(ink: Color, pika: Color, pershkrimi: String, modifier: Modifier = Modifier, luaj: Boolean = false, kurNis: () -> Unit = {}, koka: Boolean = false, barkodiX: Float = 0f) {
     val ctx = LocalContext.current
     val paLevizje = remember { try { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f } catch (e: Exception) { false } }
     val t = remember { PathParser().parsePathString(Logot.FJ_T).toPath() }
@@ -74,7 +74,7 @@ fun LogoMeSkanim(ink: Color, pika: Color, pershkrimi: String, modifier: Modifier
         val k = size.width / Logot.FJ_W
         withTransform({ scale(k, k, pivot = Offset.Zero) }) {
             clipRect(gj[1], -8f, gj[1] + 150f, 37f) {
-                SkanimiILogos.BARKODI.forEach { (x, w) -> drawRect(ink, Offset(x, 0f), Size(w, Logot.FJ_H)) }
+                SkanimiILogos.BARKODI.forEach { (x, w) -> drawRect(ink, Offset(x + barkodiX, 0f), Size(w, Logot.FJ_H)) }
             }
             clipRect(gj[0], -8f, gj[0] + 150f, 37f) { drawPath(t, ink); drawPath(pk, pika) }
             if (!gj[2].isNaN()) {
