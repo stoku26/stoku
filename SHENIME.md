@@ -56,6 +56,21 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **v366 (1.77.0, telefoni web) + Worker: Ballina, Gjuha, "Kërko gjithçka", llojet e njoftimeve si te aplikacioni (28.11.2026)**.
+   Pronari (foto e stoku.site në telefon): "ndryshimet qe i kemi bo te appi per playstore si ke bo ne stoku.site qe me kliku nsecilen e
+   met qit ku ke kliku plus ato ndjatht met kuqe edhe te njoftimet sjon opsionet".
+   - app-tel.js Ballina: `blKarta(…, null, …)` pa "Hape"/"Krejt"; `blTreNumra` x[3] = prekja e numrit; `blHapAfatet({filtri|muaji})`
+     vendos `afFiltri`/`afMuaji` (Të skaduara/Pa datë → skaduar, Skadojnë së shpejti → afer, karta → aktive, shtylla → muaji);
+     Ora → Cilësimet → Ora. CSS `.bl-num-prek` (index.html).
+   - Cilësimet: rreshti `#tabGjuha` + faqja `data-faqe="gjuha"` (segGjuha u zhvendos nga Pamja); `#blKerko` "Kërko gjithçka";
+     kërkimi i Cilësimeve me `FJALET_CIL` për çdo faqe (shqip + Gjuha.t).
+   - Llojet e njoftimeve (web): `LLOJET_NJ` te app-tel.js, `#njLlojet` te faqja Njoftimet; zgjedhja te localStorage
+     "stoku:njoftimet:fikur" → `aktivizoPush(true)` → ekipa.js e shkruan te grupet/{g}/push/{id} si `fikur` (pajisjaPushOk lejon fusha
+     të reja, s'u prekën rregullat). Worker: `llojiINjoftimit(ng)` + `llojiIFikur(a, ng)` te `dergoPush` (s'dërgon; ditor/fjalekalimi
+     kurrë). Filtrimi te serveri, jo te sw.js: shfletuesi (sidomos iPhone) e ndëshkon push-in që s'shfaq njoftim. Testi wp/llojet-prova.mjs.
+   - PC s'u prek (s'ka Ballinë; Gjuha mbetet te Pamja e PC-së). Testi `teste/v366.js`; v327/v365 u përshtatën. S'është testuar në pajisje.
+   - Faqja e hyrjes: pronarit iu dërguan 5 dizajne (artifact "Stoku hyrja: 5 ide"); pritet zgjedhja, pastaj Android + web njësoj.
+
 0000000. **v365 (1.76.10) + Android Hyrja 127 (28.11.2026): Malli pa afatet**. Pronari (foto e Mallit, Android): "te malli o qajo e
    rrethekumja spo besoj qe duhet me kon qit tjeter qka heke ato te afateve". Te karta e numrave të Mallit "Të skaduara" (tel web,
    Android) dhe KPI "Të skaduara në raft" (PC, #kpiRrjeti) → "Copë gjithsej" (shuma e sasive > 0; en "Total pieces"); s'varet më nga

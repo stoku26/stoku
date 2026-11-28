@@ -10,7 +10,7 @@ ok(/kpi\('Copë gjithsej'/.test(pcM) && !/kpi\('Të skaduara në raft'/.test(pcM
 ok(/"Copë gjithsej"/.test(kt) && !/"Të skaduara"/.test(kt.replace(/\/\/.*$/gm, '')), '1. Android: "Copë gjithsej", pa "Të skaduara"');
 ok(/"Copë gjithsej": "Total pieces"/.test(lx('perkthimi/en.json')), '1. anglisht: "Total pieces"');
 const v = +/stoku-v(\d+)/.exec(lx('sw.js'))[1];
-ok(v === 365 && +/v: (\d+)/.exec(lx('versioni.js'))[1] === v && lx('index.html').includes('app-tel.js?v=365') && lx('pc.html').includes('app-pc.js?v=365'), '2. versioni 365', v);
+ok(v >= 365 && +/v: (\d+)/.exec(lx('versioni.js'))[1] === v && /app-tel.js\?v=36[5-9]/.test(lx('index.html')) && lx('pc.html').includes('app-pc.js?v=365'), '2. versioni 365', v);
 ok(/\{ v: 365, versioni: '1\.76\.10'/.test(lx('teRejat.js')) && /Hyrja\(127, /.test(lx('vendas/app/src/main/java/site/stoku/vendas/TeRejat.kt')), '2. "Çfarë ka të re"');
 console.log(g ? 'GABIME: ' + g : 'KREJT OK');
 process.exit(g ? 1 : 0);

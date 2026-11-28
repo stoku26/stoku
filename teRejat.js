@@ -21,6 +21,11 @@
   'use strict';
 
   var LISTA = [
+    { v: 366, versioni: '1.77.0', data: '2026-11-28', titulli: 'Ballina dhe njoftimet si te aplikacioni', platforma: 'tel', pikat: [
+      'Ballina: kartat s\'kanë më "Hape" dhe "Krejt"; prek kartën, numrin ose muajin te grafiku dhe hapet pikërisht ajo që tregon.',
+      'Cilësimet → Njoftimet → "Llojet e njoftimeve": zgjedh cilat njoftime të vijnë.',
+      'Gjuha është rresht më vete te Cilësimet; kërkimi te Ballina quhet "Kërko gjithçka" dhe gjen edhe cilësimet.'
+    ] },
     { v: 365, versioni: '1.76.10', data: '2026-11-28', titulli: 'Malli pa afatet', pikat: [
       'Te Malli, në vend të numrit të afateve të skaduara, del sasia e copëve gjithsej në stok (afatet janë te faqja e tyre).',
       'U rregullua hyrja te stoku.site: faqja nuk lidhej me serverin ("S\'u lidh me serverin").'

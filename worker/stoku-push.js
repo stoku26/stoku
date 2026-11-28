@@ -645,7 +645,7 @@ async function provoShkrimin(env) {
     return o;
   } catch (e) { return { ok: false, koha: Date.now(), mesazh: String(e && e.message || e).slice(0, 200) }; }
 }
-export { njoftimiDitor, kohaLokale, dergoNjoftimetDitore, ktheAfatetEKolegeve, tekstiINjoftimit };
+export { njoftimiDitor, kohaLokale, dergoNjoftimetDitore, ktheAfatetEKolegeve, tekstiINjoftimit, llojiINjoftimit, llojiIFikur };
 
 // ---------------- v169: "Afat për një koleg" (aplikacioni v297) ----------------
 // Kolegu e pranon ose e refuzon afatin (njoftimi 'afat-dergim'). Pa vendim brenda 10 ditëve, Cron-i ia kthen dërguesit:
@@ -1243,7 +1243,28 @@ export async function enkripto(p256dh, authSekret, teDhenat, prova) {
   const rs = new Uint8Array([0, 0, 16, 0]); // 4096
   return bashko(salt, rs, new Uint8Array([asPub.length]), asPub, shifruar);
 }
+// v366 (pronari: "qdo lloj njoftimi ... me mujt ti me selektu se qka po do met njoftu e qka jo"): lloji i njoftimit (si
+// Njoftimet.llojiINjoftimit te Android-i). Pajisja ruan te dokumenti i saj `fikur` (llojet që s'i do); këtu s'i dërgohen.
+// "ditor" dhe "fjalekalimi" s'fiken kurrë.
+function llojiINjoftimit(ng) {
+  const nl = String(ng.nl || ''), tag = String(ng.tag || ''), ll = String(ng.lloji || '');
+  if (nl === 'ditor' || ll === 'afatet' || tag === 'stoku-ditor') return 'ditor';
+  if (nl === 'fjalekalimi' || ng.titulli === 'Stoku · Fjalëkalimi') return 'fjalekalimi';
+  if (/^kerkese-/.test(nl) && nl !== 'kerkese-grupi') return 'kerkesa';
+  if (nl === 'hequr' || nl === 'heqje-pranuar' || nl === 'heqje-refuzuar') return 'heqje';
+  if (/^afat-/.test(nl)) return 'afate';
+  if (nl === 'admin-afat' || nl === 'lajmerim') return 'admini';
+  if (nl === 'ftese' || nl === 'kerkese-grupi' || nl === 'admin-i-ri') return 'grupi';
+  if (ll === 'kerkese' || /^ek-kerkese-/.test(tag)) return 'kerkesa';
+  if (/^ek-(ft|kr)-/.test(tag)) return 'grupi';
+  return '';
+}
+function llojiIFikur(a, ngarkesa) {
+  const k = llojiINjoftimit(ngarkesa || {});
+  return !!k && k !== 'ditor' && k !== 'fjalekalimi' && Array.isArray(a && a.fikur) && a.fikur.indexOf(k) !== -1;
+}
 async function dergoPush(a, ngarkesa, vapid) {
+  if (llojiIFikur(a, ngarkesa)) return 200; // pajisja e ka fikur këtë lloj: s'dërgohet (s'është gabim)
   if (a.fcm) return dergoFcm(vapid.env, a.fcm, ngarkesa);
   const url = new URL(a.endpoint);
   const jwt = await jwtVapid(vapid, url.origin);
