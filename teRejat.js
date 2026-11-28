@@ -22,7 +22,7 @@
 
   var LISTA = [
     { v: 367, versioni: '1.78.0', data: '2026-11-28', titulli: 'Hyrja e re', platforma: 'tel', pikat: [
-      'Faqja e hyrjes në krejt ekranin, pa kutinë: në sfond ikonat e Stoku-t (ushqime, pije, kutia, kamioni) lëvizin shumë ngadalë, në zig-zag.',
+      'Faqja e hyrjes zë tërë ekranin, pa kutinë: në sfond ikonat e Stoku-t (ushqime, pije, kutia, kamioni) lëvizin shumë ngadalë, në zig-zag.',
       'Logoja më e madhe; poshtë "Hyr" janë "Krijo llogari" dhe "Hyr si vizitor" krah për krah.'
     ] },
     { v: 366, versioni: '1.77.0', data: '2026-11-28', titulli: 'Ballina dhe njoftimet si te aplikacioni', platforma: 'tel', pikat: [

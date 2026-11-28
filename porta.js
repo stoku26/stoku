@@ -218,7 +218,7 @@
     '#porta.porta-tel { display: block; padding: 0; background: #0b0d10; }',
     // madhësia "Normale" e aplikacionit (zoom .9 te body): hyrja mbetet në madhësinë e dizajnit
     'html[data-madhesi="e_vogel"] #porta.porta-tel, body[data-madhesi="e_vogel"] #porta.porta-tel { zoom: 1.1111; }',
-    '#porta.porta-tel .pk-mozaiku { position: fixed; inset: 0; overflow: hidden; pointer-events: none;',
+    '#porta.porta-tel .pk-mozaiku { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none;',
     '  -webkit-mask-image: linear-gradient(180deg,#000 0%,rgba(0,0,0,.9) 30%,rgba(0,0,0,.22) 52%,rgba(0,0,0,.16) 80%,rgba(0,0,0,.3) 100%);',
     '  mask-image: linear-gradient(180deg,#000 0%,rgba(0,0,0,.9) 30%,rgba(0,0,0,.22) 52%,rgba(0,0,0,.16) 80%,rgba(0,0,0,.3) 100%); }',
     '#porta .pk-mozaiku-r { position: absolute; left: 0; top: 0; opacity: .16; animation: pkRreshqet 84s linear infinite; will-change: transform; }',

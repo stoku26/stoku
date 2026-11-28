@@ -44,7 +44,7 @@ const B = 'http://127.0.0.1:8765';
   // Hyrja: ngjyrat fikse edhe me temë të çelët
   const ng = await tel.evaluate(() => { const p = document.getElementById('porta'); return { bg: getComputedStyle(p).backgroundColor, btn: getComputedStyle(document.getElementById('pkDergo')).backgroundColor,
     nen: document.getElementById('pkNen').textContent, tema: document.documentElement.getAttribute('data-tema') }; });
-  ok(ng.tema === 'light' && ng.bg === 'rgb(0, 0, 0)' && ng.btn === 'rgb(91, 60, 245)' && ng.nen === 'Malli dhe afatet, nën kontroll.', '2. telefoni: hyrja e zezë me vjollcë edhe me temën e çelët', ng);
+  ok(ng.tema === 'light' && /^rgb\((0, 0, 0|11, 13, 16)\)$/.test(ng.bg) && ng.btn === 'rgb(91, 60, 245)' && ng.nen === 'Malli dhe afatet, nën kontroll.', '2. telefoni: hyrja e zezë me vjollcë edhe me temën e çelët', ng);
   // PC
   const pc = await faqe(true, 'light');
   const d = await pc.evaluate(() => { const p = document.getElementById('porta'), a = p.querySelector('.pk-ana'), dj = p.querySelector('.pk-djathtas');

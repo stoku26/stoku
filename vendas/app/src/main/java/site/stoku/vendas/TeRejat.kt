@@ -11,7 +11,7 @@ object TeRejat {
 
     val LISTA = listOf(
         Hyrja(128, "2026-11-28", "Hyrja e re", listOf(
-            "Faqja e hyrjes në krejt ekranin, pa kutinë: në sfond ikonat e Stoku-t (ushqime, pije, kutia, kamioni) lëvizin shumë ngadalë, në zig-zag.",
+            "Faqja e hyrjes zë tërë ekranin, pa kutinë: në sfond ikonat e Stoku-t (ushqime, pije, kutia, kamioni) lëvizin shumë ngadalë, në zig-zag.",
             "Fushat dhe butonat janë më afër njëra-tjetrës: Hyr, pastaj Krijo llogari dhe Hyr si vizitor krah për krah."
         )),
         Hyrja(127, "2026-11-28", "Malli pa afatet", listOf(

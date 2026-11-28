@@ -65,7 +65,7 @@ const dukshem = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     ok(!(await dukshem(p, '#porta')) && await dukshem(p, '#vizShirit'), '1h4. kthimi te prova, te Stoku');
     // "Hyr" → porta; "Vazhdo provën si vizitor" → kthehet pa humbur gjë
     await p.click('#vizShiritHyr'); await p.waitForTimeout(400);
-    ok(await dukshem(p, '#porta') && (await p.textContent('#pkVizitor')) === (pc ? 'Vazhdo provën si vizitor' : 'Vazhdo provën'), '1i. "Hyr" hap portën, me "Vazhdo provën si vizitor"', await p.textContent('#pkVizitor'));
+    ok(await dukshem(p, '#porta') && (await p.textContent('#pkVizitor')) === 'Vazhdo provën', '1i. "Hyr" hap portën, me "Vazhdo provën si vizitor"', await p.textContent('#pkVizitor'));
     ok(/^Prova jote si vizitor është ende në këtë pajisje \(kujdes: të dhënat nuk ruhen në cloud\)\.$/.test(await p.textContent('#pkVizitorShenim')), '1i2. teksti kur prova ekziston', await p.textContent('#pkVizitorShenim'));
     await p.click('#pkVizitor'); await p.waitForTimeout(500);
     ok(!(await dukshem(p, '#porta')) && (await json(p, 'stoku:produktet:v2'))['pije::2000200000020'].sasia === 5, '1j. prova vazhdon me ndryshimet e veta');

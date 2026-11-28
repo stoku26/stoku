@@ -69,6 +69,10 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
      ("Vazhdo provën" kur prova ekziston); "Privatësia · Kushtet" në fund. Krejt 24 px nga të dy anët.
    - Web: vetëm index.html (`#porta.porta-tel`); pc.html s'ndryshoi. Zoom .9 i "Normale" kompensohet (zoom 1.1111 te porta) që
      madhësitë të jenë si te dizajni. Testi `teste/v367.js`; vizitor-test përshtatur ("Vazhdo provën" te telefoni). S'është testuar në pajisje.
+   - Regresioni (v366+v367 bashkë, 202 teste): pas rregullimeve krejt OK. U gjetën: `inset:` te mozaiku (TV-ja s'e njeh, v319-tv) →
+     top/right/bottom/left; `VERSIONI_FJALORIT` te perkthimi.js duhet rritur bashkë me perkthimi-en.js (v363); "krejt ekranin" → "tërë
+     ekranin" (v281); v314/v324 pranojnë logon 269 px dhe sfondin #0b0d10 të hyrjes së re. Kontejneri u rinis dy herë gjatë regresionit
+     (procesi në sfond ndalet kur biseda mbetet pa punë): rri në kthesë me pritje 10-minutëshe derisa të mbarojë.
 0000000. **v366 (1.77.0, telefoni web) + Worker: Ballina, Gjuha, "Kërko gjithçka", llojet e njoftimeve si te aplikacioni (28.11.2026)**.
    Pronari (foto e stoku.site në telefon): "ndryshimet qe i kemi bo te appi per playstore si ke bo ne stoku.site qe me kliku nsecilen e
    met qit ku ke kliku plus ato ndjatht met kuqe edhe te njoftimet sjon opsionet".
