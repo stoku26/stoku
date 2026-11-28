@@ -98,12 +98,12 @@ private fun PortaBrenda() {
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Spacer(Modifier.height(28.dp))
-                Column(Modifier.widthIn(max = 420.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(bottom = 56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     // Logoja qendërzohet sipas shkronjave "stoku" (pika varet djathtas): zhvendosje 4.8% e gjerësisë
-                    LogoEPlote(Modifier.height(56.dp).offset(x = 10.dp))
+                    LogoEPlote(Modifier.height(68.dp).offset(x = 12.dp))
                     Spacer(Modifier.height(12.dp))
                     Text("Malli dhe afatet, nën kontroll.", style = tx(15, 400, n.muted), textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(36.dp))
+                    Spacer(Modifier.height(44.dp))
                     if (rivendosja) {
                         Rivendosja(emri) { msg -> rivendosja = false; if (msg != null) { njoftimi = msg; gabim = "" } }
                         return@Column
@@ -220,7 +220,7 @@ private fun DukeULidhurBrenda() {
     Box(Modifier.fillMaxSize().background(n.bg), contentAlignment = Alignment.Center) {
         MozaikuIHyrjes(Modifier.matchParentSize())
         Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            LogoEPlote(Modifier.height(56.dp).offset(x = 10.dp))
+            LogoEPlote(Modifier.height(68.dp).offset(x = 12.dp))
             Spacer(Modifier.height(12.dp))
             Text("Malli dhe afatet, nën kontroll.", style = tx(15, 400, n.muted), textAlign = TextAlign.Center)
             Spacer(Modifier.height(32.dp))
