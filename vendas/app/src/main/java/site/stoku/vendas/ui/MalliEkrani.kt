@@ -157,9 +157,7 @@ private fun FaqjaEMallit(hapFolderin: (String?) -> Unit, hapProduktin: (String, 
     val sotN = remember(te, sot) { te.count { ((it["prekurSe"] as? Number)?.toLong() ?: 0L) >= sot } }
     val tefundit = remember(te) { te.filter { (it["prekurSe"] as? Number)?.toLong()?.let { t -> t > 0 } == true }
         .sortedByDescending { (it["prekurSe"] as Number).toLong() }.take(5) }
-    val aktiviM by site.stoku.vendas.Merchandiseri.aktivi.collectAsState()
-    val nAf = remember(g, aktiviM, lejet) { Afatet.numero(site.stoku.vendas.Merchandiseri.afatetEMarketit(g.afatet)) }
-    val skaduara = nAf.skaduar + nAf.paDate
+    val copa = remember(te) { te.sumOf { sasiaE(it).coerceAtLeast(0L) } }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -218,8 +216,8 @@ private fun FaqjaEMallit(hapFolderin: (String?) -> Unit, hapProduktin: (String, 
                     if (sotN > 0) Text("$sotN ndryshuar sot", style = tx(12, 400, if (erret) Color(0xFFD7D9DE) else n.ink3),
                         modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (erret) Color(0x1AFFFFFF) else n.surface2).padding(horizontal = 10.dp, vertical = 5.dp))
                 }
-                val numrat = mutableListOf(Triple(g.foldera.size.toLong(), "Folderat", false), Triple(zero.toLong(), "Sasi 0", zero > 0))
-                if (Llogaria.leja("afatet")) numrat.add(Triple(skaduara.toLong(), "Të skaduara", skaduara > 0))
+                // Pronari (28.11.2026): te Malli vetëm numrat e mallit; "Të skaduara" (afatet) → copët gjithsej në stok
+                val numrat = listOf(Triple(g.foldera.size.toLong(), "Folderat", false), Triple(zero.toLong(), "Sasi 0", zero > 0), Triple(copa, "Copë gjithsej", false))
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (erret) Color(0x1AFFFFFF) else n.line), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
                     numrat.forEach { (v, t, kuq) ->
                         Column(Modifier.weight(1f).background(if (erret) n.hero2 else n.head).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

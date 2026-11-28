@@ -241,7 +241,7 @@ const hapur = (p, id) => p.evaluate(i => document.getElementById(i).classList.co
   const gabD = []; dr.on('pageerror', e => gabD.push(e.message));
   await dr.goto(B + '/index.html'); await dr.waitForTimeout(2500);
   const stat = await dr.evaluate(() => [...document.querySelectorAll('.sb-stats .sb-stat__label')].map(x => x.textContent));
-  ok(stat.join('|') === 'Folderat|Sasi 0', '5. pa Afate: kryefaqja pa "Të skaduara"', stat);
+  ok(stat.join('|') === 'Folderat|Sasi 0|Copë gjithsej', '5. pa Afate: kryefaqja pa "Të skaduara" (v365: kurrë te Malli, në vend të saj "Copë gjithsej")', stat);
   ok(!(await duket(dr, '#btnAfatet')) && await duket(dr, '#tabMalli') && !(await hapur(dr, 'dlgAfatet')), '5. Stoku është kryefaqja (pa tabin Afatet)');
   await dr.evaluate(() => [...document.querySelectorAll('.folder-karta')].find(x => /Pije/.test(x.textContent)).click());
   await dr.waitForTimeout(400);

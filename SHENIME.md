@@ -56,6 +56,12 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **v365 (1.76.10) + Android Hyrja 127 (28.11.2026): Malli pa afatet**. Pronari (foto e Mallit, Android): "te malli o qajo e
+   rrethekumja spo besoj qe duhet me kon qit tjeter qka heke ato te afateve". Te karta e numrave të Mallit "Të skaduara" (tel web,
+   Android) dhe KPI "Të skaduara në raft" (PC, #kpiRrjeti) → "Copë gjithsej" (shuma e sasive > 0; en "Total pieces"); s'varet më nga
+   leja "Afatet". lejet-e2e-v231.js: 'Folderat|Sasi 0|Copë gjithsej'. PC: KPI-ja "Të skaduara në raft" te faqja e Afateve (rreshti
+   ~4938) mbeti. Testi `teste/v365.js`. S'është testuar në pajisje.
+
 0000000. **URGJENT: stoku.site s'lidhej me serverin (28.11.2026)**. Pronari (foto, Chrome te telefoni): "S'u lidh me serverin...
    Qka sbojka more ne stoku.site ntelefon?". Shkaku: te PR #362 (27.11) `_config.yml` mori `exclude: [..., "firebase"]` për dosjen
    firebase/, por Jekyll përjashton çdo skedar që NIS me atë emër: `firebase-tel.js` dhe `firebase-pc.js` dhanë 404 (faqja pa Firebase,

@@ -10,7 +10,7 @@
  * kopjohen nga cache-i i versionit të mëparshëm, pa u shkarkuar sërish; vetëm faqet dhe skedarët e rinj
  * merren nga interneti.
  */
-var CACHE = 'stoku-v364';
+var CACHE = 'stoku-v365';
 
 // Njoftimet për afatet (kontrolli bëhet edhe kur aplikacioni është mbyllur — shih njoftimet.js)
 importScripts('./afatet.js?v=364', './njoftimet.js?v=315');
@@ -42,20 +42,20 @@ var SHELL = FAQET.concat([
   './ekipa.js?v=361',
   './porta.js?v=358',
   './vjeter.js?v=1',
-  './perkthimi.js?v=364',
-  './perkthimi-en.js?v=364',
+  './perkthimi.js?v=365',
+  './perkthimi-en.js?v=365',
   './njoftimet.js?v=315',
   './temat.js?v=2',
   './logot.js?v=7',
-  './versioni.js?v=364',
-  './teRejat.js?v=364',
+  './versioni.js?v=365',
+  './teRejat.js?v=365',
   // v238: skriptat e faqeve (më parë brenda HTML-së; CSP pa 'unsafe-inline')
   './kornize.js?v=238',
   './es2020.js?v=238',
   './fillimi-tel.js?v=362',
   './fillimi-pc.js?v=362',
-  './app-tel.js?v=364',
-  './app-pc.js?v=364',
+  './app-tel.js?v=365',
+  './app-pc.js?v=365',
   './firebase-tel.js?v=351',
   './firebase-pc.js?v=351',
   './manifest.webmanifest?v=90',

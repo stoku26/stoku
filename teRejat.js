@@ -21,6 +21,10 @@
   'use strict';
 
   var LISTA = [
+    { v: 365, versioni: '1.76.10', data: '2026-11-28', titulli: 'Malli pa afatet', pikat: [
+      'Te Malli, në vend të numrit të afateve të skaduara, del sasia e copëve gjithsej në stok (afatet janë te faqja e tyre).',
+      'U rregullua hyrja te stoku.site: faqja nuk lidhej me serverin ("S\'u lidh me serverin").'
+    ] },
     { v: 364, versioni: '1.76.9', data: '2026-11-28', titulli: 'Data dhe furnizuesi më të qartë', pikat: [
       'Kur data e skadimit s\'është e saktë (p.sh. 33-05-26), Stoku të thotë menjëherë pse: dita 1 deri 31, muaji 1 deri 12, sa ditë ka ai muaj.',
       'Lista e furnizuesve (telefoni) s\'ka më "Mbyll": del kur shkruan dhe mbyllet vetë kur i fshin krejt shkronjat.'

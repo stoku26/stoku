@@ -10,6 +10,9 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(127, "2026-11-28", "Malli pa afatet", listOf(
+            "Te Malli, në vend të numrit të afateve të skaduara, del sasia e copëve gjithsej në stok (afatet janë te faqja e tyre)."
+        )),
         Hyrja(126, "2026-11-28", "Njoftimet sipas zgjedhjes", listOf(
             "Te Cilësimet → Njoftimet zgjedh cilat lloje njoftimesh të vijnë: kërkesat për heqje nga rafti, heqjet, afatet nga kolegët, administratori, ftesat e grupit.",
             "Kërkimi te Ballina quhet \"Kërko gjithçka\" dhe gjen edhe cilësimet (p.sh. tema, gjuha, PDA, fjalëkalimi).",
