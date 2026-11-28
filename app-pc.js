@@ -1159,10 +1159,10 @@
     // Dizajni: numri i produkteve (karta e errët, "+N sot"), sasi 0, afatet e skaduara në raft ("Sasi e ulët" u hoq në v134)
     r.appendChild(kpi('Produkte gjithsej', num(te.length), sot ? '+' + num(sot) + ' sot' : '', null, null, function () { shkoTe('te-gjitha', { reset: true }); }, 'kpi-hero'));
     r.appendChild(kpi('Sasi 0', num(zero), zero ? 'duhen porositur' : 'asnjë produkt pa stok', zero ? 'kritik' : null, null, function () { shkoTe('te-gjitha', { reset: true, filtri: 'zero' }); }));
-    var nAf = window.StokuAfatet.numero(afatetEMarketit());
-    var nSkad = nAf.skaduar + nAf['pa-date'];
-    // v231: pa lejen "Afatet" s'del as numri i të skaduarave
-    if (leja('afatet')) r.appendChild(kpi('Të skaduara në raft', num(nSkad), 'Shiko afatet →', nSkad ? 'kritik' : null, null, function () { af.filtri = 'skaduar'; shkoTe('afatet'); }, 'kpi-lidhje'));
+    // v365 (pronari): te Malli vetëm numrat e mallit; "Të skaduara në raft" u zëvendësua me copët gjithsej në stok
+    var copa = 0;
+    te.forEach(function (p) { var q = Number(p.sasia); if (isFinite(q) && q > 0) copa += q; });
+    r.appendChild(kpi('Copë gjithsej', num(copa), 'sasia në krejt folderat', null, null, function () { shkoTe('te-gjitha', { reset: true }); }));
 
     // Sipas folderave (renditur sipas numrit të produkteve)
     var stat = foldera.map(function (f) { return { f: f, n: 0, s: 0 }; });

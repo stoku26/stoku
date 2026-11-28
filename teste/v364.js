@@ -30,7 +30,7 @@ const fe = lx('vendas/app/src/main/java/site/stoku/vendas/ui/FletaEkrani.kt');
 ok(/DialogWindowProvider/.test(fe) && /getRootWindowInsets/.test(fe) && /WindowInsetsSides\.Bottom/.test(fe) && !/statusBarsPadding\(\)/.test(fe), '3. Android: dialogu nën shiritat, butonat mbi navigim');
 // Versioni
 const v = +/stoku-v(\d+)/.exec(lx('sw.js'))[1];
-ok(v === 364 && +/v: (\d+)/.exec(lx('versioni.js'))[1] === v && lx('sw.js').includes("'./afatet.js?v=364'") && lx('index.html').includes('afatet.js?v=364') && lx('pc.html').includes('afatet.js?v=364'), '4. versioni 364 dhe afatet.js?v=364', v);
+ok(v >= 364 && +/v: (\d+)/.exec(lx('versioni.js'))[1] === v && lx('sw.js').includes("'./afatet.js?v=364'") && lx('index.html').includes('afatet.js?v=364') && lx('pc.html').includes('afatet.js?v=364'), '4. versioni 364 dhe afatet.js?v=364', v);
 ok(/\{ v: 364, versioni: '1\.76\.9'/.test(lx('teRejat.js')) && /Hyrja\(125, /.test(lx('vendas/app/src/main/java/site/stoku/vendas/TeRejat.kt')), '4. "Çfarë ka të re"');
 console.log(g ? 'GABIME: ' + g : 'KREJT OK');
 process.exit(g ? 1 : 0);

@@ -662,13 +662,11 @@
     if (sotN) lart.appendChild(el('span', 'sb-pill', sotN + ' ndryshuar sot'));
     karta.appendChild(lart);
     var st = el('div', 'sb-stats');
-    // "Sasi e ulët" u hoq (v134); në vend të saj: afatet e skaduara që janë ende në raft (si te kompjuteri)
-    var nAf = (window.StokuAfatet && typeof afatet !== 'undefined' && afatet) ? window.StokuAfatet.numero(afatetEMarketit()) : null;
-    var skaduara = nAf ? (nAf.skaduar || 0) + (nAf['pa-date'] || 0) : 0;
-    var numrat = [[foldera.length, 'Folderat', ''], [zero, 'Sasi 0', zero ? ' sb-stat__value--exp' : '']];
-    // v231: pa lejen "Afatet" s'del as numri i të skaduarave
-    if (leja('afatet')) numrat.push([skaduara, 'Të skaduara', skaduara ? ' sb-stat__value--exp' : '']);
-    else st.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+    // v365 (pronari: "te malli ... spo besoj qe duhet me kon qit tjeter qka heke ato te afateve"): te Malli vetëm numrat e
+    // mallit; "Të skaduara" (afatet) u zëvendësua me copët gjithsej në stok
+    var copa = 0;
+    te.forEach(function (p) { var q = Number(p.sasia); if (isFinite(q) && q > 0) copa += q; });
+    var numrat = [[foldera.length, 'Folderat', ''], [zero, 'Sasi 0', zero ? ' sb-stat__value--exp' : ''], [copa, 'Copë gjithsej', '']];
     numrat.forEach(function (x) {
       var q = el('div', 'sb-stat');
       q.appendChild(el('span', 'sb-stat__value' + x[2], numerMeHapesire(x[0])));
