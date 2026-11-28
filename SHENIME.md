@@ -56,6 +56,19 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **v367 (1.78.0, telefoni web) + Android Hyrja 128: hyrja e re në krejt ekranin (28.11.2026)**. Pronari zgjodhi te 5 idetë
+   (artifact "Stoku hyrja me ikona", Claude Design) idenë 4: "perfekt osht ... ne stoku.site telefon edhe te appi per playstore", pastaj
+   "Ikonat permas ... bonu zig zag", "Nalu veq pak", logoja "numrin 2" dhe "krejta ... i balancon djatht majt nalt posht 100% sakt".
+   - Pa kutinë me qoshe: sfondi #0b0d10 + mozaiku i ikonave (29 ikona: ushqime, pije, kutia, kamioni, barkodi...), pllakë 6×6 me qeliza
+     56 px e përzier me LCG (fara 7), çdo rresht i dytë -28 px (zig-zag), kënde [-12,0,10,-6,4,14,-9,7,-3], opacity .16 + maska vertikale,
+     lëviz 336 px poshtë-djathtas për 84 s pa kërcim; `prefers-reduced-motion` e ndal. I njëjti algoritëm te `porta.js` (TEL) dhe
+     `vendas/.../ui/MozaikuIHyrjes.kt` (Android: ANIMATOR_DURATION_SCALE 0 e ndal).
+   - Logoja 269×72 px (Android 72 dp), e zhvendosur +13 që SHKRONJAT "stoku" të jenë saktë në mes (pika varet djathtas); përmbajtja
+     64 px mbi mes; fushat 54 px me ikona (pa etiketa të dukshme), "Më mbaj mend" + "Ke harruar fjalëkalimin?" në një rresht, "Hyr" 54 px,
+     poshtë "Krijo llogari"/"Kam llogari" (po ata butona #pkTabKrijo/#pkTabHyr, testet e vjetra punojnë) + "Hyr si vizitor" krah për krah
+     ("Vazhdo provën" kur prova ekziston); "Privatësia · Kushtet" në fund. Krejt 24 px nga të dy anët.
+   - Web: vetëm index.html (`#porta.porta-tel`); pc.html s'ndryshoi. Zoom .9 i "Normale" kompensohet (zoom 1.1111 te porta) që
+     madhësitë të jenë si te dizajni. Testi `teste/v367.js`; vizitor-test përshtatur ("Vazhdo provën" te telefoni). S'është testuar në pajisje.
 0000000. **v366 (1.77.0, telefoni web) + Worker: Ballina, Gjuha, "Kërko gjithçka", llojet e njoftimeve si te aplikacioni (28.11.2026)**.
    Pronari (foto e stoku.site në telefon): "ndryshimet qe i kemi bo te appi per playstore si ke bo ne stoku.site qe me kliku nsecilen e
    met qit ku ke kliku plus ato ndjatht met kuqe edhe te njoftimet sjon opsionet".

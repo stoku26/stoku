@@ -21,6 +21,10 @@
   'use strict';
 
   var LISTA = [
+    { v: 367, versioni: '1.78.0', data: '2026-11-28', titulli: 'Hyrja e re', platforma: 'tel', pikat: [
+      'Faqja e hyrjes në krejt ekranin, pa kutinë: në sfond ikonat e Stoku-t (ushqime, pije, kutia, kamioni) lëvizin shumë ngadalë, në zig-zag.',
+      'Logoja më e madhe; poshtë "Hyr" janë "Krijo llogari" dhe "Hyr si vizitor" krah për krah.'
+    ] },
     { v: 366, versioni: '1.77.0', data: '2026-11-28', titulli: 'Ballina dhe njoftimet si te aplikacioni', platforma: 'tel', pikat: [
       'Ballina: kartat s\'kanë më "Hape" dhe "Krejt"; prek kartën, numrin ose muajin te grafiku dhe hapet pikërisht ajo që tregon.',
       'Cilësimet → Njoftimet → "Llojet e njoftimeve": zgjedh cilat njoftime të vijnë.',

@@ -213,6 +213,46 @@
     '#porta .pk-llogaria { margin: -6px 2px 14px; font-size: 13.5px; text-align: center; color: var(--sb-ink-3, #5b5e66); }',
     '#porta input.pk-kodi { font-size: 24px; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; }',
     '#porta .pk-mbrapa { display: block; margin: 12px auto 0; }',
+    // v367 (pronari zgjodhi dizajnin "Stoku hyrja me ikona", ideja 4, logoja madhësia 2): te telefoni (index.html) hyrja në krejt
+    // ekranin, pa kutinë; në sfond ikonat e Stoku-t rrëshqasin shumë ngadalë poshtë-djathtas, në zig-zag (e njëjta si te Android-i)
+    '#porta.porta-tel { display: block; padding: 0; background: #0b0d10; }',
+    // madhësia "Normale" e aplikacionit (zoom .9 te body): hyrja mbetet në madhësinë e dizajnit
+    'html[data-madhesi="e_vogel"] #porta.porta-tel, body[data-madhesi="e_vogel"] #porta.porta-tel { zoom: 1.1111; }',
+    '#porta.porta-tel .pk-mozaiku { position: fixed; inset: 0; overflow: hidden; pointer-events: none;',
+    '  -webkit-mask-image: linear-gradient(180deg,#000 0%,rgba(0,0,0,.9) 30%,rgba(0,0,0,.22) 52%,rgba(0,0,0,.16) 80%,rgba(0,0,0,.3) 100%);',
+    '  mask-image: linear-gradient(180deg,#000 0%,rgba(0,0,0,.9) 30%,rgba(0,0,0,.22) 52%,rgba(0,0,0,.16) 80%,rgba(0,0,0,.3) 100%); }',
+    '#porta .pk-mozaiku-r { position: absolute; left: 0; top: 0; opacity: .16; animation: pkRreshqet 84s linear infinite; will-change: transform; }',
+    '#porta .pk-mozaiku-r > div { display: flex; height: 56px; }',
+    '#porta .pk-mozaiku-r > div:nth-child(even) { margin-left: -28px; }',
+    '#porta .pk-mozaiku-r svg { flex: none; box-sizing: border-box; width: 56px; height: 56px; padding: 17px; }',
+    '@keyframes pkRreshqet { from { transform: translate(-336px,-336px); } to { transform: translate(0,0); } }',
+    '@media (prefers-reduced-motion: reduce) { #porta .pk-mozaiku-r { animation: none; } }',
+    '#porta.porta-tel .pk { position: relative; max-width: 420px; min-height: 100%; box-sizing: border-box; margin: 0 auto; border-radius: 0;',
+    '  background: transparent; box-shadow: none; display: flex; flex-direction: column;',
+    '  padding: max(16px, env(safe-area-inset-top)) 24px max(22px, env(safe-area-inset-bottom)); }',
+    '#porta.porta-tel .pk-mes { margin: auto 0; padding: 28px 0 64px; }',
+    '#porta.porta-tel .pk-logo { margin: 0 0 12px; }',
+    '#porta.porta-tel .pk-logo .stk-logo { width: 269px; height: 72.2px; color: #f2f4f7; transform: translateX(13px); }',
+    '#porta.porta-tel .pk-nen { margin: 0 0 52px; font-size: 15px; color: #a7b0bc; }',
+    '#porta.porta-tel .pk-tabet, #porta.porta-tel .pk-ose, #porta.porta-tel #pkShenim, #porta.porta-tel #pkVizitorShenim { display: none; }',
+    '#porta.porta-tel #pkForma label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }',
+    '#porta.porta-tel #pkForma label { margin: 0 0 12px; }',
+    '#porta .pk-ik { display: none; }',
+    '#porta.porta-tel .pk-ik { display: flex; position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #8c96a3; pointer-events: none; }',
+    '#porta.porta-tel #pkForma .pk-fusha input { height: 54px; padding-left: 46px; background: rgba(26,30,36,.92); box-shadow: 0 0 0 1px #262c35; }',
+    '#porta.porta-tel #pkForma .pk-fusha input:focus { box-shadow: 0 0 0 1.5px #6b52ff; }',
+    '#porta .pk-rr-mbaj { display: block; }',
+    '#porta.porta-tel .pk-rr-mbaj { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 6px; }',
+    '#porta.porta-tel #pkForma .pk-rr-mbaj .pk-mbaj { margin: 0; }',
+    '#porta.porta-tel .pk-rr-mbaj .pk-harrova { margin: 0; }',
+    '#porta.porta-tel .pk-gabim:empty { min-height: 8px; margin: 0; }',
+    '#porta.porta-tel #pkDergo { height: 54px; }',
+    '#porta .pk-dy { display: flex; gap: 10px; margin-top: 12px; }',
+    '#porta .pk-dy .pk-btn { flex: 1; min-width: 0; height: 50px; padding: 0 8px; font-size: 15px; }',
+    '#porta.porta-tel .pk-dy .pk-btn.pk-dyte { background: transparent !important; box-shadow: 0 0 0 1px #2f3540 !important; color: #f2f4f7; }',
+    '#porta.porta-tel .pk-krijo-titull { margin: 0 0 14px; font-size: 18px; text-align: left; }',
+    '#porta.porta-tel .pk-fund { margin: 20px 0 0; font-size: 12px; }',
+    '#porta.porta-tel .pk-fund a { color: #a7b0bc; }',
     '.pk-fsheh { display: none !important; }'
   ].join('\n');
   document.head.appendChild(stili);
@@ -220,13 +260,16 @@
   // ---------- Pamja ----------
   var SY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
   var SY_MBYLLUR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.4 18.4 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path></svg>';
+  var TEL = !document.documentElement.classList.contains('sbp'); // v367: index.html (telefoni/PDA) ka hyrjen e re në krejt ekranin
   var porta = document.createElement('div');
   porta.id = 'porta';
   porta.setAttribute('role', 'dialog');
   porta.setAttribute('aria-modal', 'true');
   porta.setAttribute('aria-label', 'Hyr në Stoku');
+  var TABET = '<button type="button" role="tab" id="pkTabHyr" class="aktiv" aria-selected="true">Hyr</button>' +
+    '<button type="button" role="tab" id="pkTabKrijo" aria-selected="false">Krijo llogari</button>';
   porta.innerHTML =
-    '<div class="pk">' +
+    '<div class="pk"><div class="pk-mes">' +
       // v313: logoja 60 me ngjyrat e zgjedhura në këtë pajisje (logot.js); pa të, skedarët me ngjyrat e parazgjedhura
       '<div class="pk-logo" role="img" aria-label="Stoku">' + (window.StokuLogot ? window.StokuLogot.svgLogo('stk-logo--porta') :
         '<img class="pk-logo-cel" src="logo/stoku-logo.svg?v=5" alt="Stoku"><img class="pk-logo-err" src="logo/stoku-logo-dark.svg?v=5" alt="Stoku">') + '</div>' +
@@ -234,23 +277,25 @@
       '<div class="pk-mire"><b>Mirë se vjen</b><span>Hyr me llogarinë tënde të Stoku-t.</span></div>' +
       '<div class="pk-pritje" id="pkPritje"><div class="pk-rrotull"></div><div id="pkPritjeTekst">Duke u lidhur…</div></div>' +
       '<form id="pkForma" class="pk-fsheh" novalidate autocomplete="on">' +
-        '<div class="pk-tabet" role="tablist">' +
-          '<button type="button" role="tab" id="pkTabHyr" class="aktiv" aria-selected="true">Hyr</button>' +
-          '<button type="button" role="tab" id="pkTabKrijo" aria-selected="false">Krijo llogari</button>' +
-        '</div>' +
-        '<label><span>Emri i përdoruesit</span><input id="pkEmri" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="next" placeholder="Emri i përdoruesit"></label>' +
-        '<label><span>Fjalëkalimi</span><div class="pk-fusha"><input id="pkFjalekalimi" class="me-sy" name="password" type="password" autocomplete="current-password" maxlength="100" enterkeyhint="go" placeholder="Fjalëkalimi"><button type="button" class="pk-sy" id="pkSy" aria-label="Shfaq fjalëkalimin" title="Shfaq fjalëkalimin">' + SY + '</button></div></label>' +
-        '<div class="pk-harrova" id="pkHarrovaRresht"><button type="button" class="pk-lidhje" id="pkHarrova">Ke harruar fjalëkalimin?</button></div>' +
-        '<label id="pkPerseritLbl" class="pk-fsheh"><span>Përsërit fjalëkalimin</span><input id="pkPerserit" class="me-sy" name="password2" type="password" autocomplete="new-password" maxlength="100" enterkeyhint="go" placeholder="Shkruaje edhe një herë"></label>' +
+        // v367: te telefoni "Krijo llogari" / "Kam llogari" janë poshtë, krah "Hyr si vizitor" (po ata butona, që të mos ndryshojë sjellja)
+        (TEL ? '<h2 class="pk-titull pk-krijo-titull pk-fsheh" id="pkKrijoTitull">Krijo llogari</h2>' : '<div class="pk-tabet" role="tablist">' + TABET + '</div>') +
+        '<label><span>Emri i përdoruesit</span><div class="pk-fusha">' + '<span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>' + '<input id="pkEmri" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="next" placeholder="Emri i përdoruesit"></div></label>' +
+        '<label><span>Fjalëkalimi</span><div class="pk-fusha">' + '<span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>' + '<input id="pkFjalekalimi" class="me-sy" name="password" type="password" autocomplete="current-password" maxlength="100" enterkeyhint="go" placeholder="Fjalëkalimi"><button type="button" class="pk-sy" id="pkSy" aria-label="Shfaq fjalëkalimin" title="Shfaq fjalëkalimin">' + SY + '</button></div></label>' +
+        '<label id="pkPerseritLbl" class="pk-fsheh"><span>Përsërit fjalëkalimin</span><div class="pk-fusha">' + '<span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>' + '<input id="pkPerserit" class="me-sy" name="password2" type="password" autocomplete="new-password" maxlength="100" enterkeyhint="go" placeholder="' + (TEL ? 'Përsërit fjalëkalimin' : 'Shkruaje edhe një herë') + '"></div></label>' +
         // v347 (e para, mbi "Punoj si merchandiser"; pronari: "kur krijon llogari bone ni kerkes me tick qe mi pranu kushtet ... te detyrushme"): pa këtë s'krijohet llogaria
         '<label class="pk-mbaj pk-fsheh" id="pkKushtetLbl" for="pkKushtet"><input type="checkbox" id="pkKushtet"><div class="pk-tick" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div><div>Pajtohem me <a href="' + F_KUSH + '" target="_blank" rel="noopener" id="pkKushtetLidhja">Kushtet e përdorimit</a></div></label>' +
         '<label class="pk-mbaj pk-fsheh" id="pkMerchLbl" for="pkMerch"><input type="checkbox" id="pkMerch"><div class="pk-tick" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div><div>Punoj si merchandiser (në disa markete)</div></label>' +
-        '<label class="pk-mbaj" id="pkMbajLbl" for="pkMbaj"><input type="checkbox" id="pkMbaj"><div class="pk-tick" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div><div>Më mbaj mend emrin e përdoruesit</div></label>' +
+        '<div class="pk-rr-mbaj">' +
+        '<label class="pk-mbaj" id="pkMbajLbl" for="pkMbaj"><input type="checkbox" id="pkMbaj"><div class="pk-tick" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div><div>' + (TEL ? 'Më mbaj mend' : 'Më mbaj mend emrin e përdoruesit') + '</div></label>' +
+        '<div class="pk-harrova" id="pkHarrovaRresht"><button type="button" class="pk-lidhje" id="pkHarrova">Ke harruar fjalëkalimin?</button></div>' +
+        '</div>' +
         '<div class="pk-gabim" id="pkGabim" role="alert"></div>' +
         '<button type="submit" class="pk-btn" id="pkDergo">Hyr</button>' +
         '<p class="pk-shenim" id="pkShenim">Rekomandohet hapja e një llogarie, që të dhënat të ruhen në cloud.</p>' +
         '<div class="pk-ose">ose</div>' +
-        '<button type="button" class="pk-btn pk-dyte" id="pkVizitor">Hyr si vizitor</button>' +
+        '<div class="pk-dy" id="pkDyRresht">' + (TEL ? '<button type="button" class="pk-btn pk-dyte" id="pkTabKrijo">Krijo llogari</button>' +
+          '<button type="button" class="pk-btn pk-dyte pk-fsheh" id="pkTabHyr">Kam llogari</button>' : '') +
+          '<button type="button" class="pk-btn pk-dyte" id="pkVizitor">Hyr si vizitor</button></div>' +
         '<p class="pk-shenim" id="pkVizitorShenim">Hyr si vizitor për të parë si funksionojnë shërbimet e Stoku-t (kujdes: të dhënat nuk ruhen në cloud).</p>' +
         '<div class="pk-viz-konf pk-fsheh" id="pkVizKonf" role="alert">' +
           '<p id="pkVizKonfTekst"></p>' +
@@ -272,9 +317,59 @@
         '<button type="button" class="pk-lidhje pk-mbrapa pk-fsheh" id="pkRivSerish">Dërgo sërish kërkesën</button>' +
         '<button type="button" class="pk-lidhje pk-mbrapa" id="pkRivMbrapa">Kthehu te hyrja</button>' +
       '</div>' +
+      '</div>' + // .pk-mes
       '<p class="pk-fund"><a href="' + F_PRIV + '" target="_blank" rel="noopener">Privatësia</a> · <a href="' + F_KUSH + '" target="_blank" rel="noopener">Kushtet e përdorimit</a></p>' +
     '</div>';
   document.body.insertBefore(porta, document.body.firstChild);
+  if (TEL) {
+    porta.classList.add('porta-tel');
+    // Mozaiku: pllaka 6×6 me ikonat e përziera (e njëjta përzierje si te Android-i, MozaikuIHyrjes.kt); çdo rresht i dytë gjysmë
+    // qelize majtas (zig-zag). Animacioni e zhvendos saktësisht një pllakë (336 px), ndaj cikli s'ka kërcim.
+    var IKM = ['M5 10h14l-1.5 9h-11zM9 10l3-6 3 6M9 14v2M12 14v2M15 14v2',
+      'M10 2h4v3l1.5 2.5V20a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V7.5L10 5zM8.5 11h7',
+      'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 1 8-1.6 6-6 10-9 10zM2 21c0-3 1.9-5.4 5.1-6',
+      'M12 6.5c-1-2-3.5-2.5-5.5-1S3.5 10 4.5 14s3.5 7 5.5 7c1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 4.5-3 5.5-7s0-7.5-2-8.5-4.5-.5-5.5 1.5zM12 6.5c0-2 1-3.5 3-4',
+      'M9 2h6M10 2v3L8 8v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8l-2-3V2M8 13h8',
+      'M7 21h10V10a4 4 0 0 0 1-7.8C17 1.5 15 1 12 1S7 1.5 6 2.2A4 4 0 0 0 7 10z',
+      'M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 2 3-2M9 20l3-2 3 2',
+      'M4 21h16M5 21v-6h14v6M5 15c2 0 2-1.5 3.5-1.5S10 15 12 15s2-1.5 3.5-1.5S17 15 19 15M12 11V7M12 4.5v.5',
+      'M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2',
+      'M12 2.7 6.3 8.4a8 8 0 1 0 11.4 0z',
+      'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+      'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+      'M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 7.5h.01',
+      'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z',
+      'M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z',
+      'M3 5v14M7 5v14M10 5v14M14 5v14M18 5v14M21 5v14',
+      'M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18',
+      'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',
+      'M10 17h4V5H2v12h3M14 9h4l4 4v4h-2M7.5 17.5a2 2 0 1 0 0 .01M17.5 17.5a2 2 0 1 0 0 .01',
+      'M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10',
+      'M6 3.5l2 1.2 2-1.2 2 1.2 2-1.2 2 1.2 2-1.2-.8 17 -1.2 1-2-1.2-2 1.2-2-1.2-2 1.2-2-1.2-1.2-1zM9 10.5h6M9 14h4',
+      'M7 5a5 2 0 0 0 10 0 5 2 0 0 0-10 0zM7 5v14a5 2 0 0 0 10 0V5M7 10h10M7 14.5h10',
+      'M10 2h4v2c0 1.5 2 3 2 5.5 0 1.6-1 2.3-1 3.5s1 2 1 4V20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-3c0-2 1-2.8 1-4s-1-1.9-1-3.5C8 7 10 5.5 10 4zM8.5 14h7',
+      'M8 3h8l1 2v14l-1 2H8l-1-2V5zM7 7.5h10M7 16.5h10M11 3V1.8h2',
+      'M7 8h10v13H7zM7 8l2-3h6l2 3M14 5l1.5-3H18M10 13.5h4',
+      'M6 3h12v18H6zM6 9h12M6 15h12M12 3v18',
+      'M4 5h16v2H4zM5 7h14l-1.8 14H6.8zM8.5 12.5h7',
+      'M3 17 12 6l9 6v5zM3 17h18M8 13.5h.01M15 14.5h.01M11 15.5h.01',
+      'M6 5h11v16H6zM17 5l2-2v16l-2 2M6 5l2-2h11M9 10h5M9 14h5'];
+    var KEND = [-12, 0, 10, -6, 4, 14, -9, 7, -3], pll = [], fara = 7, j;
+    for (j = 0; j < 36; j++) pll.push(j % IKM.length);
+    for (j = 35; j > 0; j--) { fara = (fara * 1103515245 + 12345) % 2147483648; var x = fara % (j + 1), t = pll[j]; pll[j] = pll[x]; pll[x] = t; }
+    var h = '';
+    for (var r = 0; r < 24; r++) {
+      h += '<div>';
+      for (var k = 0; k < 15; k++) {
+        var c = (r % 6) * 6 + k % 6;
+        h += '<svg viewBox="0 0 24 24" fill="none" stroke="#9aa6b8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(' + KEND[c % 9] + ' 12 12)" d="' + IKM[pll[c]] + '"></path></svg>';
+      }
+      h += '</div>';
+    }
+    var moz = document.createElement('div'); moz.className = 'pk-mozaiku'; moz.setAttribute('aria-hidden', 'true');
+    moz.innerHTML = '<div class="pk-mozaiku-r">' + h + '</div>';
+    porta.insertBefore(moz, porta.firstChild);
+  }
   // v324: te PC-ja (pc.html, dritare e gjerë) hyrja ndahet dysh: majtas logoja + teksti + 3 pikat, djathtas forma
   if (document.documentElement.classList.contains('sbp')) { // pc.html (<html class="sbp">; adresa mund të jetë edhe "/")
     var IK = function (d) { return '<span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg></span>'; };
@@ -326,8 +421,14 @@
   function vendosModalitetin(m) {
     gjendja.modaliteti = m;
     var krijo = m === 'krijo';
-    $('pkTabHyr').classList.toggle('aktiv', !krijo); $('pkTabHyr').setAttribute('aria-selected', String(!krijo));
-    $('pkTabKrijo').classList.toggle('aktiv', krijo); $('pkTabKrijo').setAttribute('aria-selected', String(krijo));
+    if (!TEL) {
+      $('pkTabHyr').classList.toggle('aktiv', !krijo); $('pkTabHyr').setAttribute('aria-selected', String(!krijo));
+      $('pkTabKrijo').classList.toggle('aktiv', krijo); $('pkTabKrijo').setAttribute('aria-selected', String(krijo));
+    }
+    if (TEL) { // v367: tek njëri nga dy butonat poshtë: "Krijo llogari" te Hyr, "Kam llogari" te Krijo
+      $('pkTabKrijo').classList.toggle('pk-fsheh', krijo); $('pkTabHyr').classList.toggle('pk-fsheh', !krijo);
+      $('pkKrijoTitull').classList.toggle('pk-fsheh', !krijo);
+    }
     $('pkPerseritLbl').classList.toggle('pk-fsheh', !krijo);
     // v241: afatet sipas marketeve (me GPS) vetëm për llogaritë e reja që e zgjedhin këtu; administratori e ndryshon më vonë
     $('pkMerchLbl').classList.toggle('pk-fsheh', !krijo);
@@ -384,11 +485,12 @@
   function provaEkziston() { return lexo(KEY_PRONARI) === VIZITOR && kaTeDhena(); }
   function rifreskoVizitorin() {
     var vazhdo = provaEkziston();
-    $('pkVizitor').textContent = vazhdo ? 'Vazhdo provën si vizitor' : 'Hyr si vizitor';
+    $('pkVizitor').textContent = vazhdo ? (TEL ? 'Vazhdo provën' : 'Vazhdo provën si vizitor') : 'Hyr si vizitor';
     $('pkVizitorShenim').textContent = vazhdo ? 'Prova jote si vizitor është ende në këtë pajisje (kujdes: të dhënat nuk ruhen në cloud).'
       : 'Hyr si vizitor për të parë si funksionojnë shërbimet e Stoku-t (kujdes: të dhënat nuk ruhen në cloud).';
     $('pkVizKonf').classList.add('pk-fsheh');
     $('pkVizitor').classList.remove('pk-fsheh');
+    $('pkDyRresht').classList.remove('pk-fsheh');
   }
   $('pkVizitor').addEventListener('click', function () {
     if (gjendja.dukePunuar) return;
@@ -400,6 +502,7 @@
         '. Si vizitor ato hiqen nga kjo pajisje. Ato që janë ruajtur në cloud kthehen kur të hysh sërish me llogari.';
       $('pkVizKonf').classList.remove('pk-fsheh');
       $('pkVizitor').classList.add('pk-fsheh');
+      if (TEL) $('pkDyRresht').classList.add('pk-fsheh');
       $('pkVizPo').focus();
       return;
     }
