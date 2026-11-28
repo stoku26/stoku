@@ -1,4 +1,7 @@
 # GitHub Pages (Jekyll): dosjet me "." në fillim s'publikohen pa këtë (security.txt, v237)
 include: [".well-known"]
 # v240: testet dhe shënimet e projektit janë vetëm për zhvillimin, jo për faqen
-exclude: ["teste", "CLAUDE.md", "SHENIME.md", "firebase"]
+# 28.11.2026: KUJDES, Jekyll e përjashton çdo skedar që NIS me një emër të listës ("firebase" hiqte edhe firebase-tel.js dhe
+# firebase-pc.js, ndaj hyrja te stoku.site s'lidhej me serverin): dosja firebase/ përjashtohet vetëm me skedarët e saj.
+# Testi teste/pages-config.js e kontrollon.
+exclude: ["teste", "CLAUDE.md", "SHENIME.md", "firebase/rregullat-publiko.py", "firebase/publiko-automatikisht.txt"]

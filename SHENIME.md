@@ -56,6 +56,14 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **URGJENT: stoku.site s'lidhej me serverin (28.11.2026)**. Pronari (foto, Chrome te telefoni): "S'u lidh me serverin...
+   Qka sbojka more ne stoku.site ntelefon?". Shkaku: te PR #362 (27.11) `_config.yml` mori `exclude: [..., "firebase"]` për dosjen
+   firebase/, por Jekyll përjashton çdo skedar që NIS me atë emër: `firebase-tel.js` dhe `firebase-pc.js` dhanë 404 (faqja pa Firebase,
+   hyrja s'punonte; kush kishte cache-in e vjetër të service worker-it s'e vuri re). Ndreqja: përjashtohen vetëm
+   `firebase/rregullat-publiko.py` dhe `firebase/publiko-automatikisht.txt`. Testi i ri `teste/pages-config.js` (në regresion)
+   kontrollon që asnjë skedar i faqes (SHELL i sw.js, skriptet e HTML-ve, skedarët e rrënjës) s'përputhet me exclude (edhe sipas
+   "fillon me"). RREGULL: mos shto emra të shkurtër te exclude; shkruaj rrugën e plotë të skedarit.
+
 0000000. **Android Hyrja 126 + Worker "nl" (28.11.2026): llojet e njoftimeve, "Kërko gjithçka", dritarja e njoftimeve, shkronjat**.
    Pronari (foto nga 0.1.380): "shto opsionet per krejta llojet e njoftimeve qe mun stoku mi qu ... me mujt ti me selektu se qka po do
    met njoftu e qka jo"; "rregulloje qat problem me shkronjat qoshin e majt posht"; "kerko kudo ... e len thjesht kerko gjithqka ...
