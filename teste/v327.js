@@ -71,7 +71,7 @@ const AFT = [
   await p.click('#btnOpsione'); await p.waitForTimeout(400);
   ok(await iPlote(), '1. ... dhe te Cilësimet');
   await p.click('#tabBallina'); await p.waitForTimeout(400);
-  ok(r.logo && /Afatet Hape 1 Të skaduara 1 Skadojnë së shpejti 0 Pa datë/.test(r.af), '1. logoja lart te Ballina; numrat e afateve', r);
+  ok(r.logo && /Afatet (Hape )?1 Të skaduara 1 Skadojnë së shpejti 0 Pa datë/.test(r.af) /* v366: pa "Hape" */, '1. logoja lart te Ballina; numrat e afateve', r);
   await p.screenshot({ path: __dirname + '/v327-ballina.png' });
 
   // 3. Kërkimi kudo

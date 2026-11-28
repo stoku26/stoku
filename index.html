@@ -11,7 +11,7 @@
 <style id="paKornize">html{display:none!important}</style>
 <script src="kornize.js?v=238"></script>
 <script src="vjeter.js?v=1"></script>
-<script src="perkthimi.js?v=365"></script>
+<script src="perkthimi.js?v=367"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Stoku</title>
 <link rel="manifest" href="manifest.webmanifest?v=90">
@@ -1209,6 +1209,7 @@
   .bl-tre > div { flex: 1; display: flex; flex-direction: column; }
   .bl-tre b { font-size: 26px; font-weight: 700; line-height: 1.15; }
   .bl-tre small { font-size: 12px; color: var(--sb-muted, var(--gri)); margin-top: 2px; }
+  .bl-num-prek, .bl-graf > div { cursor: pointer; } /* v366: numrat dhe muajt hapin pikërisht atë që tregojnë */
   .bl-exp { color: var(--sb-exp, #d93025); } .bl-near { color: var(--sb-near, #b26a00); } .bl-ok { color: var(--sb-ok, #188038); }
   .bl-rresht { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--sb-line-2, var(--vije)); }
   .bl-rresht:first-of-type { border-top: 0; }
@@ -1259,7 +1260,7 @@
 </head>
 <body>
 <script src="es2020.js?v=238"></script>
-<script src="porta.js?v=358"></script>
+<script src="porta.js?v=367"></script>
 
 <header>
   <button id="btnMbrapa" class="btn-ikone" type="button" aria-label="Mbrapa" style="display:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
@@ -1419,6 +1420,11 @@
             <span class="kat-info"><span class="kat-tekst" id="tabPamjaTxt"></span><span class="kat-status" id="tabPamjaStatus"></span></span>
             <span class="shigjeta">›</span>
           </button>
+          <button class="kategori-rresht" type="button" data-faqe="gjuha" id="tabGjuha">
+            <span class="kat-ikona-badge ngj-blu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
+            <span class="kat-info"><span class="kat-tekst">Gjuha</span><span class="kat-status" id="tabGjuhaStatus" data-pa-perkthim></span></span>
+            <span class="shigjeta">›</span>
+          </button>
           <button class="kategori-rresht" type="button" data-faqe="skenimi" id="tabSkenimi">
             <span class="kat-ikona-badge ngj-blu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M7 8v8M11 8v8M14 8v8M17 8v8"></path></svg></span>
             <span class="kat-info"><span class="kat-tekst" id="tabSkenimiTxt"></span><span class="kat-status" id="tabSkenimiStatus"></span></span>
@@ -1505,6 +1511,10 @@
             </div>
             <div class="hint" id="madhesiaHint"></div>
           </div>
+        </div>
+
+        <!-- v366 (pronari: "heke gjuhen prej pamja, qite gjuha te cilesimet edhe aty me kon nveti"): faqe më vete -->
+        <div class="opsione-faqe" data-faqe="gjuha">
           <!-- v355 (pronari): gjuha e pamjes, Shqip / English (perkthimi.js); emrat e gjuhëve s'përkthehen -->
           <div class="seksion ops-karta">
             <div class="opsion-titull">Gjuha</div>
@@ -1600,6 +1610,10 @@
             </div>
           </div>
           <div class="nj-serveri" id="njOraServer" role="status" hidden data-leja="afatet"></div>
+          <!-- v366 (pronari: "shto opsionet per krejta llojet e njoftimeve"): çelësat mbushen nga app-tel.js (LLOJET_NJ) -->
+          <div class="ops-grupi-titull" id="njLlojetTitulli">Llojet e njoftimeve</div>
+          <div class="ops-grupi" id="njLlojet"></div>
+          <div class="hint" id="njLlojetHint">Zgjedhja ruhet në këtë pajisje. Njoftimi ditor dhe kodi i fjalëkalimit vijnë gjithmonë.</div>
         </div>
 
         <div class="opsione-faqe" data-faqe="ora">
@@ -1891,7 +1905,7 @@
     <div class="faqe-trup" id="blTrup">
       <div class="kerko-kuti bl-kerko">
         <svg class="kerko-ikona" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path></svg>
-        <input id="blKerko" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Kërko kudo: barkod, produkt, afat…" aria-label="Kërko kudo">
+        <input id="blKerko" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Kërko gjithçka" aria-label="Kërko gjithçka">
       </div>
       <div id="blRezultatet" hidden></div>
       <div id="blPjeset"></div>
@@ -2407,12 +2421,12 @@
 <script src="eksportet.js?v=321"></script>
 <script src="marketet.js?v=281"></script>
 <script src="harta.js?v=281"></script>
-<script src="ekipa.js?v=361"></script>
+<script src="ekipa.js?v=366"></script>
 <script src="njoftimet.js?v=315"></script>
 <script src="temat.js?v=2"></script>
-<script src="versioni.js?v=365"></script>
-<script src="teRejat.js?v=365"></script>
-<script src="app-tel.js?v=365"></script>
+<script src="versioni.js?v=367"></script>
+<script src="teRejat.js?v=367"></script>
+<script src="app-tel.js?v=366"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.js" integrity="sha384-ZQvvHKgw7Ktqkui5vapXokyfDpQcnXLZhR9hfFMh8rUQztTRNywKQdQ994308nhY" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js" integrity="sha384-vmcSy8TM1KhZWBIKMKTR8AxbrJQCuConAolGY+42odu9ZGIzw8L8xAT/u7ul4X2U" crossorigin="anonymous"></script>

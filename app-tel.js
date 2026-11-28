@@ -1313,7 +1313,7 @@
   var faqjaEOpsioneve = null;
   var PRINDI_I_FAQES = { furnPritje: 'lista', furnizuesit: 'lista', pritje: 'lista', produktet: 'lista', perdoruesi: 'perdoruesit', perdoruesiAfatet: 'perdoruesi' };
   var TITULLI_I_NENFAQES = { furnPritje: 'Furnizuesit e rinj', furnizuesit: 'Furnizuesit', pritje: 'Produktet e reja', produktet: 'Produktet', perdoruesi: 'Përdoruesi',
-    marketet: 'Marketet', perdoruesiAfatet: 'Afatet' };
+    marketet: 'Marketet', perdoruesiAfatet: 'Afatet', gjuha: 'Gjuha' };
   function neFaqenEStokut() { return !!faqjaEOpsioneve && (faqjaEOpsioneve === 'lista' || PRINDI_I_FAQES[faqjaEOpsioneve] === 'lista'); }
   // Ndryshoi diçka (llogaria, kujtesa nga grupi): rifresko vetëm atë që shihet tani te Cilësimet → Stoku
   function rifreskoStokunNeCilesime() {
@@ -1718,6 +1718,7 @@
     $('tabPamjaStatus').textContent = T(zgjedhjaETemes() === 'dark' ? 'eErret' : (zgjedhjaETemes() === 'light' ? 'eCelet' : 'automatike')) +
       (window.StokuTemat && zgjedhjaETemes() !== 'auto' ? ' · ' + window.StokuTemat.emri(zgjedhjaETemes()) : ''); // v310
     $('tabSkenimiStatus').textContent = T(opsione.pda ? 'pdaStatusNdezur' : 'pdaStatusFikur');
+    if ($('tabGjuhaStatus')) $('tabGjuhaStatus').textContent = window.StokuGjuha && window.StokuGjuha.gjuha() === 'en' ? 'English' : 'Shqip'; // v366
     rifreskoStatusinEStokut();
     var u = perdoruesiAktual();
     var emriStatus = u ? emriPerdoruesitAktual() : T('cloudStatusJoKycur');
@@ -2033,6 +2034,43 @@
 
   // ---------- Njoftimet (Cilësimet → Njoftimet): leja, push-i i Grupit, prova, ora ----------
   function ekipaCloud() { var c = window.__stokuCloud; return (c && c.ekipa) || null; }
+  // v366: llojet e njoftimeve (si Njoftimet.LLOJET te Android-i). Zgjedhja te localStorage "stoku:njoftimet:fikur"; ekipa.js e
+  // shkruan te pajisja e push-it ("fikur") dhe Worker-i s'ia dërgon ato lloje. Ditor dhe fjalëkalimi s'fiken.
+  var LLOJET_NJ = [
+    ['ditor', 'Afatet e ditës', 'I detyrueshëm: njoftimi ditor për produktet që skadojnë dhe ato të skaduara.', true],
+    ['kerkesa', 'Kërkesat për heqje nga rafti', 'Kur një koleg të kërkon (ty ose grupit) të heqësh një produkt nga rafti, dhe kur e heq ai që e kërkove.'],
+    ['heqje', 'Heqjet nga rafti', 'Kur një koleg e heq nga rafti një produkt tëndin, e pranon ose e refuzon heqjen.'],
+    ['afate', 'Afatet nga kolegët', 'Kur një koleg të dërgon një afat, e pranon atë që i dërgove, ose afati të kthehet.'],
+    ['admini', 'Nga administratori', 'Lajmërimet e administratorit dhe ndryshimet që ai bën te afatet e tua.'],
+    ['grupi', 'Ftesat dhe kërkesat e grupit', "Ftesat në grup, kërkesat për t'u bashkuar dhe kur bëhesh admin i grupit."],
+    ['fjalekalimi', 'Kodi i fjalëkalimit', 'Gjithmonë i ndezur: kodi për rivendosjen e fjalëkalimit.', true]
+  ];
+  function llojetFikur() { try { var v = JSON.parse(localStorage.getItem('stoku:njoftimet:fikur') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function vizatoLlojetENjoftimeve() {
+    var c = $('njLlojet'); if (!c) return;
+    var mund = !!perdoruesiAktual() && !ngaVizitori();
+    $('njLlojetTitulli').hidden = c.hidden = $('njLlojetHint').hidden = !mund;
+    if (!mund) return;
+    c.textContent = '';
+    var fikur = llojetFikur();
+    LLOJET_NJ.forEach(function (l) {
+      var sek = document.createElement('div'); sek.className = 'seksion';
+      var lb = document.createElement('label'); lb.className = 'opsion-rresht'; lb.htmlFor = 'njLl_' + l[0];
+      var tx = document.createElement('span'); tx.className = 'ops-rresht__tekst';
+      var t1 = document.createElement('span'); t1.textContent = l[1]; var t2 = document.createElement('span'); t2.className = 'hint'; t2.textContent = l[2];
+      tx.appendChild(t1); tx.appendChild(t2); lb.appendChild(tx);
+      var nd = document.createElement('span'); nd.className = 'ndez';
+      var inp = document.createElement('input'); inp.type = 'checkbox'; inp.id = 'njLl_' + l[0]; inp.checked = l[3] || fikur.indexOf(l[0]) === -1; inp.disabled = !!l[3];
+      var pi = document.createElement('span'); pi.className = 'pist'; nd.appendChild(inp); nd.appendChild(pi); lb.appendChild(nd);
+      inp.addEventListener('change', function () {
+        var f = llojetFikur().filter(function (x) { return x !== l[0]; });
+        if (!inp.checked) f.push(l[0]);
+        try { localStorage.setItem('stoku:njoftimet:fikur', JSON.stringify(f)); } catch (e) { /* ok */ }
+        aktivizoPushin(true); // pajisja e push-it rishkruhet me "fikur" e re
+      });
+      sek.appendChild(lb); c.appendChild(sek);
+    });
+  }
   function aktivizoPushin(detyro) {
     var e = ekipaCloud();
     if (!e || !e.aktivizoPush) return Promise.resolve(null);
@@ -2055,6 +2093,7 @@
     pa: ['ngj-gri', 'S\'mbështeten këtu', 'Ky shfletues s\'i jep njoftimet. Në iPhone: hap stoku.site me Safari → Shpërndaj → Shto në ekranin bazë, pastaj hape Stoku nga ikona (iOS 16.4 ose më i ri).', 'S\'mbështeten']
   };
   function rifreskoNjoftimet() {
+    try { vizatoLlojetENjoftimeve(); } catch (e) { /* ok */ } // v366
     if (!$('njGjendjaTitulli') || !NJ_GJENDJET) return; // (thirret edhe gjatë nisjes, para se lista të përcaktohet)
     var g = gjendjaENjoftimeve(), x = NJ_GJENDJET[g];
     $('njGjendjaIk').className = 'kat-ikona-badge ops-ik-madh ' + x[0];
@@ -4734,9 +4773,14 @@
     if (prek) { b.addEventListener('click', prek); b.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') prek(); }); }
     return b;
   }
+  // v366 (pronari: "si ke bo ne appin ... me kliku nsecilen e met qit ku ke kliku"): x[3] = çka hapet kur preket ai numër
   function blTreNumra(numrat) {
     var r = blEl('div', 'bl-tre');
-    numrat.forEach(function (x) { var d = blEl('div'); d.appendChild(blEl('b', x[2] || null, x[0])); d.appendChild(blEl('small', null, x[1])); r.appendChild(d); });
+    numrat.forEach(function (x) {
+      var d = blEl('div'); d.appendChild(blEl('b', x[2] || null, x[0])); d.appendChild(blEl('small', null, x[1]));
+      if (x[3]) { d.className = 'bl-num-prek'; d.addEventListener('click', function (ev) { ev.stopPropagation(); x[3](); }); }
+      r.appendChild(d);
+    });
     return r;
   }
   function blHapAfatet(cfare) {
@@ -4744,6 +4788,8 @@
     if (cfare === 'pdf') apHap();
     else if (cfare && cfare.id) hapAfatin(cfare.id);
     else if (cfare && cfare.kerko !== undefined) { $('afKerko').value = cfare.kerko; renderAfatet(); }
+    // v366: filtri ose muaji që tregon karta/numri i prekur (jo filtri i mbetur nga hera e kaluar)
+    else if (cfare && (cfare.filtri || cfare.muaji)) { afFiltri = cfare.filtri || 'aktive'; afMuaji = cfare.muaji || ''; $('afKerko').value = ''; renderAfatet(); }
   }
   function blHapMallin() { kaloTab(function () { __malliZgjedhur = true; mbyllBallinen(); }); }
   // Skano: produkti që është te malli hapet atje; përndryshe "Afat i ri" me këtë barkod
@@ -4767,11 +4813,13 @@
       var k;
       // v336 (pronari: "hiqi qato mos i le as te opsionet e as te widgets"): pa butonat e shpejtë (Skano, Afat i ri, Skanim i shpejtë, PDF)
       if (x.id === 'afatet') {
-        k = blKarta('Afatet', 'Hape', function () { blHapAfatet(null); });
-        k.appendChild(blTreNumra([[String(nr.skaduar), 'Të skaduara', 'bl-exp'], [String(nr.afer), 'Skadojnë së shpejti', 'bl-near'], [String(nr['pa-date']), 'Pa datë']]));
+        k = blKarta('Afatet', null, function () { blHapAfatet({ filtri: 'aktive' }); });
+        k.appendChild(blTreNumra([[String(nr.skaduar), 'Të skaduara', 'bl-exp', function () { blHapAfatet({ filtri: 'skaduar' }); }],
+          [String(nr.afer), 'Skadojnë së shpejti', 'bl-near', function () { blHapAfatet({ filtri: 'afer' }); }],
+          [String(nr['pa-date']), 'Pa datë', null, function () { blHapAfatet({ filtri: 'skaduar' }); }]]));
       } else if (x.id === 'skadojne') {
         var lista = te.filter(function (a) { var s = AF.statusi(a); return s === 'skaduar' || s === 'afer'; }).sort(AF.krahaso).slice(0, 3);
-        k = blKarta('Skadojnë së pari', 'Krejt', function () { blHapAfatet(null); });
+        k = blKarta('Skadojnë së pari', null, function () { blHapAfatet({ filtri: 'aktive' }); });
         if (!lista.length) k.appendChild(blEl('div', 'bl-teksti bl-ok', 'Asnjë produkt që skadon së shpejti.'));
         lista.forEach(function (a) {
           var r = blEl('div', 'bl-rresht'), sk = AF.statusi(a) === 'skaduar';
@@ -4784,11 +4832,11 @@
           k.appendChild(r);
         });
       } else if (x.id === 'grafiku') {
-        k = blKarta('Afatet në 6 muajt e ardhshëm', null, function () { blHapAfatet(null); });
+        k = blKarta('Afatet në 6 muajt e ardhshëm', null, function () { blHapAfatet({ filtri: 'aktive' }); });
         var sot = AF.sot(), v = +sot.slice(0, 4), m = +sot.slice(5, 7), muajt = [];
         for (var i = 0; i < 6; i++) {
           var mm = (m - 1 + i) % 12 + 1, vv = v + Math.floor((m - 1 + i) / 12), kk = vv + '-' + (mm < 10 ? '0' : '') + mm;
-          muajt.push({ e: AF.EMRAT_MUAJVE[mm - 1].slice(0, 3), n: te.filter(function (a) { return AF.statusi(a) !== 'hequr' && AF.celesiMuajit(a) === kk; }).length, ky: i === 0 });
+          muajt.push({ k: kk, e: AF.EMRAT_MUAJVE[mm - 1].slice(0, 3), n: te.filter(function (a) { return AF.statusi(a) !== 'hequr' && AF.celesiMuajit(a) === kk; }).length, ky: i === 0 });
         }
         var max = Math.max(1, Math.max.apply(null, muajt.map(function (q) { return q.n; })));
         var g = blEl('div', 'bl-graf');
@@ -4796,17 +4844,18 @@
           var d = blEl('div'); d.appendChild(blEl('b', null, String(q.n)));
           var sh = blEl('i', q.n ? (q.ky ? 'ky' : '') : 'zero'); sh.style.height = Math.max(3, Math.round(70 * q.n / max)) + 'px'; d.appendChild(sh);
           d.appendChild(blEl('span', null, q.e)); g.appendChild(d);
+          d.addEventListener('click', function (ev) { ev.stopPropagation(); blHapAfatet({ muaji: q.k }); }); // v366: muaji i prekur
         });
         k.appendChild(g);
       } else if (x.id === 'malli') {
         var pr = Object.keys(produktet).map(function (c2) { return produktet[c2]; });
         var sasia = pr.reduce(function (s, p) { return s + (Number(p.sasia) || 0); }, 0);
-        k = blKarta('Malli', 'Hape', blHapMallin);
+        k = blKarta('Malli', null, blHapMallin);
         k.appendChild(blTreNumra([[String(pr.length), 'Produkte'], [String(foldera.length), 'Folderat'], [String(sasia).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), 'Sasia']]));
       } else if (x.id === 'furnizuesit') {
         var f = AF.furnizuesitELista(te.filter(function (a) { var s = AF.statusi(a); return s === 'skaduar' || s === 'afer'; }))
           .filter(function (q) { return q.celes !== '__pa__'; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
-        k = blKarta('Furnizuesit me më shumë produkte që skadojnë', null, function () { blHapAfatet(null); });
+        k = blKarta('Furnizuesit me më shumë produkte që skadojnë', null, function () { blHapAfatet({ filtri: 'aktive' }); });
         if (!f.length) k.appendChild(blEl('div', 'bl-nen', 'Asnjë produkt që skadon me furnizues të shënuar.'));
         var mx = Math.max(1, f.length ? f[0].n : 1);
         f.forEach(function (q) {
@@ -4818,7 +4867,7 @@
         });
       } else if (x.id === 'grupi') {
         var n1 = ekK ? ekK.numriNjoftimeve() + ekK.numriKerkesave() : 0;
-        k = blKarta('Grupi', 'Hape', function () { kaloTab(function () { mbyllBallinen(); __malliZgjedhur = false; hapEkipiFaqe(); }); });
+        k = blKarta('Grupi', null, function () { kaloTab(function () { mbyllBallinen(); __malliZgjedhur = false; hapEkipiFaqe(); }); });
         var t1 = blEl('div', 'bl-teksti');
         if (n1) t1.appendChild(blEl('span', 'bl-shenje', n1 > 99 ? '99+' : String(n1)));
         t1.appendChild(document.createTextNode(n1 === 0 ? 'Asnjë kërkesë e re' : n1 === 1 ? '1 kërkesë ose njoftim i ri' : n1 + ' kërkesa ose njoftime të reja'));
@@ -4838,7 +4887,7 @@
       } else if (x.id === 'ora') {
         if (oretTani.length) {
           var o = oretTani[0];
-          k = blKarta('Ora e dorës', null, null);
+          k = blKarta('Ora e dorës', null, function () { kaloTab(function () { mbyllBallinen(); __malliZgjedhur = false; hapOpsionet(); }); aktivizoTabin('ora'); }); // v366
           k.appendChild(blEl('div', 'bl-teksti', 'E lidhur · ' + (o.model || 'Ora e dorës') + (nr.skaduar ? ' · ' + nr.skaduar + ' për t\'u hequr' : '')));
         }
       }
@@ -4920,14 +4969,23 @@
         return { e: x.emri, s: 'Market', hap: function () { kaloTab(function () { mbyllBallinen(); __malliZgjedhur = false; hapOpsionet(); }); aktivizoTabin('marketet'); } };
       }) });
     }
+    // v366 (pronari: "me mujt me lyp qaty edhe settings e krejta tmujshme"): çdo faqe e Cilësimeve me fjalët e saj, shqip dhe anglisht
+    var FJALET_CIL = { pamja: ['Tema', 'E errët', 'E çelët', 'Automatike', 'Ngjyrat', 'Madhësia e shkronjave'], gjuha: ['Shqip', 'English', 'Anglisht'],
+      skenimi: ['PDA', 'Kamera', 'Tingulli', 'Skaneri', 'Tastiera', 'Kursori'], njoftimet: ['Njoftimi ditor', 'Ora e njoftimit', 'Llojet e njoftimeve'],
+      ora: ['Galaxy Watch', 'Apple Watch', 'Lidh orën'], marketet: ['Harta', 'GPS'], lista: ['Renditja e produkteve', 'Produktet e reja'],
+      perdoruesit: ['Lejet'], llogaria: ['Ndrysho fjalëkalimin', 'Fjalëkalimi', 'Dil nga llogaria', 'Pajisjet', 'Fshi llogarinë', 'Foto e profilit'] };
+    var tG = function (x) { return window.StokuGjuha ? window.StokuGjuha.t(x) : x; };
+    var kaT = function (x) { return ka(x) || ka(tG(x)); };
     var ci = [];
     Array.prototype.forEach.call(document.querySelectorAll('#kategoriMenu .kategori-rresht'), function (b) {
       if (b.hidden || b.classList.contains('leja-ndaluar') || b.style.display === 'none') return;
       var t = b.querySelector('.kat-tekst'), e = (t ? t.textContent : b.textContent).trim();
-      if (e && ka(e) && !ci.some(function (q) { return q.e === e; })) ci.push({ e: e, b: b });
+      if (!e || ci.some(function (q) { return q.b === b; })) return;
+      if (ka(e)) { ci.push({ e: e, s: 'Cilësimet', b: b }); return; }
+      (FJALET_CIL[b.getAttribute('data-faqe')] || []).filter(kaT).forEach(function (f) { ci.push({ e: tG(f), s: tG('Cilësimet') + ' · ' + e, b: b }); });
     });
     if (ci.length) gr.push({ t: 'Cilësimet', ik: 'cilesim', n: ci.length, r: ci.slice(0, MAX).map(function (x) {
-      return { e: x.e, s: 'Cilësimet', hap: function () { kaloTab(function () { mbyllBallinen(); __malliZgjedhur = false; hapOpsionet(); }); x.b.click(); } };
+      return { e: x.e, s: x.s, hap: function () { kaloTab(function () { mbyllBallinen(); __malliZgjedhur = false; hapOpsionet(); }); x.b.click(); } };
     }) });
     return gr;
   }

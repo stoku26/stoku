@@ -504,6 +504,10 @@
     }
     // Regjistron këtë pajisje për njoftime (vetëm me leje të dhënë). Shkruan te ekipa_push vetëm kur ndryshon diçka
     // ose çdo 7 ditë, që lista e Worker-it të mbetet e freskët.
+    function llojetFikur() {
+      var v = lexoLS('stoku:njoftimet:fikur');
+      return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string' && /^[a-z]{1,20}$/.test(x); }).slice(0, 10) : [];
+    }
     async function aktivizoPush(detyro) {
       if (!uid()) return { ok: false, arsye: 'pa-hyrje' };
       if (!pushMbeshtetet()) return { ok: false, arsye: 'pa-mbeshtetje' };
@@ -518,7 +522,8 @@
           if (ruajtur && ruajtur.id && ruajtur.uid === uid() && ruajtur.grupi && (ruajtur.id !== id || ruajtur.grupi !== grupi)) {
             try { await fs.deleteDoc(fs.doc(db, 'grupet', ruajtur.grupi, 'push', ruajtur.id)); } catch (e) { /* ok — p.sh. s'je më në atë grup */ }
           }
-          await fs.setDoc(fs.doc(db, 'grupet', grupi, 'push', id), Object.assign({ uid: uid(), emri: emri(), platforma: platforma, koha: Date.now() }, j));
+          // v366: llojet e njoftimeve që kjo pajisje s'i do (Cilësimet → Njoftimet); Worker-i s'ia dërgon ato
+          await fs.setDoc(fs.doc(db, 'grupet', grupi, 'push', id), Object.assign({ uid: uid(), emri: emri(), platforma: platforma, koha: Date.now(), fikur: llojetFikur() }, j));
           shkruajLS(KEY_PUSH, { uid: uid(), id: id, endpoint: j.endpoint, grupi: grupi, koha: Date.now() });
           if (!pushGrupiLejohet) await hiqPajisjenNgaGrupi(); // leja "Grupi" u hoq gjatë regjistrimit
         }
