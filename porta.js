@@ -215,7 +215,8 @@
     '#porta .pk-mbrapa { display: block; margin: 12px auto 0; }',
     // v367 (pronari zgjodhi dizajnin "Stoku hyrja me ikona", ideja 4, logoja madhësia 2): te telefoni (index.html) hyrja në krejt
     // ekranin, pa kutinë; në sfond ikonat e Stoku-t rrëshqasin shumë ngadalë poshtë-djathtas, në zig-zag (e njëjta si te Android-i)
-    '#porta.porta-tel { display: block; padding: 0; background: #0b0d10; }',
+    // v368 (pronari: "nalt te status bari ... bone mu dok web appi"): sfondi i zi si te Android-i dhe si shiriti sipër (theme-color)
+    '#porta.porta-tel { display: block; padding: 0; background: #000; }',
     // madhësia "Normale" e aplikacionit (zoom .9 te body): hyrja mbetet në madhësinë e dizajnit
     'html[data-madhesi="e_vogel"] #porta.porta-tel, body[data-madhesi="e_vogel"] #porta.porta-tel { zoom: 1.1111; }',
     '#porta.porta-tel .pk-mozaiku { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none;',
@@ -402,6 +403,7 @@
     if (!this.checked) shkruaj(KEY_EMRI_FUNDIT, null); // hiqet menjëherë emri i ruajtur
   });
   var gjendja = { modaliteti: 'hyr', dukePunuar: false, gati: false, eHapur: true, kohezuesi: null, rivendosje: false };
+  ngjyraSiper();
 
   function shfaqPritjen(tekst) {
     $('pkPritjeTekst').textContent = tekst;
@@ -809,7 +811,15 @@
     porta.classList.add('po-zhduket');
     html.classList.remove('porta-hapur');
     setTimeout(function () { if (!gjendja.eHapur) porta.style.display = 'none'; }, 260);
+    ngjyraSiper();
     window.dispatchEvent(new Event('stoku-porta-hapur'));
+  }
+  // v368: shiriti i sistemit (theme-color) i zi sa është hapur hyrja te telefoni; pas saj ngjyra e temës (app-tel.js e ruan te data-ngjyra)
+  function ngjyraSiper() {
+    var m = document.getElementById('metaTema');
+    if (!TEL || !m) return;
+    if (gjendja.eHapur) { if (!m.dataset.ngjyra) m.dataset.ngjyra = m.getAttribute('content'); m.setAttribute('content', '#000000'); }
+    else if (m.dataset.ngjyra) m.setAttribute('content', m.dataset.ngjyra);
   }
   // v325: kur del hyrja, logoja e kokës do të bëjë sërish skanimin (një herë) pas hyrjes së radhës (v349: shënimi te sessionStorage)
   function harroSkaniminEKokes() { try { sessionStorage.removeItem('stoku:logo:skanuar'); localStorage.removeItem('stoku:logo:skanuar'); } catch (e) { /* ok */ } }
@@ -819,6 +829,7 @@
     porta.style.display = '';
     porta.classList.remove('po-zhduket');
     html.classList.add('porta-hapur');
+    ngjyraSiper();
     vendosModalitetin('hyr');
     shfaqFormen(mesazh);
   }
@@ -895,6 +906,7 @@
     gjendja.eHapur = false;
     porta.style.display = 'none';
     html.classList.remove('porta-hapur');
+    ngjyraSiper();
     var lajmero = function () { if (!gjendja.eHapur) window.dispatchEvent(new Event('stoku-porta-hapur')); };
     if (document.readyState === 'complete') setTimeout(lajmero, 0); else window.addEventListener('load', lajmero, { once: true });
   }

@@ -22,7 +22,8 @@
 
   var LISTA = [
     { v: 368, versioni: '1.78.1', data: '2026-11-28', titulli: 'Barkodi në mes', platforma: 'tel', pikat: [
-      'Te hyrja, barkodi që kthehet në logo është tani saktë në mes të ekranit, si shkronjat.'
+      'Te hyrja, barkodi që kthehet në logo është tani saktë në mes të ekranit, si shkronjat.',
+      'Hyrja është e zezë deri në skaj: shiriti sipër dhe poshtë kanë të njëjtën ngjyrë.'
     ] },
     { v: 367, versioni: '1.78.0', data: '2026-11-28', titulli: 'Hyrja e re', platforma: 'tel', pikat: [
       'Faqja e hyrjes zë tërë ekranin, pa kutinë: në sfond ikonat e Stoku-t (ushqime, pije, kutia, kamioni) lëvizin shumë ngadalë, në zig-zag.',

@@ -42,7 +42,7 @@ import site.stoku.vendas.Llogaria
 
 /** Porta e hyrjes (porta.js): Hyr / Krijo llogari */
 @Composable
-fun Porta() = PortaTema { PortaBrenda() } // web v324: ngjyrat e hyrjes s'ndryshojnë me temën
+fun Porta() = PortaTema { ShiritatEErret(); PortaBrenda() } // web v324: ngjyrat e hyrjes s'ndryshojnë me temën
 
 @Composable
 private fun PortaBrenda() {
@@ -212,7 +212,21 @@ fun KutiaEKushteve(v: Boolean, ndrysho: (Boolean) -> Unit) {
 
 /** Ekrani "Duke u lidhur…" (para se Firebase të dijë a je i kyçur) */
 @Composable
-fun DukeULidhur() = PortaTema { DukeULidhurBrenda() }
+fun DukeULidhur() = PortaTema { ShiritatEErret(); DukeULidhurBrenda() }
+
+/** Hyrja 129 (pronari: shiriti sipër "bone mu dok" si hyrja): hyrja është gjithmonë e zezë, ndaj ikonat e shiritave të sistemit
+ *  (ora, bateria, navigimi) dalin të bardha edhe kur tema e aplikacionit është e çelët; pas hyrjes rikthehen si ishin. */
+@Composable
+private fun ShiritatEErret() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val w = (view.context as? android.app.Activity)?.window
+        val k = w?.let { androidx.core.view.WindowInsetsControllerCompat(it, it.decorView) }
+        val s0 = k?.isAppearanceLightStatusBars; val n0 = k?.isAppearanceLightNavigationBars
+        k?.isAppearanceLightStatusBars = false; k?.isAppearanceLightNavigationBars = false
+        onDispose { if (k != null) { k.isAppearanceLightStatusBars = s0 ?: false; k.isAppearanceLightNavigationBars = n0 ?: false } }
+    }
+}
 
 @Composable
 private fun DukeULidhurBrenda() {
