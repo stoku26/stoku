@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
@@ -86,95 +87,83 @@ private fun PortaBrenda() {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(n.bg).systemBarsPadding().imePadding(), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(16.dp).widthIn(max = 400.dp).fillMaxWidth()
-                .shadow(24.dp, RoundedCornerShape(22.dp), ambientColor = Color(0x2014161B), spotColor = Color(0x2014161B))
-                .clip(RoundedCornerShape(22.dp)).background(n.surface).border(1.dp, n.line, RoundedCornerShape(22.dp))
-                .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 22.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            LogoEPlote(Modifier.padding(top = 4.dp, bottom = 14.dp).height(48.dp))
-            Text("Malli dhe afatet, nën kontroll.", style = tx(14, 400, n.muted), textAlign = TextAlign.Center)
-            Spacer(Modifier.height(20.dp))
-            if (rivendosja) {
-                Rivendosja(emri) { msg -> rivendosja = false; if (msg != null) { njoftimi = msg; gabim = "" } }
-                return@Column
-            }
-            if (njoftimi.isNotEmpty()) { Text(njoftimi, style = tx(13, 600, n.ok), textAlign = TextAlign.Center); Spacer(Modifier.height(12.dp)) }
-            if (mesazhi.isNotEmpty()) { Text(mesazhi, style = tx(13, 600, n.exp), textAlign = TextAlign.Center); Spacer(Modifier.height(12.dp)) }
-            // Tabet Hyr / Krijo llogari
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(n.sunken).padding(4.dp)) {
-                listOf(false to "Hyr", true to "Krijo llogari").forEach { (v, t) ->
-                    val aktiv = krijo == v
-                    Box(Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(10.dp)).background(if (aktiv) (if (n.erret) Color(0xFF2B3039) else Color.White) else Color.Transparent)
-                        .clickable { krijo = v; gabim = "" }, contentAlignment = Alignment.Center) {
-                        Text(t, style = tx(14, 600, if (aktiv) n.ink else n.ink3))
+    // Pronari (28.11.2026, dizajni "Stoku hyrja me ikona", ideja 4: "perfekt osht"): pa kutinë me qoshe, në krejt ekranin; sfondi me
+    // ikonat që rrëshqasin ngadalë (MozaikuIHyrjes); logo + fushat + butonat bashkë në mes; "Privatësia · Kushtet" poshtë.
+    Box(Modifier.fillMaxSize().background(n.bg)) {
+        MozaikuIHyrjes(Modifier.matchParentSize())
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+            val lart = maxHeight
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = lart).padding(horizontal = 24.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Spacer(Modifier.height(28.dp))
+                Column(Modifier.widthIn(max = 420.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    // Logoja qendërzohet sipas shkronjave "stoku" (pika varet djathtas): zhvendosje 4.8% e gjerësisë
+                    LogoEPlote(Modifier.height(56.dp).offset(x = 10.dp))
+                    Spacer(Modifier.height(12.dp))
+                    Text("Malli dhe afatet, nën kontroll.", style = tx(15, 400, n.muted), textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(36.dp))
+                    if (rivendosja) {
+                        Rivendosja(emri) { msg -> rivendosja = false; if (msg != null) { njoftimi = msg; gabim = "" } }
+                        return@Column
                     }
-                }
-            }
-            Spacer(Modifier.height(18.dp))
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Etiketa("Emri i përdoruesit")
-                Fusha(emri, { emri = it.trim() }, Modifier.fillMaxWidth(), "Emri i përdoruesit", veprimi = ImeAction.Next, kurVeprim = { fFj.requestFocus() })
-                Etiketa("Fjalëkalimi")
-                Fusha(fj, { fj = it }, Modifier.fillMaxWidth(), "Fjalëkalimi", fjalekalim = !shfaq, fokusi = fFj,
-                    veprimi = if (krijo) ImeAction.Next else ImeAction.Go, kurVeprim = { if (krijo) fFj2.requestFocus() else dergo() },
-                    djathtas = {
-                        Icon(if (shfaq) Ik.SyriMbyllur else Ik.Syri, if (shfaq) "Fshih fjalëkalimin" else "Shfaq fjalëkalimin",
-                            Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).clickable { shfaq = !shfaq }.padding(8.dp), tint = n.faint)
-                    })
-                if (!krijo) Lidhje("Ke harruar fjalëkalimin?", { rivendosja = true; gabim = "" }, Modifier.align(Alignment.End))
-                if (!krijo) Kutia(mbajEmrin, { mbajEmrin = it; Llogaria.vendosMbajEmrin(it) }, "Më mbaj mend emrin e përdoruesit")
-                if (krijo) {
-                    Etiketa("Përsërit fjalëkalimin")
-                    Fusha(fj2, { fj2 = it }, Modifier.fillMaxWidth(), "Shkruaje edhe një herë", fjalekalim = !shfaq, fokusi = fFj2,
-                        veprimi = ImeAction.Go, kurVeprim = { dergo() })
-                    KutiaEKushteve(kushtet) { kushtet = it }
-                    Kutia(merch, { merch = it }, "Punoj si merchandiser (në disa markete)")
-                }
-                if (gabim.isNotEmpty()) Text(gabim, style = tx(13, 500, n.exp))
-                Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp)).background(n.accent).clickable(enabled = !duke) { dergo() },
-                    contentAlignment = Alignment.Center) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (duke) { CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.5.dp); Spacer(Modifier.size(10.dp)) }
-                        Text(if (duke) (if (krijo) "Duke krijuar llogarinë…" else "Duke hyrë…") else (if (krijo) "Krijo llogarinë" else "Hyr"),
-                            style = tx(16, 600, Color.White))
-                    }
-                }
-                Text("Rekomandohet hapja e një llogarie, që të dhënat të ruhen në cloud.", style = tx(12, 400, n.muted),
-                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                // "Hyr si vizitor" (si porta.js): provë pa llogari, me të dhëna shembull vetëm në këtë telefon
-                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f).height(1.dp).background(n.line))
-                    Text("ose", style = tx(12, 500, n.faint), modifier = Modifier.padding(horizontal = 10.dp))
-                    Box(Modifier.weight(1f).height(1.dp).background(n.line))
-                }
-                if (pyetVizitorin) {
-                    val em = Llogaria.emriIFundit()
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(n.nearTint).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Në këtë pajisje janë të dhënat e një llogarie" + (if (em.isNotEmpty()) " (\"$em\")" else "") +
-                            ". Si vizitor ato hiqen nga kjo pajisje. Ato që janë ruajtur në cloud kthehen kur të hysh sërish me llogari.", style = tx(13, 500, n.nearInk))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Buton("Anulo", { pyetVizitorin = false }, Modifier.weight(1f), lloji = "dyte", lartesia = 44.dp)
-                            Buton("Vazhdo si vizitor", { pyetVizitorin = false; Llogaria.hyrSiVizitor() }, Modifier.weight(1.3f), lartesia = 44.dp)
+                    if (njoftimi.isNotEmpty()) { Text(njoftimi, style = tx(13, 600, n.ok), textAlign = TextAlign.Center); Spacer(Modifier.height(12.dp)) }
+                    if (mesazhi.isNotEmpty()) { Text(mesazhi, style = tx(13, 600, n.exp), textAlign = TextAlign.Center); Spacer(Modifier.height(12.dp)) }
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (krijo) Text("Krijo llogari", style = tx(18, 700, n.ink), modifier = Modifier.padding(bottom = 2.dp))
+                        Fusha(emri, { emri = it.trim() }, Modifier.fillMaxWidth(), "Emri i përdoruesit", ikona = Ik.Personi, lartesia = 54.dp,
+                            sfondi = Color(0xEB1A1E24), veprimi = ImeAction.Next, kurVeprim = { fFj.requestFocus() })
+                        Fusha(fj, { fj = it }, Modifier.fillMaxWidth(), "Fjalëkalimi", ikona = Ik.Celesi, lartesia = 54.dp, sfondi = Color(0xEB1A1E24),
+                            fjalekalim = !shfaq, fokusi = fFj,
+                            veprimi = if (krijo) ImeAction.Next else ImeAction.Go, kurVeprim = { if (krijo) fFj2.requestFocus() else dergo() },
+                            djathtas = {
+                                Icon(if (shfaq) Ik.SyriMbyllur else Ik.Syri, if (shfaq) "Fshih fjalëkalimin" else "Shfaq fjalëkalimin",
+                                    Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).clickable { shfaq = !shfaq }.padding(9.dp), tint = n.faint)
+                            })
+                        if (!krijo) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) { Kutia(mbajEmrin, { mbajEmrin = it; Llogaria.vendosMbajEmrin(it) }, "Më mbaj mend") }
+                            Lidhje("Ke harruar fjalëkalimin?", { rivendosja = true; gabim = "" })
+                        }
+                        if (krijo) {
+                            Fusha(fj2, { fj2 = it }, Modifier.fillMaxWidth(), "Përsërit fjalëkalimin", ikona = Ik.Celesi, lartesia = 54.dp, sfondi = Color(0xEB1A1E24),
+                                fjalekalim = !shfaq, fokusi = fFj2, veprimi = ImeAction.Go, kurVeprim = { dergo() })
+                            KutiaEKushteve(kushtet) { kushtet = it }
+                            Kutia(merch, { merch = it }, "Punoj si merchandiser (në disa markete)")
+                        }
+                        if (gabim.isNotEmpty()) Text(gabim, style = tx(13, 500, n.exp))
+                        Box(Modifier.padding(top = 2.dp).fillMaxWidth().height(54.dp).clip(RoundedCornerShape(14.dp)).background(n.accent).clickable(enabled = !duke) { dergo() },
+                            contentAlignment = Alignment.Center) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (duke) { CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.5.dp); Spacer(Modifier.size(10.dp)) }
+                                Text(if (duke) (if (krijo) "Duke krijuar llogarinë…" else "Duke hyrë…") else (if (krijo) "Krijo llogarinë" else "Hyr"),
+                                    style = tx(16, 700, Color.White))
+                            }
+                        }
+                        if (pyetVizitorin) {
+                            val em = Llogaria.emriIFundit()
+                            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(n.nearTint).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("Në këtë pajisje janë të dhënat e një llogarie" + (if (em.isNotEmpty()) " (\"$em\")" else "") +
+                                    ". Si vizitor ato hiqen nga kjo pajisje. Ato që janë ruajtur në cloud kthehen kur të hysh sërish me llogari.", style = tx(13, 500, n.nearInk))
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Buton("Anulo", { pyetVizitorin = false }, Modifier.weight(1f), lloji = "dyte", lartesia = 44.dp)
+                                    Buton("Vazhdo si vizitor", { pyetVizitorin = false; Llogaria.hyrSiVizitor() }, Modifier.weight(1.3f), lartesia = 44.dp)
+                                }
+                            }
+                        } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            // Krijo llogari ↔ Kam llogari (në vend të skedave), dhe "Hyr si vizitor" (provë pa llogari, vetëm në këtë telefon)
+                            Buton(if (krijo) "Kam llogari" else "Krijo llogari", { krijo = !krijo; gabim = "" }, Modifier.weight(1f), lloji = "dyte", lartesia = 50.dp)
+                            Buton(if (Llogaria.provaEkziston()) "Vazhdo provën" else "Hyr si vizitor", {
+                                if (duke) return@Buton
+                                if (Llogaria.kaTeDhenaTeLlogarise()) pyetVizitorin = true else Llogaria.hyrSiVizitor()
+                            }, Modifier.weight(1f), lloji = "dyte", lartesia = 50.dp)
                         }
                     }
-                } else {
-                    val vazhdo = Llogaria.provaEkziston()
-                    Buton(if (vazhdo) "Vazhdo provën si vizitor" else "Hyr si vizitor", {
-                        if (duke) return@Buton
-                        if (Llogaria.kaTeDhenaTeLlogarise()) pyetVizitorin = true else Llogaria.hyrSiVizitor()
-                    }, Modifier.fillMaxWidth(), lloji = "dyte", lartesia = 50.dp)
-                    Text(if (vazhdo) "Prova jote si vizitor është ende në këtë pajisje (kujdes: të dhënat nuk ruhen në cloud)."
-                        else "Hyr si vizitor për të parë si funksionojnë shërbimet e Stoku-t (kujdes: të dhënat nuk ruhen në cloud).",
-                        style = tx(12, 400, n.muted), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 }
-                // Google Play (Hyrja 120): politika e privatësisë duhet të gjendet edhe brenda aplikacionit para hyrjes (si poshtë portës
-                // te web-i: "Privatësia · Kushtet e përdorimit"), në gjuhën e aplikacionit
+                // Google Play (Hyrja 120): politika e privatësisë brenda aplikacionit para hyrjes, në gjuhën e aplikacionit
                 val ctx = androidx.compose.ui.platform.LocalContext.current
                 fun hap(f: String) { try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://stoku.site/$f"))) } catch (e: Exception) { } }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Lidhje("Privatësia", { hap(if (Gjuha.en) "privacy.html" else "privatesia.html") }, ngjyra = n.muted, madhesia = 12)
                     Text(" · ", style = tx(12, 400, n.faint))
                     Lidhje("Kushtet e përdorimit", { hap(if (Gjuha.en) "terms.html" else "kushtet.html") }, ngjyra = n.muted, madhesia = 12)
@@ -183,9 +172,6 @@ private fun PortaBrenda() {
         }
     }
 }
-
-@Composable
-private fun Etiketa(t: String) = Text(t, style = tx(13, 600, N.ink3), modifier = Modifier.padding(bottom = 0.dp))
 
 /** Kutia e zgjedhjes (pk-mbaj). Web v347 (pronari: "pamja 1"): katror klasik 20 dp, kënde 4 dp (edhe merchandiser, edhe Kushtet).
  *  Hyrja 107: pa clip + border njëherësh (qoshet dilnin të prera): vetëm vija ose vetëm sfondi, me të njëjtën formë */
@@ -232,12 +218,12 @@ fun DukeULidhur() = PortaTema { DukeULidhurBrenda() }
 private fun DukeULidhurBrenda() {
     val n = N
     Box(Modifier.fillMaxSize().background(n.bg), contentAlignment = Alignment.Center) {
-        Column(Modifier.padding(16.dp).widthIn(max = 400.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(n.surface)
-            .border(1.dp, n.line, RoundedCornerShape(22.dp)).padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            LogoEPlote(Modifier.height(48.dp))
-            Spacer(Modifier.height(14.dp))
-            Text("Malli dhe afatet, nën kontroll.", style = tx(14, 400, n.muted), textAlign = TextAlign.Center)
-            Spacer(Modifier.height(28.dp))
+        MozaikuIHyrjes(Modifier.matchParentSize())
+        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            LogoEPlote(Modifier.height(56.dp).offset(x = 10.dp))
+            Spacer(Modifier.height(12.dp))
+            Text("Malli dhe afatet, nën kontroll.", style = tx(15, 400, n.muted), textAlign = TextAlign.Center)
+            Spacer(Modifier.height(32.dp))
             CircularProgressIndicator(Modifier.size(28.dp), color = n.accent, strokeWidth = 3.dp)
             Spacer(Modifier.height(14.dp))
             Text("Duke u lidhur…", style = tx(15, 400, n.ink))
