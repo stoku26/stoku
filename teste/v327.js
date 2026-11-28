@@ -36,7 +36,7 @@ const AFT = [
   const mal = paKom(lx(K + 'ui/MalliEkrani.kt')), kr = lx(K + 'ui/BallinaEkrani.kt');
   const fm = mal.slice(mal.indexOf('private fun FaqjaEMallit'), mal.indexOf('private fun FaqjaEMallit') + 6000);
   ok(!/EtiketaStoku\(/.test(fm) && /Text\("Malli", style = tx\(26, 700/.test(fm), '2. Android: Malli pa logo, titulli "Malli"');
-  ok(/fun kerkoKudo\(q: String\)/.test(kr) && /"Kërko kudo: barkod, produkt, afat…"/.test(kr) && ['"Malli"', '"Folderat"', '"Afatet"', '"Furnizuesit"', '"Kolegët"', '"Cilësimet"'].every(x => kr.includes('GrupiIRezultateve(' + x)), '3. Android: kërkimi kudo te Ballina');
+  ok(/fun kerkoKudo\(q: String\)/.test(kr) && /"Kërko gjithçka"/.test(kr) /* 28.11.2026 (pronari): "Kërko gjithçka" */ && ['"Malli"', '"Folderat"', '"Afatet"', '"Furnizuesit"', '"Kolegët"', '"Cilësimet"'].every(x => kr.includes('GrupiIRezultateve(' + x)), '3. Android: kërkimi kudo te Ballina');
   ok(/Hyrja\(89, "2026-11-18", "Ballina edhe në web/.test(lx(K + 'TeRejat.kt')) || /Hyrja\(89, "2026-11-18"/.test(lx(K + 'TeRejat.kt')), '3. TeRejat.kt: Hyrja 89');
 
   const b = await chromium.launch();
