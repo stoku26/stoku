@@ -232,7 +232,9 @@
     '  padding: max(16px, env(safe-area-inset-top)) 24px max(22px, env(safe-area-inset-bottom)); }',
     '#porta.porta-tel .pk-mes { margin: auto 0; padding: 28px 0 64px; }',
     '#porta.porta-tel .pk-logo { margin: 0 0 12px; }',
-    '#porta.porta-tel .pk-logo .stk-logo { width: 269px; height: 72.2px; color: #f2f4f7; transform: translateX(13px); }',
+    '#porta.porta-tel .pk-logo .stk-logo { width: 269px; height: 72.2px; color: #f2f4f7; transform: translateX(13px); overflow: visible; }',
+    // v368 (pronari, foto: barkodi para logos "jo ncenter"): barkodi (2 → 99.2) zhvendoset -5.165 që qendra e tij = qendra e shkronjave
+    '#porta.porta-tel .pk-logo .lg-bk { transform: translateX(-5.165px); }',
     '#porta.porta-tel .pk-nen { margin: 0 0 52px; font-size: 15px; color: #a7b0bc; }',
     '#porta.porta-tel .pk-tabet, #porta.porta-tel .pk-ose, #porta.porta-tel #pkShenim, #porta.porta-tel #pkVizitorShenim { display: none; }',
     '#porta.porta-tel #pkForma label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }',
