@@ -1,4 +1,5 @@
 • After you remove a product from the shelf, the confirmation closes after 3 seconds; saving continues in the background.
+• Updated internal libraries.
 
 • Clearer English texts on the watch and in the phone notifications.
 • In notifications, product names stay exactly as you wrote them.

@@ -82,6 +82,9 @@ dependencies {
     implementation("androidx.wear.protolayout:protolayout:1.3.0") // Play: "critical note" te protolayout-proto 1.2.0
     implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1")
     implementation("androidx.concurrent:concurrent-futures-ktx:1.2.0")
+    // Play (01.12.2026, "An SDK version you are using is outdated": androidx.fragment:fragment 1.1.0): e sjell preference 1.1.0 nga
+    // watchface-complications (edhe 1.3.0); versioni i ri i detyruar këtu
+    implementation("androidx.fragment:fragment:1.9.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     testImplementation("junit:junit:4.13.2")
