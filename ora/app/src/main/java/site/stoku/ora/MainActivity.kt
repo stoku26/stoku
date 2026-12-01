@@ -350,7 +350,8 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
         is Pamja.Hequr -> {
             val a = p.a
             // pas konfirmimit: aty ku ishe ("Mbi 30 ditë", kërkimi), jo gjithmonë te lista kryesore
-            LaunchedEffect(a.id) { delay(5000); if ((pamja as? Pamja.Hequr)?.a?.id == a.id) pamja = p.nga ?: Pamja.Lista }
+            // pronari (01.12.2026: "po rrin shum gat ... leje mu hek mas 3 sekondave"): 3 s; heqja te serveri vazhdon në sfond (scope.launch)
+            LaunchedEffect(a.id) { delay(3000); if ((pamja as? Pamja.Hequr)?.a?.id == a.id) pamja = p.nga ?: Pamja.Lista }
             Konfirmim(
                 titulli = a.emri,
                 tekst = "U shënua: hequr nga rafti",

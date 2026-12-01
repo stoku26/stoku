@@ -56,6 +56,10 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Ora (01.12.2026): konfirmimi "U shënua: hequr nga rafti" mbyllet pas 3 s (ishte 5 s)**. Pronari (foto e orës): "Ora ne qet ekran
+   po rrin shum gat masi e heki ni produkt. Leje mu hek mas 3 sekondave, nese se ka qu nserver e kryn nbackground". `Pamja.Hequr`
+   (ora/MainActivity.kt) delay 3000; heqja te serveri ishte tashmë në sfond (`scope.launch`, "Zhbëj" pret `heqjet[id]`), s'ndryshoi.
+   `ora/play-te-rejat.txt` u përditësua. S'është testuar në orë të vërtetë.
 0000000. **v368 (1.78.1) + Android Hyrja 129: barkodi i hyrjes në mes (28.11.2026)**. Pronari (foto e hyrjes, ora 23:00): "Nashta logoja
    shkronjat jan nvi po barkodi kur hyn para se mu bo logo stoku me shkronja qeshtu osht jo ncenter". Shkaku: v367 e zhvendos logon +13 që
    SHKRONJAT (0 → 90.87) të jenë në mes, por barkodi i skanimit shtrihet 2 → 99.2 (qendra 50.6). Tani vetëm te hyrja barkodi zhvendoset
