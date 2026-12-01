@@ -56,6 +56,10 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Ora: Play "SDK outdated" androidx.fragment:fragment 1.1.0 (01.12.2026)**. Pronari (foto e Play Console, 1.0.120): "Rregulloje asap".
+   Burimi: `watchface-complications-data(-source) 1.2.1` (edhe 1.3.0) → `androidx.preference:preference:1.1.0` → `fragment:1.1.0`.
+   `ora/app/build.gradle.kts`: `implementation("androidx.fragment:fragment:1.9.1")` (minCompileSdk 34, AGP ≥ 8.1.1: OK me 37 / 9.5.0).
+   Nëse Play ankohet më vonë për `preference 1.1.0` ose `appcompat`: detyroji njësoj. S'është testuar në orë të vërtetë.
 0000000. **Ora (01.12.2026): konfirmimi "U shënua: hequr nga rafti" mbyllet pas 3 s (ishte 5 s)**. Pronari (foto e orës): "Ora ne qet ekran
    po rrin shum gat masi e heki ni produkt. Leje mu hek mas 3 sekondave, nese se ka qu nserver e kryn nbackground". `Pamja.Hequr`
    (ora/MainActivity.kt) delay 3000; heqja te serveri ishte tashmë në sfond (`scope.launch`, "Zhbëj" pret `heqjet[id]`), s'ndryshoi.
