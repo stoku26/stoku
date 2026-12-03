@@ -56,6 +56,11 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **v369 (1.78.2) + Android Hyrja 130: dritarja e njoftimeve të detyrueshme (03.12.2026)**. Pronari (foto, anglisht): "of grupit"
+   (fjalë shqip), "for the" pas "lets you know about:" s'është mirë, dhe "produktet e skadume qiti nalt e ato qe skadojn sot posht".
+   "grupit" ishte te `injoro` i en.json, ndaj s'përkthehej: hequr, tani "group". Rreshtat: "the products that have expired" / "the products
+   that expire today" / "the requests and notifications of the group" (pa "for"). Renditja: kanë skaduar → skadojnë sot → grupi
+   (index.html `#dlgNjoftimet` dhe NjoftimetUI.kt). Testi `teste/v369.js`. S'është testuar në pajisje.
 0000000. **Ora: Play "SDK outdated" androidx.fragment:fragment 1.1.0 (01.12.2026)**. Pronari (foto e Play Console, 1.0.120): "Rregulloje asap".
    Burimi: `watchface-complications-data(-source) 1.2.1` (edhe 1.3.0) → `androidx.preference:preference:1.1.0` → `fragment:1.1.0`.
    `ora/app/build.gradle.kts`: `implementation("androidx.fragment:fragment:1.9.1")` (minCompileSdk 34, AGP ≥ 8.1.1: OK me 37 / 9.5.0).

@@ -492,8 +492,9 @@ fun PyetjaENjoftimeve() {
             Text("Aktivizo njoftimet", style = tx(22, 700, n.ink, -0.02).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), modifier = Modifier.fillMaxWidth())
             Text("Njoftimet janë të detyrueshme, sepse Stoku të lajmëron:", style = tx(15, 600, n.ink2).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), modifier = Modifier.fillMaxWidth())
             listOf(
-                Triple(n.near, Ik.Kohe, "për produktet që " to "skadojnë sot"),
+                // pronari (03.12.2026): të skaduarat sipër, ato që skadojnë sot poshtë tyre
                 Triple(n.exp, Ik.Alarm, "për produktet që " to "kanë skaduar"),
+                Triple(n.near, Ik.Kohe, "për produktet që " to "skadojnë sot"),
                 Triple(n.accent, Ik.Grupi, "për kërkesat dhe njoftimet e " to "grupit")
             ).forEach { (ng, ik, tekst) ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(n.surface2).padding(horizontal = 12.dp, vertical = 10.dp),
