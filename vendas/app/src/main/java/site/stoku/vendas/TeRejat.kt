@@ -10,6 +10,9 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(130, "2026-12-03", "Dritarja e njoftimeve", listOf(
+            "Dritarja e njoftimeve: anglishtja u ndreq dhe produktet që kanë skaduar dalin të parat, para atyre që skadojnë sot."
+        )),
         Hyrja(129, "2026-11-28", "Barkodi në mes", listOf(
             "Te hyrja, barkodi që kthehet në logo është tani saktë në mes të ekranit, si shkronjat.",
             "Hyrja është e zezë deri në skaj: shiriti sipër dhe poshtë kanë të njëjtën ngjyrë."

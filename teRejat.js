@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 369, versioni: '1.78.2', data: '2026-12-03', titulli: 'Dritarja e njoftimeve', platforma: 'tel', pikat: [
+      'Dritarja e njoftimeve: anglishtja u ndreq dhe produktet që kanë skaduar dalin të parat, para atyre që skadojnë sot.'
+    ] },
     { v: 368, versioni: '1.78.1', data: '2026-11-28', titulli: 'Barkodi në mes', platforma: 'tel', pikat: [
       'Te hyrja, barkodi që kthehet në logo është tani saktë në mes të ekranit, si shkronjat.',
       'Hyrja është e zezë deri në skaj: shiriti sipër dhe poshtë kanë të njëjtën ngjyrë.'
