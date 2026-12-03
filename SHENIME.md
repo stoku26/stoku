@@ -61,6 +61,8 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    "grupit" ishte te `injoro` i en.json, ndaj s'përkthehej: hequr, tani "group". Rreshtat: "the products that have expired" / "the products
    that expire today" / "the requests and notifications of the group" (pa "for"). Renditja: kanë skaduar → skadojnë sot → grupi
    (index.html `#dlgNjoftimet` dhe NjoftimetUI.kt). Testi `teste/v369.js`. S'është testuar në pajisje.
+   - CI Android ra te PerkthimiTest/PerkthimiOraTest: kur ndryshon një përkthim ekzistues, rigjenero `node teste/perkthimi-fikstura.js`
+     (`vendas/logjika/src/test/resources/perkthimi-raste.json`) në të njëjtin commit.
 0000000. **Ora: Play "SDK outdated" androidx.fragment:fragment 1.1.0 (01.12.2026)**. Pronari (foto e Play Console, 1.0.120): "Rregulloje asap".
    Burimi: `watchface-complications-data(-source) 1.2.1` (edhe 1.3.0) → `androidx.preference:preference:1.1.0` → `fragment:1.1.0`.
    `ora/app/build.gradle.kts`: `implementation("androidx.fragment:fragment:1.9.1")` (minCompileSdk 34, AGP ≥ 8.1.1: OK me 37 / 9.5.0).
