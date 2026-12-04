@@ -70,8 +70,8 @@ Google Play (hapat "Hyrja te Google" dhe "Google Play" te punët `release` të `
   pool `github`, provider `stoku` (OIDC `https://token.actions.githubusercontent.com`, kushti `assertion.repository=='stoku26/stoku'`),
   si service account-i `stoku-play@stoku-appi.iam.gserviceaccount.com` (roli *Workload Identity User* për repo-n stoku26/stoku).
   Te Play Console ky email është i ftuar te *Users and permissions* me lejet e release për Stoku. Asnjë skedar JSON s'është krijuar.
-- **Track-u:** ndryshorja e repo-s `PLAY_TRACK` (GitHub → Settings → Secrets and variables → Actions → *Variables*): `internal`
-  (pa ndryshore), `alpha` (Closed testing), `production`. Ora shkon te i njëjti track i Wear OS (`wear:...`).
+- **Track-u:** ndryshorja e repo-s `PLAY_TRACK` (GitHub → Settings → Secrets and variables → Actions → *Variables*): `alpha`
+  (Closed testing, pa ndryshore; pronari 04.12.2026: "direkt ne closed alpha ... pa e qu ne internal"), `internal`, `production`. Ora shkon te i njëjti track i Wear OS (`wear:...`).
 - **Statusi:** provohet `completed` (publikohet menjëherë te track-u). Nëse aplikacioni s'është publikuar ende asnjëherë, Play pranon vetëm
   `draft`: atëherë ngarkohet si draft dhe pronari e shtyp vetë *Save and publish*. Për Production, Google e rishikon çdo version.
 - Nëse ngarkimi dështon, Release-i në GitHub krijohet njësoj (hapat e Play-it s'e ndalin punën); AAB-ja mund të ngarkohet me dorë.
@@ -83,7 +83,7 @@ Google Play (hapat "Hyrja te Google" dhe "Google Play" te punët `release` të `
 | Google Cloud → IAM → Service Accounts | `stoku-play@stoku-appi.iam.gserviceaccount.com` (pa asnjë çelës) | https://console.cloud.google.com/iam-admin/serviceaccounts?project=stoku-appi |
 | Google Cloud → IAM → Workload Identity Federation | pool `github`, provider `stoku` (OIDC GitHub, kushti `assertion.repository=='stoku26/stoku'`, mapping `google.subject=assertion.sub`, `attribute.repository=assertion.repository`); *Connected service accounts*: `stoku-play` për `repository = stoku26/stoku` | https://console.cloud.google.com/iam-admin/workload-identity-pools/pool/github?project=stoku-appi |
 | Play Console (llogaria "Duli", mendurb@gmail.com) → Users and permissions | `stoku-play@...` aktiv, vetëm aplikacioni Stoku, lejet: *View app information*, *Edit and delete draft apps*, *Release to production...*, *Release apps to testing tracks* (asnjë financë, s'është admin) | https://play.google.com/console/u/0/developers/6334670304860510181/users-and-permissions |
-| GitHub stoku26/stoku | workflow-et `.github/workflows/vendas-apk.yml` dhe `ora-apk.yml` (puna `release`, `id-token: write`); ndryshorja opsionale `PLAY_TRACK` (s'është vendosur: track-u është `internal`) | https://github.com/stoku26/stoku/settings/variables/actions |
+| GitHub stoku26/stoku | workflow-et `.github/workflows/vendas-apk.yml` dhe `ora-apk.yml` (puna `release`, `id-token: write`); ndryshorja opsionale `PLAY_TRACK` (s'është vendosur: track-u është `alpha`, Closed testing) | https://github.com/stoku26/stoku/settings/variables/actions |
 
 - **Prova e parë (27.11.2026):** "Stoku APK" run 369 dhe "Stoku Ora APK" run 95: të dy hapat "Google Play" me sukses, si `completed` te
   Internal testing (telefoni) dhe Wear OS Internal testing (ora).

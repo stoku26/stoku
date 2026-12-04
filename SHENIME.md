@@ -56,6 +56,10 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Play: përditësimet shkojnë direkt te Closed testing (alpha), jo te Internal (04.12.2026)**. Pronari: "kur boj updates te reja edhe
+   per stokun telefon playstore edhe per oren playstore mi qit direkt ne closed alpha ... pa e qu ne internal hiq". Te vendas-apk.yml dhe
+   ora-apk.yml parazgjedhja `vars.PLAY_TRACK || 'alpha'` (ora: `wear:alpha`). Ndryshorja `PLAY_TRACK` s'mund të lexohet/ndryshohet nga
+   sesioni (proxy-ja e ndalon Actions variables): nëse pronari e vendos, ajo fiton. Merge-i i këtij ndryshimi ngarkon versionin aktual te alpha.
 0000000. **v369 (1.78.2) + Android Hyrja 130: dritarja e njoftimeve të detyrueshme (03.12.2026)**. Pronari (foto, anglisht): "of grupit"
    (fjalë shqip), "for the" pas "lets you know about:" s'është mirë, dhe "produktet e skadume qiti nalt e ato qe skadojn sot posht".
    "grupit" ishte te `injoro` i en.json, ndaj s'përkthehej: hequr, tani "group". Rreshtat: "the products that have expired" / "the products
