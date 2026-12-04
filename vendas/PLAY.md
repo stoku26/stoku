@@ -71,7 +71,7 @@ Google Play (hapat "Hyrja te Google" dhe "Google Play" te punët `release` të `
   si service account-i `stoku-play@stoku-appi.iam.gserviceaccount.com` (roli *Workload Identity User* për repo-n stoku26/stoku).
   Te Play Console ky email është i ftuar te *Users and permissions* me lejet e release për Stoku. Asnjë skedar JSON s'është krijuar.
 - **Track-u:** ndryshorja e repo-s `PLAY_TRACK` (GitHub → Settings → Secrets and variables → Actions → *Variables*): `alpha`
-  (Closed testing, pa ndryshore; pronari 04.12.2026: "direkt ne closed alpha ... pa e qu ne internal"), `internal`, `production`. Ora shkon te i njëjti track i Wear OS (`wear:...`).
+  (Closed testing, pa ndryshore; pronari 04.12.2026: "direkt ne closed alpha ... pa e qu ne internal"), `internal`, `production`. Ora shkon te `wear:` + i njëjti track; pa ndryshore te track-u i mbyllur i orës `wear:Ora - Closed testing` (Play s'ka `wear:alpha`).
 - **Statusi:** provohet `completed` (publikohet menjëherë te track-u). Nëse aplikacioni s'është publikuar ende asnjëherë, Play pranon vetëm
   `draft`: atëherë ngarkohet si draft dhe pronari e shtyp vetë *Save and publish*. Për Production, Google e rishikon çdo version.
 - Nëse ngarkimi dështon, Release-i në GitHub krijohet njësoj (hapat e Play-it s'e ndalin punën); AAB-ja mund të ngarkohet me dorë.
