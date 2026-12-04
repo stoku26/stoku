@@ -1075,6 +1075,7 @@
   "Jo": "No",
   "Jo i kyçur": "Not signed in",
   "Jogurt frutash 150g": "Fruit yogurt 150g",
+  "KA SKADUAR · ": "EXPIRED · ",
   "KANË SKADUAR · ": "EXPIRED · ",
   "KOR": "JUL",
   "KUJT T'IA KËRKOSH?": "WHO SHOULD YOU ASK?",
@@ -1921,6 +1922,7 @@
   "SHT": "SEP",
   "SKADOJNË SOT · ": "EXPIRE TODAY · ",
   "SKADON": "EXPIRES",
+  "SKADON SOT · ": "EXPIRES TODAY · ",
   "STOKU": "STOKU",
   "Sa afate skadojnë në 6 muajt e ardhshëm": "How many expiry dates fall in the next 6 months",
   "Sa rreshta shihen njëherësh. Ndikon në tabelën, në listat e përmbledhjes dhe te folderat anash.": "How many rows are shown at once. It affects the table, the overview lists and the side folders.",
@@ -2878,6 +2880,14 @@
   [
    "^Version i ri:? 1\\.0\\.(\\d+)$",
    "New version: 1.0.$1"
+  ],
+  [
+   "^KA SKADUAR · (\\d+)$",
+   "EXPIRED · $1"
+  ],
+  [
+   "^SKADON SOT · (\\d+)$",
+   "EXPIRES TODAY · $1"
   ],
   [
    "^KANË SKADUAR · (\\d+)$",
