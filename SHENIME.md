@@ -56,6 +56,10 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Ora (04.12.2026): njëjësi te titujt e listës**. Pronari (foto e orës, "KANË SKADUAR · 1"): "Kur osht veq 1 produkt ... ka skaduar e
+   kur ka ma shum se nje ... kanë skaduar". ora/MainActivity.kt: "KA SKADUAR · 1" / "KANË SKADUAR · N" dhe "SKADON SOT · 1" /
+   "SKADOJNË SOT · N"; en.json: modelet "^KA SKADUAR · (\\d+)$" → "EXPIRED · $1", "^SKADON SOT · (\\d+)$" → "EXPIRES TODAY · $1";
+   fikstura e përkthimeve u rigjenerua. Vetëm ora (web/telefoni s'u prekën). S'është testuar në orë të vërtetë.
 0000000. **Play: përditësimet shkojnë direkt te Closed testing (alpha), jo te Internal (04.12.2026)**. Pronari: "kur boj updates te reja edhe
    per stokun telefon playstore edhe per oren playstore mi qit direkt ne closed alpha ... pa e qu ne internal hiq". Te vendas-apk.yml dhe
    ora-apk.yml parazgjedhja `vars.PLAY_TRACK || 'alpha'` (ora: `wear:alpha`). Ndryshorja `PLAY_TRACK` s'mund të lexohet/ndryshohet nga

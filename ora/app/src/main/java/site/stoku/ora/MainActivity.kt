@@ -415,7 +415,7 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
                     if (l == null && duke) item { CircularProgressIndicator(indicatorColor = Verdhe) }
                     // Të skaduarat të parat: duhen hequr nga rafti menjëherë
                     if (l != null && l.skaduaraL.isNotEmpty()) {
-                        item { ListHeader { Text("KANË SKADUAR · ${l.skaduara}", color = Kuqe, fontWeight = FontWeight.Bold) } }
+                        item { ListHeader { Text((if (l.skaduara == 1) "KA SKADUAR · " else "KANË SKADUAR · ") + l.skaduara /* pronari 04.12.2026: njëjës me 1 */, color = Kuqe, fontWeight = FontWeight.Bold) } }
                         val ck = celesaUnike("k", l.skaduaraL)
                         items(l.skaduaraL.size, key = { ck[it] }) { i ->
                             val a = l.skaduaraL[i]
@@ -431,7 +431,7 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
                             )
                         }
                     }
-                    if (!bosh) item { ListHeader { Text("SKADOJNË SOT · ${l?.sot?.size ?: 0}", color = Verdhe, fontWeight = FontWeight.SemiBold) } }
+                    if (!bosh) item { ListHeader { Text((if (l?.sot?.size == 1) "SKADON SOT · " else "SKADOJNË SOT · ") + (l?.sot?.size ?: 0), color = Verdhe, fontWeight = FontWeight.SemiBold) } }
                     if (l != null && l.sot.isEmpty() && !bosh) item {
                         Text("Asnjë produkt s'skadon sot ✓", textAlign = TextAlign.Center, color = Color.White, modifier = Modifier.padding(8.dp))
                     }

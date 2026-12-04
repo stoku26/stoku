@@ -1,3 +1,5 @@
+• With just one product, the list headers use the singular (in Albanian: "Ka skaduar", "Skadon sot").
+
 • After you remove a product from the shelf, the confirmation closes after 3 seconds; saving continues in the background.
 • Updated internal libraries.
 
