@@ -205,7 +205,7 @@ jobs:
           packageName: app.stoku.android
           releaseFiles: stoku-play-${{ github.run_number }}.aab
           whatsNewDirectory: whatsnew
-          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          track: ${{ vars.PLAY_TRACK || 'alpha' }}
           status: completed
       - name: Google Play (telefoni, si draft)
         if: steps.google.outcome == 'success' && steps.play.outcome == 'failure'
@@ -216,5 +216,5 @@ jobs:
           packageName: app.stoku.android
           releaseFiles: stoku-play-${{ github.run_number }}.aab
           whatsNewDirectory: whatsnew
-          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          track: ${{ vars.PLAY_TRACK || 'alpha' }}
           status: draft
