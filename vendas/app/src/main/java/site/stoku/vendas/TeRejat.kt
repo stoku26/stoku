@@ -10,6 +10,10 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(131, "2026-12-09", "AI në telefon", listOf(
+            "Cilësimet → Leximi me AI: mund të shkarkosh modelin Gemma 4 (E4B 3.7 GB ose E2B 2.6 GB) që e lexon fletën direkt në telefon, edhe pa internet. Asnjë s'shkarkohet vetë.",
+            "Pas fotos së fletës, nëse ke shkarkuar një model, Stoku të pyet: AI në cloud apo modeli në telefon."
+        )),
         Hyrja(130, "2026-12-03", "Dritarja e njoftimeve", listOf(
             "Dritarja e njoftimeve: anglishtja u ndreq dhe produktet që kanë skaduar dalin të parat, para atyre që skadojnë sot."
         )),

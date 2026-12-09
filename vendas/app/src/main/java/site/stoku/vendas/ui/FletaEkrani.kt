@@ -74,6 +74,7 @@ import site.stoku.logjika.obj
 import site.stoku.vendas.Dyqani
 import site.stoku.vendas.Grupi
 import site.stoku.vendas.LeximiAI
+import site.stoku.vendas.PyetjaAI
 import site.stoku.vendas.Llogaria
 import site.stoku.vendas.Merchandiseri
 import site.stoku.vendas.StokuApp
@@ -130,7 +131,7 @@ fun KuFletaDritarja(uri: Uri, stok: Boolean, mbyll: () -> Unit, vazhdoKetu: () -
             try {
                 val f = LeximiAI.pergatitFoton(ctx, uri)
                 teksti = "Duke e lexuar fletën me AI… (zakonisht 5–20 sekonda)"
-                val rez = LeximiAI.lexo(f, if (stok) "stok" else null)
+                val rez = LeximiAI.lexoMeZgjedhje(ctx, f, if (stok) "stok" else null) { emri -> teksti = "Duke e lexuar fletën me $emri në telefon… (mund të zgjasë 1–3 minuta)" }
                 if (rez is LeximiAI.Rez.Gabim) { gabim((LeximiAI.MESAZHET[rez.kodi] ?: "Fleta s'u lexua.") + " Mund ta vazhdosh këtu në telefon."); return@launch }
                 val rreshtat = (rez as LeximiAI.Rez.Ok).rreshtat
                 teksti = "Duke e dërguar në PC…"
@@ -149,6 +150,7 @@ fun KuFletaDritarja(uri: Uri, stok: Boolean, mbyll: () -> Unit, vazhdoKetu: () -
             }
         }
     }
+    PyetjaELeximit()
     Flete(mbyll) {
         Text(when (gjendja) { "gati" -> "U dërgua në PC"; "pune" -> "Duke e dërguar në PC…"; else -> "Ku do ta kontrollosh fletën?" }, style = tx(22, 700, n.ink, -0.02))
         val (sfondi, ngjyra) = when (gjendja) { "gati" -> n.okTint to n.okInk; "gabim" -> n.expTint to n.expInk; else -> n.surface2 to n.ink2 }
@@ -202,6 +204,7 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
     var folderi by remember { mutableStateOf(StokuApp.prefsOse("import_folderi", "")) }
     if (stok && gj.foldera.none { it["id"] == folderi }) folderi = (gj.foldera.firstOrNull()?.get("id") as? String) ?: ""
     var folderIRi by remember { mutableStateOf(false) }
+    PyetjaELeximit() // 09.12.2026: cloud apo modeli në telefon
 
     fun shtoRresht() {
         rreshtat.add(Rreshti("", "", "", "", rreshtat.lastOrNull()?.furnizuesi ?: "", "", false, true))
@@ -216,7 +219,9 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
         foto = f.pamja.asImageBitmap()
         statusi = "Duke e lexuar fletën me AI… (zakonisht 5–20 sekonda)" + if (stok) "" else " · foto ${f.gjeresia}×${f.lartesia} (" +
             String.format(java.util.Locale.US, "%.1f", f.gjeresia * f.lartesia / 1e6) + " MP)"
-        when (val rez = LeximiAI.lexo(f, if (stok) "stok" else null)) {
+        when (val rez = LeximiAI.lexoMeZgjedhje(ctx, f, if (stok) "stok" else null) { emri ->
+            statusi = "Duke e lexuar fletën me $emri në telefon… (mund të zgjasë 1–3 minuta; fotoja s'del nga telefoni)"
+        }) {
             is LeximiAI.Rez.Gabim -> { statusi = LeximiAI.mesazhi(rez.kodi); gabim = true; shtoRresht() }
             is LeximiAI.Rez.Ok -> {
                 rez.rreshtat.forEach { r ->
@@ -478,3 +483,24 @@ private fun KartaERreshtit(i: Int, r: Rreshti, paFurnizues: Boolean, stok: Boole
     }
 }
 
+
+/**
+ * Pronari (09.12.2026): pas fotos, kur në telefon është shkarkuar të paktën një model AI (Cilësimet → Leximi me AI), pyetet
+ * me çka të lexohet fleta: AI në cloud (si më parë) ose modeli në telefon. Pa model të shkarkuar s'del (cloud direkt).
+ */
+@Composable
+fun PyetjaELeximit() {
+    val n = N
+    val k by PyetjaAI.kerkesa.collectAsState()
+    val kerkesa = k ?: return
+    Flete({ kerkesa.pergjigjja.complete(null) }) {
+        Text("Me çka ta lexoj fletën?", style = tx(22, 700, n.ink, -0.02))
+        Text("AI në cloud është më i sakti. Modeli në telefon punon edhe pa internet dhe fotoja s'del nga telefoni, por është më i ngadalshëm.",
+            style = tx(14, 400, n.ink2))
+        Buton("AI në cloud", { kerkesa.pergjigjja.complete("cloud") }, Modifier.fillMaxWidth(), ikona = Ik.Re)
+        kerkesa.modelet.forEach { m ->
+            Buton(m.emri + " (në telefon)", { kerkesa.pergjigjja.complete(m.id) }, Modifier.fillMaxWidth(), lloji = "dyte", ikona = Ik.Telefon)
+        }
+        Buton("Anulo", { kerkesa.pergjigjja.complete(null) }, Modifier.fillMaxWidth(), lloji = "tekst")
+    }
+}

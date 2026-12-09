@@ -106,6 +106,8 @@ dependencies {
     implementation("org.maplibre.gl:android-sdk:11.8.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0") // Referer-i stoku.site për satelitin (çelësi i Esri-t është i kufizuar te faqja)
 
+    // Pronari (09.12.2026): leximi i fletës edhe me AI në telefon (Gemma 4, LiteRT-LM i Google-it), vetëm te versioni play
+    "playImplementation"("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
     "playImplementation"("com.google.android.play:app-update:2.1.0") // përditësimet nga Google Play (vetëm versioni "play")
 
     testImplementation("junit:junit:4.13.2")

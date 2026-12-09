@@ -561,6 +561,7 @@ fun kerkoKudo(q: String): List<GrupiIRezultateve> {
         Triple("pamja", "Pamja", listOf("Tema", "E errët", "E çelët", "Automatike", "Ngjyrat", "Madhësia e shkronjave")),
         Triple("gjuha", "Gjuha", listOf("Shqip", "English", "Anglisht")),
         Triple("skenimi", "Skenimi", listOf("PDA", "Kamera", "Tingulli", "Skaneri", "Tastiera", "Kursori")),
+        if (site.stoku.vendas.BuildConfig.PLAY) Triple("ai", "Leximi me AI", listOf("AI", "Gemma", "Modeli", "Fotografo fletën", "Shkarko")) else null,
         Triple("njoftimet", "Njoftimet", listOf("Njoftimi ditor", "Ora e njoftimit", "Llojet e njoftimeve")),
         if (Llogaria.leja("ora")) Triple("ora", "Ora e dorës", listOf("Galaxy Watch", "Apple Watch", "Lidh orën")) else null,
         if (Llogaria.leja("marketet") || Llogaria.eshteAdmin()) Triple("marketet", "Marketet", listOf("Harta", "GPS")) else null,

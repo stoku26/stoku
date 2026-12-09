@@ -107,6 +107,7 @@ fun CilesimetEkrani(tema: String, ndryshoTemen: (String) -> Unit) {
         "lista", "furnPritje", "furnizuesit", "pritje", "produktet" -> Llogaria.leja("stoku")
         "perdoruesit", "perdoruesi", "perdoruesiAfatet" -> site.stoku.vendas.Admini.eshteAdmin()
         "llogaria" -> p != null || Llogaria.eshteVizitor()
+        "ai" -> site.stoku.vendas.BuildConfig.PLAY
         else -> true
     }
     LaunchedEffect(lejuar, faqja) { if (!lejuar) faqja = "" }
@@ -116,6 +117,8 @@ fun CilesimetEkrani(tema: String, ndryshoTemen: (String) -> Unit) {
         // Pronari (28.11.2026): "heke gjuhen prej pamja, qite gjuha te cilesimet edhe aty me kon nveti"
         "gjuha" -> FaqjaECilesimeve("Gjuha", mbrapa) { ZgjedhjaEGjuhes() }
         "skenimi" -> FaqjaECilesimeve("Skenimi", mbrapa) { Skenimi() }
+        // Pronari (09.12.2026): modelet AI në telefon për leximin e fletës, vetëm versioni play
+        "ai" -> FaqjaECilesimeve("Leximi me AI", mbrapa) { ModeletAIFaqja() }
         "njoftimet" -> NjoftimetFaqja(mbrapa)
         "ora" -> OraFaqja(mbrapa)
         "marketet" -> MarketetFaqja(mbrapa)
@@ -159,6 +162,7 @@ private fun Menyja(tema: String, hap: (String) -> Unit, hapTeRejat: () -> Unit) 
         RreshtiMenyse(Ik.Hena, "vjollce", "Pamja", TEMAT.first { it.first == tema }.second, false) { hap("pamja") },
         RreshtiMenyse(Ik.Gjuha, "blu", "Gjuha", if (Gjuha.en) "English" else "Shqip", false) { hap("gjuha") },
         RreshtiMenyse(Ik.Skano, "blu", "Skenimi", if (pda) "PDA i ndezur" else "PDA i fikur", false) { hap("skenimi") },
+        if (site.stoku.vendas.BuildConfig.PLAY) RreshtiMenyse(Ik.AI, "vjollce", "Leximi me AI", statusiIModeleve(ctx), false) { hap("ai") } else null,
         RreshtiMenyse(Ik.Zile, "vjollce", "Njoftimet", stNj, false) { hap("njoftimet") },
         if (Llogaria.leja("ora")) RreshtiMenyse(Ik.Ora, "blu", "Ora e dorës", "Galaxy Watch, Apple Watch", false) { hap("ora") } else null,
         if (Llogaria.leja("marketet") || Llogaria.eshteAdmin()) RreshtiMenyse(Ik.Vendi, "gjelber", "Marketet", statusiIMarketeve(), false) { hap("marketet") } else null,
