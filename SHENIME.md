@@ -56,6 +56,22 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Android Hyrja 131 (09.12.2026): AI në telefon për leximin e fletës (vetëm versioni play)**. PIKA E KTHIMIT: main para këtij
+   ndryshimi = `01b0c6522409c091e721c2e3ec1a4e63532ca146` (tag-et s'lejohen nga sesioni, ndaj shënohet këtu). Për ta kthyer krejt si
+   ishte: revert i merge-it të PR-it "AI në telefon" (një hap). Pronari: "Shtoje ni opsion te settings ... sa gb i kan ... prej mat mires
+   te ma e dopta ... ndefault asnjona mos mu kon e shkarkume ... veq ne appin per playstore ... masi ta fotografojn ... me e pyt a me ai
+   cloud ... apo me ato qka i kemi shkarku, e nese skemi asnjo te shkarkume me perdor direkt ato qe veqse e ka". Pronari zgjodhi "Vetëm
+   Gemma 4" (Qwen3-VL/PaddleOCR do kërkonin llama.cpp të ndërtuar vetë).
+   - Motori: LiteRT-LM i Google-it `com.google.ai.edge.litertlm:litertlm-android:0.19.1` (playImplementation; 0.20.x ishte më i ri se 2
+     javë), `src/play/.../MotoriAI.kt` (GPU, pastaj CPU; foto JPEG ≤1536 px + udhëzimi), `src/github/.../MotoriAI.kt` pa motor.
+     Vetëm 64-bit (libraria s'ka armeabi-v7a). proguard-play: keep `com.google.ai.edge.**`.
+   - Modelet (`ModeletAI.kt`, nga më i miri): AI në cloud (si më parë) → Gemma 4 E4B `gemma-4-E4B-it.litertlm` 3 659 530 240 B → Gemma 4
+     E2B `gemma-4-E2B-it.litertlm` 2 588 147 712 B, nga huggingface.co/litert-community (Apache 2.0, pa llogari). DownloadManager →
+     `getExternalFilesDir/modelet/`; i shkarkuar = madhësia e saktë dhe pa shkarkim aktiv. Asnjë s'shkarkohet vetë.
+   - Cilësimet → "Leximi me AI" (`ui/ModeletAIUI.kt`, faqja "ai", edhe te "Kërko gjithçka"), RAM-i dhe vendi i lirë, Shkarko/Anulo/Fshi.
+   - Pas fotos (`LeximiAI.lexoMeZgjedhje`, `PyetjaAI` + `PyetjaELeximit()` te FletaEkrani dhe KuFletaDritarja): pa model → cloud
+     direkt; me model → "Me çka ta lexoj fletën?". Udhëzimi = UDHEZIMI i worker/stoku-afatet.js (i kopjuar), pastrimi si nxirrRreshtat.
+   - S'është testuar në telefon të vërtetë (as shpejtësia, as saktësia e Gemma-s me shkrim dore).
 0000000. **Ora (04.12.2026): njëjësi te titujt e listës**. Pronari (foto e orës, "KANË SKADUAR · 1"): "Kur osht veq 1 produkt ... ka skaduar e
    kur ka ma shum se nje ... kanë skaduar". ora/MainActivity.kt: "KA SKADUAR · 1" / "KANË SKADUAR · N" dhe "SKADON SOT · 1" /
    "SKADOJNË SOT · N"; en.json: modelet "^KA SKADUAR · (\\d+)$" → "EXPIRED · $1", "^SKADON SOT · (\\d+)$" → "EXPIRES TODAY · $1";

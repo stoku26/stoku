@@ -11,3 +11,8 @@
 -keep class com.google.android.gms.vision.** { *; }
 # Sistemi i komponentëve që e përdor ML Kit (MlKitContext): i paprekur
 -keep class com.google.firebase.components.** { *; }
+
+# AI në telefon (09.12.2026): LiteRT-LM thërret klasat e veta nga kodi native (JNI) dhe me Gson: krejt e paprekur
+-keep class com.google.ai.edge.litertlm.** { *; }
+-keep class com.google.ai.edge.litert.** { *; }
+-dontwarn com.google.ai.edge.**

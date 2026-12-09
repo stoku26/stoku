@@ -54,7 +54,11 @@ object LeximiAI {
         "origjina" to "Kjo adresë nuk lejohet nga shërbimi i leximit. Shkruaji rreshtat me dorë.",
         // Hyrja 60 (web v298): kufiri ditor dhe leja, të kontrolluara edhe te Worker-i stoku-afatet
         "kufiri" to "Sot e ke arritur kufirin e leximit me AI (10 fletë në ditë). Provo nesër, ose shkruaji rreshtat me dorë.",
-        "leje" to "Leximi i fletës me AI s'lejohet për këtë llogari. Shkruaji rreshtat me dorë."
+        "leje" to "Leximi i fletës me AI s'lejohet për këtë llogari. Shkruaji rreshtat me dorë.",
+        // AI në telefon (09.12.2026)
+        "anuluar" to "Leximi u anulua. Shkruaji rreshtat me dorë ose fotografo fletën sërish.",
+        "lokal" to "Modeli në telefon s'arriti ta lexojë fletën (ndoshta s'ka mjaft memorie). Provo AI në cloud, modelin më të vogël, ose shkruaji rreshtat me dorë.",
+        "lokal-json" to "Modeli në telefon s'e lexoi fletën qartë. Provo AI në cloud ose shkruaji rreshtat me dorë."
     )
 
     fun mesazhi(kodi: String) = MESAZHET[kodi] ?: "Fleta s'u lexua ($kodi). Provo një foto më të qartë, ose shkruaji rreshtat me dorë."
@@ -178,5 +182,116 @@ object LeximiAI {
         } catch (e: Exception) {
             Rez.Gabim("rrjeti")
         }
+    }
+
+    // ---------------- Pronari (09.12.2026): AI edhe në telefon (vetëm versioni play, ModeletAI + MotoriAI) ----------------
+
+    /** I njëjti udhëzim si UDHEZIMI te worker/stoku-afatet.js (që modeli në telefon ta lexojë fletën njësoj si cloud-i) */
+    private fun udhezimi(sot: String): String = """Je asistent që lexon fletë me shkrim dore nga një market në Kosovë/Shqipëri.
+Fleta përmban produkte me datat e skadimit ("afatet"). Për çdo produkt mund të jenë shkruar: barkodi, emri i produktit,
+data e skadimit, sasia dhe furnizuesi (kompania që e sjell produktin ose emri i komercialistit).
+
+Data e sotme: $sot.
+
+Detyra: lexo ÇDO rresht/produkt në foto dhe ktheje si JSON. Rregulla:
+- RENDITJA: rreshtat në rezultat duhet të jenë në TË NJËJTIN RADHITJE siç janë shkruar në fletë, kolonë pas kolone,
+  jo të përzier. Nëse fleta ka MË SHUMË SE NJË KOLONË produktesh (p.sh. e ndarë në gjysmën e majtë dhe të djathtë
+  të faqes, ose disa "blloqe" krah për krah), lexoje PARA KREJT kolonën/bllokun MË TË MAJTË nga LART poshtë deri
+  në fund, PASTAJ vazhdo me kolonën/bllokun tjetër në të djathtë të tij nga lart poshtë, e kështu me radhë deri
+  te kolona/blloku MË I DJATHTË. MOS e lexo rresht-për-rresht përgjatë gjithë gjerësisë së faqes (kjo do t'i
+  përzjente produktet e kolonave të ndryshme me njëri-tjetrin).
+- Mos shpik asgjë. Nëse një fushë nuk shkruhet ose s'lexohet, lëre bosh ("").
+- barkodi: vetëm shifrat, pa hapësira. Kujdes me 0/O, 1/7, 5/S, 8/B.
+- emri: siç është shkruar (shqip), me shkronjat ë/ç nëse duken.
+- data: data e skadimit në formatin VVVV-MM-DD. Datat në fletë janë DITË.MUAJ.VIT (formati evropian), jo muaj/ditë.
+  Viti me 2 shifra (p.sh. 26) = 2026. Nëse shkruhet vetëm muaji dhe viti (p.sh. 10/26), përdor ditën e fundit të muajit.
+  Nëse shkruhet vetëm dita dhe muaji, zgjidh vitin më të afërt që nuk është më shumë se 6 muaj në të kaluarën.
+- data_origjinale: teksti i datës saktësisht siç shkruhet në fletë.
+- sasia: sa copë janë nëse shkruhet sasia/copë/pako; përndryshe bosh "". Zakonisht vetëm numri, p.sh. "12".
+  KUJDES: kur punëtorit i del mall tjetër më vonë, e shton në të njëjtën kuti me "+", p.sh. "60+30" ose "20+30+5".
+  Atëherë ktheje saktësisht me shenjën "+" (p.sh. "60+30"), MOS i bashko shifrat ("6030" është gabim).
+  Nëse s'je i sigurt a është "+" apo shifër tjetër (p.sh. 4 ose 7), vendos dyshim: true.
+- furnizuesi: emri i furnizuesit/komercialistit VETËM nëse është QARTAZI i shkruar diku në fletë (edhe nëse
+  shkruhet vetëm një herë si titull për disa rreshta, vendose te secili rresht që i përket). KURRË MOS E
+  SHPIK: nëse fleta s'ka fare emër furnizuesi/kompanie shkruar askund, lëre bosh ("") te ÇDO rresht — mos
+  vendos të njëjtin emër (ose çfarëdo emri) te të gjithë rreshtat thjesht se s'ke gjetur gjë tjetër. Fusha
+  bosh ("") është përgjigja e saktë kur furnizuesi s'shkruhet, jo një emër i shpikur.
+- dyshim: true nëse s'je i sigurt për ndonjë fushë (shkrim i paqartë, shifra të dyshimta).
+- x, y: POZICIONI i rreshtit NË FOTO, si pjesë e gjerësisë/lartësisë së fotos (numra nga 0 deri 1, 0=majtas/lart,
+  1=djathtas/poshtë). x: pak PARA fillimit të barkodit/tekstit të atij rreshti (skaji i majtë i rreshtit).
+  y: SAKTËSISHT në lartësinë vertikale të QENDRËS SË SHKRONJAVE të atij rreshti — jo maja e rreshtit, jo
+  hapësira mbi të, por vetë mesi i tekstit ku është shkruar (p.sh. nëse shifrat e barkodit fillojnë në
+  pikselin 300 dhe mbarojnë në pikselin 320 vertikalisht, y duhet të përgjigjet me ~310, jo 295). Kjo
+  përdoret për të shënuar numrin e rreshtit mbi foto pranë vetë tekstit, prandaj y duhet të jetë SHUMË i
+  saktë për ÇDO rresht veç e veç (mos e llogarit si distancë të barabartë mes rreshtash — rreshtat në
+  shkrim dore s'janë të barazlartë, kontrollo secilin individualisht), edhe nëse fleta ka disa kolona
+  ose shumë rreshta (40-50+).
+- Injoro titujt e tabelës, nënshkrimet dhe shënimet që s'janë produkte.""" + "\n\nKthe VETËM JSON, pa asnjë tekst tjetër, në formën: {\"rreshtat\":[{\"barkodi\":\"\",\"emri\":\"\",\"data\":\"VVVV-MM-DD\",\"data_origjinale\":\"\",\"sasia\":\"\",\"furnizuesi\":\"\",\"dyshim\":false,\"x\":0,\"y\":0}]}"
+
+    /**
+     * Pas fotos (pronari: "masi ta fotografojn ... me e pyt a me ai cloud ... apo me ato qka i kemi shkarku, e nese skemi asnjo
+     * te shkarkume me perdor direkt ato qe veqse e ka"): pa model të shkarkuar → cloud direkt (si më parë); me model → pyetja.
+     * kurLokal(emri) thirret kur zgjidhet modeli në telefon (për tekstin e pritjes).
+     */
+    suspend fun lexoMeZgjedhje(ctx: Context, foto: Foto, synim: String? = null, kurLokal: (String) -> Unit = {}): Rez {
+        lexoPerProve?.let { return it(foto) }
+        val modelet = ModeletAI.teShkarkuarat(ctx)
+        if (modelet.isEmpty()) return lexo(foto, synim)
+        val z = PyetjaAI.pyet(modelet) ?: return Rez.Gabim("anuluar")
+        if (z == "cloud") return lexo(foto, synim)
+        val m = modelet.firstOrNull { it.id == z } ?: return lexo(foto, synim)
+        kurLokal(m.emri)
+        return lexoNeTelefon(ctx, m, foto)
+    }
+
+    /** Leximi me modelin e shkarkuar (pa internet; fotoja s'del nga telefoni) */
+    suspend fun lexoNeTelefon(ctx: Context, m: ModeletAI.Modeli, foto: Foto): Rez {
+        val jpeg = withContext(Dispatchers.Default) {
+            val bajtet = Base64.decode(foto.base64, Base64.NO_WRAP)
+            val bm = try { BitmapFactory.decodeByteArray(bajtet, 0, bajtet.size) } catch (e: OutOfMemoryError) { null } ?: foto.pamja
+            val k = min(1.0, 1536.0 / max(bm.width, bm.height))
+            val b = if (k < 1.0) Bitmap.createScaledBitmap(bm, max(1, (bm.width * k).toInt()), max(1, (bm.height * k).toInt()), true) else bm
+            ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
+        }
+        val tekst = try { MotoriAI.lexo(ctx, ModeletAI.skedari(ctx, m).path, jpeg, udhezimi(Afatet.sot())) } catch (e: Throwable) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            gabimiIFundit = "lokal: " + e.toString().take(300)
+            return Rez.Gabim("lokal")
+        }
+        val rreshtat = try { nxirrRreshtat(tekst) } catch (e: Exception) { return Rez.Gabim("lokal-json") }
+        return Rez.Ok(rreshtat.map { Afatet.normalizoRreshtin(it) }.filter {
+            (it["barkodi"] as String).isNotEmpty() || (it["emri"] as String).isNotEmpty() || (it["data"] as String).isNotEmpty()
+        })
+    }
+
+    /** Si nxirrRreshtat te worker/stoku-afatet.js: JSON-i i modelit → rreshtat e pastruar */
+    fun nxirrRreshtat(tekst0: String): List<MObj> {
+        var t = tekst0.trim().replace(Regex("^```(?:json)?\\s*", RegexOption.IGNORE_CASE), "").replace(Regex("```\\s*$"), "")
+        val i = t.indexOf('{'); val f = t.lastIndexOf('}')
+        if (i >= 0 && f > i) t = t.substring(i, f + 1)
+        val j = Json.lexo(t)
+        val rr = (j as? List<*>) ?: j.siObj()?.get("rreshtat").siListe()
+        fun s(v: Any?, n: Int) = (if (v == null) "" else if (v is Double && v == Math.floor(v)) v.toLong().toString() else v.toString()).take(n)
+        fun poz(v: Any?): Double? = (v as? Number)?.toDouble()?.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0)
+        return rr.take(300).mapNotNull { it.siObj() }.map { r ->
+            MObj().apply {
+                put("barkodi", s(r["barkodi"], 64)); put("emri", s(r["emri"], 120)); put("data", s(r["data"], 10))
+                put("data_origjinale", s(r["data_origjinale"], 40))
+                put("sasia", s(r["sasia"], 200).replace(Regex("[^0-9+]"), "").replace(Regex("^\\++|\\++$"), "").replace(Regex("\\++"), "+").take(40))
+                put("furnizuesi", s(r["furnizuesi"], 80)); put("dyshim", r["dyshim"] == true)
+                put("x", poz(r["x"])); put("y", poz(r["y"]))
+            }
+        }
+    }
+}
+
+/** Pyetja pas fotos: "AI në cloud" apo një model i shkarkuar (dritarja: PyetjaELeximit te ui/FletaEkrani.kt) */
+object PyetjaAI {
+    class Kerkesa(val modelet: List<ModeletAI.Modeli>, val pergjigjja: kotlinx.coroutines.CompletableDeferred<String?>)
+    val kerkesa = kotlinx.coroutines.flow.MutableStateFlow<Kerkesa?>(null)
+    suspend fun pyet(modelet: List<ModeletAI.Modeli>): String? {
+        val k = Kerkesa(modelet, kotlinx.coroutines.CompletableDeferred())
+        kerkesa.value = k
+        return try { k.pergjigjja.await() } finally { if (kerkesa.value === k) kerkesa.value = null }
     }
 }
