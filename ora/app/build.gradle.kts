@@ -47,7 +47,8 @@ android {
     flavorDimensions += "shperndarja"
     productFlavors {
         create("github") { dimension = "shperndarja"; isDefault = true; proguardFiles("proguard-github.pro") }
-        create("play") { dimension = "shperndarja"; applicationId = "app.stoku.android"; versionCode = 1_000_000 + numri; proguardFiles("proguard-play.pro") }
+        // Pronari (10.12.2026): versioni i Play-it i orës nis nga 1.0.0 (ndërtimi 137 në main); versionCode s'ndryshon (rritet gjithmonë)
+        create("play") { dimension = "shperndarja"; applicationId = "app.stoku.android"; versionCode = 1_000_000 + numri; versionName = "1.0." + maxOf(0, numri - 137); proguardFiles("proguard-play.pro") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

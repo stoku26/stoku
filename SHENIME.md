@@ -56,6 +56,12 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Play: versionName 1.0.0 pas pranimit në production (10.12.2026)**. Pronari: "jemi pranu per production ... edhe oren edhe appin
+   per playstore dyjat me version 1.0.0 ... veq mos i qo ne production ti qomi sefte .aab". Vetëm flavor-i play: telefoni
+   `versionName = "1.0." + (numri - 407)`, ora `"1.0." + (numri - 137)` (407/137 = ndërtimet e main-it pas këtij merge-i).
+   versionCode s'ndryshoi (telefoni = numri, ora = 1 000 000 + numri): Play kërkon versionCode gjithmonë më të madh, emri s'ka rëndësi.
+   Versionet github (APK) mbeten 0.1.N / 1.0.N. AAB-të i ngarkon workflow-i te Closed testing (alpha), jo production; pronari i merr
+   edhe si skedarë dhe i nxjerr vetë në production.
 0000000. **Android Hyrja 131 (09.12.2026): AI në telefon për leximin e fletës (vetëm versioni play)**. PIKA E KTHIMIT: main para këtij
    ndryshimi = `01b0c6522409c091e721c2e3ec1a4e63532ca146` (tag-et s'lejohen nga sesioni, ndaj shënohet këtu). Për ta kthyer krejt si
    ishte: revert i merge-it të PR-it "AI në telefon" (një hap). Pronari: "Shtoje ni opsion te settings ... sa gb i kan ... prej mat mires
