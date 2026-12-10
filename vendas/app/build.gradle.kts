@@ -54,7 +54,9 @@ android {
         create("github") { dimension = "shperndarja"; isDefault = true; buildConfigField("boolean", "PLAY", "false"); proguardFiles("proguard-github.pro") }
         // Pronari (24.11.2026): versioni i Play-it ka paketën "app.stoku.android" (aplikacion më vete në telefon); versioni github mbetet
         // "site.stoku.vendas". Kodi (namespace, klasat) s'ndryshon; çdo vend që do paketën e merr nga packageName / ${applicationId}.
-        create("play") { dimension = "shperndarja"; applicationId = "app.stoku.android"; buildConfigField("boolean", "PLAY", "true"); proguardFiles("proguard-play.pro") }
+        // Pronari (10.12.2026, pas pranimit në production): versioni i Play-it nis nga 1.0.0 (ndërtimi 407 në main), pastaj 1.0.1, 1.0.2...
+        // Vetëm emri (versionName) rinis; versionCode mbetet numri i ndërtimit dhe rritet gjithmonë (Play s'pranon numër më të vogël).
+        create("play") { dimension = "shperndarja"; applicationId = "app.stoku.android"; versionName = "1.0." + maxOf(0, numri - 407); buildConfigField("boolean", "PLAY", "true"); proguardFiles("proguard-play.pro") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
