@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -152,19 +155,16 @@ fun Lidhja(kurLidhet: () -> Unit) {
             delay(250)
         }
     }
-    Column(
-        modifier = Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 26.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
+    // Play (15.12.2026, "Wear font size"): me shkronja të mëdha teksti s'pritet: ekrani rrëshqet (EkraniNeQender)
+    EkraniNeQender(26.dp) {
         Logo()
         Spacer(Modifier.height(6.dp))
         Text("Lidhe me telefonin", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-        Text(kodi.substring(0, 3) + " " + kodi.substring(3), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Verdhe, letterSpacing = 3.sp)
-        Text("Kod i ri pas $mbeten s", fontSize = 11.sp, color = Color.White)
+        Text(kodi.substring(0, 3) + " " + kodi.substring(3), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Verdhe, letterSpacing = 2.sp, textAlign = TextAlign.Center)
+        Text("Kod i ri pas $mbeten s", fontSize = 12.sp, color = Color.White)
         Text(
             if (gabim) "S'ka internet. Po provoj prapë…" else "Te telefoni: Cilësimet → Ora e dorës → Lidh orën",
-            fontSize = 11.sp, color = Gri, textAlign = TextAlign.Center,
+            fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center,
         )
     }
 }
@@ -386,15 +386,18 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
                 val l0 = lista; val k0 = krejt
                 if (l0 == null || k0 == null) emptyList() else { val teJaves = l0.java.map { it.id }.toSet(); k0.krejt.filter { it.data > k0.d7 && it.data <= k0.d30 && it.id !in teJaves } }
             }
+            // Play (15.12.2026, pamja e Google-it): me shkronja të mëdha teksti lart pritej nga skaji: kur s'ka gjë, ai del në mes
+            val boshTani = lista?.let { it.skaduaraL.isEmpty() && it.skaduara == 0 && it.sot.isEmpty() && it.javaN == 0 } == true
+            LaunchedEffect(boshTani) { if (boshTani) try { gjendja.scrollToItem(0) } catch (e: Exception) { } }
             Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
-                ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black)) {
+                ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
                     val l = lista
                     // v316 (pronari: "per tu hequr heke komplet ... nese nuk ka skadu kurgjo ose nuk ka me skadu kurgjo nqet jav met gjelbert
                     // bone me shkru"): pa titullin "PËR T'U HEQUR"; kur s'ka asgjë të skaduar, sot as këtë javë: një rresht i gjelbër
                     val bosh = l != null && l.skaduaraL.isEmpty() && l.skaduara == 0 && l.sot.isEmpty() && l.javaN == 0
                     if (bosh) item {
                         Text("✓ Asgjë për t'u hequr\nkëtë javë", textAlign = TextAlign.Center, color = Gjelber, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                            modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 10.dp))
+                            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp))
                     }
                     iRi?.let { v ->
                         item {
@@ -433,7 +436,7 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
                     }
                     if (!bosh) item { ListHeader { Text((if (l?.sot?.size == 1) "SKADON SOT · " else "SKADOJNË SOT · ") + (l?.sot?.size ?: 0), color = Verdhe, fontWeight = FontWeight.SemiBold) } }
                     if (l != null && l.sot.isEmpty() && !bosh) item {
-                        Text("Asnjë produkt s'skadon sot ✓", textAlign = TextAlign.Center, color = Color.White, modifier = Modifier.padding(8.dp))
+                        Text("Asnjë produkt s'skadon sot ✓", textAlign = TextAlign.Center, color = Color.White, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp))
                     }
                     if (l != null) {
                         val cs = celesaUnike("s", l.sot)
@@ -459,14 +462,14 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
                     if (l != null) {
                         item { ChipGrupi("Mbi 30 ditë", "Afat i gjatë", Gjelber) { hapMeKrejt(Pamja.Grupi("gjelber")) } }
                     }
-                    gabim?.let { g -> item { Text(g, fontSize = 11.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.padding(6.dp)) } }
+                    gabim?.let { g -> item { Text(g, fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
                     // Poshtë: rifresko (majtas), kërko (mes) dhe Cilësimet (djathtas)
                     item {
                         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                             ButoniRifresko(duke = duke) { scope.launch { ngarko(); ngarkoKrejt() } }
-                            Spacer(Modifier.size(10.dp))
+                            Spacer(Modifier.size(6.dp))
                             ButoniKerko { hapMeKrejt(Pamja.Kerko) }
-                            Spacer(Modifier.size(10.dp))
+                            Spacer(Modifier.size(6.dp))
                             ButoniCilesimet(kaTeRe = iRi != null) { pamja = Pamja.Cilesimet }
                         }
                     }
@@ -485,8 +488,8 @@ fun RreshtiAfatit(a: Afat, poshte: String, ngjyra: Color, kurPreket: () -> Unit)
     Chip(
         modifier = Modifier.fillMaxWidth(),
         onClick = kurPreket,
-        label = { Text(a.emri, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, color = Color.White) },
-        secondaryLabel = { Text(poshte, maxLines = 1, color = dyte) },
+        label = { Text(a.emri, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, color = Color.White) },
+        secondaryLabel = { Text(poshte, maxLines = 2, overflow = TextOverflow.Ellipsis, color = dyte) },
         icon = { Box(Modifier.size(10.dp).background(ngjyra, CircleShape)) },
         colors = ChipDefaults.chipColors(
             backgroundColor = if (kuq) Color(0xFF3A1513) else if (gjelber) Color(0xFF0E2A1A) else Color(0xFF33280A),
@@ -505,7 +508,7 @@ fun ChipGrupi(titulli: String, nen: String, ngjyra: Color, kurPreket: () -> Unit
         modifier = Modifier.fillMaxWidth(),
         onClick = kurPreket,
         label = { Text(titulli, fontWeight = FontWeight.Bold, color = Color.White) },
-        secondaryLabel = { Text(nen, maxLines = 1, color = Gri) },
+        secondaryLabel = { Text(nen, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Gri) },
         icon = { Box(Modifier.size(10.dp).background(ngjyra, CircleShape)) },
         colors = ChipDefaults.chipColors(backgroundColor = Kartela, contentColor = Color.White, secondaryContentColor = Gri, iconColor = ngjyra),
         border = ChipDefaults.chipBorder(borderStroke = BorderStroke(1.dp, ngjyra.copy(alpha = 0.45f))),
@@ -526,11 +529,11 @@ fun normalizo(s: String): String =
 fun ListaEGrupit(titulli: String, ngjyra: Color, lista: List<Afat>?, duke: Boolean, gabim: String?, kurPreket: (Afat) -> Unit) {
     val gjendja = rememberScalingLazyListState()
     Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
-        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
             item { ListHeader { Text(titulli + (lista?.let { " · ${it.size}" } ?: ""), color = ngjyra, fontWeight = FontWeight.Bold) } }
             if (lista == null && duke) item { CircularProgressIndicator(indicatorColor = ngjyra) }
             if (lista != null && lista.isEmpty()) item {
-                Text("Asnjë produkt këtu.", textAlign = TextAlign.Center, color = Color.White, modifier = Modifier.padding(8.dp))
+                Text("Asnjë produkt këtu.", textAlign = TextAlign.Center, color = Color.White, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp))
             }
             if (lista != null) {
                 val ck = celesaUnike("g", lista)
@@ -539,7 +542,7 @@ fun ListaEGrupit(titulli: String, ngjyra: Color, lista: List<Afat>?, duke: Boole
                     RreshtiAfatit(a, poshteMeFurnizues(a), ngjyra) { kurPreket(a) }
                 }
             }
-            gabim?.let { g -> item { Text(g, fontSize = 11.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.padding(6.dp)) } }
+            gabim?.let { g -> item { Text(g, fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
         }
     }
 }
@@ -572,14 +575,14 @@ fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, ku
     val rezultatet = remember(krejt, pyetja) { if (krejt == null || q.isEmpty()) emptyList()
         else krejt.krejt.filter { a -> normalizo(a.emri).contains(q) || normalizo(a.furnizuesi).contains(q) || normalizo(a.marketi).contains(q) || (pa.isNotEmpty() && a.barkodi.contains(pa)) } }
     Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
-        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
             item { ListHeader { Text("KËRKO", color = Gri, fontWeight = FontWeight.SemiBold) } }
             item {
                 Chip(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { hapHyrjen() },
-                    label = { Text(if (pyetja.isEmpty()) "Prek për të kërkuar" else pyetja, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    secondaryLabel = { Text(if (pyetja.isEmpty()) "Produkti, furnizuesi ose barkodi" else "Prek për kërkim tjetër", color = Gri, maxLines = 1) },
+                    label = { Text(if (pyetja.isEmpty()) "Prek për të kërkuar" else pyetja, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    secondaryLabel = { Text(if (pyetja.isEmpty()) "Produkti, furnizuesi ose barkodi" else "Prek për kërkim tjetër", color = Gri, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     icon = { Icon(imageVector = IkonaKerko, contentDescription = null, modifier = Modifier.size(20.dp)) },
                     colors = ChipDefaults.chipColors(backgroundColor = Kartela, contentColor = Color.White, secondaryContentColor = Gri, iconColor = Color.White),
                 )
@@ -588,12 +591,12 @@ fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, ku
                 Chip(onClick = { kurNdryshon("") }, label = { Text("✕ Pastro") }, colors = ChipDefaults.childChipColors())
             }
             if (paHyrje) item {
-                Text("Kjo orë s'e hap dot hyrjen e tekstit.", fontSize = 11.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.padding(6.dp))
+                Text("Kjo orë s'e hap dot hyrjen e tekstit.", fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp))
             }
             if (krejt == null && duke) item { CircularProgressIndicator(indicatorColor = Verdhe) }
             if (q.isNotEmpty() && krejt != null) item {
                 Text(if (rezultatet.isEmpty()) "Asnjë produkt me këtë kërkim." else if (rezultatet.size == 1) "1 produkt" else "${rezultatet.size} produkte",
-                    fontSize = 11.sp, color = Gri, textAlign = TextAlign.Center, modifier = Modifier.padding(4.dp))
+                    fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center, modifier = Modifier.padding(4.dp))
             }
             val l = rezultatet.take(80)
             val ck = celesaUnike("r", l)
@@ -604,7 +607,7 @@ fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, ku
                 val ngjyra = if (skaduar) Kuqe else if (krejt != null && a.data > krejt.d30) Gjelber else AfatAfer
                 RreshtiAfatit(a, (if (skaduar) "Skadoi " else "") + poshteMeFurnizues(a), ngjyra) { kurPreket(a, sot, skaduar) }
             }
-            gabim?.let { g -> item { Text(g, fontSize = 11.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.padding(6.dp)) } }
+            gabim?.let { g -> item { Text(g, fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
         }
     }
 }
@@ -614,11 +617,12 @@ fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, ku
 fun Detaji(a: Afat, sot: Boolean, skaduar: Boolean = false, ekipa: Boolean, kurHiqet: () -> Unit, kurKerkon: () -> Unit, mbrapa: () -> Unit) {
     val gjendja = rememberScalingLazyListState()
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
-        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black)) {
-            item { Text(a.emri, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
+            item { Text(a.emri, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) }
             item {
                 Text((if (sot) "Skadon sot" else if (skaduar) "Skadoi më " + dataShkurt(a.data) else "Afati " + dataShkurt(a.data)) + (a.sasia?.let { " · $it copë" } ?: "") + (if (a.barkodi.isNotBlank()) " · " + a.barkodi else ""),
-                    fontSize = 12.sp, color = if (skaduar) Kuqe else Gri, textAlign = TextAlign.Center)
+                    fontSize = 12.sp, color = if (skaduar) Kuqe else Gri, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp))
             }
             item {
                 Chip(
@@ -672,9 +676,9 @@ fun ZgjedhKolegun(a: Afat, kurDergohet: (String) -> Unit, kurHumbetLidhja: () ->
     }
     val gjendja = rememberScalingLazyListState()
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
-        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
             item { ListHeader { Text("KUJT T'IA KËRKOSH?", color = Gri, fontWeight = FontWeight.SemiBold) } }
-            item { Text(a.emri, fontSize = 13.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+            item { Text(a.emri, fontSize = 13.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
             val l = koleget
             if (l == null && gabim == null) item { CircularProgressIndicator(indicatorColor = Verdhe) }
             if (l != null) {
@@ -692,9 +696,9 @@ fun ZgjedhKolegun(a: Afat, kurDergohet: (String) -> Unit, kurHumbetLidhja: () ->
                     Chip(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { dergo(k) },
-                        label = { Text(k.emri, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = { Text(k.emri, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         icon = {
-                            Box(Modifier.size(24.dp).background(Kartela, CircleShape), contentAlignment = Alignment.Center) {
+                            Box(Modifier.defaultMinSize(24.dp, 24.dp).background(Kartela, CircleShape).padding(2.dp), contentAlignment = Alignment.Center) {
                                 Text(k.emri.take(1).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Verdhe)
                             }
                         },
@@ -703,7 +707,7 @@ fun ZgjedhKolegun(a: Afat, kurDergohet: (String) -> Unit, kurHumbetLidhja: () ->
                 }
             }
             if (duke) item { CircularProgressIndicator(indicatorColor = Verdhe) }
-            gabim?.let { g -> item { Text(g, fontSize = 11.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.padding(6.dp)) } }
+            gabim?.let { g -> item { Text(g, fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
             item { Chip(onClick = mbrapa, label = { Text("Mbrapa") }, colors = ChipDefaults.childChipColors()) }
         }
     }
@@ -711,19 +715,15 @@ fun ZgjedhKolegun(a: Afat, kurDergohet: (String) -> Unit, kurHumbetLidhja: () ->
 
 @Composable
 fun Konfirmim(titulli: String, tekst: String, butoni: String, kurButoni: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Box(Modifier.size(52.dp).background(Color(0xFF173A24), CircleShape), contentAlignment = Alignment.Center) {
-            Text("✓", fontSize = 28.sp, color = Gjelber, fontWeight = FontWeight.Bold)
+    EkraniNeQender(28.dp) {
+        Box(Modifier.size(40.dp).background(Color(0xFF173A24), CircleShape), contentAlignment = Alignment.Center) {
+            Text("✓", fontSize = 22.sp, color = Gjelber, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(8.dp))
-        Text(titulli, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(titulli, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(tekst, fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
-        Chip(onClick = kurButoni, label = { Text(butoni, fontWeight = FontWeight.Bold) }, colors = ChipDefaults.secondaryChipColors())
+        androidx.wear.compose.material.CompactChip(onClick = kurButoni, label = { Text(butoni, fontWeight = FontWeight.Bold) }, colors = ChipDefaults.secondaryChipColors())
     }
 }
 
@@ -756,7 +756,7 @@ fun dataShkurt(iso: String): String {
 fun HiqKrejt(n: Int, kurPo: () -> Unit, mbrapa: () -> Unit) {
     val gjendja = rememberScalingLazyListState()
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
-        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
             item { Text("Hiqi të gjitha?", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center) }
             item { Text(if (n == 1) "1 produkt që ka skaduar shënohet \"hequr nga rafti\"." else "$n produkte që kanë skaduar shënohen \"hequr nga rafti\".", fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center) }
             item {
@@ -784,7 +784,7 @@ fun Cilesimet(emri: String, iRiFillim: Pair<Int, String>?, kurGjendetIRi: (Pair<
     var pyetShkeputje by remember { mutableStateOf(false) }
     val gjendja = rememberScalingLazyListState()
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
-        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
             item { Koka("Cilësimet") }
             item {
                 val v = iRi
@@ -807,17 +807,17 @@ fun Cilesimet(emri: String, iRiFillim: Pair<Int, String>?, kurGjendetIRi: (Pair<
                         }
                     },
                     label = { Text(if (Perditesimi.NGA_PLAY) "Përditësimet" else if (duke) (if (v != null) "Duke shkarkuar…" else "Duke kontrolluar…") else if (v != null) "Përditëso tani" else "Kontrollo për përditësim", fontWeight = FontWeight.Bold) },
-                    secondaryLabel = { Text(if (Perditesimi.NGA_PLAY) "Hap Google Play" else if (v != null) "Version i ri: 1.0.${v.first}" else "Version i ri i aplikacionit", color = if (v != null) Color.Black else Gri, maxLines = 1) },
+                    secondaryLabel = { Text(if (Perditesimi.NGA_PLAY) "Hap Google Play" else if (v != null) "Version i ri: 1.0.${v.first}" else "Version i ri i aplikacionit", color = if (v != null) Color.Black else Gri, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     colors = if (v != null) ChipDefaults.primaryChipColors() else ChipDefaults.secondaryChipColors(),
                 )
             }
-            mesazh?.let { m -> item { Text(m, fontSize = 11.sp, color = if (m.endsWith("✓")) Gjelber else Kuqe, textAlign = TextAlign.Center, modifier = Modifier.padding(6.dp)) } }
+            mesazh?.let { m -> item { Text(m, fontSize = 12.sp, color = if (m.endsWith("✓")) Gjelber else Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
             item {
                 Chip(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { if (pyetShkeputje) kurShkeputet() else pyetShkeputje = true },
                     label = { Text(if (pyetShkeputje) "Prek sërish për ta shkëputur" else "Shkëput orën", fontSize = 13.sp) },
-                    secondaryLabel = { Text("Ora s'e sheh më llogarinë", color = Gri, maxLines = 1) },
+                    secondaryLabel = { Text("Ora s'e sheh më llogarinë", color = Gri, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     colors = if (pyetShkeputje) ChipDefaults.chipColors(backgroundColor = Kuqe, contentColor = Color.Black) else ChipDefaults.secondaryChipColors(),
                 )
             }
@@ -827,13 +827,13 @@ fun Cilesimet(emri: String, iRiFillim: Pair<Int, String>?, kurGjendetIRi: (Pair<
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { (ctx as? android.app.Activity)?.let { Gjuha.nderro(it) } },
                     label = { Text("Gjuha", fontSize = 13.sp) },
-                    secondaryLabel = { Text(if (Gjuha.en) "English" else "Shqip", color = Gri, maxLines = 1) },
+                    secondaryLabel = { Text(if (Gjuha.en) "English" else "Shqip", color = Gri, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     colors = ChipDefaults.secondaryChipColors(),
                 )
             }
             // Në fund: llogaria dhe versioni (si "Stoku 1.x" te telefoni)
-            if (emri.isNotBlank()) item { Text("Llogaria: $emri", fontSize = 11.sp, color = Gri, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp)) }
-            item { Text("Stoku për orë · 1.0.$versioni", fontSize = 11.sp, color = Gri, textAlign = TextAlign.Center) }
+            if (emri.isNotBlank()) item { Text("Llogaria: $emri", fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp)) }
+            item { Text("Stoku për orë · 1.0.$versioni", fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center) }
         }
     }
 }
@@ -844,3 +844,22 @@ fun Koka(titulli: String) {
     Text(titulli, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
 }
 
+
+
+/**
+ * Play (15.12.2026, "Wear App Quality Guidelines: Wear font size"): ekrani me përmbajtje në mes që RRËSHQET kur s'nxë (shkronjat e
+ * mëdha të sistemit), me hapësirë lart e poshtë për ekranin e rrumbullakët, që asnjë tekst të mos pritet.
+ */
+@Composable
+fun EkraniNeQender(anash: androidx.compose.ui.unit.Dp, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+        val lart = maxHeight
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .heightIn(min = lart).padding(horizontal = anash, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            content = content
+        )
+    }
+}

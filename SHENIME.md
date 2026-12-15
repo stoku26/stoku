@@ -56,6 +56,14 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Ora: Play e refuzoi 1.0.0 (15.12.2026) për "Wear App Quality Guidelines": "Wear font size" dhe "Play listing description"**.
+   - Font size (WO-V1/WO-V14: tekst ≥ 12 sp për tekstin kryesor, ndjek madhësinë e shkronjave të sistemit pa u prerë): krejt `11.sp` →
+     `12.sp`; `Lidhja` dhe `Konfirmim` s'rrëshqitnin (Column në mes): tani `EkraniNeQender` (BoxWithConstraints + verticalScroll +
+     heightIn(min) + 22 dp lart/poshtë për ekranin e rrumbullakët); kodi i lidhjes 34 → 30 sp, me mbështjellje; emrat/etiketat e
+     chip-ave `maxLines` 1 → 2 me ellipsis; rrethi 24 dp me shkronjën → defaultMinSize; Tile: numri 64 → 52 sp.
+     PamjetOraTest: pamje edhe me `@Config(fontScale = 1.3f)` (`-shkronja-te-medha`) + `konfirmimi`.
+   - Listing description (WO-G2): përshkrimi i Play Store duhet t'i përmendë funksionet e orës (Wear OS, Tile, komplikacioni). Teksti i
+     ri te `vendas/PLAY.md` → "Full description"; e ndryshon pronari te Play Console (Store listing). Pastaj ora e re dërgohet sërish.
 0000000. **Play: versionName 1.0.0 pas pranimit në production (10.12.2026)**. Pronari: "jemi pranu per production ... edhe oren edhe appin
    per playstore dyjat me version 1.0.0 ... veq mos i qo ne production ti qomi sefte .aab". Vetëm flavor-i play: telefoni
    `versionName = "1.0." + (numri - 407)`, ora `"1.0." + (numri - 137)` (407/137 = ndërtimet e main-it pas këtij merge-i).
