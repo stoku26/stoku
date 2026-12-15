@@ -71,7 +71,7 @@ class PamjetOraTest {
     /** Pamja që e pa Google (15.12.2026): lista pa asgjë për t'u hequr, "Mbi 30 ditë" dhe butonat poshtë */
     @Test fun listaBosh() {
         tema {
-            val gjendja = rememberScalingLazyListState()
+            val gjendja = rememberScalingLazyListState(initialCenterItemIndex = 0) // si gjendja.scrollToItem(0) te aplikacioni
             Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
                 ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black),
                     autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {

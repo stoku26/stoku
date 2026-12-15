@@ -170,6 +170,15 @@ Stoku është aplikacion për regjistrimin e mallit dhe të afateve të skadimit
 • PDF për printim, Excel dhe foto e afateve.
 • Punon edhe pa internet; të dhënat ruhen në cloud dhe i sheh në çdo pajisje, edhe te stoku.site.
 • E çelët dhe e errët, me ngjyrat që i zgjedh vetë.
+• Shqip dhe anglisht.
+
+Aplikacioni për orë (Wear OS):
+• Shiko në orë produktet që kanë skaduar dhe ato që skadojnë sot ose këtë javë.
+• Prek produktin për detajet dhe shënoje "U hoq nga rafti"; sinkronizohet me telefonin dhe me grupin.
+• Kërko produkte, furnizues ose barkode nga ora.
+• Tile: sa produkte skadojnë sot, me një shikim.
+• Komplikacioni (complication): numri i produkteve për t'u hequr, në fytyrën e orës.
+• Lidhe orën nga telefoni (Cilësimet → Ora e dorës → Lidh orën) me një kod 6-shifror.
 
 Llogarinë mund ta fshish vetë në çdo kohë te Cilësimet → Llogaria.
 

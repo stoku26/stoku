@@ -386,6 +386,9 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
                 val l0 = lista; val k0 = krejt
                 if (l0 == null || k0 == null) emptyList() else { val teJaves = l0.java.map { it.id }.toSet(); k0.krejt.filter { it.data > k0.d7 && it.data <= k0.d30 && it.id !in teJaves } }
             }
+            // Play (15.12.2026, pamja e Google-it): me shkronja të mëdha teksti lart pritej nga skaji: kur s'ka gjë, ai del në mes
+            val boshTani = lista?.let { it.skaduaraL.isEmpty() && it.skaduara == 0 && it.sot.isEmpty() && it.javaN == 0 } == true
+            LaunchedEffect(boshTani) { if (boshTani) try { gjendja.scrollToItem(0) } catch (e: Exception) { } }
             Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
                 ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
                     val l = lista
@@ -615,10 +618,11 @@ fun Detaji(a: Afat, sot: Boolean, skaduar: Boolean = false, ekipa: Boolean, kurH
     val gjendja = rememberScalingLazyListState()
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
         ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
-            item { Text(a.emri, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            item { Text(a.emri, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) }
             item {
                 Text((if (sot) "Skadon sot" else if (skaduar) "Skadoi më " + dataShkurt(a.data) else "Afati " + dataShkurt(a.data)) + (a.sasia?.let { " · $it copë" } ?: "") + (if (a.barkodi.isNotBlank()) " · " + a.barkodi else ""),
-                    fontSize = 12.sp, color = if (skaduar) Kuqe else Gri, textAlign = TextAlign.Center)
+                    fontSize = 12.sp, color = if (skaduar) Kuqe else Gri, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp))
             }
             item {
                 Chip(
@@ -712,14 +716,14 @@ fun ZgjedhKolegun(a: Afat, kurDergohet: (String) -> Unit, kurHumbetLidhja: () ->
 @Composable
 fun Konfirmim(titulli: String, tekst: String, butoni: String, kurButoni: () -> Unit) {
     EkraniNeQender(28.dp) {
-        Box(Modifier.size(52.dp).background(Color(0xFF173A24), CircleShape), contentAlignment = Alignment.Center) {
-            Text("✓", fontSize = 28.sp, color = Gjelber, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(40.dp).background(Color(0xFF173A24), CircleShape), contentAlignment = Alignment.Center) {
+            Text("✓", fontSize = 22.sp, color = Gjelber, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(8.dp))
-        Text(titulli, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(titulli, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(tekst, fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
-        Chip(onClick = kurButoni, label = { Text(butoni, fontWeight = FontWeight.Bold) }, colors = ChipDefaults.secondaryChipColors())
+        androidx.wear.compose.material.CompactChip(onClick = kurButoni, label = { Text(butoni, fontWeight = FontWeight.Bold) }, colors = ChipDefaults.secondaryChipColors())
     }
 }
 
