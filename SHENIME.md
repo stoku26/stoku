@@ -64,6 +64,9 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
      PamjetOraTest: pamje edhe me `@Config(fontScale = 1.3f)` (`-shkronja-te-medha`) + `konfirmimi`.
    - Listing description (WO-G2): përshkrimi i Play Store duhet t'i përmendë funksionet e orës (Wear OS, Tile, komplikacioni). Teksti i
      ri te `vendas/PLAY.md` → "Full description"; e ndryshon pronari te Play Console (Store listing). Pastaj ora e re dërgohet sërish.
+   - Ngarkimi i orës 140 dështoi: "Changes cannot be sent for review automatically. Please set changesNotSentForReview to true".
+     ora-apk.yml: `changesNotSentForReview: true` (ngarkohet, pronari shtyp "Send for review"). vendas-apk.yml s'u ndryshua ende (do
+     ta niste një version të telefonit ndërsa 1.0.0 është në kontroll); shtoje te ndryshimi i radhës i telefonit nëse del i njëjti gabim.
 0000000. **Play: versionName 1.0.0 pas pranimit në production (10.12.2026)**. Pronari: "jemi pranu per production ... edhe oren edhe appin
    per playstore dyjat me version 1.0.0 ... veq mos i qo ne production ti qomi sefte .aab". Vetëm flavor-i play: telefoni
    `versionName = "1.0." + (numri - 407)`, ora `"1.0." + (numri - 137)` (407/137 = ndërtimet e main-it pas këtij merge-i).
