@@ -173,6 +173,8 @@ jobs:
           whatsNewDirectory: whatsnew
           track: ${{ vars.PLAY_TRACK && format('wear:{0}', vars.PLAY_TRACK) || 'wear:Ora - Closed testing' }}
           status: completed
+          # Play (15.12.2026): pas refuzimit Google s'pranon dërgim automatik për kontroll; pronari shtyp "Send for review" te Publishing overview
+          changesNotSentForReview: true
       - name: Google Play (ora, si draft)
         if: steps.google.outcome == 'success' && steps.play.outcome == 'failure'
         continue-on-error: true
@@ -184,3 +186,4 @@ jobs:
           whatsNewDirectory: whatsnew
           track: ${{ vars.PLAY_TRACK && format('wear:{0}', vars.PLAY_TRACK) || 'wear:Ora - Closed testing' }}
           status: draft
+          changesNotSentForReview: true
