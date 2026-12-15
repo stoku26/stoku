@@ -82,7 +82,7 @@ class StokuTile : TileService() {
         if (l == null) {
             kolona.addContent(teksti(if (Api.lidhur(this)) "S'ka lidhje" else "Hape Stoku për ta lidhur me telefonin", 15f, GRI))
         } else {
-            kolona.addContent(teksti(l.sot.size.toString(), 64f, if (l.sot.isEmpty()) GJELBER else VERDHE, true))
+            kolona.addContent(teksti(l.sot.size.toString(), 52f, if (l.sot.isEmpty()) GJELBER else VERDHE, true))
                 .addContent(teksti(if (l.sot.size == 1) "skadon sot" else "skadojnë sot", 17f, BARDHE, true))
             if (l.skaduara > 0) kolona.addContent(hapesire(2f)).addContent(teksti(if (l.skaduara == 1) "1 ka skaduar" else "${l.skaduara} kanë skaduar", 14f, KUQE, true))
             if (l.javaN > 0) kolona.addContent(hapesire(2f)).addContent(teksti("+ ${l.javaN} këtë javë", 13f, GRI))

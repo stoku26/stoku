@@ -142,6 +142,14 @@ Stoku is an app for keeping track of stock and expiry dates in stores and for me
 • Light and dark, with the colors you choose.
 • English and Albanian.
 
+Wear OS app (Stoku on your watch):
+• See the products that have expired and those that expire today or this week, right on your watch.
+• Tap a product to see the details and mark it "Removed from the shelf"; it syncs with the phone app and the team.
+• Search products, suppliers or barcodes from the watch.
+• Tile: how many products expire today, at a glance.
+• Complication: the number of products to remove, on your watch face.
+• Pair the watch from the phone (Settings → Watch → Connect watch) with a 6-digit code.
+
 You can delete your account yourself at any time in Settings → Account.
 
 ## Tekstet për Play Store (shqip, përkthim opsional)

@@ -58,7 +58,46 @@ class PamjetOraTest {
     private fun tema(c: @androidx.compose.runtime.Composable () -> Unit) =
         r.setContent { MaterialTheme(colors = Colors(primary = Verdhe, onPrimary = Color.Black, surface = Kartela)) { c() } }
 
-    private fun foto(emri: String) { r.waitForIdle(); r.onRoot().captureRoboImage("build/pamjet/ora-$emri.png") }
+    // Play (15.12.2026, "Wear font size"): me shkronjat e mëdha të sistemit (fontScale 1.3) pamjet dalin me "-shkronja-te-medha"
+    private fun foto(emri: String) {
+        r.waitForIdle()
+        val fs = org.robolectric.RuntimeEnvironment.getApplication().resources.configuration.fontScale
+        r.onRoot().captureRoboImage("build/pamjet/ora-$emri" + (if (fs > 1.01f) "-shkronja-te-medha" else "") + ".png")
+    }
+
+    @Test @Config(fontScale = 1.3f) fun listaShkronjaTeMedha() = lista()
+    @Test @Config(fontScale = 1.3f) fun detajiShkronjaTeMedha() = detaji()
+    @Test @Config(fontScale = 1.3f) fun cilesimetShkronjaTeMedha() = cilesimet()
+    /** Pamja që e pa Google (15.12.2026): lista pa asgjë për t'u hequr, "Mbi 30 ditë" dhe butonat poshtë */
+    @Test fun listaBosh() {
+        tema {
+            val gjendja = rememberScalingLazyListState()
+            Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
+                ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black),
+                    autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
+                    item {
+                        Text("✓ Asgjë për t'u hequr\nkëtë javë", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Gjelber,
+                            fontWeight = FontWeight.Bold, fontSize = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp),
+                            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp))
+                    }
+                    item { ChipGrupi("Mbi 30 ditë", "Afat i gjatë", Gjelber) {} }
+                    item {
+                        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            ButoniRifresko(duke = false) {}
+                            Spacer(Modifier.size(6.dp))
+                            ButoniKerko {}
+                            Spacer(Modifier.size(6.dp))
+                            ButoniCilesimet(kaTeRe = false) {}
+                        }
+                    }
+                }
+            }
+        }
+        foto("lista-bosh")
+    }
+    @Test @Config(fontScale = 1.3f) fun listaBoshShkronjaTeMedha() = listaBosh()
+    @Test fun konfirmimi() { tema { Konfirmim("Bravo Green Apple 1.5L", "U shënua: hequr nga rafti", "Zhbëj") {} }; foto("konfirmimi") }
+    @Test @Config(fontScale = 1.3f) fun konfirmimiShkronjaTeMedha() = konfirmimi()
 
     /** Si ListaEkrani → Pamja.Lista (pa server): të skaduarat, sot, këtë javë, 8 deri 30 ditë, mbi 30 ditë, butonat poshtë */
     @Test fun lista() {
