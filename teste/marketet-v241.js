@@ -268,7 +268,7 @@ const NUMERO_GPS = () => {
   await apc.goto(BAZA + '/pc.html#/permbledhja'); await apc.waitForTimeout(2000);
   await apc.click('#btnOpsione'); await apc.waitForTimeout(300);
   await apc.click('#opsSkedaPerdoruesit'); await apc.waitForTimeout(500);
-  await apc.evaluate(() => [...document.querySelectorAll('#pdPamja .pd-rresht')].find(x => /drini/.test(x.textContent)).click()); await apc.waitForTimeout(400);
+  await apc.evaluate(() => [...document.querySelectorAll('#pdLista .pd-rresht')].find(x => /drini/.test(x.textContent)).click()); await apc.waitForTimeout(400);
   const hapPd = true, kl = true;
   const kaBtn = await apc.$('#pdAfatetBtn');
   ok(hapPd && kl && !!kaBtn, '4. PC admini: Përdoruesit → drini → "Afatet e drini"');

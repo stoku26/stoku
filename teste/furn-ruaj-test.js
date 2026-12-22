@@ -36,7 +36,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   async function pcStoku(p) {
     await p.evaluate(() => document.querySelectorAll('.mbulese.hapur').forEach(d => d.classList.remove('hapur')));
     await p.click('#btnOpsione'); await p.waitForTimeout(300); await p.click('#opsSkeda [data-faqe="stoku"]'); await p.waitForTimeout(300);
-    await p.click('#opsKujSeksion .ops-palos'); await p.click('#opsFurnSeksion .ops-palos'); await p.waitForTimeout(200);
+    await require('./pw.js').opsKrejt(p); await p.waitForTimeout(200);
   }
   async function telFaqe(p, nen) {
     await p.evaluate(() => document.querySelectorAll('.mbulese.hapur').forEach(d => d.classList.remove('hapur')));
@@ -77,7 +77,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   await pcStoku(pc); await telFaqe(tel, 'stFurnizuesit');
   ok(!(await furnPC(pc)).some(x => /Albi/.test(x)) && !(await furnTel(tel)).some(x => /Albi/.test(x)) && grupi()['furnizuesi Albi'].x === 1, '2. pas rihapjes (edhe pse afatet e PC-së kanë Albi): s\'kthehet', grupi()['furnizuesi Albi']);
   // 3. Furnizuesi i ri i kolegut (Devoli): "Ruaj" në PC → kalon te Furnizuesit, edhe te kolegu
-  await pc.click('#opsFurnPritjeSeksion .ops-palos'); await pc.waitForTimeout(150);
+  await require('./pw.js').opsKrejt(pc); await pc.waitForTimeout(150);
   await pc.click('#opsFurnPritjeLista .ops-furn-rresht:has-text("Devoli") button:has-text("Ruaj")'); await pc.waitForTimeout(3500);
   ok(grupi()['furnizuesi Devoli'] && !grupi()['furnizuesi Devoli'].x && (await furnPC(pc)).some(x => /Devoli/.test(x)) && !/Devoli/.test(await pc.textContent('#opsFurnPritjeLista')), '3. PC: "Ruaj" e kalon Devolin te Furnizuesit (v238: Frutex X i mësuar vetë mbetet në pritje)');
   await telFaqe(agim, 'stFurnizuesit');

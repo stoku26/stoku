@@ -15,7 +15,7 @@ const KUJ={};for(let i=0;i<250;i++)KUJ['60'+String(i).padStart(4,'0')]={e:'Produ
   await p.goto('http://127.0.0.1:8765/'+(pc?'pc.html':''));await p.waitForTimeout(1500);
   const T=pc?'[pc]':'[tel]', L=pc?'#opsKujLista':'#kujtesaLista', BTN=pc?'#opsKujLista .ops-furn-me-shume button':'#kujtesaLista .ops-me-shume', KER=pc?'#opsKujKerko':'#kujtesaKerko', SCR=pc?'#opsKujLista':'.opsione-trup';
   await p.click('#btnOpsione');await p.waitForTimeout(300);
-  if(pc){await p.click('#opsSkeda [data-faqe="stoku"]');await p.waitForTimeout(200);await p.click('#opsKujSeksion .ops-palos');}
+  if(pc){await p.click('#opsSkeda [data-faqe="stoku"]');await p.waitForTimeout(200);await require('./pw.js').opsKrejt(p);}
   else{await p.click('#tabLista');await p.waitForTimeout(200);await p.click('#stProduktet');}
   await p.waitForTimeout(300);
   const N=pc?150:100;

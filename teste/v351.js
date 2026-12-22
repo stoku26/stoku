@@ -50,6 +50,7 @@ const prit = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() -
   const fshi = async (p, fj, pc) => {
     const T = pc ? 'kfTitulli' : 'konfTitulli', PO = pc ? '#kfPo' : '#konfPo';
     await p.evaluate(() => document.getElementById('llFshiKarta').scrollIntoView({ block: 'center' }));
+    if (await p.$('[data-pjesa="fshi"]')) await p.click('[data-pjesa="fshi"]'); // v372: PC, lista në mes
     await p.fill('#llFshiFjalekalimi', fj);
     await p.evaluate(() => document.getElementById('llFshiBtn').click()); await p.waitForTimeout(300);
     const dlg = await p.evaluate(([T, PO]) => ({ hapur: document.getElementById('dlgKonfirmo').classList.contains('hapur'), t: document.getElementById(T).textContent, po: document.querySelector(PO).disabled }), [T, PO]);

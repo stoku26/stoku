@@ -56,6 +56,15 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **PC: Cilësimet si faqe e plotë me tri kolona (v372 = 1.80.0, 22.12.2026, vetëm pc.html)**. Pronari: "qomi 10 ide qysh mujna settings me bo
+   se spom pelqen ... edhe dritarja e vogel me scroll", pastaj "bone nr8 optimizoje sa ma mir". Ideja 8: kategoria → lista në mes → detajet.
+   - `#dlgOpsione` mbetet .mbulese (hapDialog, Esc), por mbulon krejt ekranin. Lista e mesit `#opsMesLista` vizatohet nga `PJESET` (app-pc.js):
+     pjesë e re = kartë me `data-p="..."` te faqja + hyrje te PJESET; `rifreskoMesin()` thirret kur ndryshon një vlerë/numër. Përdoruesit: `#pdLista`
+     në mes, `#pdPamja` djathtas (i pari zgjidhet vetë); Marketet: `#htMes` (lista) dhe harta sa krejt lartësia; Shkurtoret pa kolonë mesi.
+   - U hoqën: X-i i rrumbullakët (tash "Kthehu te Stoku", ende .ops-mbyll), palosja e kartave (v200), "← Të gjithë përdoruesit", skrolli brenda listave.
+   - Parapamja `#opsProve` përdor variablat e vërteta (--rresht-lart, --tabela-shkronja, --sb-*). "Mbrapa" i shfletuesit i mbyll Cilësimet
+     (history.pushState { ops: 1 }).
+   - ≤1240 px menyja vetëm me ikona; ≤1000 px kolonat 60 + 236 px. Testi `teste/v372.js`; testet e vjetra: `pw.opsKrejt(faqja)` i tregon krejt pjesët.
 0000000. **PC: çdo rezolucion, prej 4K e deri te dritaret e ngushta (v371 = 1.79.0, 22.12.2026, vetëm pc.html)**. Pronari: "faqen stoku.site
    per kompjuter bone prej 4k e te posht optimizoje me u dok mir ri-organizoje ne qdo rezolucion me ju pershtat krejta".
    - Shkalla: `--shk` te pc.html sipas gjerësisë DHE lartësisë (≥2200x1050 1.15, ≥2800x1150 1.25, ≥3100x1500 1.6, ≥3600x1750 1.9, ≥4600x2300 2.5);

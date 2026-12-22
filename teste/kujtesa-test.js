@@ -96,8 +96,7 @@ const kuj = p => p.evaluate(() => JSON.parse(localStorage.getItem('stoku:kujtesa
   await pc.evaluate(() => hapAfatinPc === undefined).catch(() => {});
   const v6 = await pc.evaluate(() => { const b = document.getElementById('afdBarkodi'); b.value = '3900001'; b.dispatchEvent(new Event('change')); return [document.getElementById('afdEmri').value, document.getElementById('afdFurnizuesi').value]; });
   ok(v6[0] === 'Coca-Cola 1.25 L' && v6[1] === 'Laberion Sh.p.k.', '6. PC: barkodi plotëson emrin dhe furnitorin', v6);
-  await pc.click('#btnOpsione'); await pc.waitForTimeout(400); await pc.click('#dlgOpsione [data-faqe="stoku"]').catch(e => console.log('s\'u hap stoku', e.message)); await pc.waitForTimeout(400); await pc.click('#opsFurnSeksion .ops-palos');await pc.click('#opsKujSeksion .ops-palos');
-  const lpc = await pc.textContent('#opsKujLista');
+  await pc.click('#btnOpsione'); await pc.waitForTimeout(400); await pc.click('#dlgOpsione [data-faqe="stoku"]').catch(e => console.log('s\'u hap stoku', e.message)); await pc.waitForTimeout(400); await require('./pw.js').opsKrejt(pc);const lpc = await pc.textContent('#opsKujLista');
   ok(/Coca-Cola 1\.25 L/.test(lpc) && /Lëng Pjeshke/.test(lpc) && await pc.isVisible('#opsKujSeksion'), '6. PC: Cilësimet → Stoku → Produktet', lpc.replace(/\s+/g, ' ').slice(0, 160));
   ok(!/Ujë Rugove/.test(lpc), '6. produkti i harruar s\'kthehet nga afatet ekzistuese');
   await pc.click('#opsKujLista .ops-furn-rresht:has-text("Lëng Pjeshke") button:has-text("Ndrysho")'); await pc.waitForTimeout(200);
