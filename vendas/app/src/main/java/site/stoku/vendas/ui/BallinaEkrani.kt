@@ -370,12 +370,12 @@ private fun PjesaEGrupit(prek: () -> Unit) {
     }
 }
 
-/** Ora e dorës: vetëm kur ka orë të lidhur (pyetet serveri një herë kur hapet Ballina) */
+/** Ora e dorës: vetëm kur ka orë të lidhur (serveri pyetet më së shumti çdo 10 minuta) */
 @Composable
 private fun PjesaEOres(skaduara: Int, prek: () -> Unit) {
     val n = N
-    var oret by remember { mutableStateOf<List<Push.OraELidhur>>(emptyList()) }
-    LaunchedEffect(Unit) { if (!StokuApp.neProve && !Llogaria.eshteVizitor()) Push.oretELidhura()?.let { oret = it } }
+    var oret by remember { mutableStateOf(Push.oretENjohura()) }
+    LaunchedEffect(Unit) { if (!StokuApp.neProve && !Llogaria.eshteVizitor()) Push.oretPerBallinen()?.let { oret = it } }
     val o = oret.firstOrNull() ?: return
     PjesaEBallines("Ora e dorës", prek) {
         Row(verticalAlignment = Alignment.CenterVertically) {

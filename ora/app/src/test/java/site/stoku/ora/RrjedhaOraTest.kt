@@ -2,6 +2,7 @@ package site.stoku.ora
 
 import android.app.Application
 import android.content.Context
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -118,11 +119,10 @@ class RrjedhaOraTest {
         r.onNodeWithText("Mars 51g").performClick(); r.mainClock.advanceTimeBy(500)
         r.onNodeWithText("✓ E hoqa nga rafti").performClick(); r.mainClock.advanceTimeBy(100)
         assertTrue(ka("Zhbëj", true))
-        Rikthimi.perpara = false // onPause
-        r.mainClock.advanceTimeBy(64) // disa korniza, jo 3 sekonda
-        assertFalse("ekrani u fik: shiriti iku", ka("Zhbëj", true))
-        Rikthimi.perpara = true; r.mainClock.advanceTimeBy(64)
-        assertFalse("kur kthehesh s'del prapë", ka("Zhbëj", true)); assertTrue(ka("KA SKADUAR · 1"))
+        // onPause dhe onResume njëri pas tjetrit, pa asnjë kornizë në mes (ora fiket menjëherë dhe kthehet më vonë): as atëherë s'shihet më
+        r.runOnUiThread { Rikthimi.perpara = false; Rikthimi.pauzat++; Rikthimi.perpara = true; Snapshot.sendApplyNotifications() }
+        r.mainClock.advanceTimeByFrame(); r.mainClock.advanceTimeByFrame()
+        assertFalse("ekrani u fik: shiriti iku", ka("Zhbëj", true)); assertTrue(ka("KA SKADUAR · 1"))
     }
 
     @Test fun zhbejEKthenMenjehere() {

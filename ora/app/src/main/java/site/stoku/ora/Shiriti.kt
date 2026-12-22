@@ -1,6 +1,7 @@
 package site.stoku.ora
 
 import android.os.Build
+import android.os.SystemClock
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.BasicSwipeToDismissBox
@@ -31,36 +33,44 @@ import kotlinx.coroutines.delay
  * Pronari (22.12.2026): "apet osht ka jet ne at ekranin zhbej ose undo qe osht kur klikon me hek diqka prej rafti". SHKAKU: konfirmimi ishte
  * ekran më vete dhe mbyllej me `delay(3000)`, që numëron vetëm kohën kur ora është zgjuar. Kur dora ulej menjëherë pas prekjes, ekrani fikej,
  * ora flinte dhe kur ktheheshe konfirmimi ishte ende aty (edhe pas orësh). Tash s'ka më ekran që mund të mbetet: lista shihet menjëherë, dhe
- * shiriti ikën pas 3 sekondash ose sapo fiket ekrani (ShiritiKoha).
+ * shiriti ikën pas 3 sekondash (ShiritiKoha) ose sapo fiket ekrani (vlen).
  * titulli përkthehet këtu; tekst shfaqet siç është (emri i produktit, ose tekst i përkthyer nga thirrësi).
  */
-class Shiriti(val titulli: String, val tekst: String, val gabim: Boolean = false, val zhbej: (() -> Unit)? = null)
+class Shiriti(val titulli: String, val tekst: String, val gabim: Boolean = false, val zhbej: (() -> Unit)? = null) {
+    private val pauza = Rikthimi.pauzat
+    /** Ekrani u fik (ose aplikacioni kaloi prapa) pasi doli shiriti: s'shihet më, as për një çast kur kthehesh. Gabimi e pret përdoruesin. */
+    fun vlen(): Boolean = gabim || pauza == Rikthimi.pauzat
+}
 
 const val SHIRITI_MS = 3000L
 const val SHIRITI_GABIM_MS = 6000L
 
 /**
- * Kur ikën shiriti: pas 3 s (gabimi pas 6 s), ose menjëherë kur ekrani fiket / aplikacioni kalon prapa (`perpara` = false). Gabimi e pret
- * përdoruesin: kur ekrani është i fikur s'numërohet, që të shihet kur ora ngrihet sërish.
+ * Kur ikën shiriti: pas 3 s (gabimi pas 6 s, vetëm kur ekrani është i ndezur). Matet edhe me orën e sistemit që numëron gjumin
+ * (elapsedRealtime): `delay` ndalet kur ora fle, prandaj vetë s'mjafton.
  */
 @Composable
 fun ShiritiKoha(shiriti: Shiriti?, perpara: Boolean, mbyll: () -> Unit) {
     LaunchedEffect(shiriti, perpara) {
         val s = shiriti ?: return@LaunchedEffect
-        if (!perpara) { if (!s.gabim) mbyll(); return@LaunchedEffect }
-        delay(if (s.gabim) SHIRITI_GABIM_MS else SHIRITI_MS)
+        if (!perpara) return@LaunchedEffect
+        val ms = if (s.gabim) SHIRITI_GABIM_MS else SHIRITI_MS
+        val deri = SystemClock.elapsedRealtime() + ms
+        var kaluar = 0L
+        while (kaluar < ms && SystemClock.elapsedRealtime() < deri) { delay(250); kaluar += 250 }
         mbyll()
     }
 }
 
-/** Pamja e shiritit: një buton i vetëm poshtë (me "Zhbëj"), me hije që të ndahet nga lista. 20 dp nga skaji: nxë në ekranin e rrumbullakët. */
+/** Pamja e shiritit: një buton i vetëm poshtë (me "Zhbëj"), me hije që të ndahet nga lista. 28 dp nga skaji dhe teksti në mes: qoshet s'priten
+ *  nga ekrani i rrumbullakët. */
 @Composable
 fun BoxScope.ShiritiPoshte(s: Shiriti, mbyll: () -> Unit) {
     val ngjyra = if (s.gabim) Kuqe else Gjelber
     Box(
         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
             .background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color(0xF0000000), 1f to Color.Black))
-            .padding(start = 26.dp, end = 26.dp, top = 26.dp, bottom = 20.dp)
+            .padding(start = 31.dp, end = 31.dp, top = 24.dp, bottom = 28.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
         contentAlignment = Alignment.Center,
     ) {
@@ -68,9 +78,9 @@ fun BoxScope.ShiritiPoshte(s: Shiriti, mbyll: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             onClick = { val z = s.zhbej; mbyll(); z?.invoke() }, // pa "Zhbëj": prekja vetëm e mbyll
             label = { Text(if (s.zhbej != null) "↶  " + Gjuha.t("Zhbëj") else (if (s.gabim) "" else "✓ ") + Gjuha.t(s.titulli), maxLines = if (s.gabim) 2 else 1, overflow = TextOverflow.Ellipsis,
-                fontWeight = FontWeight.Bold, color = if (s.zhbej != null) Verdhe else if (s.gabim) Color(0xFFFFA39B) else Color.White, perkthe = false) },
+                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), color = if (s.zhbej != null) Verdhe else if (s.gabim) Color(0xFFFFA39B) else Color.White, perkthe = false) },
             secondaryLabel = { Text(if (s.zhbej != null) "✓ " + Gjuha.t(s.titulli) + ": " + s.tekst else s.tekst, maxLines = if (s.zhbej != null || s.gabim) 1 else 2,
-                overflow = TextOverflow.Ellipsis, color = if (s.gabim) Color.White else Color(0xFF9BE7B9), perkthe = false) },
+                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), color = if (s.gabim) Color.White else Color(0xFF9BE7B9), perkthe = false) },
             colors = ChipDefaults.chipColors(backgroundColor = Kartela, contentColor = Color.White, secondaryContentColor = Gri),
             border = ChipDefaults.chipBorder(borderStroke = BorderStroke(1.dp, ngjyra.copy(alpha = 0.55f))),
         )

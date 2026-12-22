@@ -8,6 +8,8 @@
  * - Teksti me " · " ndahet në pjesë dhe secila përkthehet veç (p.sh. "testmorina · para 17 ditësh").
  * Të dhënat e përdoruesit (emrat e produkteve, grupeve, kolegëve) s'preken kur s'përputhen saktë me një tekst të Stoku-t; elementet me
  * `data-pa-perkthim` s'përkthehen fare. Ndërrimi i gjuhës e rihap faqen.
+ * v373: faqja jep vetë emrat që i njeh (lidhEmrat: produktet, furnizuesit, marketet, kolegët): ata mbeten siç janë shkruar. Më parë
+ * "Mars 51g" dilte "March 51g" dhe "Letra 10 copë" → "Letra 10 pcs".
  */
 (function (root) {
   'use strict';
@@ -18,6 +20,7 @@
   // para pjesës tjetër të faqes. Kur ndryshon perkthimi-en.js, rrite VERSIONI_FJALORIT këtu dhe te SHELL i sw.js.
   var VERSIONI_FJALORIT = 372;
   var FJ = {}, MOD = [], MODG = [], FRAG = null, MEMO = Object.create(null), gati = false;
+  var EMRI = null; // v373: (teksti) → true kur është emër i shkruar nga përdoruesi
   function ngarko() {
     if (gati) return; gati = true;
     var D = root.STOKU_FJALORI_EN || { fjalet: {}, modelet: [] };
@@ -74,6 +77,8 @@
   function perktheTekstin(s) {
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), mes = m[2];
     if (!mes) return s;
+    // Emri që e ka shkruar përdoruesi s'përkthehet. Përputhja e saktë me një tekst pa numra të Stoku-t fiton ("Grupi", "Pije" si titull).
+    if (EMRI && (/\d/.test(mes) || !Object.prototype.hasOwnProperty.call(FJ, mes)) && EMRI(mes)) return s;
     var r = perktheBerthamen(mes);
     if (r == null && mes.indexOf(' · ') !== -1) {
       var pj = mes.split(' · '), ndr = false;
@@ -150,6 +155,28 @@
     gjuha: function () { return gjuha; },
     eshteEn: function () { return gjuha === 'en'; },
     t: perkthe,
+    // v373: emrat e përdoruesit. merr() → listat me { emri, furnizuesi, afatet } (produktet, afatet, marketet, kolegët, regjistri) ose null
+    // (prova si vizitor: të dhënat shembull përkthehen). Lista rindërtohet vetëm kur del një tekst i panjohur, jo më shpesh se çdo 250 ms.
+    lidhEmrat: function (merr) {
+      if (gjuha !== 'en') return;
+      var emrat = null, koha = 0;
+      function shto(m, x) {
+        if (!x) return;
+        if (x.emri && typeof x.emri === 'string') m[x.emri.trim()] = 1;
+        if (x.furnizuesi && typeof x.furnizuesi === 'string') m[x.furnizuesi.trim()] = 1;
+      }
+      EMRI = function (s) {
+        if (emrat && emrat[s]) return true;
+        if (emrat && Date.now() - koha < 250) return false;
+        var l = null, m = Object.create(null);
+        try { l = merr(); } catch (e) { /* ende pa u ngarkuar */ }
+        if (!l) return false;
+        l.forEach(function (lista) { (lista || []).forEach(function (x) { shto(m, x); if (x && x.afatet) x.afatet.forEach(function (a) { shto(m, a); }); }); });
+        emrat = m; koha = Date.now();
+        return !!m[s];
+      };
+      MEMO = Object.create(null);
+    },
     // Ndërrimi: ruhet në këtë pajisje, faqja rihapet (tekstet vizatohen sërish në gjuhën e re)
     vendos: function (g) {
       g = g === 'en' ? 'en' : 'sq';

@@ -12,6 +12,10 @@ class Perkthyesi(private val fjalet: Map<String, String>, modelet: List<Pair<Str
     private val modg = ArrayList<Pair<Regex, String>>()
     private val frag: Regex?
     private val memo = java.util.concurrent.ConcurrentHashMap<String, String>()
+    /** Web v373 (lidhEmrat): a është ky tekst emër i shkruar nga përdoruesi (produkt, furnizues, market, koleg)? Ai s'përkthehet:
+     *  "Mars 51g" s'bëhet "March 51g". Përputhja e saktë me një tekst pa numra të Stoku-t fiton. */
+    @Volatile var eshteEmer: ((String) -> Boolean)? = null
+        set(v) { field = v; memo.clear() }
 
     init {
         for ((m, z) in modelet) {
@@ -50,6 +54,7 @@ class Perkthyesi(private val fjalet: Map<String, String>, modelet: List<Pair<Str
         while (b > a && eHapesire(s[b - 1])) b--
         val mes = s.substring(a, b)
         if (mes.isEmpty()) return s
+        if (eshteEmer != null && (mes.any { it in '0'..'9' } || mes !in fjalet) && eshteEmer?.invoke(mes) == true) return s
         var r = berthama(mes)
         if (r == null && mes.contains(" · ")) {
             var ndr = false

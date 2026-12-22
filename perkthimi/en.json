@@ -1434,7 +1434,6 @@
   "Marketet në hartë": "Markets on the map",
   "Marketi": "Market",
   "Marketi yt": "Your market",
-  "Mars": "March",
   "Mbaro": "Finish",
   "Mbetesh i kyçur vetëm në këtë pajisje.": "You stay signed in only on this device.",
   "Mbi 30 ditë": "Over 30 days",
@@ -2697,6 +2696,10 @@
  },
  "modelet": [
   [
+   "^Mars$",
+   "March"
+  ],
+  [
    "^Duke e lexuar fletën me (.+) në telefon… \\(mund të zgjasë 1–3 minuta\\)$",
    "Reading the sheet with $1 on the phone… (may take 1–3 minutes)"
   ],
@@ -3577,127 +3580,175 @@
    "$1$2 today"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Janar(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç]|^)Janar(?= \\d{4}(?!\\d))",
    "$1January"
   ],
   [
-   "([^A-Za-zËÇëç]|^)janar(?![A-Za-zËÇëç])",
+   "(^|, |→ )Janar(?= \\(\\d|, |$)",
    "$1January"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Shkurt(?![A-Za-zËÇëç])",
+   "(\\d )janar(?![A-Za-zËÇëç])",
+   "$1January"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Shkurt(?= \\d{4}(?!\\d))",
    "$1February"
   ],
   [
-   "([^A-Za-zËÇëç]|^)shkurt(?![A-Za-zËÇëç])",
+   "(^|, |→ )Shkurt(?= \\(\\d|, |$)",
    "$1February"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Mars(?![A-Za-zËÇëç])",
+   "(\\d )shkurt(?![A-Za-zËÇëç])",
+   "$1February"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Mars(?= \\d{4}(?!\\d))",
    "$1March"
   ],
   [
-   "([^A-Za-zËÇëç]|^)mars(?![A-Za-zËÇëç])",
+   "(^|, |→ )Mars(?= \\(\\d|, |$)",
    "$1March"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Prill(?![A-Za-zËÇëç])",
+   "(\\d )mars(?![A-Za-zËÇëç])",
+   "$1March"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Prill(?= \\d{4}(?!\\d))",
    "$1April"
   ],
   [
-   "([^A-Za-zËÇëç]|^)prill(?![A-Za-zËÇëç])",
+   "(^|, |→ )Prill(?= \\(\\d|, |$)",
    "$1April"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Maj(?![A-Za-zËÇëç])",
+   "(\\d )prill(?![A-Za-zËÇëç])",
+   "$1April"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Maj(?= \\d{4}(?!\\d))",
    "$1May"
   ],
   [
-   "([^A-Za-zËÇëç]|^)maj(?![A-Za-zËÇëç])",
+   "(^|, |→ )Maj(?= \\(\\d|, |$)",
    "$1May"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Qershor(?![A-Za-zËÇëç])",
+   "(\\d )maj(?![A-Za-zËÇëç])",
+   "$1May"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Qershor(?= \\d{4}(?!\\d))",
    "$1June"
   ],
   [
-   "([^A-Za-zËÇëç]|^)qershor(?![A-Za-zËÇëç])",
+   "(^|, |→ )Qershor(?= \\(\\d|, |$)",
    "$1June"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Korrik(?![A-Za-zËÇëç])",
+   "(\\d )qershor(?![A-Za-zËÇëç])",
+   "$1June"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Korrik(?= \\d{4}(?!\\d))",
    "$1July"
   ],
   [
-   "([^A-Za-zËÇëç]|^)korrik(?![A-Za-zËÇëç])",
+   "(^|, |→ )Korrik(?= \\(\\d|, |$)",
    "$1July"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Gusht(?![A-Za-zËÇëç])",
+   "(\\d )korrik(?![A-Za-zËÇëç])",
+   "$1July"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Gusht(?= \\d{4}(?!\\d))",
    "$1August"
   ],
   [
-   "([^A-Za-zËÇëç]|^)gusht(?![A-Za-zËÇëç])",
+   "(^|, |→ )Gusht(?= \\(\\d|, |$)",
    "$1August"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Shtator(?![A-Za-zËÇëç])",
+   "(\\d )gusht(?![A-Za-zËÇëç])",
+   "$1August"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Shtator(?= \\d{4}(?!\\d))",
    "$1September"
   ],
   [
-   "([^A-Za-zËÇëç]|^)shtator(?![A-Za-zËÇëç])",
+   "(^|, |→ )Shtator(?= \\(\\d|, |$)",
    "$1September"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Tetor(?![A-Za-zËÇëç])",
+   "(\\d )shtator(?![A-Za-zËÇëç])",
+   "$1September"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Tetor(?= \\d{4}(?!\\d))",
    "$1October"
   ],
   [
-   "([^A-Za-zËÇëç]|^)tetor(?![A-Za-zËÇëç])",
+   "(^|, |→ )Tetor(?= \\(\\d|, |$)",
    "$1October"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Nëntor(?![A-Za-zËÇëç])",
+   "(\\d )tetor(?![A-Za-zËÇëç])",
+   "$1October"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Nëntor(?= \\d{4}(?!\\d))",
    "$1November"
   ],
   [
-   "([^A-Za-zËÇëç]|^)nëntor(?![A-Za-zËÇëç])",
+   "(^|, |→ )Nëntor(?= \\(\\d|, |$)",
    "$1November"
   ],
   [
-   "([^A-Za-zËÇëç]|^)Dhjetor(?![A-Za-zËÇëç])",
+   "(\\d )nëntor(?![A-Za-zËÇëç])",
+   "$1November"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)Dhjetor(?= \\d{4}(?!\\d))",
    "$1December"
   ],
   [
-   "([^A-Za-zËÇëç]|^)dhjetor(?![A-Za-zËÇëç])",
+   "(^|, |→ )Dhjetor(?= \\(\\d|, |$)",
    "$1December"
   ],
   [
-   "([^A-Za-zËÇëç]|^)E hënë(?![A-Za-zËÇëç])",
+   "(\\d )dhjetor(?![A-Za-zËÇëç])",
+   "$1December"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)E hënë(?=, \\d)",
    "$1Monday"
   ],
   [
-   "([^A-Za-zËÇëç]|^)E martë(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç]|^)E martë(?=, \\d)",
    "$1Tuesday"
   ],
   [
-   "([^A-Za-zËÇëç]|^)E mërkurë(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç]|^)E mërkurë(?=, \\d)",
    "$1Wednesday"
   ],
   [
-   "([^A-Za-zËÇëç]|^)E enjte(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç]|^)E enjte(?=, \\d)",
    "$1Thursday"
   ],
   [
-   "([^A-Za-zËÇëç]|^)E premte(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç]|^)E premte(?=, \\d)",
    "$1Friday"
   ],
   [
-   "([^A-Za-zËÇëç]|^)E shtunë(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç]|^)E shtunë(?=, \\d)",
    "$1Saturday"
   ],
   [
-   "([^A-Za-zËÇëç]|^)E diel(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç]|^)E diel(?=, \\d)",
    "$1Sunday"
   ],
   [
@@ -4979,6 +5030,7 @@
   "gemma-4-E2B-it.litertlm",
   "gemma-4-E4B-it.litertlm",
   "motori",
-  "rreshtat\":[{\"barkodi\":\"\",\"emri\":\"\",\"data\":\"VVVV-MM-DD\",\"data_origjinale\":\"\",\"sasia\":\"\",\"furnizuesi\":\"\",\"dyshim\":false,\"x\":0,\"y\":0}]}"
+  "rreshtat\":[{\"barkodi\":\"\",\"emri\":\"\",\"data\":\"VVVV-MM-DD\",\"data_origjinale\":\"\",\"sasia\":\"\",\"furnizuesi\":\"\",\"dyshim\":false,\"x\":0,\"y\":0}]}",
+  "Mars"
  ]
 }

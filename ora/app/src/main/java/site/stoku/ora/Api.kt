@@ -113,6 +113,9 @@ object Api {
      *  përndryshe Cilësimet shkruanin "1.0.1000095" dhe Worker-i (numerOres < 100 000) e hidhte, telefoni tregonte "Versioni në orë: –". */
     fun versioni(ctx: Context): Int = try { (ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode % 1_000_000L).toInt() } catch (e: Exception) { 0 }
 
+    /** Emri i versionit si te Google Play ("1.0.15"); më parë Cilësimet tregonin numrin e ndërtimit ("1.0.152") */
+    fun emriVersionit(ctx: Context): String = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
+
     // Shkëputja (Cilësimet → Shkëput orën): këtu fshihet menjëherë krejt (sekreti, lista, radha) dhe krijohet sekret i ri, që ora
     // të mos e lexojë më llogarinë e vjetër; serveri njoftohet në sfond me sekretin e vjetër dhe e fshin lidhjen. Më parë ora priste
     // serverin (deri në 25 s pa internet) para se të dilte ekrani i kodit.

@@ -81,6 +81,8 @@ object Rikthimi {
     var n by mutableIntStateOf(0)
     // A është aplikacioni përpara (ekrani ndezur)? Kur ekrani fiket, ekrani i lidhjes s'pyet më serverin dhe shiriti "Zhbëj" mbyllet.
     var perpara by mutableStateOf(false)
+    // Sa herë është fikur ekrani (ose ka kaluar prapa aplikacioni): shiriti "Zhbëj" vlen vetëm deri te fikja e parë (Shiriti.vlen)
+    var pauzat by mutableIntStateOf(0)
     // Pllaka, komplikacioni ose ikona u prek ndërsa aplikacioni ishte i hapur: shko te lista kryesore
     var teLista by mutableIntStateOf(0)
 }
@@ -108,7 +110,7 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
     override fun onResume() { super.onResume(); KohaKosoves.vendos(); Rikthimi.perpara = true; Rikthimi.n++ }
-    override fun onPause() { Rikthimi.perpara = false; super.onPause() }
+    override fun onPause() { Rikthimi.perpara = false; Rikthimi.pauzat++; super.onPause() }
     // launchMode="singleTop": pllaka dhe komplikacioni e sjellin përpara të njëjtin ekran (më parë hapej një aplikacion i dytë mbi të parin,
     // dhe kur mbyllej dilte i pari, ku e kishe lënë)
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); Rikthimi.teLista++ }
@@ -321,7 +323,8 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
 
     val mbrapa: () -> Unit = { pamja.prindi()?.let { pamja = it } }
     BackHandler(enabled = pamja !is Pamja.Lista) { mbrapa() }
-    ShiritiKoha(shiriti, Rikthimi.perpara) { shiriti = null }
+    val shihet = shiriti?.takeIf { it.vlen() }
+    ShiritiKoha(shihet, Rikthimi.perpara) { shiriti = null }
 
     val ekrani: @Composable (Pamja) -> Unit = { p ->
         when (p) {
@@ -371,7 +374,7 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
     }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         MeRreshqitje(pamja, pamja.prindi(), mbrapa, ekrani = ekrani)
-        shiriti?.let { s -> if (s.gabim || pamja is Pamja.Lista || pamja is Pamja.Grupi || pamja is Pamja.Kerko) ShiritiPoshte(s) { shiriti = null } }
+        shihet?.let { s -> if (s.gabim || pamja is Pamja.Lista || pamja is Pamja.Grupi || pamja is Pamja.Kerko) ShiritiPoshte(s) { shiriti = null } }
     }
 }
 
@@ -736,7 +739,7 @@ fun HiqKrejt(n: Int, kurPo: () -> Unit, mbrapa: () -> Unit) {
 @Composable
 fun Cilesimet(emri: String, kurShkeputet: () -> Unit) {
     val ctx = LocalContext.current
-    val versioni = remember { Api.versioni(ctx) } // pa pjesën e Play-it (1 000 000 + numri)
+    val versioni = remember { Api.emriVersionit(ctx) } // si te Google Play (1.0.15)
     var pyetShkeputje by remember { mutableStateOf(false) }
     val gjendja = rememberScalingLazyListState()
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
@@ -772,7 +775,7 @@ fun Cilesimet(emri: String, kurShkeputet: () -> Unit) {
             }
             // Në fund: llogaria dhe versioni (si "Stoku 1.x" te telefoni)
             if (emri.isNotBlank()) item { Text(Gjuha.t("Llogaria") + ": " + emri, fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp), perkthe = false) }
-            item { Text("Stoku për orë · 1.0.$versioni", fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center) }
+            item { Text("Stoku për orë · $versioni", fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center) }
         }
     }
 }

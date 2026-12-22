@@ -2292,7 +2292,7 @@
       var tk = document.createElement('div'); var b = document.createElement('div'); b.className = 'ops-ll-titull'; b.textContent = 'Ora është e lidhur';
       var m = document.createElement('div'); m.className = 'kat-status'; m.textContent = o.model || 'Ora e dorës';
       tk.appendChild(b); tk.appendChild(m); krye.appendChild(ok); krye.appendChild(tk); k.appendChild(krye);
-      [['Llogaria', emriPerdoruesitAktual() || o.emri || '–'], ['U lidh', o.koha ? dataOres(o.koha) : '–'], ['Hera e fundit aktive', kohaRelativeOres(o.aktiv)], ['Versioni në orë', o.v ? '1.0.' + o.v : '–']].forEach(function (x) {
+      [['Llogaria', emriPerdoruesitAktual() || o.emri || '–'], ['U lidh', o.koha ? dataOres(o.koha) : '–'], ['Hera e fundit aktive', kohaRelativeOres(o.aktiv)], ['Versioni në orë', o.v ? '1.0.' + Math.max(0, o.v - 137) : '–']].forEach(function (x) {
         var r = document.createElement('div'); r.className = 'ora-lidhur__rr';
         var a = document.createElement('span'); a.textContent = x[0]; var v = document.createElement('span'); v.textContent = x[1];
         r.appendChild(a); r.appendChild(v); k.appendChild(r);
@@ -7138,6 +7138,18 @@
   }
   window.__stokuEkipaK = ekK; // v320: për testet (si te app-pc.js)
   function ekAnetaret() { return ekK ? ekK.anetaretMeAfate() : []; }
+
+  // v373: emrat që i ka shkruar përdoruesi (produktet, furnizuesit, marketet, kolegët, regjistri) s'përkthehen: në anglisht "Mars 51g" dilte
+  // "March 51g". Prova si vizitor (null): të dhënat shembull përkthehen.
+  var emratERegjistrit = [], emratERegjistritKoha = 0;
+  if (window.StokuGjuha && window.StokuGjuha.lidhEmrat) window.StokuGjuha.lidhEmrat(function () {
+    if (ngaVizitori()) return null;
+    if (Date.now() - emratERegjistritKoha > 10000) { // mijëra emra: jo më shpesh se çdo 10 s
+      emratERegjistritKoha = Date.now();
+      try { var k = window.StokuAfatet.kujtesa(); emratERegjistrit = k.lista().concat(k.furnizuesit()); } catch (e) { emratERegjistrit = []; }
+    }
+    return [Object.keys(produktet).map(function (k) { return produktet[k]; }), afatet, marketet, ekAnetaret(), emratERegjistrit];
+  });
   function ekTeGjithaAfatet(anetaret) { var l = []; anetaret.forEach(function (a) { l = l.concat(a.afatet); }); return l; }
 
   function hapEkipiFaqe(pamja) {

@@ -38,8 +38,12 @@ object Gjuha {
         en = StokuApp.prefs(ctx).getString("gjuha", "en") == "en"
         if (en && perkthyesi == null) {
             perkthyesi = try { Perkthyesi.ngaJson(ctx.assets.open("en.json").bufferedReader(Charsets.UTF_8).use { it.readText() }) } catch (e: Exception) { null }
+            rifreskoEmrat()
         }
     }
+
+    /** Emrat e produkteve, furnizuesve dhe kolegëve mbeten siç janë shkruar (EmratEMi); thirret edhe kur ndryshon lista e regjistrit */
+    fun rifreskoEmrat() { perkthyesi?.eshteEmer = { s -> site.stoku.vendas.EmratEMi.ka(s) } }
 
     /** A ka përkthim ky tekst (p.sh. hyrjet e "Çfarë ka të re" që shfaqen në anglisht vetëm kur janë përkthyer krejt). */
     fun kaPerkthim(s: String): Boolean = !en || (perkthyesi?.t(s) ?: s) != s

@@ -133,6 +133,17 @@
     }
   }
 
+  // v373 (si te telefoni): emrat që i ka shkruar përdoruesi s'përkthehen ("Mars 51g" dilte "March 51g"); prova si vizitor: përkthehen
+  var emratERegjistrit = [], emratERegjistritKoha = 0;
+  if (window.StokuGjuha && window.StokuGjuha.lidhEmrat) window.StokuGjuha.lidhEmrat(function () {
+    if (ngaVizitori()) return null;
+    if (Date.now() - emratERegjistritKoha > 10000) {
+      emratERegjistritKoha = Date.now();
+      try { var k = window.StokuAfatet.kujtesa(); emratERegjistrit = k.lista().concat(k.furnizuesit()); } catch (e) { emratERegjistrit = []; }
+    }
+    return [Object.keys(produktet).map(function (k) { return produktet[k]; }), afatet, marketet, typeof ekK !== 'undefined' && ekK ? ekK.anetaretMeAfate() : [], emratERegjistrit];
+  });
+
   // Njoftimi ditor (te telefoni) e merr listën e afateve nga serveri: edhe ndryshimet e bëra këtu i dërgohen atij.
   var afatetDitorKohez = null;
   function dergoAfatetPerNjoftiminDitor() {
