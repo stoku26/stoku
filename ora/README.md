@@ -3,13 +3,14 @@
 Aplikacion i vogël që tregon produktet që skadojnë sot, me:
 - **Tile** (rrëshqit ekranin e orës): numri i produkteve që skadojnë sot.
 - **Komplikacion** (numri në fytyrën e orës).
-- **Listë**: prek një produkt për ta shënuar "u hoq nga rafti" (me "Zhbëj"); heqja zbatohet te telefoni/PC sapo hapet Stoku.
+- **Listë**: prek një produkt për ta shënuar "u hoq nga rafti" (me "Zhbëj"); heqja ruhet në orë, shkon te serveri
+  sapo ka internet (edhe me aplikacionin e mbyllur) dhe zbatohet te telefoni/PC sapo hapet Stoku.
 
 Të dhënat vijnë nga Worker-i `stoku-push` (rrugët `/ora/*`, nga versioni 157).
 
 ## Ndërtimi
 GitHub Actions (`.github/workflows/ora-apk.yml`) e ndërton AAB-në në çdo ndryshim te `ora/`; në `main` e ngarkon vetë te Google Play
-(Wear OS). S'ka më APK (22.12.2026).
+(Wear OS), direkt në **Production** (`wear:production`, 22.12.2026), pasi të kalojnë testet. S'ka më APK.
 
 ## Instalimi në orë
 1. Në orë hap **Play Store**, kërko **Stoku** dhe instaloje.
