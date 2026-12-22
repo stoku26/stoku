@@ -78,7 +78,7 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    - Android, gabimet e gjetura: njoftimi i shkurtër (Toast) dilte PRAPA dritares nga poshtë (Flete = dritare më vete), p.sh. "Shkruaj datën" te "Afat
      i ri" s'shihej: `Flete` ka ToastPamja-n e vet; `Fusha` me KeyboardActions(onAny) e hiqte veprimin e zakonshëm: "Done" s'e mbyllte tastierën, "Next"
      s'kalonte (tani `vazhdo`); "Mbrapa" te zgjedhja e afateve dhe te "Krijo llogari"; Kontrollo fletën = LazyColumn, rreshti i paplotë me të kuqe
-     dhe lista zbret te ai; dëgjuesit e Firestore rinisen pas gabimit; skedarët me fsync (`shkruajSigurt`); leximi me modelin në telefon që
+     dhe lista zbret te ai; dëgjuesit e Firestore rinisen pas gabimit (1, 2 … 10 min, pa e pastruar grupin në ekran); skedarët me fsync (`shkruajSigurt`); leximi me modelin në telefon që
      ndalet te 4096 shenja i mban rreshtat e plotë; drita e skanerit; harta; Excel në sfond; dy foto me emër të njëjtë. Testi RrjedhaTelTest.
    - Anglishtja: emrat e përdoruesit s'përkthehen ("Mars 51g" dilte "March 51g"): `StokuGjuha.lidhEmrat` / `EmratEMi.kt`. Rreth 100 fjali dhe etiketa
      mbeteshin gjysmë shqip edhe pse kontrolli i copave thoshte "0 pa përkthim": (a) perkthimi-nxirr.py i hidhte fjalitë që nisin me ". "; (b) motori e

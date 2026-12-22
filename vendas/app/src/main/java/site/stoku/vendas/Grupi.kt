@@ -108,15 +108,23 @@ object Grupi {
         }
     }
 
-    /** E njëjta për dëgjuesit e llogarisë (treguesi i grupit, ftesat, njoftimet): rinisen pas 1 minute */
+    /** E njëjta për dëgjuesit e llogarisë (treguesi i grupit, anëtarësia, ftesat, njoftimet): rinisen pas 1 min, 2 min … 10 min. Grupi që është
+     *  në ekran s'preket (s'pastrohet, s'del "duke u lidhur"); nga fillimi lexohet vetëm kur ende s'është hapur dot. */
     private var rinisjaEPerdoruesit: Job? = null
-    private fun llogariaDeshtoi(p: Perdoruesi) {
-        if (uid != p.uid || rinisjaEPerdoruesit?.isActive == true) return
-        rinisjaEPerdoruesit = scope.launch { delay(60_000); rinisjaEPerdoruesit = null; if (uid == p.uid) ndryshoPerdoruesin(p) }
+    private var rinisjetELlogarise = 0
+    private fun llogariaDeshtoi(u0: String) {
+        if (uid != u0 || rinisjaEPerdoruesit?.isActive == true) return
+        rinisjaEPerdoruesit = scope.launch {
+            delay(minOf(600_000L, 60_000L shl minOf(rinisjetELlogarise++, 4)))
+            rinisjaEPerdoruesit = null
+            if (uid != u0) return@launch
+            if (gjendja.value.qasja != "anetar" && gjendja.value.qasja != "pa-grup") gNdjekur = null
+            degjoLlogarine(u0)
+        }
     }
 
     private fun ndryshoPerdoruesin(p: Perdoruesi?) {
-        rinisjaEPerdoruesit?.cancel(); rinisjaEPerdoruesit = null
+        rinisjaEPerdoruesit?.cancel(); rinisjaEPerdoruesit = null; rinisjetELlogarise = 0
         degjuesitPerdoruesit.forEach { it.remove() }; degjuesitPerdoruesit.clear()
         ndalGrupin(); ndalAnetaresine?.remove(); ndalAnetaresine = null; gNdjekur = null
         rikthimiProvuar = false; rikthimiNeRruge = false
@@ -124,10 +132,15 @@ object Grupi {
         ftesatEMia.value = emptyList(); kerkesatEMia.value = emptyList(); njoftimet.value = emptyList()
         if (p == null) { gjendja.value = Gjendja(); return }
         gjendja.value = Gjendja("duke")
-        val u0 = p.uid
+        degjoLlogarine(p.uid)
+        scope.launch { delay(8000); if (uid == p.uid) kontrolloDergimet() }
+    }
+
+    private fun degjoLlogarine(u0: String) {
+        degjuesitPerdoruesit.forEach { it.remove() }; degjuesitPerdoruesit.clear()
         degjuesitPerdoruesit.add(db.collection("perdoruesit").document(u0).addSnapshotListener(MetadataChanges.INCLUDE) { s, e ->
             if (uid != u0) return@addSnapshotListener
-            if (e != null) { if (gjendja.value.qasja == "duke") gjendja.value = Gjendja("gabim"); llogariaDeshtoi(p); return@addSnapshotListener }
+            if (e != null) { if (gjendja.value.qasja == "duke") gjendja.value = Gjendja("gabim"); llogariaDeshtoi(u0); return@addSnapshotListener }
             if (s == null) return@addSnapshotListener
             val nga = s.metadata.isFromCache
             if (!s.exists() && nga) return@addSnapshotListener
@@ -151,21 +164,20 @@ object Grupi {
         })
         // Hyrja 64: ftesat vetëm sipas uid-së sime
         degjuesitPerdoruesit.add(db.collection("ftesat").whereEqualTo("uid", u0).addSnapshotListener { s, e ->
-            if (e != null) llogariaDeshtoi(p)
+            if (e != null) llogariaDeshtoi(u0)
             if (s != null && uid == u0) ftesatEMia.value = Emrat.perditesoListen(s.documents.map { (it.data ?: emptyMap()).me("id" to it.id) }) // v308
         })
         degjuesitPerdoruesit.add(db.collection("kerkesat_grupi").whereEqualTo("uid", u0).addSnapshotListener { s, e ->
-            if (e != null) llogariaDeshtoi(p)
+            if (e != null) llogariaDeshtoi(u0)
             if (s != null && uid == u0) kerkesatEMia.value = s.documents.map { (it.data ?: emptyMap()).me("id" to it.id) }
         })
         degjuesitPerdoruesit.add(db.collection("perdoruesit").document(u0).collection("njoftimet").whereEqualTo("lexuar", false).addSnapshotListener { s, e ->
-            if (e != null) llogariaDeshtoi(p)
+            if (e != null) llogariaDeshtoi(u0)
             if (s != null && uid == u0) {
                 njoftimet.value = Emrat.perditesoListen(paLajmerime(s.documents.map { (it.data ?: emptyMap()).me("id" to it.id) })).sortedByDescending { numerOse0(it["koha"]) } // v308
                 zbatoAfatetEKolegeve(njoftimet.value)
             }
         })
-        scope.launch { delay(8000); if (uid == u0) kontrolloDergimet() }
     }
 
     private fun ndiq(g: String) {
@@ -179,6 +191,7 @@ object Grupi {
             if (uid != u0 || gNdjekur != g) return@addSnapshotListener
             if (e != null) {
                 gjendja.value = Gjendja(if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) "pa-rregulla" else "gabim")
+                llogariaDeshtoi(u0) // provohet vetë sërish (më parë vetëm pas rihapjes së aplikacionit)
                 return@addSnapshotListener
             }
             if (s == null) return@addSnapshotListener
