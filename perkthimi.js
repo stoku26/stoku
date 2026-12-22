@@ -18,7 +18,7 @@
   try { gjuha = localStorage.getItem(KEY) === 'en' ? 'en' : 'sq'; } catch (e) { /* ok */ }
   // Fjalori (perkthimi-en.js, 150 KB) ngarkohet vetëm kur gjuha është anglisht: document.write e fut menjëherë pas këtij skedari,
   // para pjesës tjetër të faqes. Kur ndryshon perkthimi-en.js, rrite VERSIONI_FJALORIT këtu dhe te SHELL i sw.js.
-  var VERSIONI_FJALORIT = 373;
+  var VERSIONI_FJALORIT = 374;
   var FJ = {}, MOD = [], MODG = [], FRAG = null, MEMO = Object.create(null), gati = false;
   var EMRI = null; // v373: (teksti) → true kur është emër i shkruar nga përdoruesi
   function ngarko() {
@@ -92,7 +92,8 @@
       if (nd2) r = rr.join('\n');
     }
     if (r == null && (FRAG || MODG.length)) {
-      var x3 = FRAG ? mes.replace(FRAG, function (c) { return FJ[c]; }) : mes;
+      // v374: "1 produkt" s'guxon ta kapë fundin e "91 produkte" (dilte "91 producte", "11 day"): copa që nis me numër vlen vetëm kur para saj s'ka numër
+      var x3 = FRAG ? mes.replace(FRAG, function (c, i) { return /^\d/.test(c) && i > 0 && /\d/.test(mes.charAt(i - 1)) ? c : FJ[c]; }) : mes;
       for (var i = 0; i < MODG.length; i++) {
         x3 = x3.replace(MODG[i][0], zevendesuesi(MODG[i][1]));
       }

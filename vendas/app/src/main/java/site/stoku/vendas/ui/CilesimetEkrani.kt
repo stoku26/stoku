@@ -266,7 +266,7 @@ private fun PajisjetEMia() {
                     Icon(if (p.lloji == "pc") Ik.Kompjuter else Ik.Telefon, null, Modifier.size(20.dp), tint = n.ink2)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(p.emri + if (p.lloji == "android") " (aplikacioni)" else "", style = tx(15, 700, n.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (p.lloji == "android") p.emri + Gjuha.t(" (aplikacioni)") else Gjuha.t(p.emri), perkthe = false, style = tx(15, 700, n.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(if (p.kjo) "Kjo pajisje" else "Aktive " + (if (p.paraSe > 0) site.stoku.logjika.GrupiLogjika.kohaRelative(p.paraSe, tani) else "pa datë"),
                         style = tx(12, if (p.kjo) 600 else 400, if (p.kjo) n.ok else n.muted), modifier = Modifier.padding(top = 2.dp))
                 }

@@ -79,8 +79,9 @@ fun Text(
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
-    style: TextStyle = LocalTextStyle.current
-) = androidx.compose.material3.Text(text = Gjuha.t(text), modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
+    style: TextStyle = LocalTextStyle.current,
+    perkthe: Boolean = true // false: emër i dhënë nga përdoruesi, ose tekst i përkthyer tashmë
+) = androidx.compose.material3.Text(text = if (perkthe) Gjuha.t(text) else text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
     fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign,
     lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
 

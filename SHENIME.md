@@ -56,6 +56,17 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Fotot e pronarit: anglishtja, "Disconnect", Ballina e PC-së pa butona, APK-të e vjetra (v374 = 1.80.2, 22.12.2026, web + Android Hyrja 134 + ora)**.
+   Pronari: "E added duli96 qka osht ky perkthim more", "butonat disconnect so ngjyra mir", "te ballina qeto butona spom doket normale ... heki se svyjn aty masi
+   jan te afatet", "fshij krejta totalisht".
+   - Ballina e PC-së: U HOQËN Afat i ri, Lexo nga foto, Importo Excel, PDF për printim (si te telefoni, v336). MOS i rikthe.
+   - Shumësi: në anglisht dilte "11 day" / "91 producte": "1 ditë" dhe "1 produkt" kapnin fundin e numrit. Copa që nis me numër vlen vetëm kur para saj s'ka
+     numër (perkthimi.js, Perkthimi.kt, ora/Gjuha.kt: të tre bashkë); modelet globale nisin me `([^...\d]|^)1 `.
+   - `teste/v374.js`: hap krejt faqet (PC + telefoni) si ADMINISTRATOR në anglisht (v355 hyn vetëm si vizitor: grupi, marketet, pajisjet, përdoruesit s'shiheshin) dhe
+     mat kontrastin e çdo teksti në 20 temat (kufiri 3). Pamjet: `DALJA=/dosja TEMA=9 node teste/v374.js`.
+   - Emri që përdoruesi ia ka vënë telefonit s'përkthehet (data-pa-perkthim; te Kotlin `Text(..., perkthe = false)`).
+   - GitHub: 38 APK të vjetra (artifacts stoku-tel-apk / stoku-native-apk, tetor) u fshinë. Artifacts mbeten vetëm AAB.
+   - Versioni i orës te Android: 1.0.142 ishte numri i ndërtimit = 1.0.5 te Google Play; i drejtë që nga 1.0.18 [425].
 0000000. **Production direkt, pritja vetëm te administratori, ora pa ekranin "Zhbëj", kontrolli i plotë (v373 = 1.80.1, 22.12.2026, web + Android
    Hyrja 133 + ora)**. Pronari: "Ato nuk duhet me pa perdoruesit tjer perveq meje si administrator qe duna mi kontrollu", "komplet android appin
    e bon check per bugs", "ora ... osht ka jet ne at ekranin zhbej ose undo", "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti

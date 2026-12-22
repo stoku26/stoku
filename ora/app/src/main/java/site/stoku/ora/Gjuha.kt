@@ -127,7 +127,9 @@ class Perkthyesi(private val fjalet: Map<String, String>, modelet: List<Pair<Str
             if (ndr) r = rr.joinToString("\n")
         }
         if (r == null && (frag != null || modg.isNotEmpty())) {
-            var x = if (frag != null) frag.replace(mes) { fjalet[it.value] ?: it.value } else mes
+            // Web v374: "1 produkt" s'e kap fundin e "91 produkte" (dilte "91 producte")
+            var x = if (frag != null) frag.replace(mes) { m -> val i = m.range.first
+                if (m.value[0] in '0'..'9' && i > 0 && mes[i - 1] in '0'..'9') m.value else fjalet[m.value] ?: m.value } else mes
             for ((re, z) in modg) x = re.replace(x) { zevendeso(z, it) }
             if (x != mes) r = x
         }

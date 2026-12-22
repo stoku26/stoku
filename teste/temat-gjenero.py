@@ -48,6 +48,21 @@ def mix(a, b, t):  # t = sa nga b
     return hx(tuple(a[i] + (b[i] - a[i]) * t for i in range(3)))
 
 
+def kontrasti(a, b):
+    def l(h):
+        c = [(v / 255 / 12.92) if v / 255 <= .03928 else ((v / 255 + .055) / 1.055) ** 2.4 for v in rgb(h)]
+        return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+    x, y = sorted((l(a), l(b)), reverse=True)
+    return (x + .05) / (y + .05)
+
+
+def zbehte(mu, bg, t):
+    """v374: teksti i zbehtë (kode, titujt e grupeve) lexohet në çdo temë: së paku 3.3 kundrejt sfondit (më parë 2.8 te Borë, Qielli, Mente, Shkëmb)"""
+    while t > 0 and kontrasti(mix(mu, bg, t), bg) < 3.3:
+        t = round(t - .01, 2)
+    return mix(mu, bg, max(t, 0))
+
+
 def tokenat(t, erret):
     n, emri, bg, sf, sf2, ln, ink, ink2, mu, ac, act, acti = t
     d = {'bg': bg, 'surface': sf, 'surface-2': sf2, 'line': ln, 'ink': ink, 'ink-2': ink2, 'ink-4': mu,
@@ -64,7 +79,7 @@ def tokenat(t, erret):
         d.update({
             'sunken': mix(sf2, ln, .5), 'head': mix(sf, bg, .5), 'sidebar': mix(bg, ln, .35), 'sidebar-line': ln,
             'line-2': mix(ln, sf2, .75), 'ink-nav': mix(ink2, mu, .3), 'ink-3': mix(ink2, mu, .6), 'muted': mix(mu, bg, .12),
-            'faint': mix(mu, bg, .25), 'faint-2': mix(mu, bg, .38), 'disabled': mix(mu, bg, .6), 'control': mix(ln, ink, .12),
+            'faint': zbehte(mu, bg, .25), 'faint-2': mix(mu, bg, .38), 'disabled': mix(mu, bg, .6), 'control': mix(ln, ink, .12),
             'track': mix(ln, ink, .05), 'accent-press': mix(ac, '#000000', .22), 'accent-line': mix(ac, sf, .82), 'inv-fg': sf,
             'hero': ink, 'hero-2': mix(ink, sf, .06), 'seg-on': sf, 'rem': mu, 'card-rem': mix(bg, sf, .5)})
     r, g, b = rgb(sf)
