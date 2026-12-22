@@ -56,17 +56,24 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
-0000000. **Web + Android, NË PRITJE (22.12.2026): ndryshime të mbledhura, ende pa publikuar**. Pronari: "rregulloje po mos e qo niher, bojna edje
-   ndryshime tjera edhe e dergojm masanej". Rrinë vetëm te dega `claude/qysh-funksionon-ilbmdw`: MOS i bashko në main (push-i në main e
-   ngarkon vetë te Play) pa thënë pronari. Para publikimit: hyrje te TeRejat.kt + en.json + fikstura, dhe `changesNotSentForReview` te
-   vendas-apk.yml nëse duhet.
+0000000. **Pa APK, vetëm Google Play + emri i produktit te Aktiviteti (v370 = 1.78.3, 22.12.2026, web tel + PC + Android Hyrja 132 + ora)**.
+   - Pronari: "Qaj butoni shkarko appin ne android ... duhet me kon shkarko ne google play e jo apk ... veq versioni aab na vyn per playstore
+     jo tjeter. Fshije total apk", pastaj "Edhe dergoje total". RREGULL: MOS e rikthe APK-në. U fshi: flavor-i `github` (vendas + ora:
+     `src/github`, `proguard-github.pro`), PerditesimiUI.kt, `faqja-android.js`, `nenshkruaj.sh`, `celesat.sh`, `apk-celesat.yml`, APK-të
+     te GitHub Releases (mbeten vetëm AAB-të). Mbeten: çelësat te `tel/` dhe `ora/`, sekreti APK_FJALEKALIMI (nënshkruan AAB-në).
+   - Web tel (Chrome Android): butoni te Cilësimet = "Shkarko nga Google Play" → play.google.com/...id=app.stoku.android; `android.html` mbetet
+     për lidhjet e vjetra, me butonin e Play-it dhe udhëzimin për ata që kanë ende APK-në. `api.github.com` mbeti te CSP (s'prish punë; heqja
+     do rregullën te Cloudflare).
+   - Paketa te `defaultConfig` = app.stoku.android; `play` = i vetmi flavor. Workflow-et kanë emër të ri ("Stoku Play (telefoni)" / "(ora)"),
+     por SKEDARËT s'guxojnë të riemërtohen: numri i ndërtimit (versionCode) do të niste nga 1. PamjetTest ecën tash te flavor-i play (shqip me
+     @Before). vendas-apk.yml: kur Google s'pranon dërgim automatik, provohet me `changesNotSentForReview`, pastaj draft.
+   - Kush ka ende APK-në (site.stoku.vendas): s'merr më përditësime; duhet Google Play + hyrje me llogari.
    - Produktet e reja (administratori): teksti i kuq "1 produkt i kontrolluar s'ka arritur ende në cloud" dilte e zhdukej brenda 1 s në çdo
      ruajtje (dërgimi normal). Tani (`PaDerguarNeCloud`, ui/RegjistriUI.kt) del vetëm kur dërgimi dështoi ose zgjat mbi 8 s.
    - Grupi → Aktiviteti (web tel + PC + Android; edhe Ballina dhe detajet): "Mos e le me thon ti shtove 1 afat te ri ... bone ti shtove
      edhe emri produktit". `produktetEShtuara(ng)` te ekipa.js dhe GrupiLogjika.kt merr emrat nga `artikujt` e ngjarjes: "shtove Kos
      500g"; deri në 3 emra, pastaj "e N të tjera"; i njëjti produkt disa herë: "Kos (2 afate)"; pa emër: barkodi. Ngjarjet shumë të vjetra
-     pa `artikujt` (para v284) mbeten "1 afat të ri". Testi `teste/v370.js`. Kodi web është gati, por versioni S'ËSHTË rritur: para
-     publikimit CACHE/`?v=` (ekipa.js, perkthimi.js, perkthimi-en.js)/versioni.js/VERSIONI_FJALORIT → 370, teRejat.js, regresioni i plotë.
+     pa `artikujt` (para v284) mbeten "1 afat të ri". Testi `teste/v370.js`.
 0000000. **Ora: Play e refuzoi 1.0.0 (15.12.2026) për "Wear App Quality Guidelines": "Wear font size" dhe "Play listing description"**.
    - Font size (WO-V1/WO-V14: tekst ≥ 12 sp për tekstin kryesor, ndjek madhësinë e shkronjave të sistemit pa u prerë): krejt `11.sp` →
      `12.sp`; `Lidhja` dhe `Konfirmim` s'rrëshqitnin (Column në mes): tani `EkraniNeQender` (BoxWithConstraints + verticalScroll +

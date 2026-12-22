@@ -2393,15 +2393,15 @@
       rifreskoNjoftimet();
     }).catch(function () { /* ok */ });
   });
-  // ---- Aplikacioni Stoku për Android (vendas/): në Chrome Android, butoni i hollë poshtë "Çfarë ka të re" hap faqen e shkarkimit ----
+  // ---- Aplikacioni Stoku për Android (vendas/): në Chrome Android, butoni i hollë poshtë "Çfarë ka të re" hap Google Play (v370: pa APK) ----
   // (një herë, jo sa herë hapen Cilësimet: përndryshe butoni merr disa klikime). v255: aplikacioni i vjetër (WebView) u fshi.
   (function () {
     if (!/Android/i.test(navigator.userAgent || '')) return;
     var b = $('njAndroidBtn');
     b.hidden = false;
-    $('njAndroidTekst').textContent = 'Shkarko aplikacionin Android';
+    $('njAndroidTekst').textContent = 'Shkarko nga Google Play';
     b.title = 'Stoku si aplikacion: s\'del nga llogaria kur i fshin të dhënat e Chrome-it dhe njoftimet vijnë menjëherë';
-    b.addEventListener('click', function () { window.open('android.html', '_blank', 'noopener'); });
+    b.addEventListener('click', function () { window.open('https://play.google.com/store/apps/details?id=app.stoku.android', '_blank', 'noopener'); });
   })();
   function hapOpsionet() {
     $('opsTingull').checked = opsione.tingull;

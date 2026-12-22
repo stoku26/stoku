@@ -5,8 +5,7 @@ import android.content.Intent
 import android.net.Uri
 
 /**
- * Versioni "play" (Google Play, pronari 26.11.2026: ora "100% identik" me versionin github, bashkë me telefonin te Play Store):
- * i njëjti API si src/github/Perditesimi.kt, por pa GitHub dhe pa shkarkim APK-je (rregullat e Play-it). Përditësimet i bën vetë
+ * Ora vjen vetëm nga Google Play, bashkë me telefonin (versioni APK u fshi më 22.12.2026). Përditësimet i bën vetë
  * Google Play; "Kontrollo për përditësim" te Cilësimet e hap faqen e Stoku-t te Play Store i orës.
  */
 object Perditesimi {

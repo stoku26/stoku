@@ -1,5 +1,5 @@
 // v360 (pronari: "Kontrolloje versionin .aab qe osht per playstore per bugs 100% ... rregulloje qdo problem"): kontrolli i versionit Play.
-//  1. AAB-ja e Play-it pa kodin e vetë-përditësimit (GitHub, APK, MANAGE_UNKNOWN_APP_SOURCES): github/Perditesimi.kt, play/Perditesimi.kt.
+//  1. AAB-ja e Play-it pa kodin e vetë-përditësimit (GitHub, APK, MANAGE_UNKNOWN_APP_SOURCES): v370: versioni APK u fshi krejt.
 //  2. CameraX 1.4.2 (libraria native me faqe 16 KB, që Play e kërkon) + kontrolli te .github/apk/aab.sh.
 //  3. Hyrja (Porta.kt): lidhjet Privatësia · Kushtet e përdorimit, sipas gjuhës.
 //  4. Tekstet e përbëra (emra, numra) në anglisht pa mbetje shqip: modelet e reja te perkthimi/en.json; folderat e parazgjedhur anglisht.
@@ -7,10 +7,10 @@ const fs = require('fs'), path = require('path'), RR = path.resolve(__dirname, '
 let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'GABIM ') + m + (x !== undefined ? '  → ' + JSON.stringify(x) : '')); };
 const lx = f => fs.readFileSync(RR + '/' + f, 'utf8'), ka = f => fs.existsSync(RR + '/' + f);
 const V = 'vendas/app/src/';
-ok(!ka(V + 'main/java/site/stoku/vendas/Perditesimi.kt') && ka(V + 'github/java/site/stoku/vendas/Perditesimi.kt'), '1. vetë-përditësimi vetëm te versioni github');
+ok(!ka(V + 'github') && !ka('ora/app/src/github') && !ka(V + 'main/java/site/stoku/vendas/ui/PerditesimiUI.kt'), '1. pa versionin APK dhe pa vetë-përditësim (v370)');
 const pp = lx(V + 'play/java/site/stoku/vendas/Perditesimi.kt').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''); // pa komentet
 ok(!/github|\.apk|package-archive|UNKNOWN_APP|FileProvider/i.test(pp) && /PerditesimiPlay\.kontrollo/.test(pp), '1a. play/Perditesimi.kt: vetëm Play, pa GitHub/APK');
-ok(!ka(V + 'github/java/site/stoku/vendas/PerditesimiPlay.kt') && ka(V + 'play/java/site/stoku/vendas/PerditesimiPlay.kt'), '1b. PerditesimiPlay vetëm te play');
+ok(ka(V + 'play/java/site/stoku/vendas/PerditesimiPlay.kt'), '1b. PerditesimiPlay vetëm te play');
 const aab = lx('.github/apk/aab.sh');
 ok(/MANAGE_UNKNOWN_APP_SOURCES/.test(aab) && /api\.github\.com\/repos\/stoku26/.test(aab) && /package-archive/.test(aab), '1c. aab.sh e ndal AAB-në me kod të vetë-përditësimit');
 ok(/camera-camera2:1\.4\.2/.test(lx('vendas/app/build.gradle.kts')) && /16384/.test(aab) && /arm64-v8a/.test(aab), '2. CameraX 1.4.2 + kontrolli i 16 KB te aab.sh');
@@ -107,7 +107,7 @@ const keq = RASTE.map(s => [s, t(s)]).filter(([s, r]) => SHQIP.test(r.replace(/"
 ok(!keq.length, '4. ' + RASTE.length + ' tekste të përbëra pa mbetje shqip në anglisht', keq.slice(0, 5));
 ok(t('Ushqimore') === 'Groceries' && t('Pije') === 'Drinks' && t('Higjiene') === 'Hygiene' && t('Kos 500g') === 'Yogurt 500g', '4a. folderat e parazgjedhur dhe të dhënat shembull anglisht');
 ok(t('Afatet e produkteve (datat e skadimit) · Ti') === 'Product expiry dates · You' && t('nga galeria') === t('nga galeria'.toLowerCase()), '4b. modelet e reja s\'i prishin përkthimet e vjetra');
-ok(/isMinifyEnabled = true/.test(lx('vendas/app/build.gradle.kts')) && /isShrinkResources = true/.test(lx('vendas/app/build.gradle.kts')) && /proguardFiles\("proguard-play\.pro"\)/.test(lx('vendas/app/build.gradle.kts')) && /-dontobfuscate/.test(lx('vendas/app/proguard-github.pro')) && !/-keep class site\.stoku/.test(lx('vendas/app/proguard-rules.pro') + lx('vendas/app/proguard-play.pro').replace(/^#.*$/gm, '')) && /optimizedResourceShrinking=true/.test(lx('vendas/gradle.properties')), '2a. R8 i plotë + heqja e burimeve vetëm te play; github pa ndryshime');
+ok(/isMinifyEnabled = true/.test(lx('vendas/app/build.gradle.kts')) && /isShrinkResources = true/.test(lx('vendas/app/build.gradle.kts')) && /proguardFiles\("proguard-play\.pro"\)/.test(lx('vendas/app/build.gradle.kts')) && !/-keep class site\.stoku/.test(lx('vendas/app/proguard-rules.pro') + lx('vendas/app/proguard-play.pro').replace(/^#.*$/gm, '')) && /optimizedResourceShrinking=true/.test(lx('vendas/gradle.properties')), '2a. R8 i plotë + heqja e burimeve te play');
 const kt = lx(V + 'main/java/site/stoku/vendas/TeRejat.kt');
 ok(/Hyrja\(120, "2026-11-25", "Gjuha anglisht dhe Google Play"/.test(kt), '5. TeRejat.kt: Hyrja 120');
 console.log(g ? 'GABIME: ' + g : 'KREJT OK'); process.exit(g ? 1 : 0);

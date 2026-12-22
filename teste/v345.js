@@ -11,7 +11,7 @@ const rr = require('./emu/rregullat.js').rregullat();
 ok(/function ngjarjaOk\(d\)/.test(rr) && /function pajisjaPushOk\(d\)/.test(rr), '3a. rregullat: ngjarjaOk + pajisjaPushOk');
 ok((rr.match(/ngjarjaOk\(request\.resource\.data\)/g) || []).length === 2 && /pajisjaPushOk\(request\.resource\.data\)/.test(rr), '3b. përdoren te feed, njoftimet dhe push');
 ok(/USfaW6Lbm3dbxEF95aKMKadIaok1/.test(rr), '3c. administratori sipas uid-së mbetet');
-const wf = ['vendas-apk.yml', 'ora-apk.yml', 'apk-celesat.yml'].map(f => lx('.github/workflows/' + f)).join('\n');
+const wf = ['vendas-apk.yml', 'ora-apk.yml'].map(f => lx('.github/workflows/' + f)).join('\n');
 ok(!/actions\/(checkout|setup-java|upload-artifact|download-artifact)@v4|setup-gradle@v4/.test(wf) && /actions\/checkout@v5/.test(wf), '4. workflows pa veprimet v4 (Node 20)');
 ok(/grep -cE '\^ \*\(GABIM\|✗\)\|pageerror\|\^FAIL'/.test(lx('teste/regresioni.sh')), '5. regresioni numëron vetëm gabimet e vërteta');
 ok(/foto-indeksi-prova\.mjs/.test(lx('teste/regresioni.sh')) && /v345\.js/.test(lx('teste/regresioni.sh')), '6. testet e reja te regresioni');

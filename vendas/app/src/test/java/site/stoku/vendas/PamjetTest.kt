@@ -46,6 +46,12 @@ class ProvaApp : Application() {
 class PamjetTest {
     @get:Rule val r = createComposeRule()
 
+    /** Aplikacioni nis në anglisht; pamjet krahasohen me web-in shqip */
+    @org.junit.Before fun shqip() {
+        StokuApp.prefs(StokuApp.app).edit().putString("gjuha", "sq").commit()
+        site.stoku.vendas.ui.Gjuha.nis(StokuApp.app)
+    }
+
     private fun mbush() {
         val t = System.currentTimeMillis()
         val sot = LocalDate.now()
@@ -375,28 +381,6 @@ class PamjetTest {
         check(data.value == "23-0") { "pas fshirjes: " + data.value }
     }
 
-    /** Hyrja 33: faqja e përditësimit ("ideja 5" e pronarit): pyetja (Hyrja 80: pa "Çfarë ka të re") dhe shkarkimi */
-    private fun perditesimi(tema: String) {
-        Perditesimi.gjendja.value = Perditesimi.Gjendja(BuildConfig.VERSION_CODE + 4, "https://shembull.invalid/stoku.apk", emptyList())
-        r.setContent { StokuTema(tema) { site.stoku.vendas.ui.PerditesimiFaqja() } }
-        r.onNodeWithText("Përditëso Stoku-n").assertExists()
-        r.onNodeWithText("Përditëso tani").assertExists()
-        r.onNodeWithText("ÇKA KA TË RE").assertDoesNotExist() // Hyrja 80
-        foto("$tema-41-perditesimi")
-        Perditesimi.gjendja.value = Perditesimi.gjendja.value!!.copy(faza = "shkarkim", lexuar = 3_400_000L, gjithsej = 9_800_000L)
-        r.waitForIdle()
-        r.onNodeWithText("Duke e shkarkuar…").assertExists()
-        r.onNodeWithText("Anulo").assertExists()
-        foto("$tema-42-perditesimi-shkarkim")
-        Perditesimi.gjendja.value = Perditesimi.gjendja.value!!.copy(faza = "gabim", mesazhi = "Shkarkimi dështoi. Kontrollo internetin dhe provo prapë.")
-        r.waitForIdle()
-        r.onNodeWithText("Provo prapë").assertExists()
-        Perditesimi.mbyll()
-        r.waitForIdle()
-        r.onNodeWithText("Përditëso Stoku-n").assertDoesNotExist() // "Më vonë" e mbyll faqen
-    }
-    @Test fun perditesimiECelet() = perditesimi("light")
-    @Test fun perditesimiEErret() = perditesimi("dark")
 
     /** v263: paneli i Skanimit të shpejtë (lista e seancës, gjithsej, fusha "+ copë"); butoni duket te 02-folderi */
     @Test fun skanimiShpejt() {

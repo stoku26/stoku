@@ -1,8 +1,8 @@
-# Ndërton aplikacionin Stoku për Android (vendas/, pa WebView): provon logjikën (vendas/logjika, e njëjtë me web-in) dhe e vendos
-# APK-në si "artifact"; në main edhe si Release "vendas-vNN" (aplikacioni e gjen vetë versionin e ri).
-# Play Store (21.11.2026): ndërtohet edhe AAB-ja e versionit "play" (pa përditësimin e vetvetishëm), artifact "stoku-play-aab"
-# dhe skedar te i njëjti Release; në main ngarkohet vetë te Google Play (pa çelës, Workload Identity). Udhëzimi: vendas/PLAY.md.
-name: Stoku APK
+# Ndërton aplikacionin Stoku për Android (vendas/, pa WebView): provon logjikën (vendas/logjika, e njëjtë me web-in) dhe e ndërton
+# AAB-në për Google Play; në main ngarkohet vetë te Play (pa çelës, Workload Identity) dhe ruhet si Release "vendas-vNN" (vetëm AAB).
+# Pronari (22.12.2026): "Fshije total apk": s'ndërtohet më asnjë APK. Udhëzimi: vendas/PLAY.md.
+# MOS e riemërto këtë skedar: numri i ndërtimit (versionCode) numërohet sipas tij; emër i ri = nga 1 dhe Play s'e pranon.
+name: Stoku Play (telefoni)
 
 on:
   push:
@@ -10,7 +10,6 @@ on:
       - 'vendas/**'
       - '!vendas/**/*.md'
       - '.github/workflows/vendas-apk.yml'
-      - '.github/apk/nenshkruaj.sh'
       - '.github/apk/aab.sh'
       - '.github/apk/shenimet-play.py'
   workflow_dispatch:
@@ -32,21 +31,13 @@ jobs:
           gradle-version: '9.6.0'
       - name: Provo logjikën (bashkimi, ruajtja, afatet, lejet = web-i)
         run: gradle -p vendas :logjika:test --stacktrace --no-daemon
-      - name: Ndërto APK
-        run: gradle -p vendas :app:assembleGithubRelease --stacktrace --no-daemon
-      # Me vulën e re të tel/ (v3 + zinxhiri i ndërrimit), si aplikacioni tel/
-      - name: Nënshkrimi
-        env:
-          P: ${{ secrets.APK_FJALEKALIMI }}
-        run: bash .github/apk/nenshkruaj.sh tel vendas/app/build/outputs/apk/github/release/app-github-release.apk stoku-${{ github.run_number }}.apk
       - name: Ndërto AAB për Google Play
         run: gradle -p vendas :app:bundlePlayRelease --stacktrace --no-daemon
       - name: Nënshkrimi i AAB-së (çelësi i ngarkimit)
         env:
           P: ${{ secrets.APK_FJALEKALIMI }}
         run: bash .github/apk/aab.sh vendas/app/build/outputs/bundle/playRelease/app-play-release.aab stoku-play-${{ github.run_number }}.aab
-      # Hyrja 33: "Çka ka të re" e Release-it nga TeRejat.kt (5 hyrjet e fundit): faqja e përditësimit te aplikacioni i lexon rreshtat
-      # "[nr] titulli" dhe "• pika" dhe tregon vetëm hyrjet që telefoni s'i ka ende
+      # "Çka ka të re" e Release-it nga TeRejat.kt (5 hyrjet e fundit)
       - name: Shënimet e versionit
         run: |
           python3 - <<'PY'
@@ -54,7 +45,7 @@ jobs:
           s = pathlib.Path('vendas/app/src/main/java/site/stoku/vendas/TeRejat.kt').read_text(encoding='utf-8')
           STR = r'"((?:[^"\\]|\\.)*)"'
           un = lambda x: x.replace('\\"', '"').replace('\\\\', '\\')
-          d = ['Aplikacioni Stoku për telefon Android. Instalohet një herë; versionet e reja i ofron vetë aplikacioni. Udhëzimi te vendas/README.md.', '', 'Çka ka të re:']
+          d = ['Aplikacioni Stoku për telefon Android: skedari AAB për Google Play. Udhëzimi te vendas/PLAY.md.', '', 'Çka ka të re:']
           for m in list(re.finditer(r'Hyrja\((\d+),\s*' + STR + r',\s*' + STR + r',\s*listOf\((.*?)\)\)', s, re.S))[:5]:
               d.append('[%s] %s' % (m.group(1), un(m.group(3))))
               d += ['• ' + un(x) for x in re.findall(STR, m.group(4))]
@@ -65,16 +56,11 @@ jobs:
           python3 .github/apk/shenimet-play.py tel whatsnew
       - uses: actions/upload-artifact@v5
         with:
-          name: stoku-apk
-          path: |
-            stoku-${{ github.run_number }}.apk
-            shenimet.md
-      - uses: actions/upload-artifact@v5
-        with:
           name: stoku-play-aab
           path: |
             stoku-play-${{ github.run_number }}.aab
             whatsnew/
+            shenimet.md
 
   # Pamjet e ekraneve (Robolectric, pa telefon) vetëm në degët e punës: çdo PNG ruhet si blob i git-it (pa prekur asnjë degë)
   # dhe "sha"-të dalin si shënim (annotation), që të lexohen me API-në e GitHub-it dhe të krahasohen me pamjet e web-it.
@@ -94,8 +80,8 @@ jobs:
           gradle-version: '9.6.0'
       - name: Pamjet (Robolectric)
         continue-on-error: true
-        run: gradle -p vendas :app:testGithubDebugUnitTest --stacktrace --no-daemon
-      # Pronari (24.11.2026): versioni i Play-it = app.stoku.android, nis në anglisht, asnjë tekst shqip në ekrane
+        run: gradle -p vendas :app:testPlayDebugUnitTest --stacktrace --no-daemon
+      # Pronari (24.11.2026): aplikacioni = app.stoku.android, nis në anglisht, asnjë tekst shqip në ekrane
       - name: Versioni Play (app.stoku.android, anglisht)
         run: gradle -p vendas :app:testPlayDebugUnitTest --tests site.stoku.vendas.PlayTest --stacktrace --no-daemon
       - name: Blob-et e pamjeve
@@ -142,7 +128,7 @@ jobs:
           gradle-version: '9.6.0'
       - name: Lint
         continue-on-error: true
-        run: gradle -p vendas :app:lintGithubDebug --continue --no-daemon
+        run: gradle -p vendas :app:lintPlayDebug --continue --no-daemon
       - name: Rezultatet e lint-it
         if: always()
         run: |
@@ -170,9 +156,6 @@ jobs:
     steps:
       - uses: actions/download-artifact@v5
         with:
-          name: stoku-apk
-      - uses: actions/download-artifact@v5
-        with:
           name: stoku-play-aab
       - name: Release
         uses: softprops/action-gh-release@v2
@@ -181,7 +164,6 @@ jobs:
           name: Stoku për Android ${{ github.run_number }}
           body_path: shenimet.md
           files: |
-            stoku-${{ github.run_number }}.apk
             stoku-play-${{ github.run_number }}.aab
       # Google Play automatikisht (pronari 27.11.2026: "kur boj updates me i qit automatikisht"): AAB-ja ngarkohet vetë te Play Console.
       # Pa asnjë çelës/sekret: GitHub hyn te Google me Workload Identity (projekti stoku-appi, pool "github", provider "stoku", i lejuar
@@ -207,8 +189,22 @@ jobs:
           whatsNewDirectory: whatsnew
           track: ${{ vars.PLAY_TRACK || 'alpha' }}
           status: completed
-      - name: Google Play (telefoni, si draft)
+      - name: Google Play (telefoni, pa dërgim automatik për kontroll)
+        id: play2
         if: steps.google.outcome == 'success' && steps.play.outcome == 'failure'
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ steps.google.outputs.credentials_file_path }}
+          packageName: app.stoku.android
+          releaseFiles: stoku-play-${{ github.run_number }}.aab
+          whatsNewDirectory: whatsnew
+          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          status: completed
+          # Kur Google s'pranon dërgim automatik (p.sh. pas një refuzimi): pronari shtyp "Send for review" te Publishing overview
+          changesNotSentForReview: true
+      - name: Google Play (telefoni, si draft)
+        if: steps.google.outcome == 'success' && steps.play.outcome == 'failure' && steps.play2.outcome == 'failure'
         continue-on-error: true
         uses: r0adkll/upload-google-play@v1
         with:

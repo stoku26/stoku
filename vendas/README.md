@@ -8,11 +8,10 @@ regjistri i produkteve (`kujtesa/*`).
   `index.html`), e çelët dhe e errët.
 - **Kamera**: CameraX + ML Kit (njohja e barkodeve e Google-it, i njëjti motor si te Google Lens), punon pa internet.
 - **Pa internet**: dyqani ruhet në telefon (`dyqani.json`); ndryshimet dërgohen vetë sa kthehet lidhja.
-- **Përditësimet**: GitHub Actions (`.github/workflows/vendas-apk.yml`) e ndërton në çdo ndryshim te `vendas/`; në `main` del si
-  Release `vendas-vNN`. Aplikacioni e kontrollon vetë (1 herë në 6 orë) dhe e ofron ("Version i ri i Stoku-t").
-- **Paketa** `site.stoku.vendas` (mbetet e njëjtë, që telefonat ta marrin përditësimin vetë).
-  Nënshkrimi: me çelësat te `tel/` (`.github/apk/nenshkruaj.sh tel`; shpjegimi te `tel/README.md`). Mos i fshi.
-- **Shkarkimi**: https://stoku.site/android.html (gjen vetë Release-in më të ri `vendas-vNN`).
+- **Përditësimet**: vetëm nga Google Play. GitHub Actions (`.github/workflows/vendas-apk.yml`) e ndërton AAB-në në çdo ndryshim te
+  `vendas/`; në `main` e ngarkon vetë te Play. S'ka më APK (pronari 22.12.2026: "Fshije total apk"). Shih `PLAY.md`.
+- **Paketa** `app.stoku.android` (kodi, namespace: `site.stoku.vendas`). Çelësi i ngarkimit: `tel/` (shpjegimi te `tel/README.md`). Mos e fshi.
+- **Shkarkimi**: https://play.google.com/store/apps/details?id=app.stoku.android (https://stoku.site/android.html të çon aty).
 
 ## Moduli `logjika/`
 Logjika pa Android, e përkthyer nga web-i: `bashkimi.js` → `Bashkimi.kt`, `ruajtja.js` (pjesët, hash-i) → `Ruajtja.kt`,

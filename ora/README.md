@@ -8,23 +8,14 @@ Aplikacion i vogël që tregon produktet që skadojnë sot, me:
 Të dhënat vijnë nga Worker-i `stoku-push` (rrugët `/ora/*`, nga versioni 157).
 
 ## Ndërtimi
-GitHub Actions (`.github/workflows/ora-apk.yml`) e ndërton APK-në në çdo ndryshim te `ora/`.
-Në `main` del edhe si **Release** (`ora-vNN`).
+GitHub Actions (`.github/workflows/ora-apk.yml`) e ndërton AAB-në në çdo ndryshim te `ora/`; në `main` e ngarkon vetë te Google Play
+(Wear OS). S'ka më APK (22.12.2026).
 
 ## Instalimi në orë
-1. Ora: **Settings → About watch → Software → Software version**: shtyp 5 herë → Developer options.
-2. **Settings → Developer options**: ndiz **ADB debugging** dhe **Wireless debugging** (ora dhe telefoni në të njëjtin Wi-Fi).
-3. Te Wireless debugging: **Pair new device**: del IP:porta dhe kodi.
-4. Në telefon instalo **Bugjaeger** (Play Store) ose përdor `adb` në kompjuter:
-   ```
-   adb pair IP:PORTA KODI
-   adb connect IP:PORTA
-   adb install -r stoku-ora-NN.apk
-   ```
-5. Hape **Stoku** në orë: del kodi 6-shifror → në telefon: Stoku → Cilësimet → **Ora e dorës** → **Lidh orën**.
-6. Tile: rrëshqit djathtas në orë → **+ Shto tile** → Stoku. Komplikacioni: mbaj gishtin te fytyra e orës → Customize → zgjidh **Stoku: skadojnë sot**.
+1. Në orë hap **Play Store**, kërko **Stoku** dhe instaloje.
+2. Hape **Stoku** në orë: del kodi 6-shifror → në telefon: Stoku → Cilësimet → **Ora e dorës** → **Lidh orën**.
+3. Tile: rrëshqit djathtas në orë → **+ Shto tile** → Stoku. Komplikacioni: mbaj gishtin te fytyra e orës → Customize → zgjidh **Stoku: skadojnë sot**.
 
 ## Nënshkrimi
-Si te aplikacioni i telefonit (`tel/README.md` → Nënshkrimi; te `tel/` kanë mbetur vetëm çelësat): `stoku-ora.jks` është çelësi i vjetër (publik); vula e re është
-`celesi-i-ri.p12.enc` (e enkriptuar me sekretin `APK_FJALEKALIMI`) me zinxhirin `celesi.lineage`. Ora (Wear OS 3+,
-Android 11+) e njeh zinxhirin, prandaj përditësohet pa u çinstaluar.
+AAB-ja nënshkruhet me çelësin e ngarkimit te `tel/` (`.github/apk/aab.sh`). Çelësat e vjetër te `ora/` (`stoku-ora.jks`,
+`celesi-i-ri.p12.enc`, `celesi.lineage`) mbeten në repo, mos i fshi.

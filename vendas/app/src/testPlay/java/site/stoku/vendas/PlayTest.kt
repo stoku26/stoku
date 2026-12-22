@@ -75,7 +75,6 @@ class PlayTest {
 
     @Test fun paketaDheAnglishtja() {
         assertEquals("app.stoku.android", BuildConfig.APPLICATION_ID)
-        assertTrue(BuildConfig.PLAY)
         // telefon i ri: pa zgjedhje të ruajtur → anglisht
         StokuApp.prefs(StokuApp.app).edit().clear().commit()
         Gjuha.nis(StokuApp.app)

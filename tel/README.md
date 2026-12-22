@@ -12,8 +12,8 @@ Android-i e pranon një APK si përditësim vetëm kur ka të njëjtën vulë (�
 - **Vula e re** u krijua **një herë** nga workflow-i **"Çelësat e rinj të APK-ve (një herë)"** (`apk-celesat.yml`), pasi
   pronari e vendosi sekretin **`APK_FJALEKALIMI`** (Settings → Secrets and variables → Actions). Në repo ruhet vetëm e
   enkriptuar (`celesi-i-ri.p12.enc`), bashkë me zinxhirin e ndërrimit (`celesi.lineage`).
-- GitHub Actions (`vendas-apk.yml`) e nënshkruan çdo APK me `.github/apk/nenshkruaj.sh tel …`: v2 me çelësin e vjetër
-  (Android 8), v3 me vulën e re + zinxhirin (Android 9+).
+- GitHub Actions e nënshkruan çdo AAB (telefoni dhe ora) me këtë vulë: `.github/apk/aab.sh` (çelësi i ngarkimit te Google Play).
+  APK-të dhe workflow-i i krijimit të çelësave u fshinë më 22.12.2026; çelësat mbeten.
 - **Sekreti `APK_FJALEKALIMI` s'duhet humbur dhe s'duhet ndërruar**: pa të, versionet e reja s'nënshkruhen dot me vulën e re.
 
 ## Njoftimet push

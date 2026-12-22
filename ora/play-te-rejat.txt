@@ -1,3 +1,5 @@
+• Small internal updates to match the phone app.
+
 • Text follows the watch's font size setting and is never cut off: all text is at least 12 sp and screens scroll with large fonts.
 
 • With just one product, the list headers use the singular (in Albanian: "Ka skaduar", "Skadon sot").

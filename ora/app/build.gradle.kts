@@ -11,15 +11,15 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "site.stoku.ora"
+        applicationId = "app.stoku.android" // e njëjta paketë si telefoni; kodi (namespace) mbetet site.stoku.ora
         minSdk = 30
         targetSdk = 36
-        versionCode = numri
-        versionName = "1.0.$numri"
+        versionCode = 1_000_000 + numri // telefoni është në qindëshe: çdo AAB te Play duhet numër tjetër
+        versionName = "1.0." + maxOf(0, numri - 137) // pronari (10.12.2026): nis nga 1.0.0
     }
 
     // Çelësi i VJETËR i nënshkrimit (publik në repo, prandaj s'mbron më). Gradle-i nënshkruan me të; GitHub Actions pastaj
-    // e rinënshkruan APK-në me .github/apk/nenshkruaj.sh: v3 me vulën e re të enkriptuar + zinxhirin e ndërrimit (README.md).
+    // e rinënshkruan AAB-në me .github/apk/aab.sh (vula e re e enkriptuar).
     signingConfigs {
         create("stoku") {
             storeFile = file("../stoku-ora.jks")
@@ -31,8 +31,7 @@ android {
     buildTypes {
         release {
             // Play Console (27.11.2026, ora 1.0.89: "DEX code optimization is below our threshold ... Obfuscation (1%)", afati shkurt 2027):
-            // R8 i plotë dhe heqja e burimeve të papërdorura VETËM te versioni play (proguard-play.pro), si te telefoni (vendas). Versioni
-            // github (APK-ja e orës te GitHub) mbetet si më parë: proguard-github.pro i fik ndryshimet e R8-it. AAB-ja e mban vetë "mapping"-un.
+            // R8 i plotë dhe heqja e burimeve të papërdorura (proguard-play.pro), si te telefoni (vendas). AAB-ja e mban vetë "mapping"-un.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -40,15 +39,11 @@ android {
         }
         debug { signingConfig = signingConfigs.getByName("stoku") }
     }
-    // Google Play (pronari 26.11.2026: "Krejt 100% identik ... edhe e qesmi bashk me telefon"): dy versione nga i njëjti kod, si te vendas/.
-    // "github" = si deri tani (APK te Releases "ora-vNN", përditësimi vetë). "play" = AAB për Google Play te i njëjti aplikacion si telefoni:
-    // e njëjta paketë app.stoku.android (Play i bashkon telefonin dhe orën vetëm me paketë të njëjtë), përditësimi vetëm nga Play,
-    // versionCode 1 000 000 + numri (çdo AAB i një aplikacioni në Play duhet numër tjetër; telefoni është në qindëshe).
+    // Vetëm Google Play (pronari 22.12.2026: "Fshije total apk"): versioni "github" (APK, site.stoku.ora, vetë-përditësimi) u fshi. "play"
+    // mbetet si i vetmi "flavor", që src/play dhe punët e CI-së të mos ndryshojnë.
     flavorDimensions += "shperndarja"
     productFlavors {
-        create("github") { dimension = "shperndarja"; isDefault = true; proguardFiles("proguard-github.pro") }
-        // Pronari (10.12.2026): versioni i Play-it i orës nis nga 1.0.0 (ndërtimi 137 në main); versionCode s'ndryshon (rritet gjithmonë)
-        create("play") { dimension = "shperndarja"; applicationId = "app.stoku.android"; versionCode = 1_000_000 + numri; versionName = "1.0." + maxOf(0, numri - 137); proguardFiles("proguard-play.pro") }
+        create("play") { dimension = "shperndarja"; isDefault = true; proguardFiles("proguard-play.pro") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

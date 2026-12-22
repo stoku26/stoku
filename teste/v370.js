@@ -56,6 +56,12 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   ok(pl.some(x => x.includes('Ti shtove Bukë Misri')), '4. shtimi i vërtetë del me emrin e produktit');
   if (process.env.PAMJE) await pc.screenshot({ path: process.env.PAMJE + '/v370-pc.png' });
   ok(!pc.__gab.length, '3. PC pa gabime JS', pc.__gab);
+  // 5) pa APK (pronari: "Fshije total apk"): asgjë në kod s'ndërton, s'shkarkon e s'instalon APK
+  const fs = require('fs'), RR = __dirname + '/../', lx = f => fs.readFileSync(RR + f, 'utf8');
+  ['vendas-apk.yml', 'ora-apk.yml'].forEach(f => { const w = lx('.github/workflows/' + f).replace(/^\s*#.*$/gm, '').replace(/\.github\/apk\//g, '');
+    ok(!/\.apk|assemble|[gG]ithub(Debug|Release)/.test(w) && /bundlePlayRelease/.test(w), '5. ' + f + ': vetëm AAB'); });
+  ['vendas', 'ora'].forEach(d => ok(!fs.existsSync(RR + d + '/app/src/github') && !/create\("github"\)/.test(lx(d + '/app/build.gradle.kts')) && /applicationId = "app\.stoku\.android"/.test(lx(d + '/app/build.gradle.kts')), '5. ' + d + ': pa versionin APK'));
+  ok(!/api\.github\.com\/repos|releases/.test(lx('android.html') + lx('app-tel.js')) && !fs.existsSync(RR + 'faqja-android.js'), '5. web: pa shkarkim nga GitHub');
   await b.close();
   console.log(g ? '\n' + g + ' GABIME' : '\nKREJT OK');
   process.exit(g ? 1 : 0);

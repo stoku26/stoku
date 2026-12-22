@@ -35,7 +35,7 @@ object Gjuha {
 
     fun nis(ctx: Context) {
         // Pronari (24.11.2026): versioni i Play-it nis në anglisht (kush do shqip e ndërron te Cilësimet → Gjuha)
-        en = StokuApp.prefs(ctx).getString("gjuha", if (site.stoku.vendas.BuildConfig.PLAY) "en" else "sq") == "en"
+        en = StokuApp.prefs(ctx).getString("gjuha", "en") == "en"
         if (en && perkthyesi == null) {
             perkthyesi = try { Perkthyesi.ngaJson(ctx.assets.open("en.json").bufferedReader(Charsets.UTF_8).use { it.readText() }) } catch (e: Exception) { null }
         }
