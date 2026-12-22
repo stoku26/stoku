@@ -9008,7 +9008,7 @@
         return;
       }
       var n = rez.rreshtat.length;
-      gjendjaKfh('gati', 'U lexuan ' + n + (n === 1 ? ' rresht' : ' rreshta') + '. Në kompjuter (me të njëjtën llogari) do të dalë njoftimi për fletën. Mund ta kontrollosh kur të kesh kohë.');
+      gjendjaKfh('gati', (n === 1 ? 'U lexua 1 rresht' : 'U lexuan ' + n + ' rreshta') + '. Në kompjuter (me të njëjtën llogari) do të dalë njoftimi për fletën. Mund ta kontrollosh kur të kesh kohë.');
     } catch (e) {
       if (!ky.anuluar) gjendjaKfh('gabim', 'Diçka s\'shkoi mirë. Vazhdoje këtu në telefon.');
     }

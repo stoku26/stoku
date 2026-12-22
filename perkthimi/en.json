@@ -360,6 +360,7 @@
   "1 afat": "1 expiry date",
   "1 afat aktiv": "1 active expiry date",
   "1 afat i zgjedhur": "1 expiry date selected",
+  "1 copë": "1 pc",
   "1 dite": "1 day",
   "1 ditë": "1 day",
   "1 ditë e zgjedhur": "1 selected day",
@@ -710,6 +711,7 @@
   "E hënë": "Monday",
   "E ke te lista jote.": "It's back in your list.",
   "E kërkoi": "Requested by",
+  "E lidhur": "Connected",
   "E lidhur · ": "Connected · ",
   "E madhe": "Large",
   "E martë": "Tuesday",
@@ -859,6 +861,7 @@
   "Folder": "Folder",
   "Folder i ri": "New folder",
   "Foldera": "Folders",
+  "Foldera të rinj:": "New folders:",
   "Foldera të rinj: ": "New folders: ",
   "Folderat": "Folders",
   "Folderi": "Folder",
@@ -1117,7 +1120,9 @@
   "Jo": "No",
   "Jo i kyçur": "Not signed in",
   "Jogurt frutash 150g": "Fruit yogurt 150g",
+  "KA SKADUAR": "EXPIRED",
   "KA SKADUAR · ": "EXPIRED · ",
+  "KANË SKADUAR": "EXPIRED",
   "KANË SKADUAR · ": "EXPIRED · ",
   "KOR": "JUL",
   "KUJT T'IA KËRKOSH?": "WHO SHOULD YOU ASK?",
@@ -1294,6 +1299,7 @@
   "Ky është emri yt.": "This is your name.",
   "Kyçe iPhone-in: njoftimet e Stoku-t (afatet, kërkesat, Grupi) dalin edhe në orë.": "Lock the iPhone: Stoku notifications (expiry dates, requests, Group) also appear on the watch.",
   "KËRKO": "SEARCH",
+  "KËTË JAVË": "THIS WEEK",
   "KËTË JAVË · ": "THIS WEEK · ",
   "Kërkesa do të dërgohet sapo të kthehet interneti.": "The request will be sent as soon as the internet is back.",
   "Kërkesa iu dërgua grupit (": "Request sent to the group (",
@@ -1493,6 +1499,7 @@
   "Muaji duhet të jetë nga 1 deri 12.": "The month must be from 1 to 12.",
   "Muaji i kaluar": "Last month",
   "Muaji tjetër": "Next month",
+  "Muajt:": "Months:",
   "Muajt: ": "Months: ",
   "Mund ta ndryshosh kurdo edhe duke klikuar titujt e kolonave në tabelë.": "You can also change it anytime by clicking the column headers in the table.",
   "Mund ta zhbësh menjëherë pas fshirjes.": "You can undo it right after deleting.",
@@ -2003,13 +2010,16 @@
   "S'u ruajt: rregullat e Firestore duhet të përditësohen (v230).": "It wasn't saved: the Firestore rules need to be updated (v230).",
   "S'u ruajtën të gjitha. Kontrollo internetin dhe provo sërish.": "Not all were saved. Check the internet and try again.",
   "S'u shkëput. Provo prapë.": "It wasn't disconnected. Try again.",
+  "S'u sinkronizua (pa internet?)": "Not synced (no internet?)",
   "S'u sinkronizua (pa internet?) · ": "Not synced (no internet?) · ",
   "S'u sinkronizua (pa internet?) · riprovohet vetë": "Not synced (no internet?) · retrying automatically",
   "S'është parë ende": "Not seen yet",
   "SHK": "FEB",
   "SHT": "SEP",
+  "SKADOJNË SOT": "EXPIRE TODAY",
   "SKADOJNË SOT · ": "EXPIRE TODAY · ",
   "SKADON": "EXPIRES",
+  "SKADON SOT": "EXPIRES TODAY",
   "SKADON SOT · ": "EXPIRES TODAY · ",
   "STOKU": "STOKU",
   "Sa afate skadojnë në 6 muajt e ardhshëm": "How many expiry dates fall in the next 6 months",
@@ -2021,6 +2031,7 @@
   "Sasia duhet të jetë numër i plotë (p.sh. 12).": "The quantity must be a whole number (e.g. 12).",
   "Sasia duhet të jetë numër i plotë.": "The quantity must be a whole number.",
   "Sasia duket si barkod (shumë shifra). Shkruaj sasinë, jo barkodin.": "The quantity looks like a barcode (too many digits). Enter the quantity, not the barcode.",
+  "Sasia e re:": "New quantity:",
   "Sasia e re: ": "New quantity: ",
   "Sasia e shpejtë (+/-)": "Quick quantity (+/-)",
   "Sasia totale": "Total quantity",
@@ -2170,6 +2181,7 @@
   "Sinkronizimi dështoi. Kontrollo internetin. Provohet sërish vetë.": "Sync failed. Check the internet. It will retry automatically.",
   "Sinkronizimi, fjalëkalimi": "Sync, password",
   "Sinkronizo tani": "Sync now",
+  "Sinkronizuar": "Synced",
   "Sinkronizuar në ": "Synced at ",
   "Sinkronizuar · ": "Synced · ",
   "Sipas alfabetit, nga A te Zh.": "Alphabetically, from A to Z.",
@@ -2251,6 +2263,7 @@
   "Stoku në kompjuter": "Stoku on the computer",
   "Stoku në orë": "Stoku on the watch",
   "Stoku për Android": "Stoku for Android",
+  "Stoku për orë": "Stoku for watch",
   "Stoku për orë · ": "Stoku for watch · ",
   "Stoku për orë · 1.0.": "Stoku for watch · 1.0.",
   "Stoku s'ka leje për kamerën. Lejoje te cilësimet e telefonit (Aplikacionet → Stoku → Lejet → Kamera).": "Stoku doesn't have camera permission. Allow it in the phone settings (Apps → Stoku → Permissions → Camera).",
@@ -2413,6 +2426,7 @@
   "U ktheve në grupin \"": "You returned to the group \"",
   "U kyç ": "Locked ",
   "U largove nga grupi \"": "You left the group \"",
+  "U lexua 1 rresht": "1 row was read",
   "U lexua 1 rresht. Krahasoje": "1 row was read. Compare it",
   "U lexuan ": "Read ",
   "U lidh": "Connected",
@@ -2567,6 +2581,7 @@
   "e refuzove": "declined it",
   "ekziston, kalohet": "exists, skipped",
   "emri bosh": "empty name",
+  "emri nga ti": "name from you",
   "emrin e përdoruesit dhe fjalëkalimin.": "the username and password.",
   "etiketë": "label",
   "fshihet krejt": "is deleted completely",
@@ -2578,6 +2593,7 @@
   "i përket: ": "belongs to: ",
   "i përket: kolegut": "belongs to: a colleague",
   "i ri": "new",
+  "je këtu": "you're here",
   "jo çdo minutë": "not every minute",
   "ka mbetur 1 provë.": "1 attempt left.",
   "ka skaduar": "has expired",
@@ -2592,7 +2608,9 @@
   "kërkon të hyjë në grup": "wants to join the group",
   "kërkove": "requested",
   "këtë javë": "this week",
+  "mbetet në raft": "stays on the shelf",
   "mbetet në raft · ": "stays on the shelf · ",
+  "me": "with",
   "me kërkesë të ": "at the request of ",
   "me kërkesën tënde": "at your request",
   "muaj": "months",
@@ -2632,6 +2650,7 @@
   "pa të dhëna": "no data",
   "pa të dhëna ende": "no data yet",
   "pa u kontrolluar": "not checked",
+  "pa vendndodhje": "without location",
   "para 1 ore": "1 hour ago",
   "pas 30 minutash": "in 30 minutes",
   "pas orës ": "after ",
@@ -2644,6 +2663,7 @@
   "produkt i yti": "your product",
   "produkt mbeti": "product left",
   "produkte mbetën": "products left",
+  "provë pa llogari, me të dhëna shembull": "trial without an account, with sample data",
   "për ": "for ",
   "për Stoku-n te leja e vendndodhjes së telefonit (jo \"të përafërt\") dhe provo sërish brenda marketit.": "for Stoku in the phone's location permission (not \"approximate\") and try again inside the market.",
   "për kërkesat dhe njoftimet e": "the requests and notifications of the",
@@ -2662,6 +2682,7 @@
   "serveri s'u përgjigj brenda 30 sekondave": "the server didn't respond within 30 seconds",
   "shtohen te afatet": "are added to the expiry dates",
   "shtohen te stoku": "are added to the stock",
+  "shtyp": "tap",
   "shënohet si i hequr nga rafti": "is marked as removed from the shelf",
   "shënua si i hequr": "marked as removed",
   "skadoi më ": "expired on ",
@@ -2712,6 +2733,7 @@
   "↺ Rikthe": "↺ Restore",
   "↺ Rikthe si aktiv": "↺ Restore as active",
   "≤ 30 ditë": "≤ 30 days",
+  "⚠ kontrolloje": "⚠ check it",
   "✎ Laps": "✎ Pencil",
   "✎ Laps: vizato me maus mbi rreshtin e kontrolluar · Rrota: zmadho/zvogëlo · Për ta lëvizur foton: fik lapsin ose tërhiq me butonin e djathtë · Ctrl+Z: zhbëj": "✎ Pencil: draw with the mouse over the checked row · Wheel: zoom in/out · To move the photo: turn off the pencil or drag with the right button · Ctrl+Z: undo",
   "✓ Asgjë për t'u hequr\nkëtë javë": "✓ Nothing to remove\nthis week",
@@ -2733,6 +2755,14 @@
   "✕ Pastro": "✕ Clear"
  },
  "modelet": [
+  [
+   "^Të reja: (\\d+)$",
+   "New: $1"
+  ],
+  [
+   "^Me gabim: (\\d+)$",
+   "With errors: $1"
+  ],
   [
    "(\\d\\d\\.\\d\\d(?:\\.\\d{4})?), ora (\\d{1,2}:\\d\\d)(?!\\d)",
    "$1, $2"
@@ -3410,7 +3440,7 @@
    "$1 rows were read. A notification about the sheet will appear on the computer (with the same account). You can check it when you have time."
   ],
   [
-   "^U lexuan 1 rresht\\. Në kompjuter \\(me të njëjtën llogari\\) do të dalë njoftimi për fletën\\. Mund ta kontrollosh kur të kesh kohë\\.$",
+   "^U lexuan? 1 rresht\\. Në kompjuter \\(me të njëjtën llogari\\) do të dalë njoftimi për fletën\\. Mund ta kontrollosh kur të kesh kohë\\.$",
    "1 row was read. A notification about the sheet will appear on the computer (with the same account). You can check it when you have time."
   ],
   [
@@ -3766,6 +3796,10 @@
    "$1$2 minutes"
   ],
   [
+   "([^A-Za-zËÇëç\\d.,]|^)1 copë(?![A-Za-zËÇëç])",
+   "$11 pc"
+  ],
+  [
    "([^A-Za-zËÇëç]|^)(\\d+) copë(?![A-Za-zËÇëç])",
    "$1$2 pcs"
   ],
@@ -3786,7 +3820,7 @@
    "$1$2 expiry dates"
   ],
   [
-   "([^A-Za-zËÇëç]|^)(\\d+) foldera?(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç]|^)(\\d+) foldera(?![A-Za-zËÇëç])",
    "$1$2 folders"
   ],
   [
@@ -4032,6 +4066,194 @@
   [
    "(: )produkt(?= · |$)",
    "$1product"
+  ],
+  [
+   "^E hoqe ((?:sot|dje) \\d{1,2}:\\d\\d|para \\d+ min|tani|\\d\\d\\.\\d\\d(?:\\.\\d{4})? \\d{1,2}:\\d\\d), pret miratimin e kolegut$",
+   "You removed it @1, waiting for the colleague's approval"
+  ],
+  [
+   "^E hoqe ((?:sot|dje) \\d{1,2}:\\d\\d|para \\d+ min|tani|\\d\\d\\.\\d\\d(?:\\.\\d{4})? \\d{1,2}:\\d\\d), pret miratimin e (.+)$",
+   "You removed it @1, waiting for approval from $2"
+  ],
+  [
+   "^E hoqe, pret miratimin e kolegut$",
+   "You removed it, waiting for the colleague's approval"
+  ],
+  [
+   "^E hoqe, pret miratimin e (.+)$",
+   "You removed it, waiting for approval from $1"
+  ],
+  [
+   "^E hoqi (.+?) ((?:sot|dje) \\d{1,2}:\\d\\d|para \\d+ min|tani|\\d\\d\\.\\d\\d(?:\\.\\d{4})? \\d{1,2}:\\d\\d), pret miratimin e kolegut$",
+   "Removed by $1 @2, waiting for the colleague's approval"
+  ],
+  [
+   "^E hoqi (.+?) ((?:sot|dje) \\d{1,2}:\\d\\d|para \\d+ min|tani|\\d\\d\\.\\d\\d(?:\\.\\d{4})? \\d{1,2}:\\d\\d), pret miratimin e (.+)$",
+   "Removed by $1 @2, waiting for approval from $3"
+  ],
+  [
+   "^E hoqi (.+), pret miratimin e kolegut$",
+   "Removed by $1, waiting for the colleague's approval"
+  ],
+  [
+   "^E hoqi (.+), pret miratimin e (.+)$",
+   "Removed by $1, waiting for approval from $2"
+  ],
+  [
+   "^Admini: (.+)$",
+   "Admin: $1"
+  ],
+  [
+   "^Barkodi (\\S+)$",
+   "Barcode $1"
+  ],
+  [
+   "^Edhe (\\d+) të tjera te Afatet\\.$",
+   "$1 more in Expiry dates."
+  ],
+  [
+   "^Edhe (\\d+) të tjerë: shkruaj më shumë shkronja\\.$",
+   "$1 more: type more letters."
+  ],
+  [
+   "^Faqja (\\d+) / (\\d+)$",
+   "Page $1 / $2"
+  ],
+  [
+   "^Je te: (.+)$",
+   "You're at: $1"
+  ],
+  [
+   "^Je te ([^:]+)$",
+   "You're at $1"
+  ],
+  [
+   "^Ke (\\d+) fleta nga telefoni që presin kontrollin\\.$",
+   "You have $1 sheets from the phone waiting for review."
+  ],
+  [
+   "^Ke (\\d+) skedarë nga telefoni për t'i shkarkuar\\.$",
+   "You have $1 files from the phone to download."
+  ],
+  [
+   "^Lejet e (\\S+)$",
+   "Permissions of $1"
+  ],
+  [
+   "^Importo (\\d+)$",
+   "Import $1"
+  ],
+  [
+   "^Importo (\\d+ .+)$",
+   "Import @1"
+  ],
+  [
+   "^U fshi: (.+)$",
+   "Deleted: $1"
+  ],
+  [
+   "^U ruajt: (.+)$",
+   "Saved: $1"
+  ],
+  [
+   "^U shtua: (.+)$",
+   "Added: $1"
+  ],
+  [
+   "^Emri: (.+)$",
+   "Name: $1"
+  ],
+  [
+   "^(.+) \\(i ri\\)$",
+   "$1 (new)"
+  ],
+  [
+   "^([\\d.,\\s]+) afër$",
+   "$1 soon"
+  ],
+  [
+   "^([\\d.,\\s]+) skaduar$",
+   "$1 expired"
+  ],
+  [
+   "^([\\d.,\\s]+) nesër$",
+   "$1 tomorrow"
+  ],
+  [
+   "^(\\d+(?: afate?)?) në raft$",
+   "@1 on the shelf"
+  ],
+  [
+   "^Rreshti (\\d+)$",
+   "Row $1"
+  ],
+  [
+   "^Kolona (\\d+)$",
+   "Column $1"
+  ],
+  [
+   "^(.+) u fshi(?:në)? nga një pajisje tjetër\\. Kopja u ruajt në këtë kompjuter më (\\S+), ora (\\S+)\\. \"Rikthe\" [ie] kthen në të gjitha pajisjet\\.$",
+   "@1 deleted on another device. A copy was saved on this computer on $2 at $3. \"Restore\" brings it back on all devices."
+  ],
+  [
+   "^e shkroi (.+)$",
+   "written by $1"
+  ],
+  [
+   "^ditore (\\d{1,2}:\\d\\d)$",
+   "daily $1"
+  ],
+  [
+   "^E shtoi (.+)$",
+   "Added by $1"
+  ],
+  [
+   "^foto (\\d.*)$",
+   "photo $1"
+  ],
+  [
+   "^Shfaq edhe 1 produkt$",
+   "Show 1 more product"
+  ],
+  [
+   "^Shfaq edhe (\\d+) produkte$",
+   "Show $1 more products"
+  ],
+  [
+   "^Shfaq edhe (\\d+) produkte \\(mbeten ([\\d.,\\s]+)\\)$",
+   "Show $1 more products ($2 left)"
+  ],
+  [
+   "^U shtuan (.+) copë te afati i ([\\d.]+) \\(gjithsej (.+) copë\\)\\.$",
+   "Added $1 pcs to the expiry date $2 (total $3 pcs)."
+  ],
+  [
+   "^U shtuan (.+) copë te afati i ([\\d.]+)\\.$",
+   "Added $1 pcs to the expiry date $2."
+  ],
+  [
+   "^Aktive (para .+|dje.*|sot.*|tani)$",
+   "Active @1"
+  ],
+  [
+   "^Stoku i (\\S+)$",
+   "Stock of $1"
+  ],
+  [
+   "(^|[^A-Za-zËÇëç])Dikush(?![A-Za-zËÇëç])",
+   "$1Someone"
+  ],
+  [
+   "([^A-Za-zËÇëç]|^)(\\d+) etiketa(?![A-Za-zËÇëç])",
+   "$1$2 labels"
+  ],
+  [
+   "([^:·()\\n]{2,40}): (\\d+)$",
+   "@1: $2"
+  ],
+  [
+   "([^:·()\\n]{2,40}) \\((\\d+)\\)$",
+   "@1 ($2)"
   ]
  ],
  "injoro": [
@@ -5077,7 +5299,6 @@
   "shto",
   "shtoi ",
   "shtove ",
-  "shtyp",
   "sign",
   "silent",
   "siper",

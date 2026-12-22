@@ -145,7 +145,7 @@ fun KuFletaDritarja(uri: Uri, stok: Boolean, mbyll: () -> Unit, vazhdoKetu: () -
                 }
                 val nr = rreshtat.size
                 gjendja = "gati"
-                teksti = "U lexuan " + nr + (if (nr == 1) " rresht" else " rreshta") + ". Në kompjuter (me të njëjtën llogari) do të dalë njoftimi për fletën. Mund ta kontrollosh kur të kesh kohë."
+                teksti = (if (nr == 1) "U lexua 1 rresht" else "U lexuan $nr rreshta") + ". Në kompjuter (me të njëjtën llogari) do të dalë njoftimi për fletën. Mund ta kontrollosh kur të kesh kohë."
             } catch (e: Throwable) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 gabim("Diçka s'shkoi mirë. Vazhdoje këtu në telefon.")

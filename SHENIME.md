@@ -56,6 +56,37 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Production direkt, pritja vetëm te administratori, ora pa ekranin "Zhbëj", kontrolli i plotë (v373 = 1.80.1, 22.12.2026, web + Android
+   Hyrja 133 + ora)**. Pronari: "Ato nuk duhet me pa perdoruesit tjer perveq meje si administrator qe duna mi kontrollu", "komplet android appin
+   e bon check per bugs", "ora ... osht ka jet ne at ekranin zhbej ose undo", "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti
+   gjith i qon ne production sa her qe ndryshojna diqka ne app ose ne app te ores".
+   - RREGULL I PËRHERSHËM (Play): çdo version i telefonit shkon te track-u `production`, ora te `wear:production`. KURRË te internal/alpha/closed.
+     vendas-apk.yml / ora-apk.yml: në main `release` pret `build` + `provat` (krejt testet Robolectric); `concurrency: google-play` (telefoni dhe ora
+     njëri pas tjetrit; më parë "This Edit has been deleted"); push që prek vetëm fjalorin (assets/en.json), testet ose .md S'publikon version të ri
+     (secili kalon kontrollin e Google-it): për ta dërguar megjithatë, Run workflow në main. Release me AAB në GitHub VETËM kur Play s'e pranoi
+     (pronari: "e qet veq aab kur na duhet"); AAB-ja mbetet edhe te artifacts e run-it 90 ditë. `PLAY_TRACK` s'përdoret më.
+   - `play-gjendja.yml` ("Gjendja te Google Play", vetëm lexim, me dorë) + `.github/apk/play-gjendja.py`: track-et, versionet, statusi (del si
+     shënim "play" te run-i). Më 22.12.2026 para këtij versioni: production 1.0.0 [407], wear:production 1.0.5 [1000142].
+   - Pritja: "Produktet e reja" / "Furnizuesit e rinj" (web tel, PC, Android: menyja, faqet, statusi, kërkimi i Ballinës) vetëm për
+     administratorin; edhe pas ndërrimit të llogarisë lista e fshehur pastrohet. Të tjerët shtojnë si më parë. Testi `teste/v373.js`.
+   - Ora: shkaku i ekranit që mbetej: `delay(3000)` numëron vetëm kohën zgjuar; kur ulet dora ora fle dhe ekrani ishte ende aty. Tani pas "E hoqa
+     nga rafti" del lista menjëherë + shirit `Shiriti.kt` "↶ Zhbëj" (3 s, gabimet 6 s) që vlen vetëm deri te fikja e parë e ekranit. Radha e
+     heqjeve ruhet para dërgimit (Api.sheno/dergo), `RadhaJob` i dërgon edhe me aplikacion të mbyllur, të hequrat s'kthehen nga lista e vjetër e
+     serverit. Rrëshqitja djathtas = mbrapa; pllaka e hap gjithmonë listën (singleTop). RrjedhaOraTest (server i rremë).
+   - Heqjet nga ora (telefoni/PC): së pari shkon lista e re e afateve te serveri, pastaj pastrohen heqjet (më parë, kur Stoku mbyllej ndërkohë, ora i
+     shihte sërish). Kush e ndryshon: `zbatoHeqjetNgaOra` te app-tel.js, app-pc.js, Push.kt bashkë.
+   - Android, gabimet e gjetura: njoftimi i shkurtër (Toast) dilte PRAPA dritares nga poshtë (Flete = dritare më vete), p.sh. "Shkruaj datën" te "Afat
+     i ri" s'shihej: `Flete` ka ToastPamja-n e vet; `Fusha` me KeyboardActions(onAny) e hiqte veprimin e zakonshëm: "Done" s'e mbyllte tastierën, "Next"
+     s'kalonte (tani `vazhdo`); "Mbrapa" te zgjedhja e afateve dhe te "Krijo llogari"; Kontrollo fletën = LazyColumn, rreshti i paplotë me të kuqe
+     dhe lista zbret te ai; dëgjuesit e Firestore rinisen pas gabimit; skedarët me fsync (`shkruajSigurt`); leximi me modelin në telefon që
+     ndalet te 4096 shenja i mban rreshtat e plotë; drita e skanerit; harta; Excel në sfond; dy foto me emër të njëjtë. Testi RrjedhaTelTest.
+   - Anglishtja: emrat e përdoruesit s'përkthehen ("Mars 51g" dilte "March 51g"): `StokuGjuha.lidhEmrat` / `EmratEMi.kt`. Rreth 100 fjali dhe etiketa
+     mbeteshin gjysmë shqip edhe pse kontrolli i copave thoshte "0 pa përkthim": (a) perkthimi-nxirr.py i hidhte fjalitë që nisin me ". "; (b) motori e
+     krahason tekstin PA hapësirat anash dhe zëvendëson brenda tekstit vetëm copat me ≥ 8 shenja, prandaj çelësat "Je te: ", "Rreshti ", "Kolona ",
+     "U ruajt: ", "Muajt: " s'punonin fare (duhet model `^Rreshti (\d+)$` ose çelësi pa hapësirë); (c) teksti me " · " ndahet para copave: çelësi
+     " · e shkroi " kërkon edhe modelin `^e shkroi (.+)$`. RREGULL: fjalia e re me vlera brenda shtohet te `teste/anglishtja-fjali.json`; testi
+     `teste/v373-anglisht.js` e provon me motorin e vërtetë (asnjë fjalë shqip) dhe shikon edhe çdo tekst që del vetë (nyje teksti, textContent).
+   - Versioni i orës te telefoni/web = si te Google Play (1.0.(ndërtimi - 137)). Hyrja: rregullat e emrit dhe të fjalëkalimit duken te "Krijo llogari".
 0000000. **PC: Cilësimet si faqe e plotë me tri kolona (v372 = 1.80.0, 22.12.2026, vetëm pc.html)**. Pronari: "qomi 10 ide qysh mujna settings me bo
    se spom pelqen ... edhe dritarja e vogel me scroll", pastaj "bone nr8 optimizoje sa ma mir". Ideja 8: kategoria → lista në mes → detajet.
    - `#dlgOpsione` mbetet .mbulese (hapDialog, Esc), por mbulon krejt ekranin. Lista e mesit `#opsMesLista` vizatohet nga `PJESET` (app-pc.js):

@@ -54,20 +54,29 @@ sekretin `APK_FJALEKALIMI`; `.github/apk/aab.sh`). Gjurmët e tij (publike):
    - CI (`.github/apk/aab.sh`) e ndal AAB-në kur: ka lejen REQUEST_INSTALL_PACKAGES, kod të vetë-përditësimit (GitHub/APK), paketë tjetër
      nga `app.stoku.android`, ose libraritë arm64 pa faqe 16 KB (Google Play i refuzon që nga nëntori 2025).
 
-## Përditësimet e mëvonshme (automatikisht)
-Pas çdo ndryshimi në `main`, GitHub Actions e ndërton `stoku-play-NN.aab` (dhe `stoku-ora-play-NN.aab` për orën) dhe i ngarkon vetë te
-Google Play (hapat "Hyrja te Google" dhe "Google Play" te punët `release` të `vendas-apk.yml` dhe `ora-apk.yml`). Numri i versionit
-(`versionCode`) rritet vetë me çdo ndërtim. Telefonat me versionin nga Play e marrin përditësimin vetëm nga Play.
+## Përditësimet e mëvonshme (automatikisht, direkt te Production)
+Pronari (22.12.2026): "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti gjith i qon ne production sa her qe ndryshojna diqka ne app ose
+ne app te ores." Pas çdo ndryshimi të kodit në `main`, GitHub Actions i kalon testet e ekraneve (puna `provat`), e ndërton `stoku-play-NN.aab` (dhe
+`stoku-ora-play-NN.aab` për orën) dhe i ngarkon vetë te Google Play, **Production** (telefoni) dhe **Wear OS Production** (ora): hapat "Hyrja te Google" dhe
+"Google Play" te punët `release` të `vendas-apk.yml` dhe `ora-apk.yml`. Numri i versionit (`versionCode`) rritet vetë me çdo ndërtim. Google e kontrollon çdo
+version para se të dalë (nga disa orë deri në disa ditë); pastaj del vetë, përveç kur te Play Console është ndezur *Managed publishing* (atëherë shtypet
+*Publish changes* te *Publishing overview*).
+
+- **S'del version i ri** kur push-i prek vetëm fjalorin (`assets/en.json`), testet ose dokumentet (p.sh. një version vetëm i web-it). Për ta dërguar
+  megjithatë: Actions → "Stoku Play (telefoni)" ose "Stoku Play (ora)" → *Run workflow* → `main`.
+- **Çka ka te Play tani:** Actions → "Gjendja te Google Play" → *Run workflow* (vetëm lexim); e njëjta listë del edhe në fund të çdo publikimi.
 
 - **Pa çelës, pa sekret:** GitHub hyn te Google me *Workload Identity Federation* (27.11.2026): projekti `stoku-appi` (nr. 107114545225),
   pool `github`, provider `stoku` (OIDC `https://token.actions.githubusercontent.com`, kushti `assertion.repository=='stoku26/stoku'`),
   si service account-i `stoku-play@stoku-appi.iam.gserviceaccount.com` (roli *Workload Identity User* për repo-n stoku26/stoku).
   Te Play Console ky email është i ftuar te *Users and permissions* me lejet e release për Stoku. Asnjë skedar JSON s'është krijuar.
-- **Track-u:** ndryshorja e repo-s `PLAY_TRACK` (GitHub → Settings → Secrets and variables → Actions → *Variables*): `alpha`
-  (Closed testing, pa ndryshore; pronari 04.12.2026: "direkt ne closed alpha ... pa e qu ne internal"), `internal`, `production`. Ora shkon te `wear:` + i njëjti track; pa ndryshore te track-u i mbyllur i orës `wear:Ora - Closed testing` (Play s'ka `wear:alpha`).
-- **Statusi:** provohet `completed` (publikohet menjëherë te track-u). Nëse aplikacioni s'është publikuar ende asnjëherë, Play pranon vetëm
-  `draft`: atëherë ngarkohet si draft dhe pronari e shtyp vetë *Save and publish*. Për Production, Google e rishikon çdo version.
-- Nëse ngarkimi dështon, Release-i në GitHub krijohet njësoj (hapat e Play-it s'e ndalin punën); AAB-ja mund të ngarkohet me dorë.
+- **Track-u:** i shkruar në workflow: `production` dhe `wear:production` (ndryshorja `PLAY_TRACK` s'përdoret më). Track-et e testimit (internal, alpha,
+  `wear:Ora - Closed testing`) mbeten te Play Console me versionet e vjetra; testuesit marrin versionin e Production, se e ka numrin më të madh.
+- **Statusi:** provohet `completed` (100% e përdoruesve pas kontrollit). Kur Google s'pranon dërgim automatik për kontroll (p.sh. pas një refuzimi), provohet
+  me `changesNotSentForReview` (pronari shtyp *Send for review* te *Publishing overview*), pastaj si `draft`.
+- **Telefoni dhe ora njëri pas tjetrit** (`concurrency: google-play`): janë i njëjti aplikacion dhe Play mban vetëm një ndryshim të hapur njëherësh.
+- **AAB-ja në GitHub vetëm kur duhet:** Release krijohet vetëm kur Play s'e pranoi, që të ngarkohet me dorë. Përndryshe AAB-ja mbetet 90 ditë te *Artifacts* e
+  run-it. Rezultati ("u dërgua në Production" ose pse jo) del si shënim te run-i.
 
 ### Ku është konfiguruar krejt (për ta gjetur ose ndryshuar më vonë)
 | Ku | Çka | Adresa |
@@ -76,13 +85,12 @@ Google Play (hapat "Hyrja te Google" dhe "Google Play" te punët `release` të `
 | Google Cloud → IAM → Service Accounts | `stoku-play@stoku-appi.iam.gserviceaccount.com` (pa asnjë çelës) | https://console.cloud.google.com/iam-admin/serviceaccounts?project=stoku-appi |
 | Google Cloud → IAM → Workload Identity Federation | pool `github`, provider `stoku` (OIDC GitHub, kushti `assertion.repository=='stoku26/stoku'`, mapping `google.subject=assertion.sub`, `attribute.repository=assertion.repository`); *Connected service accounts*: `stoku-play` për `repository = stoku26/stoku` | https://console.cloud.google.com/iam-admin/workload-identity-pools/pool/github?project=stoku-appi |
 | Play Console (llogaria "Duli", mendurb@gmail.com) → Users and permissions | `stoku-play@...` aktiv, vetëm aplikacioni Stoku, lejet: *View app information*, *Edit and delete draft apps*, *Release to production...*, *Release apps to testing tracks* (asnjë financë, s'është admin) | https://play.google.com/console/u/0/developers/6334670304860510181/users-and-permissions |
-| GitHub stoku26/stoku | workflow-et `.github/workflows/vendas-apk.yml` dhe `ora-apk.yml` (puna `release`, `id-token: write`); ndryshorja opsionale `PLAY_TRACK` (s'është vendosur: track-u është `alpha`, Closed testing) | https://github.com/stoku26/stoku/settings/variables/actions |
+| GitHub stoku26/stoku | workflow-et `.github/workflows/vendas-apk.yml` dhe `ora-apk.yml` (puna `release`, `id-token: write`); track-u `production` / `wear:production` është i shkruar aty | https://github.com/stoku26/stoku/actions |
 
 - **Prova e parë (27.11.2026):** "Stoku APK" run 369 dhe "Stoku Ora APK" run 95: të dy hapat "Google Play" me sukses, si `completed` te
   Internal testing (telefoni) dhe Wear OS Internal testing (ora).
 - **Për ta ndalur ngarkimin automatik:** te Play Console hiqe `stoku-play` nga Users and permissions (ose te Google Cloud fshije lidhjen e
-  pool-it `github`). Release-t në GitHub vazhdojnë njësoj.
-- **Për ta dërguar te Closed testing / Production:** ndryshorja `PLAY_TRACK` = `alpha` (ose emri i track-ut të krijuar) / `production`.
+  pool-it `github`). Atëherë AAB-ja e çdo versioni del te GitHub Releases, për ngarkim me dorë.
 
 ## Telefonat që kanë ende APK-në e vjetër
 APK-ja e vjetër (`site.stoku.vendas`) është aplikacion më vete dhe s'merr më versione të reja. Instalohet Stoku nga Google Play, hyhet me
