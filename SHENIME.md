@@ -67,6 +67,8 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    - Paketa te `defaultConfig` = app.stoku.android; `play` = i vetmi flavor. Workflow-et kanë emër të ri ("Stoku Play (telefoni)" / "(ora)"),
      por SKEDARËT s'guxojnë të riemërtohen: numri i ndërtimit (versionCode) do të niste nga 1. PamjetTest ecën tash te flavor-i play (shqip me
      @Before). vendas-apk.yml: kur Google s'pranon dërgim automatik, provohet me `changesNotSentForReview`, pastaj draft.
+   - Ora 146 s'u ngarkua: "Changes are sent for review automatically. The query parameter changesNotSentForReview must not be set." (Google
+     e hoqi kufizimin e refuzimit). ora-apk.yml tash si telefoni: së pari normal, pastaj me `changesNotSentForReview`, pastaj draft.
    - Kush ka ende APK-në (site.stoku.vendas): s'merr më përditësime; duhet Google Play + hyrje me llogari.
    - Produktet e reja (administratori): teksti i kuq "1 produkt i kontrolluar s'ka arritur ende në cloud" dilte e zhdukej brenda 1 s në çdo
      ruajtje (dërgimi normal). Tani (`PaDerguarNeCloud`, ui/RegjistriUI.kt) del vetëm kur dërgimi dështoi ose zgjat mbi 8 s.
