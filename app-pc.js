@@ -2100,6 +2100,8 @@
   }
 
   // ================= Menutë =================
+  // v371: sa herë është zmadhuar një element (ekran i madh ose "E madhe", --zm te pc.html): pikselat e ekranit / pikselat e CSS-it
+  function zmadhimi(e) { return (e && e.offsetWidth && e.getBoundingClientRect().width / e.offsetWidth) || 1; }
   function hapMenu(elementet, poz) {
     var m = $('menu');
     m.textContent = '';
@@ -2113,9 +2115,9 @@
     var x0, y0;
     if (poz && poz.getBoundingClientRect) { var r = poz.getBoundingClientRect(); x0 = r.left; y0 = r.bottom + 4; }
     else { x0 = poz.x; y0 = poz.y; }
-    var w = m.offsetWidth, h = m.offsetHeight;
-    m.style.left = Math.min(x0, window.innerWidth - w - 8) + 'px';
-    m.style.top = Math.min(y0, window.innerHeight - h - 8) + 'px';
+    var z = zmadhimi(m), w = m.offsetWidth * z, h = m.offsetHeight * z;
+    m.style.left = Math.max(8, Math.min(x0, window.innerWidth - w - 8)) / z + 'px';
+    m.style.top = Math.max(8, Math.min(y0, window.innerHeight - h - 8)) / z + 'px';
     var f = m.querySelector('button'); if (f) f.focus();
   }
   function mbyllMenune() { $('menu').classList.remove('hapur'); }
@@ -4885,7 +4887,7 @@
     // mos dil jashtë ekranit: zhvendose anash, shigjeta mbetet te ikona
     var r = f.getBoundingClientRect(), vw = document.documentElement.clientWidth, dx = 0;
     if (r.left < 12) dx = 12 - r.left; else if (r.right > vw - 12) dx = vw - 12 - r.right;
-    f.style.setProperty('--zhvendosja', dx + 'px');
+    f.style.setProperty('--zhvendosja', dx / zmadhimi(f) + 'px');
     if (f.getBoundingClientRect().top < lart + 4) {
       f.classList.remove('lart'); f.classList.add('poshte');
       if (f.getBoundingClientRect().bottom > poshte - 4) { f.classList.remove('poshte'); f.classList.add('anash'); f.style.setProperty('--zhvendosja', '0px'); }
@@ -6413,7 +6415,7 @@
       s = sRe;
       kufizo(); zbato();
     }
-    function pika(ev) { var r = kuti.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+    function pika(ev) { var r = kuti.getBoundingClientRect(), z = zmadhimi(kuti); return [(ev.clientX - r.left) / z, (ev.clientY - r.top) / z]; }
     img.addEventListener('load', pershtat);
     kuti.addEventListener('wheel', function (ev) {
       if (!img.naturalWidth) return;
@@ -6451,8 +6453,9 @@
         return;
       }
       if (!terheqje || ev.pointerId !== terheqje.id) return;
-      x = terheqje.x + ev.clientX - terheqje.px;
-      y = terheqje.y + ev.clientY - terheqje.py;
+      var z = zmadhimi(kuti);
+      x = terheqje.x + (ev.clientX - terheqje.px) / z;
+      y = terheqje.y + (ev.clientY - terheqje.py) / z;
       kufizo(); zbato();
     });
     function mbaroTerheqjen(ev) {
