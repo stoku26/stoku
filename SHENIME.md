@@ -56,6 +56,16 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **PC: çdo rezolucion, prej 4K e deri te dritaret e ngushta (v371 = 1.79.0, 22.12.2026, vetëm pc.html)**. Pronari: "faqen stoku.site
+   per kompjuter bone prej 4k e te posht optimizoje me u dok mir ri-organizoje ne qdo rezolucion me ju pershtat krejta".
+   - Shkalla: `--shk` te pc.html sipas gjerësisë DHE lartësisë (≥2200x1050 1.15, ≥2800x1150 1.25, ≥3100x1500 1.6, ≥3600x1750 1.9, ≥4600x2300 2.5);
+     `--zm` = `--shk` × 1.12 kur "E madhe". Zmadhohen anësorja, faqja, dritaret, menyja, tosti dhe hyrja (porta-pc). RREGULL: çdo `vh`/`vw`
+     BRENDA tyre shkruhet `calc(NNvh / var(--zm))`; në JS pikselat nga getBoundingClientRect/clientX pjesëtohen me `zmadhimi(el)`.
+     Anësorja: ndrysho `--ane` (jo grid-template-columns).
+   - Faqja deri 1760 px (më parë 1440; ultrawide 2040). Statistika 6 numra dhe 3 karta në rresht; në laptop (≤1440) kolegët te Grupi →
+     Përmbledhja kalojnë poshtë; ≤820 px lartësi: logo dhe menyja më kompakte; ≤1000 px gjerësi: anësorja 196 px, kolonat dytësore fshihen.
+   - Gabim i vjetër: në ≤1366 px butoni "+" i sasisë te Malli ishte i prerë (kolona 112 → 136 px).
+   - Pamjet e çdo faqeje në çdo madhësi: `DALJA=... FAQET=... MADHESITE=... node teste/rezolucionet-pamje.js`. Testi `teste/v371.js`.
 0000000. **Pa APK, vetëm Google Play + emri i produktit te Aktiviteti (v370 = 1.78.3, 22.12.2026, web tel + PC + Android Hyrja 132 + ora)**.
    - Pronari: "Qaj butoni shkarko appin ne android ... duhet me kon shkarko ne google play e jo apk ... veq versioni aab na vyn per playstore
      jo tjeter. Fshije total apk", pastaj "Edhe dergoje total". RREGULL: MOS e rikthe APK-në. U fshi: flavor-i `github` (vendas + ora:

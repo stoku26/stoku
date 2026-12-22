@@ -11,7 +11,7 @@
 <style id="paKornize">html{display:none!important}</style>
 <script src="kornize.js?v=238"></script>
 <script src="vjeter.js?v=1"></script>
-<script src="perkthimi.js?v=370"></script>
+<script src="perkthimi.js?v=371"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stoku • Kompjuter</title>
 <link rel="manifest" href="manifest.webmanifest?v=90">
@@ -94,8 +94,20 @@
   :root[data-dendesia="gjere"] .mono { font-size: 14.5px; }
   /* "E madhe": zmadhohen pjesët BRENDA kornizës (anësorja, faqja, dritaret, njoftimi), jo vetë body-ja — përndryshe
      faqja bëhet 12% më e lartë se ekrani dhe (me overflow: hidden) mbetet e prerë lart pa mundësi kthimi. */
-  :root[data-madhesi="e_madhe"] .trupi > aside, :root[data-madhesi="e_madhe"] .trupi > main,
-  :root[data-madhesi="e_madhe"] .mbulese > *, :root[data-madhesi="e_madhe"] .toast { zoom: 1.12; }
+  /* v371 (pronari: "prej 4k e te posht ... me u dok mir"): ekranet e mëdha (QHD, ultrawide, 4K, 5K me shkallë 100%) zmadhohen vetë, që faqja
+     të duket si në ekran 1080p, jo e vogël në mes. --shk = shkalla e ekranit, --mdh = "E madhe", --zm = të dyja bashkë. Zmadhohen
+     pjesët e kornizës (si më sipër), prandaj çdo lartësi me vh BRENDA tyre pjesëtohet me --zm. JS: zmadhimi(el) te app-pc.js. */
+  :root { --shk: 1; --mdh: 1; --zm: 1; }
+  @supports (zoom: 1.1) {
+    :root { --zm: calc(var(--shk) * var(--mdh)); }
+    :root[data-madhesi="e_madhe"] { --mdh: 1.12; }
+    @media (min-width: 2200px) and (min-height: 1050px) { :root { --shk: 1.15; } }
+    @media (min-width: 2800px) and (min-height: 1150px) { :root { --shk: 1.25; } }
+    @media (min-width: 3100px) and (min-height: 1500px) { :root { --shk: 1.6; } }
+    @media (min-width: 3600px) and (min-height: 1750px) { :root { --shk: 1.9; } }
+    @media (min-width: 4600px) and (min-height: 2300px) { :root { --shk: 2.5; } }
+    .trupi > aside, .trupi > main, .mbulese > *, .toast, .menu { zoom: var(--zm); }
+  }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -140,7 +152,7 @@
   .kerko-rezultate {
     position: absolute; left: 0; right: 0; top: 44px; background: var(--karta); color: var(--tekst);
     border-radius: 12px; box-shadow: var(--hije-e-larte); border: 1px solid var(--vije);
-    max-height: 70vh; overflow: auto; padding: 6px; display: none;
+    max-height: calc(70vh / var(--zm)); overflow: auto; padding: 6px; display: none;
   }
   .kerko-rezultate.hapur { display: block; }
   .kr-rresht {
@@ -305,7 +317,7 @@
   /* v284: çdo ngjarje hapet me klikim (dritarja "vetëm shiko") */
   .ek-ngjarje.prekshme { cursor: pointer; border-radius: 8px; }
   .ek-ngjarje.prekshme:hover { background: var(--sb-surface-2, rgba(0,0,0,.04)); }
-  .ek-dt-trup { max-height: 62vh; overflow-y: auto; }
+  .ek-dt-trup { max-height: calc(62vh / var(--zm)); overflow-y: auto; }
   .ek-dt-krye { border-bottom: 0; padding: 4px 0 10px; }
   .ek-dt-rresht { display: flex; gap: 12px; padding: 4px 0; overflow-wrap: anywhere; }
   .ek-dt-rresht span { color: var(--gri); flex: 0 0 110px; }
@@ -363,7 +375,7 @@
   .ek-dita-emri > div:first-child { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ek-dita-nen { font-size: 12px; color: var(--gri); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Zilja */
-  .ek-nj-lista { max-height: 60vh; overflow-y: auto; }
+  .ek-nj-lista { max-height: calc(60vh / var(--zm)); overflow-y: auto; }
   .ek-nj { display: flex; gap: 10px; align-items: flex-start; padding: 10px 8px; border-bottom: 1px solid var(--vije-2); border-radius: 8px; }
   .ek-nj:last-child { border-bottom: 0; }
   .ek-nj.e-re { background: var(--primar-bute); }
@@ -526,7 +538,7 @@
   .tabela .k-zgjedh { width: 44px; padding: 0 0 0 16px; }
   .tabela .k-barkodi { width: 170px; }
   .tabela .k-folderi { width: 160px; }
-  .tabela .k-sasia { width: 130px; text-align: right; }
+  .tabela .k-sasia { width: 144px; text-align: right; }
   .tabela .k-koha { width: 150px; color: var(--gri); }
   .tabela .k-veprime { width: calc(var(--btn-rreshti) * 3 + 24px); text-align: right; padding-right: 10px; }
   .tabela td.k-veprime { overflow: visible; }
@@ -604,7 +616,7 @@
   }
   .tr-krye > div { flex: 1; min-width: 0; }
   .tr-nen { font-size: 12.5px; font-weight: 600; color: var(--gri); margin-top: 2px; }
-  .tr-lista { max-height: 60vh; overflow-y: auto; }
+  .tr-lista { max-height: calc(60vh / var(--zm)); overflow-y: auto; }
   .tr-version { padding: 12px 0 6px; border-top: 1px solid var(--vije); }
   .tr-version:first-child { border-top: 0; padding-top: 0; }
   .tr-version-titulli { font-size: 15px; font-weight: 700; }
@@ -714,7 +726,7 @@
     position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
     background: var(--toast-bg); color: var(--toast-tx); border-radius: 12px; padding: 10px 10px 10px 16px;
     display: flex; align-items: center; gap: 14px; z-index: 70; box-shadow: var(--hije-e-larte);
-    transition: opacity .15s, transform .15s; max-width: min(640px, 90vw);
+    transition: opacity .15s, transform .15s; max-width: min(640px, calc(90vw / var(--zm)));
   }
   .toast.hapur { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   .toast .btn { height: 32px; background: transparent; color: #8ab4f8; padding: 0 10px; }
@@ -816,7 +828,7 @@
   .zona-foto-pc.siper { outline: 3px dashed var(--primar); outline-offset: -6px; }
   /* v230: lejet e llogarisë (çfarë s'lejohet fshihet krejt; v231: pa asnjë mesazh) */
   .leja-ndaluar { display: none !important; }
-  .pamja-bosh { display: flex; justify-content: center; margin: 22vh auto 0; opacity: .5; }
+  .pamja-bosh { display: flex; justify-content: center; margin: calc(22vh / var(--zm)) auto 0; opacity: .5; }
   /* v313: logoja e zgjedhur (logot.js), 210 px e gjerë */
   .pamja-bosh .stk-logo { color: var(--sb-ink); }
   #afdBarkodi[readonly], #afdEmri[readonly], #afdData[readonly], #afdSasia[readonly], #afdFurnizuesi[readonly] { background: var(--sb-surface-2, var(--hover)); }
@@ -871,7 +883,7 @@
   .lexim-majtas { position: sticky; top: 0; }
   /* Fotoja: rrota e mausit zmadhon, tërheqja e lëviz (shih fotoPamja) */
   .lexim-foto {
-    position: relative; height: calc(98vh - 216px); min-height: 340px; border: 1px solid var(--vije); border-radius: 12px;
+    position: relative; height: calc(98vh / var(--zm) - 216px); min-height: 340px; border: 1px solid var(--vije); border-radius: 12px;
     overflow: hidden; background: #111; cursor: grab; touch-action: none; user-select: none;
   }
   .lexim-foto.terhiqet { cursor: grabbing; }
@@ -892,7 +904,7 @@
   .lexim-foto-kontrolle button:disabled { opacity: .45; cursor: default; }
   .lexim-statusi { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 10px; background: var(--hover); margin-bottom: 10px; line-height: 1.45; }
   .lexim-statusi.gabim { background: var(--af-kuqe-bg); color: var(--af-kuqe-tx); }
-  .lexim-rreshtat { max-height: calc(98vh - 296px); min-height: 260px; overflow: auto; border: 1px solid var(--vije); border-radius: 12px; }
+  .lexim-rreshtat { max-height: calc(98vh / var(--zm) - 296px); min-height: 260px; overflow: auto; border: 1px solid var(--vije); border-radius: 12px; }
   .lexim-rreshtat table { width: 100%; min-width: 820px; border-collapse: collapse; }
   .lexim-rreshtat th { position: sticky; top: 0; z-index: 1; background: var(--karta); font-size: 12px; color: var(--gri); text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--vije); }
   .lexim-rreshtat td { padding: 5px 4px; border-bottom: 1px solid var(--vije-2); vertical-align: top; }
@@ -917,7 +929,7 @@
     .trupi { grid-template-columns: 236px minmax(0, 1fr); }
     .tabela .k-barkodi { width: 136px; }
     .tabela .k-folderi { width: 124px; }
-    .tabela .k-sasia { width: 112px; }
+    .tabela .k-sasia { width: 144px; } /* v371: me 112 px butoni "+" pritej */
     .tabela .k-koha { width: 112px; }
     #afTabela .k-msg { width: 160px; }
     #ekTabela .k-msg { width: 140px; }
@@ -969,11 +981,11 @@
 <link rel="stylesheet" href="css/stoku-temat.css?v=2">
 <link rel="stylesheet" href="css/stoku-logot.css?v=2">
 <script src="logot.js?v=7"></script>
-<link rel="stylesheet" href="css/stoku-pc.css?v=52">
+<link rel="stylesheet" href="css/stoku-pc.css?v=53">
 </head>
 <body>
 <script src="es2020.js?v=238"></script>
-<script src="porta.js?v=368"></script>
+<script src="porta.js?v=371"></script>
 
 <div class="trupi">
   <aside class="anesore">
@@ -2143,9 +2155,9 @@
 <script src="harta.js?v=281"></script>
 <script src="ekipa.js?v=370"></script>
 <script src="temat.js?v=2"></script>
-<script src="versioni.js?v=370"></script>
-<script src="teRejat.js?v=370"></script>
-<script src="app-pc.js?v=365"></script>
+<script src="versioni.js?v=371"></script>
+<script src="teRejat.js?v=371"></script>
+<script src="app-pc.js?v=371"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js" integrity="sha384-vmcSy8TM1KhZWBIKMKTR8AxbrJQCuConAolGY+42odu9ZGIzw8L8xAT/u7ul4X2U" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" crossorigin="anonymous"></script>
 

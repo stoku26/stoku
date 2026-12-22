@@ -132,6 +132,8 @@
     // v324: PC (pronari zgjodhi idenë 1): majtas logoja, "Malli dhe afatet, nën kontroll." dhe 3 pikat; djathtas forma
     '#porta .pk-ana, #porta .pk-mire { display: none; }',
     '#porta.porta-pc { padding: 0; display: flex; align-items: stretch; justify-content: stretch; }',
+    // v371: në ekranet e mëdha (4K, QHD) hyrja zmadhohet si faqja (--zm te pc.html)
+    '#porta.porta-pc .pk-ana, #porta.porta-pc .pk-djathtas { zoom: var(--zm, 1); }',
     '#porta.porta-pc .pk-ana { display: flex; flex: 1; flex-direction: column; justify-content: center; padding: 60px 80px; min-width: 0;',
     '  background: linear-gradient(160deg, #17123a, #07070b 70%); }',
     '#porta.porta-pc .pk-ana .stk-logo { width: 300px; height: auto; color: #f5f5f7; }',
