@@ -3270,13 +3270,13 @@
     if (!admin) furnNeEditim = null;
     $('opsFurnHint').textContent = admin ? 'Furnizuesit e regjistrit të Stoku-t (të gjitha llogaritë). Ndrysho emrin e një furnizuesi: ndryshon te të gjitha afatet dhe produktet. Nëse i jep emrin e një furnizuesi tjetër, të dy bashkohen në një.'
       : 'Furnizuesit e regjistrit të Stoku-t (të njëjtët për të gjitha llogaritë) dhe të afateve të tua. Emrat i ndryshon vetëm administratori.';
-    $('opsFurnPritjeHint').textContent = admin ? 'Furnizuesit e rinj, të kolegëve dhe ata që i shton ti. Ruaje ashtu siç është ose ndrysho emrin (ndryshon te të gjitha produktet e tij), pastaj kalon te Furnizuesit. Fshirja e produkteve s\'e fshin furnizuesin.'
-      : 'Furnizuesit e rinj. I kontrollon administratori, pastaj kalojnë te Furnizuesit.';
+    $('opsFurnPritjeHint').textContent = 'Furnizuesit e rinj, të kolegëve dhe ata që i shton ti. Ruaje ashtu siç është ose ndrysho emrin (ndryshon te të gjitha produktet e tij), pastaj kalon te Furnizuesit. Fshirja e produkteve s\'e fshin furnizuesin.';
     // v205: edhe furnizuesit e produkteve të grupit (kujtesa); ata që dalin vetëm te produktet e reja të kolegëve presin këtu
     if (admin && !vetemKerkimi) ruajFurnizuesitEMiratuar();
     var kj = KJ(), teGjithe = AF.listaEFurnizuesve(afatet, produktet, kj ? kj.lista() : [], kj ? kj.furnizuesit() : []);
     // v212: të ruajturit nga administratori në krye, më i riu i pari
-    var pritje = AF.renditSipasRuajtjes(teGjithe.filter(function (f) { return f.nePritje; }));
+    // v373 (pronari: "Ato nuk duhet me pa perdoruesit tjer perveq meje si administrator"): çka pret kontrollin e sheh VETËM administratori
+    var pritje = admin ? AF.renditSipasRuajtjes(teGjithe.filter(function (f) { return f.nePritje; })) : [];
     var lista = AF.renditSipasRuajtjes(teGjithe.filter(function (f) { return !f.nePritje; }));
     $('opsFurnPritjeSeksion').hidden = !pritje.length;
     $('opsFurnPritjeNumri').textContent = pritje.length ? num(pritje.length) : '';
@@ -3432,7 +3432,7 @@
     var k = KJ(), teGjitha = k ? k.lista() : [];
     // v201: produktet e shkruara nga kolegët presin te "Produktet e reja" derisa t'i kontrollojë dhe ruajë administratori
     var lista = AF.renditSipasRuajtjes(teGjitha.filter(function (x) { return !x.nePritje; })); // v212: të ruajturat e fundit në krye
-    rifreskoPritjen(teGjitha.filter(function (x) { return x.nePritje; }), admin);
+    rifreskoPritjen(admin ? teGjitha.filter(function (x) { return x.nePritje; }) : [], admin); // v373: vetëm administratori
     rifreskoNenStokut();
     $('opsKujNumri').textContent = lista.length ? num(lista.length) : '';
     var q = normalizo(($('opsKujKerko').value || '').trim());
@@ -3461,8 +3461,7 @@
   function rifreskoPritjen(pritje, admin) {
     $('opsKujPritjeSeksion').hidden = !pritje.length;
     $('opsKujPritjeNumri').textContent = pritje.length ? num(pritje.length) : '';
-    $('opsKujPritjeHint').textContent = admin ? 'Produktet e reja, të kolegëve dhe ato që i shton ti. Kontrolloji emrat dhe ruaji: pastaj kalojnë te Produktet.'
-      : 'Produktet e reja. I kontrollon administratori, pastaj kalojnë te Produktet.';
+    $('opsKujPritjeHint').textContent = 'Produktet e reja, të kolegëve dhe ato që i shton ti. Kontrolloji emrat dhe ruaji: pastaj kalojnë te Produktet.';
     var cont = $('opsKujPritjeLista'); cont.textContent = '';
     pritje.sort(function (a, b) { return b.koha - a.koha; }); // më të rejat lart
     pritje.slice(0, pritjeSaShfaqen).forEach(function (x) {

@@ -16,8 +16,8 @@ import org.json.JSONObject
 /*
  * Pronari (27.11.2026, kontrolli i versioneve Play: "po boni qato qka tha"): ora edhe anglisht, si telefoni (v355). Kodi mbetet shqip;
  * tekstet që shfaqen përkthehen me të njëjtin fjalor `perkthimi/en.json` (kopja te assets, e shkruar nga teste/perkthimi-gjenero.py)
- * dhe të njëjtin motor si telefoni (vendas/logjika Perkthimi.kt, binjaku i perkthimi.js). Versioni play nis në anglisht (si telefoni
- * nga Play), versioni github në shqip; ndërrohet te Cilësimet e orës → "Gjuha". Testi PerkthimiOraTest e krahason me web-in.
+ * dhe të njëjtin motor si telefoni (vendas/logjika Perkthimi.kt, binjaku i perkthimi.js). Nis në anglisht (si telefoni nga Play);
+ * ndërrohet te Cilësimet e orës → "Gjuha". Testi PerkthimiOraTest e krahason me web-in.
  */
 object Gjuha {
     @Volatile private var perkthyesi: Perkthyesi? = null
@@ -26,7 +26,7 @@ object Gjuha {
 
     fun nis(ctx: Context) {
         val pr = ctx.getSharedPreferences("gjuha", Context.MODE_PRIVATE)
-        en = pr.getString("gjuha", if (Perditesimi.NGA_PLAY) "en" else "sq") == "en"
+        en = pr.getString("gjuha", "en") == "en"
         if (en && perkthyesi == null) {
             perkthyesi = try { Perkthyesi.ngaJson(ctx.assets.open("en.json").bufferedReader(Charsets.UTF_8).use { it.readText() }) } catch (e: Exception) { null }
         }
@@ -43,7 +43,8 @@ object Gjuha {
     }
 }
 
-/** Si androidx.wear.compose.material.Text, por teksti përkthehet kur gjuha është anglisht. */
+/** Si androidx.wear.compose.material.Text, por teksti përkthehet kur gjuha është anglisht. perkthe = false: të dhënat e përdoruesit
+ *  (emri i produktit, i furnizuesit, i kolegut) ose tekst i përkthyer tashmë. */
 @Composable
 fun Text(
     text: String,
@@ -58,7 +59,8 @@ fun Text(
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     style: TextStyle = LocalTextStyle.current,
-) = androidx.wear.compose.material.Text(text = Gjuha.t(text), modifier = modifier, color = color, fontSize = fontSize, fontWeight = fontWeight,
+    perkthe: Boolean = true,
+) = androidx.wear.compose.material.Text(text = if (perkthe) Gjuha.t(text) else text, modifier = modifier, color = color, fontSize = fontSize, fontWeight = fontWeight,
     letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, style = style)
 
 /**

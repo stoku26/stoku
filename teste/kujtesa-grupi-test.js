@@ -100,7 +100,7 @@ const SC = __dirname + '/';
   await besa.click('#opsKujPritjeLista .ops-furn-edit button:has-text("Fshije")'); await besa.waitForTimeout(3500);
   G = grupi(); ka = await kuj(agim);
   ok(G['777'] && G['777'].x === 1 && ka['777'] && ka['777'].x === 1, '6. "Harroje" e administratorit vlen për të gjithë grupin', [G['777'], ka['777']]);
-  // 6b. v201: agimi shton edhe një produkt; e sheh te "Produktet e reja" pa mundësi ndryshimi; administratori e ruan me një klik
+  // 6b. v201: agimi shton edhe një produkt; v373: s'e sheh te "Produktet e reja" (vetëm administratori); administratori e ruan me një klik
   await agim.click('#afShto'); await agim.waitForTimeout(200);
   await agim.fill('#afatBarkodi', '5550006'); await agim.fill('#afatEmri', 'Çokollatë Milka'); await agim.fill('#afatData', '30-12-27');
   await agim.click('#afatRuaj'); await agim.waitForTimeout(3500);
@@ -109,16 +109,17 @@ const SC = __dirname + '/';
   await agim.click('#btnOpsione'); await agim.waitForTimeout(400);
   ok(await agim.isVisible('#tabLista'), '7. agimi e sheh Cilësimet → Stoku (v199)');
   await agim.click('#tabLista'); await agim.waitForTimeout(400);
-  ok(await agim.isVisible('#stPritje') && /\d+ (pret|presin) kontrollin/.test(await agim.textContent('#stPritjeStatus')), '7. v202: rreshti "Produktet e reja" te Stoku tregon sa presin (v238: edhe të mësuarat vetë)', await agim.textContent('#stPritjeStatus'));
+  ok(!(await agim.isVisible('#stPritje')) && !(await agim.isVisible('#stFurnPritje')) && await agim.isVisible('#stProduktet'), '7. v373: agimi s\'e sheh rreshtin "Produktet e reja" (vetëm administratori)');
   await agim.click('#stProduktet'); await agim.waitForTimeout(300);
   const lAg = await agim.textContent('#kujtesaLista');
   ok(await agim.isVisible('#kujtesaLista') && /Biskota Plazma/.test(lAg), '7. agimi i sheh produktet', lAg.replace(/\s+/g, ' ').slice(0, 160));
   ok(!(await agim.$('#kujtesaLista button')) && !(await agim.$('#kujtesaLista .ops-furn-laps')), '7. por s\'mund t\'i ndryshojë (pa laps)');
   await agim.click('#kujtesaLista .ops-furn-rresht:has-text("Biskota Plazma")'); await agim.waitForTimeout(200);
   ok(!(await agim.$('#kujtesaLista .ops-furn-edit')), '7. klikimi s\'hap editimin');
-  await agim.click('#opsPrapa'); await agim.click('#stPritje'); await agim.waitForTimeout(300);
+  await agim.click('#opsPrapa'); await agim.waitForTimeout(200);
+  await agim.evaluate(() => document.getElementById('stPritje').click()); await agim.waitForTimeout(300); // edhe me forcë: kthehet te Malli
   const pAg = await agim.textContent('#kujPritjeLista');
-  ok(await agim.isVisible('#kujPritjeSeksion') && /Çokollatë Milka/.test(pAg) && !/Çokollatë/.test(lAg) && !(await agim.$('#kujPritjeLista button')) && /administratori/.test(await agim.textContent('#kujPritjeIntro')), '7. v201: agimi e sheh produktin e vet te "Produktet e reja", vetëm për t\'u parë', pAg.replace(/\s+/g, ' '));
+  ok(!(await agim.isVisible('#kujPritjeSeksion')) && !/Milka/.test(pAg) && !/Çokollatë/.test(lAg), '7. v373: faqja "Produktet e reja" s\'hapet te agimi dhe produkti s\'del as te "Produktet"', pAg.replace(/\s+/g, ' '));
   ok(!/për kontroll/.test(await agim.textContent('#tabListaStatus')), '7. menyja te agimi s\'thotë "për kontroll" (vetëm administratori)');
   await besa.click('#dlgOpsione [data-faqe="pamja"]'); await besa.click('#dlgOpsione [data-faqe="stoku"]'); await besa.waitForTimeout(300);
   await require('./pw.js').opsKrejt(besa); await besa.waitForTimeout(150);

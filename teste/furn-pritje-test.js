@@ -86,9 +86,10 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   L = await lista(pc);
   ok(L.fp.includes('Furnizues i Ri') && L.fp.includes('Furn Vjetër'), '2. PC pas rihapjes: mbeten', L.fp);
   await mbyll(agim); await agim.click('#btnMbrapa'); await agim.waitForTimeout(300);
-  await agim.click('#btnOpsione'); await agim.waitForTimeout(300); await agim.click('#tabLista'); await agim.waitForTimeout(200); await agim.click('#stFurnPritje'); await agim.waitForTimeout(400);
-  const fa = await agim.$$eval('#furnPritjeLista .ops-furn-rresht .ops-furn-emri', x => x.map(e => e.textContent.trim()));
-  ok(fa.includes('Furnizues i Ri'), '2. kolegu (telefon): e sheh ende te "Furnizuesit e rinj"', fa);
+  await agim.click('#btnOpsione'); await agim.waitForTimeout(300); await agim.click('#tabLista'); await agim.waitForTimeout(400);
+  // v373 (pronari): çka pret kontrollin e sheh vetëm administratori; te telefoni i kolegut furnizuesi mbetet i ruajtur, por s'del te lista
+  const fa = await agim.evaluate(() => { const k = JSON.parse(localStorage.getItem('stoku:kujtesa:v1') || '{}')['furnizuesi Furnizues i Ri']; return !!(k && !k.x); });
+  ok(fa && !(await agim.isVisible('#stFurnPritje')) && !(await agim.isVisible('#stPritje')), '2. v373 kolegu (telefon): furnizuesi mbetet i ruajtur, por s\'e sheh te "Furnizuesit e rinj"', fa);
 
   // 3. Administratori: produkti dhe furnizuesi i ri presin kontrollin (edhe afati pa barkod)
   await mbyll(pc);

@@ -87,7 +87,7 @@ class PamjetOraTest {
                             Spacer(Modifier.size(6.dp))
                             ButoniKerko {}
                             Spacer(Modifier.size(6.dp))
-                            ButoniCilesimet(kaTeRe = false) {}
+                            ButoniCilesimet {}
                         }
                     }
                 }
@@ -96,8 +96,18 @@ class PamjetOraTest {
         foto("lista-bosh")
     }
     @Test @Config(fontScale = 1.3f) fun listaBoshShkronjaTeMedha() = listaBosh()
-    @Test fun konfirmimi() { tema { Konfirmim("Bravo Green Apple 1.5L", "U shënua: hequr nga rafti", "Zhbëj") {} }; foto("konfirmimi") }
-    @Test @Config(fontScale = 1.3f) fun konfirmimiShkronjaTeMedha() = konfirmimi()
+
+    /** Pas "E hoqa nga rafti" (22.12.2026): lista e vërtetë menjëherë, "Zhbëj" si shirit poshtë (më parë ekran më vete që mbetej hapur) */
+    private fun meShirit(s: Shiriti) = tema {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+            ListaKryesore(Lista(sot.toString(), sotL, java, java.size, skaduara.size, skaduara, true, "besa"), 4, false, null, rememberScalingLazyListState(), {}, {}, {})
+            ShiritiPoshte(s) {}
+        }
+    }
+    @Test fun zhbej() { meShirit(Shiriti("U hoq", "Bravo Green Apple 1.5L") {}); foto("zhbej") }
+    @Test @Config(fontScale = 1.3f) fun zhbejShkronjaTeMedha() = zhbej()
+    @Test fun uDergua() { meShirit(Shiriti("U dërgua", "Kërkesa iu dërgua: Agim")); foto("u-dergua") }
+    @Test fun gabimi() { meShirit(Shiriti("Heqja s'u ruajt. Provo prapë.", "Kos 500g", gabim = true)); foto("gabimi") }
 
     /** Si ListaEkrani → Pamja.Lista (pa server): të skaduarat, sot, këtë javë, 8 deri 30 ditë, mbi 30 ditë, butonat poshtë */
     @Test fun lista() {
@@ -119,7 +129,7 @@ class PamjetOraTest {
                             Spacer(Modifier.size(10.dp))
                             ButoniKerko {}
                             Spacer(Modifier.size(10.dp))
-                            ButoniCilesimet(kaTeRe = false) {}
+                            ButoniCilesimet {}
                         }
                     }
                 }
@@ -139,7 +149,7 @@ class PamjetOraTest {
     }
 
     @Test fun cilesimet() {
-        tema { Cilesimet(emri = "besa", iRiFillim = null, kurGjendetIRi = {}, kurShkeputet = {}, mbrapa = {}) }
+        tema { Cilesimet(emri = "besa", kurShkeputet = {}) }
         foto("4-cilesimet")
     }
 }

@@ -1,10 +1,7 @@
 package site.stoku.ora
 
 import android.content.Context
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -12,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -108,17 +104,14 @@ fun ButoniKerko(onClick: () -> Unit) {
     }
 }
 
-// Butoni i rrumbullakët i Cilësimeve (ingranazhi), me pikë kur ka version të ri
+// Butoni i rrumbullakët i Cilësimeve (ingranazhi)
 @Composable
-fun ButoniCilesimet(kaTeRe: Boolean, onClick: () -> Unit) {
-    Box(contentAlignment = Alignment.TopEnd) {
-        Button(
-            onClick = onClick,
-            modifier = Modifier.size(ButtonDefaults.DefaultButtonSize),
-            colors = ButtonDefaults.buttonColors(backgroundColor = Kartela, contentColor = Color.White),
-        ) {
-            Icon(imageVector = IkonaCilesimet, contentDescription = Gjuha.t("Cilësimet"), modifier = Modifier.size(24.dp))
-        }
-        if (kaTeRe) Box(Modifier.size(12.dp).background(Verdhe, CircleShape))
+fun ButoniCilesimet(onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.size(ButtonDefaults.DefaultButtonSize),
+        colors = ButtonDefaults.buttonColors(backgroundColor = Kartela, contentColor = Color.White),
+    ) {
+        Icon(imageVector = IkonaCilesimet, contentDescription = Gjuha.t("Cilësimet"), modifier = Modifier.size(24.dp))
     }
 }

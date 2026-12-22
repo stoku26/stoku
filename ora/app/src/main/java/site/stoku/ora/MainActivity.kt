@@ -1,9 +1,13 @@
 package site.stoku.ora
 
 import android.app.RemoteInput
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Parcelable
+import android.os.SystemClock
+import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,12 +41,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.Chip
@@ -55,7 +62,6 @@ import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Scaffold
 import androidx.wear.compose.material.TimeText
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -71,8 +77,10 @@ val AfatAfer = Color(0xFFF5B70A)
 // Rifreskimi automatik: vetëm kur hyn në aplikacion (hapje ose rikthim); përndryshe me butonin poshtë
 object Rikthimi {
     var n by mutableStateOf(0)
-    // A është aplikacioni përpara (ekrani ndezur)? Kur ekrani fiket, ekrani i lidhjes s'pyet më serverin.
-    @Volatile var perpara = false
+    // A është aplikacioni përpara (ekrani ndezur)? Kur ekrani fiket, ekrani i lidhjes s'pyet më serverin dhe shiriti "Zhbëj" mbyllet.
+    var perpara by mutableStateOf(false)
+    // Pllaka, komplikacioni ose ikona u prek ndërsa aplikacioni ishte i hapur: shko te lista kryesore
+    var teLista by mutableStateOf(0)
 }
 
 // v252: tekstet kur heqja s'arrin te serveri (pa internet ose gabim i çastit i serverit): ruhet në orë dhe dërgohet vetë më vonë
@@ -99,6 +107,9 @@ class MainActivity : ComponentActivity() {
     }
     override fun onResume() { super.onResume(); KohaKosoves.vendos(); Rikthimi.perpara = true; Rikthimi.n++ }
     override fun onPause() { Rikthimi.perpara = false; super.onPause() }
+    // launchMode="singleTop": pllaka dhe komplikacioni e sjellin përpara të njëjtin ekran (më parë hapej një aplikacion i dytë mbi të parin,
+    // dhe kur mbyllej dilte i pari, ku e kishe lënë)
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); Rikthimi.teLista++ }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Tema.ngarko(this)
@@ -132,24 +143,25 @@ fun Lidhja(kurLidhet: () -> Unit) {
     var kodi by remember { mutableStateOf(Api.kodiIRi(ctx)) }
     var mbeten by remember { mutableStateOf(KODI_SEKONDA) }
     var gabim by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        var kohaKodit = System.currentTimeMillis()
+    val perpara = Rikthimi.perpara
+    val kohaKodit = remember { longArrayOf(System.currentTimeMillis()) }
+    LaunchedEffect(perpara) {
+        // Ekrani i fikur / aplikacioni prapa: asnjë punë dhe asnjë kërkesë te serveri (bateria dhe kufiri ditor i shkrimeve; më parë
+        // zgjohej çdo gjysmë sekonde). Kur kthehesh, del menjëherë kod i ri.
+        if (!perpara) return@LaunchedEffect
         var kontrolli = 0L
         while (true) {
-            // Ekrani i fikur / aplikacioni prapa: pa kërkesa te serveri (bateria dhe kufiri ditor i shkrimeve).
-            // Kur kthehesh, del menjëherë kod i ri.
-            if (!Rikthimi.perpara) { delay(500); continue }
             val tani = System.currentTimeMillis()
-            if (tani - kohaKodit >= KODI_SEKONDA * 1000L) {
-                kodi = Api.kodiIRi(ctx); kohaKodit = tani; kontrolli = 0L
+            if (tani - kohaKodit[0] !in 0L until KODI_SEKONDA * 1000L) { // edhe kur ora e sistemit u kthye mbrapa
+                kodi = Api.kodiIRi(ctx); kohaKodit[0] = tani; kontrolli = 0L
             }
-            mbeten = (KODI_SEKONDA - ((tani - kohaKodit) / 1000L).toInt()).coerceIn(1, KODI_SEKONDA)
+            mbeten = (KODI_SEKONDA - ((tani - kohaKodit[0]) / 1000L).toInt()).coerceIn(1, KODI_SEKONDA)
             if (tani - kontrolli >= 3000L) {
                 kontrolli = tani
                 try {
                     if (Api.kontrolloLidhjen(ctx)) { kurLidhet(); break }
                     gabim = false
-                } catch (e: Exception) { gabim = true }
+                } catch (e: CancellationException) { throw e } catch (e: Exception) { gabim = true }
                 kodi = Api.kodi(ctx) // mund të ndryshojë kur kodi është i zënë
             }
             delay(250)
@@ -186,24 +198,34 @@ sealed class Pamja {
     object Cilesimet : Pamja()
     // nga: ekrani i produktit nga erdhi (mbrapa kthehet aty, me të njëjtën gjendje: "Skadon sot", "Skadoi më …")
     data class Kolegu(val a: Afat, val nga: Detaji? = null) : Pamja()
-    // nga: ekrani ku kthehet pas konfirmimit ("Mbi 30 ditë", kërkimi; përndryshe lista kryesore)
-    data class Hequr(val a: Afat, val nga: Pamja? = null) : Pamja()
-    data class Derguar(val tekst: String) : Pamja()
     // v238: "gjelber" = mbi 30 ditë ("muaj", 8 deri 30 ditë, u hoq: dalin lart te lista kryesore)
     data class Grupi(val lloji: String) : Pamja()
     object Kerko : Pamja()
+
+    /** Ekrani ku kthehet "mbrapa" (null: lista kryesore, rrënja) */
+    fun prindi(): Pamja? = when (this) {
+        Lista -> null
+        is Kolegu -> nga ?: Lista
+        is Detaji -> nga ?: Lista
+        else -> Lista
+    }
 }
 
 @Composable
 fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
     val ctx = LocalContext.current
+    val view = LocalView.current
     val scope = rememberCoroutineScope()
     var lista by remember { mutableStateOf(Api.listaERuajtur(ctx)) }
     var duke by remember { mutableStateOf(true) }
     var gabim by remember { mutableStateOf<String?>(null) }
     var pamja by remember { mutableStateOf<Pamja>(Pamja.Lista) }
-    // v252: lista para heqjes së fundit: "Zhbëj" pa internet e rikthen produktin menjëherë
-    var listaParaHeqjes by remember { mutableStateOf<Lista?>(null) }
+    var shiriti by remember { mutableStateOf<Shiriti?>(null) } // "Zhbëj", "U dërgua", gabimi: poshtë mbi listën (Shiriti.kt)
+    // Vendi i listave mbahet kur hap një produkt dhe kthehesh (më parë lista nisej nga fillimi pas çdo produkti të hequr)
+    val gjLista = rememberScalingLazyListState()
+    var hapja by remember { mutableStateOf(0) } // hapje e re e "Mbi 30 ditë" ose e kërkimit: nga fillimi
+    val gjGrupi = key("grupi", hapja) { rememberScalingLazyListState() }
+    val gjKerko = key("kerko", hapja) { rememberScalingLazyListState() }
 
     suspend fun ngarko() {
         duke = true
@@ -222,8 +244,6 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
         delay((700L - (System.currentTimeMillis() - fillimi)).coerceAtLeast(0L))
         duke = false
     }
-    var iRi by remember { mutableStateOf<Pair<Int, String>?>(null) }
-    var dukePerditesuar by remember { mutableStateOf(false) }
     // v238: të gjitha produktet (8 deri 30 ditë, mbi 30 ditë, kërkimi); ngarkohen kur hapet njëri nga këto ekrane
     var krejt by remember { mutableStateOf(Api.krejtERuajtur(ctx)) }
     var dukeKrejt by remember { mutableStateOf(false) }
@@ -242,244 +262,195 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
         }
         dukeKrejt = false
     }
-    // Produkti kthehet te "Mbi 30 ditë" dhe kërkimi (heqja u zhbë ose s'u ruajt)
-    fun riktheTeKrejt(a: Afat) {
-        krejt = krejt?.let { k -> if (k.krejt.any { it.id == a.id }) k else k.copy(krejt = (k.krejt + a).sortedWith(compareBy({ it.data }, { it.emri }))) }
+    // Lista kryesore: edhe produktet me 8 deri 30 ditë (pronari: "dalin lart te lista kryesore"; serveri i jep te /ora/krejt). Kur dora ngrihet
+    // disa herë radhazi, krejt lista s'shkarkohet më shpesh se një herë në minutë (butoni i rifreskimit e merr gjithmonë).
+    LaunchedEffect(Rikthimi.n) { ngarko(); if (krejt == null || Api.moshaEKrejt(ctx) !in 0L..60_000L) ngarkoKrejt() }
+    // Pllaka ("Shiko listën") ose ikona ndërsa aplikacioni ishte i hapur në një ekran tjetër: lista kryesore
+    LaunchedEffect(Rikthimi.teLista) { if (Rikthimi.teLista > 0) pamja = Pamja.Lista }
+
+    // Prekja e dyfishtë: lista hapet menjëherë nën gisht, prandaj prekja e dytë s'duhet të hapë (dhe e treta të heqë) një produkt tjetër
+    var prekja by remember { mutableStateOf(0L) }
+    fun hap(p: Pamja) { if (SystemClock.uptimeMillis() - prekja > 450L) pamja = p }
+    // "Mbi 30 ditë" dhe kërkimi: të gjitha produktet ngarkohen kur hapen nga lista kryesore (jo sa herë kthehesh nga një produkt)
+    fun hapMeKrejt(p: Pamja) { hapja++; pamja = p; scope.launch { ngarkoKrejt() } }
+
+    // Produktet kthehen te listat ("Zhbëj", ose heqja s'u ruajt), secili në vendin e vet
+    fun ktheji(l: List<Afat>) {
+        lista = lista?.me(l); lista?.let { Api.ruajListen(ctx, it) }
+        krejt = krejt?.me(l)
     }
-    // "Mbi 30 ditë" dhe kërkimi: të gjitha produktet ngarkohen kur hapen nga lista kryesore (jo sa herë kthehesh nga një produkt: atëherë
-    // serveri mund ta kthente sërish produktin e sapohequr, sepse heqja ishte ende në rrugë)
-    fun hapMeKrejt(p: Pamja) { pamja = p; scope.launch { ngarkoKrejt() } }
-    // Lista kryesore: edhe produktet me 8 deri 30 ditë (pronari: "dalin lart te lista kryesore"; serveri i jep te /ora/krejt)
-    LaunchedEffect(Rikthimi.n) { ngarko(); ngarkoKrejt() }
-    LaunchedEffect(Unit) { iRi = Perditesimi.kontrollo(ctx) }
-    // Heqjet në rrugë (sipas id-së): "Zhbëj" pret që heqja të mbarojë, që të dy kërkesat të mos garojnë te serveri
-    val heqjet = remember { mutableMapOf<String, Job>() }
-    BackHandler(enabled = pamja !is Pamja.Lista) {
-        val p0 = pamja
-        pamja = when (p0) {
-            is Pamja.Kolegu -> p0.nga ?: Pamja.Lista
-            is Pamja.Detaji -> p0.nga ?: Pamja.Lista
-            is Pamja.Hequr -> p0.nga ?: Pamja.Lista
-            else -> Pamja.Lista
+    // Dërgimi vazhdon edhe kur mbyllet aplikacioni (Api.dergo); këtu pritet vetëm rezultati për ekranin. null = lidhja u hoq.
+    suspend fun derguar(): Api.Dergimi? = try { Api.dergo(ctx).await() } catch (e: PaLidhje) { kurHumbetLidhja(); null }
+        catch (e: CancellationException) { throw e } catch (e: Exception) { Api.Dergimi(false, emptySet()) }
+
+    fun zhbeji(l: List<Afat>) {
+        Api.sheno(ctx, l.map { it.id }, zhbej = true)
+        ktheji(l) // menjëherë; serveri e merr vesh në sfond
+        scope.launch {
+            val d = derguar() ?: return@launch
+            if (l.any { it.id in d.refuzuar }) { ngarko(); gabim = "Zhbërja s'u ruajt. Provo prapë."; shiriti = Shiriti("Zhbërja s'u ruajt. Provo prapë.", l[0].emri, gabim = true) }
+            else gabim = if (d.krejt) null else "Pa lidhje me serverin: zhbërja u ruajt në orë dhe dërgohet vetë më vonë."
+            Api.rifreskoTileDheKomplikacionin(ctx)
+        }
+    }
+    // Heqja nga rafti (një produkt ose të gjitha të skaduarat): shënohet në orë, lista hapet menjëherë me "Zhbëj" poshtë, serveri në sfond
+    fun hiqi(l: List<Afat>, ku: Pamja) {
+        if (l.isEmpty()) return
+        val ids = l.map { it.id }.toSet()
+        Api.sheno(ctx, l.map { it.id }, zhbej = false)
+        lista = lista?.pa(ids); lista?.let { Api.ruajListen(ctx, it) }
+        krejt = krejt?.pa(ids)
+        pamja = ku; prekja = SystemClock.uptimeMillis()
+        shiriti = Shiriti(if (l.size == 1) "U hoq" else "U hoqën", if (l.size == 1) l[0].emri else Gjuha.t("${l.size} produkte")) { zhbeji(l) }
+        try { view.performHapticFeedback(HapticFeedbackConstants.CONFIRM) } catch (e: Exception) { }
+        Api.rifreskoTileDheKomplikacionin(ctx)
+        scope.launch {
+            val d = derguar() ?: return@launch
+            val s = l.filter { it.id in d.refuzuar }
+            if (s.isNotEmpty()) {
+                ktheji(s) // më parë mbetej i fshehur dhe s'kishte si të provohej prapë
+                gabim = if (s.size == 1) "Heqja s'u ruajt. Provo prapë." else "${s.size} heqje s'u ruajtën. Provo prapë."
+                shiriti = Shiriti(gabim!!, if (s.size == 1) s[0].emri else Gjuha.t("${s.size} produkte"), gabim = true)
+                Api.rifreskoTileDheKomplikacionin(ctx)
+            } else if (!d.krejt) gabim = PA_INTERNET_HEQJA
+            else if (gabim == PA_INTERNET_HEQJA) gabim = null
         }
     }
 
-    when (val p = pamja) {
-        is Pamja.Detaji -> Detaji(
-            a = p.a,
-            sot = p.sot,
-            skaduar = p.skaduar,
-            ekipa = lista?.ekipa == true,
-            kurHiqet = {
-                val a = p.a
-                pamja = Pamja.Hequr(a, p.nga)
-                listaParaHeqjes = lista
-                lista = lista?.let { l -> l.copy(sot = l.sot.filter { it.id != a.id }, java = l.java.filter { it.id != a.id }, skaduaraL = l.skaduaraL.filter { it.id != a.id },
-                    javaN = if (l.java.any { it.id == a.id }) (l.javaN - 1).coerceAtLeast(0) else l.javaN,
-                    skaduara = if (l.skaduaraL.any { it.id == a.id }) (l.skaduara - 1).coerceAtLeast(0) else l.skaduara) }
-                lista?.let { Api.ruajListen(ctx, it) }
-                krejt = krejt?.let { k -> k.copy(krejt = k.krejt.filter { it.id != a.id }) }
-                val pune = scope.launch {
-                    try { if (!Api.hiq(ctx, a.id)) gabim = PA_INTERNET_HEQJA } catch (e: PaLidhje) { kurHumbetLidhja() } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                        // produkti kthehet te lista (më parë mbetej i fshehur dhe s'kishte si të provohej prapë); gabimi pas ngarkimit, që të mos fshihet
-                        ngarko(); riktheTeKrejt(a)
-                        gabim = "Heqja s'u ruajt. Provo prapë."
-                    }
-                    Api.rifreskoTileDheKomplikacionin(ctx, ndryshoi = true)
-                }
-                heqjet[a.id] = pune
-                pune.invokeOnCompletion { if (heqjet[a.id] === pune) heqjet.remove(a.id) }
-            },
-            kurKerkon = { pamja = Pamja.Kolegu(p.a, p) },
-            mbrapa = { pamja = p.nga ?: Pamja.Lista },
-        )
-        is Pamja.Grupi -> {
-            val gjelber = p.lloji == "gjelber"
-            val k = krejt
-            ListaEGrupit(
-                titulli = if (gjelber) "MBI 30 DITË" else "8 DERI 30 DITË",
-                ngjyra = if (gjelber) Gjelber else AfatAfer,
-                lista = k?.let { kk -> if (gjelber) kk.krejt.filter { it.data > kk.d30 } else kk.krejt.filter { it.data > kk.d7 && it.data <= kk.d30 } },
-                duke = dukeKrejt,
-                gabim = gabimKrejt,
-                kurPreket = { a -> pamja = Pamja.Detaji(a, false, false, p) },
+    val mbrapa: () -> Unit = { pamja.prindi()?.let { pamja = it } }
+    BackHandler(enabled = pamja !is Pamja.Lista) { mbrapa() }
+    ShiritiKoha(shiriti, Rikthimi.perpara) { shiriti = null }
+
+    val ekrani: @Composable (Pamja) -> Unit = { p ->
+        when (p) {
+            is Pamja.Detaji -> Detaji(
+                a = p.a, sot = p.sot, skaduar = p.skaduar, ekipa = lista?.ekipa == true,
+                kurHiqet = { if (pamja === p) hiqi(listOf(p.a), p.prindi() ?: Pamja.Lista) },
+                kurKerkon = { hap(Pamja.Kolegu(p.a, p)) },
+                mbrapa = mbrapa,
             )
-        }
-        Pamja.Kerko -> {
-            KerkoEkrani(
-                krejt = krejt,
-                duke = dukeKrejt,
-                gabim = gabimKrejt,
-                pyetja = kerkimi,
-                kurNdryshon = { kerkimi = it },
-                kurPreket = { a, sot, skaduar -> pamja = Pamja.Detaji(a, sot, skaduar, Pamja.Kerko) },
-            )
-        }
-        is Pamja.HiqKrejt -> HiqKrejt(
-            n = p.l.size,
-            kurPo = {
-                val ids = p.l.map { it.id }.toSet()
-                lista = lista?.let { l -> l.copy(skaduaraL = l.skaduaraL.filter { it.id !in ids }, skaduara = (l.skaduara - ids.size).coerceAtLeast(0)) }
-                lista?.let { Api.ruajListen(ctx, it) }
-                krejt = krejt?.let { k -> k.copy(krejt = k.krejt.filter { it.id !in ids }) } // edhe te kërkimi
-                pamja = Pamja.Derguar(if (ids.size == 1) "U shënua 1 produkt: hequr nga rafti" else "U shënuan ${ids.size} produkte: hequr nga rafti")
-                scope.launch {
-                    // Një kërkesë për krejt (jo 5 njëra pas tjetrës: serveri s'i ruante dot të gjitha)
-                    val deshtoi = try { Api.hiqShume(ctx, ids.toList()) } catch (e: PaLidhje) { kurHumbetLidhja(); return@launch } catch (e: CancellationException) { throw e } catch (e: Exception) { ids.size }
-                    if (deshtoi < 0) gabim = PA_INTERNET_HEQJA
-                    // ngarkimi i pari: përndryshe ai e fshinte menjëherë gabimin
-                    if (deshtoi > 0) { ngarko(); gabim = if (deshtoi == 1) "1 heqje s'u ruajt. Provo prapë." else "$deshtoi heqje s'u ruajtën. Provo prapë." }
-                    Api.rifreskoTileDheKomplikacionin(ctx, ndryshoi = true)
-                }
-            },
-            mbrapa = { pamja = Pamja.Lista },
-        )
-        Pamja.Cilesimet -> Cilesimet(
-            emri = lista?.emri ?: "",
-            iRiFillim = iRi,
-            kurGjendetIRi = { iRi = it },
-            kurShkeputet = kurShkeputet,
-            mbrapa = { pamja = Pamja.Lista },
-        )
-        is Pamja.Kolegu -> ZgjedhKolegun(
-            a = p.a,
-            kurDergohet = { tekst -> pamja = Pamja.Derguar(tekst) },
-            kurHumbetLidhja = kurHumbetLidhja,
-            mbrapa = { pamja = p.nga ?: Pamja.Detaji(p.a, false, lista?.skaduaraL?.any { it.id == p.a.id } == true) },
-        )
-        is Pamja.Hequr -> {
-            val a = p.a
-            // pas konfirmimit: aty ku ishe ("Mbi 30 ditë", kërkimi), jo gjithmonë te lista kryesore
-            // pronari (01.12.2026: "po rrin shum gat ... leje mu hek mas 3 sekondave"): 3 s; heqja te serveri vazhdon në sfond (scope.launch)
-            LaunchedEffect(a.id) { delay(3000); if ((pamja as? Pamja.Hequr)?.a?.id == a.id) pamja = p.nga ?: Pamja.Lista }
-            Konfirmim(
-                titulli = a.emri,
-                tekst = "U shënua: hequr nga rafti",
-                butoni = "Zhbëj",
-                kurButoni = {
-                    pamja = p.nga ?: Pamja.Lista
-                    scope.launch {
-                        heqjet.remove(a.id)?.join() // heqja (nëse ende në rrugë) mbaron e para, pastaj zhbërja
-                        var gabimZ: String? = null
-                        val derguar = try { Api.hiq(ctx, a.id, zhbej = true) } catch (e: PaLidhje) { kurHumbetLidhja(); return@launch } catch (e: CancellationException) { throw e } catch (e: Exception) { gabimZ = "Zhbërja s'u ruajt. Provo prapë."; true }
-                        if (!derguar) { // pa lidhje: produkti kthehet menjëherë te lista (zhbërja ruhet në orë)
-                            listaParaHeqjes?.let { l -> lista = l; Api.ruajListen(ctx, l) }
-                            gabimZ = "Pa lidhje me serverin: zhbërja u ruajt në orë dhe dërgohet vetë më vonë."
-                        }
-                        // produkti kthehet edhe te "Mbi 30 ditë" dhe kërkimi (më parë mungonte deri në ngarkimin e radhës)
-                        if (!derguar || gabimZ == null) riktheTeKrejt(a)
-                        Api.rifreskoTileDheKomplikacionin(ctx, ndryshoi = true)
-                        if (derguar) ngarko()
-                        gabimZ?.let { gabim = it } // pas ngarkimit, që të mos fshihet menjëherë
-                    }
-                },
-            )
-        }
-        is Pamja.Derguar -> {
-            LaunchedEffect(p) { delay(3500); if (pamja == p) pamja = Pamja.Lista }
-            Konfirmim(titulli = "U dërgua", tekst = p.tekst, butoni = "OK", kurButoni = { pamja = Pamja.Lista })
-        }
-        Pamja.Lista -> {
-            val gjendja = rememberScalingLazyListState()
-            // 8 deri 30 ditë (pa ato që janë te "Këtë javë"): llogaritet vetëm kur ndryshojnë listat, jo në çdo vizatim
-            val muaji830 = remember(lista, krejt) {
-                val l0 = lista; val k0 = krejt
-                if (l0 == null || k0 == null) emptyList() else { val teJaves = l0.java.map { it.id }.toSet(); k0.krejt.filter { it.data > k0.d7 && it.data <= k0.d30 && it.id !in teJaves } }
+            is Pamja.Grupi -> {
+                val gjelber = p.lloji == "gjelber"
+                val k = krejt
+                ListaEGrupit(
+                    titulli = if (gjelber) "MBI 30 DITË" else "8 DERI 30 DITË",
+                    ngjyra = if (gjelber) Gjelber else AfatAfer,
+                    lista = remember(k, gjelber) { k?.let { kk -> if (gjelber) kk.krejt.filter { it.data > kk.d30 } else kk.krejt.filter { it.data > kk.d7 && it.data <= kk.d30 } } },
+                    duke = dukeKrejt, gabim = gabimKrejt, gjendja = gjGrupi,
+                    kurPreket = { a -> hap(Pamja.Detaji(a, false, false, p)) },
+                )
             }
-            // Play (15.12.2026, pamja e Google-it): me shkronja të mëdha teksti lart pritej nga skaji: kur s'ka gjë, ai del në mes
-            val boshTani = lista?.let { it.skaduaraL.isEmpty() && it.skaduara == 0 && it.sot.isEmpty() && it.javaN == 0 } == true
-            LaunchedEffect(boshTani) { if (boshTani) try { gjendja.scrollToItem(0) } catch (e: Exception) { } }
-            Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
-                ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
-                    val l = lista
-                    // v316 (pronari: "per tu hequr heke komplet ... nese nuk ka skadu kurgjo ose nuk ka me skadu kurgjo nqet jav met gjelbert
-                    // bone me shkru"): pa titullin "PËR T'U HEQUR"; kur s'ka asgjë të skaduar, sot as këtë javë: një rresht i gjelbër
-                    val bosh = l != null && l.skaduaraL.isEmpty() && l.skaduara == 0 && l.sot.isEmpty() && l.javaN == 0
-                    if (bosh) item {
-                        Text("✓ Asgjë për t'u hequr\nkëtë javë", textAlign = TextAlign.Center, color = Gjelber, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp))
-                    }
-                    iRi?.let { v ->
-                        item {
-                            Chip(
-                                modifier = Modifier.fillMaxWidth(),
-                                onClick = {
-                                    if (!dukePerditesuar) {
-                                        dukePerditesuar = true
-                                        scope.launch { gabim = Perditesimi.instalo(ctx, v.second); dukePerditesuar = false }
-                                    }
-                                },
-                                label = { Text(if (dukePerditesuar) "Duke shkarkuar…" else "Përditëso", fontWeight = FontWeight.Bold) },
-                                secondaryLabel = { Text("Version i ri 1.0.${v.first}", color = Color.Black) },
-                                colors = ChipDefaults.primaryChipColors(),
-                            )
-                        }
-                    }
-                    if (l == null && duke) item { CircularProgressIndicator(indicatorColor = Verdhe) }
-                    // Të skaduarat të parat: duhen hequr nga rafti menjëherë
-                    if (l != null && l.skaduaraL.isNotEmpty()) {
-                        item { ListHeader { Text((if (l.skaduara == 1) "KA SKADUAR · " else "KANË SKADUAR · ") + l.skaduara /* pronari 04.12.2026: njëjës me 1 */, color = Kuqe, fontWeight = FontWeight.Bold) } }
-                        val ck = celesaUnike("k", l.skaduaraL)
-                        items(l.skaduaraL.size, key = { ck[it] }) { i ->
-                            val a = l.skaduaraL[i]
-                            RreshtiAfatit(a, "Skadoi " + dataShkurt(a.data) + (a.sasia?.let { " · $it copë" } ?: ""), Kuqe) { pamja = Pamja.Detaji(a, false, true) }
-                        }
-                        if (l.skaduaraL.size > 1) item {
-                            Chip(
-                                modifier = Modifier.fillMaxWidth(),
-                                onClick = { pamja = Pamja.HiqKrejt(l.skaduaraL) },
-                                label = { Text("Hiqi të gjitha nga rafti", fontWeight = FontWeight.Bold) },
-                                secondaryLabel = { Text(if (l.skaduaraL.size == 1) "1 e skaduar" else "${l.skaduaraL.size} të skaduara", color = Color.Black) },
-                                colors = ChipDefaults.chipColors(backgroundColor = Kuqe, contentColor = Color.Black),
-                            )
-                        }
-                    }
-                    if (!bosh) item { ListHeader { Text((if (l?.sot?.size == 1) "SKADON SOT · " else "SKADOJNË SOT · ") + (l?.sot?.size ?: 0), color = Verdhe, fontWeight = FontWeight.SemiBold) } }
-                    if (l != null && l.sot.isEmpty() && !bosh) item {
-                        Text("Asnjë produkt s'skadon sot ✓", textAlign = TextAlign.Center, color = Color.White, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp))
-                    }
-                    if (l != null) {
-                        val cs = celesaUnike("s", l.sot)
-                        items(l.sot.size, key = { cs[it] }) { i ->
-                            val a = l.sot[i]
-                            RreshtiAfatit(a, pershkrimi(a), AfatAfer) { pamja = Pamja.Detaji(a, true) }
-                        }
-                    }
-                    if (l != null && l.java.isNotEmpty()) {
-                        item { ListHeader { Text("KËTË JAVË · ${l.javaN}", color = Gri, fontWeight = FontWeight.SemiBold) } }
-                        val cj = celesaUnike("j", l.java)
-                        items(l.java.size, key = { cj[it] }) { i ->
-                            val a = l.java[i]
-                            RreshtiAfatit(a, dataShkurt(a.data) + (a.sasia?.let { " · $it copë" } ?: ""), AfatAfer) { pamja = Pamja.Detaji(a, false) }
-                        }
-                    }
-                    // 8 deri 30 ditë: pas "Këtë javë" (pa ato që janë te "Këtë javë" dhe pa të hequrat në radhë)
-                    // v316 (pronari: "8 deri 30 dit bone te minimizume sikur ajo met gjelbert"): buton i mbyllur, lista hapet me prekje
-                    if (l != null && muaji830.isNotEmpty()) {
-                        item { ChipGrupi("8 deri 30 ditë · ${muaji830.size}", "Prek për listën", AfatAfer) { hapMeKrejt(Pamja.Grupi("muaji")) } }
-                    }
-                    // v238: produktet me afat mbi 30 ditë (jo në faqen kryesore); kërkimi është butoni poshtë
-                    if (l != null) {
-                        item { ChipGrupi("Mbi 30 ditë", "Afat i gjatë", Gjelber) { hapMeKrejt(Pamja.Grupi("gjelber")) } }
-                    }
-                    gabim?.let { g -> item { Text(g, fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
-                    // Poshtë: rifresko (majtas), kërko (mes) dhe Cilësimet (djathtas)
-                    item {
-                        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                            ButoniRifresko(duke = duke) { scope.launch { ngarko(); ngarkoKrejt() } }
-                            Spacer(Modifier.size(6.dp))
-                            ButoniKerko { hapMeKrejt(Pamja.Kerko) }
-                            Spacer(Modifier.size(6.dp))
-                            ButoniCilesimet(kaTeRe = iRi != null) { pamja = Pamja.Cilesimet }
-                        }
-                    }
+            Pamja.Kerko -> KerkoEkrani(
+                krejt = krejt, duke = dukeKrejt, gabim = gabimKrejt, gjendja = gjKerko,
+                pyetja = kerkimi, kurNdryshon = { kerkimi = it },
+                kurPreket = { a, sot, skaduar -> hap(Pamja.Detaji(a, sot, skaduar, Pamja.Kerko)) },
+            )
+            is Pamja.HiqKrejt -> HiqKrejt(n = p.l.size, kurPo = { if (pamja === p) hiqi(p.l, Pamja.Lista) }, mbrapa = mbrapa)
+            Pamja.Cilesimet -> Cilesimet(emri = lista?.emri ?: "", kurShkeputet = kurShkeputet)
+            is Pamja.Kolegu -> ZgjedhKolegun(
+                a = p.a,
+                kurDergohet = { tekst -> pamja = p.nga?.prindi() ?: Pamja.Lista; prekja = SystemClock.uptimeMillis(); shiriti = Shiriti("U dërgua", Gjuha.t(tekst)) },
+                kurHumbetLidhja = kurHumbetLidhja,
+                mbrapa = mbrapa,
+            )
+            Pamja.Lista -> {
+                // 8 deri 30 ditë (pa ato që janë te "Këtë javë"): llogaritet vetëm kur ndryshojnë listat, jo në çdo vizatim
+                val muaji830 = remember(lista, krejt) {
+                    val l0 = lista; val k0 = krejt
+                    if (l0 == null || k0 == null) 0 else { val teJaves = l0.java.map { it.id }.toSet(); k0.krejt.count { it.data > k0.d7 && it.data <= k0.d30 && it.id !in teJaves } }
+                }
+                ListaKryesore(
+                    l = lista, muaji830 = muaji830, duke = duke, gabim = gabim, gjendja = gjLista, hap = { hap(it) },
+                    hapMeKrejt = { hapMeKrejt(it) },
+                    rifresko = { scope.launch { ngarko(); ngarkoKrejt() } },
+                )
+            }
+        }
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        MeRreshqitje(pamja, pamja.prindi(), mbrapa, ekrani = ekrani)
+        shiriti?.let { s -> if (s.gabim || pamja is Pamja.Lista || pamja is Pamja.Grupi || pamja is Pamja.Kerko) ShiritiPoshte(s) { shiriti = null } }
+    }
+}
+
+/** Lista kryesore: të skaduarat, sot, këtë javë, 8 deri 30 ditë, mbi 30 ditë; poshtë rifresko, kërko dhe Cilësimet */
+@Composable
+fun ListaKryesore(l: Lista?, muaji830: Int, duke: Boolean, gabim: String?, gjendja: ScalingLazyListState, hap: (Pamja) -> Unit, hapMeKrejt: (Pamja) -> Unit, rifresko: () -> Unit) {
+    // v316 (pronari: "per tu hequr heke komplet ... nese nuk ka skadu kurgjo ose nuk ka me skadu kurgjo nqet jav met gjelbert
+    // bone me shkru"): pa titullin "PËR T'U HEQUR"; kur s'ka asgjë të skaduar, sot as këtë javë: një rresht i gjelbër
+    val bosh = l != null && l.skaduaraL.isEmpty() && l.skaduara == 0 && l.sot.isEmpty() && l.javaN == 0
+    // Play (15.12.2026, pamja e Google-it): me shkronja të mëdha teksti lart pritej nga skaji: kur s'ka gjë, ai del në mes
+    LaunchedEffect(bosh) { if (bosh) try { gjendja.scrollToItem(0) } catch (e: CancellationException) { throw e } catch (e: Exception) { } }
+    Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
+        ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
+            if (bosh) item {
+                Text("✓ Asgjë për t'u hequr\nkëtë javë", textAlign = TextAlign.Center, color = Gjelber, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp))
+            }
+            if (l == null && duke) item { CircularProgressIndicator(indicatorColor = Verdhe) }
+            // Të skaduarat të parat: duhen hequr nga rafti menjëherë
+            if (l != null && l.skaduaraL.isNotEmpty()) {
+                item { ListHeader { Text((if (l.skaduara == 1) "KA SKADUAR · " else "KANË SKADUAR · ") + l.skaduara /* pronari 04.12.2026: njëjës me 1 */, color = Kuqe, fontWeight = FontWeight.Bold) } }
+                val ck = celesaUnike("k", l.skaduaraL)
+                items(l.skaduaraL.size, key = { ck[it] }) { i ->
+                    val a = l.skaduaraL[i]
+                    RreshtiAfatit(a, poshte(a, "Skadoi "), Kuqe) { hap(Pamja.Detaji(a, false, true)) }
+                }
+                if (l.skaduaraL.size > 1) item {
+                    Chip(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { hap(Pamja.HiqKrejt(l.skaduaraL)) },
+                        label = { Text("Hiqi të gjitha nga rafti", fontWeight = FontWeight.Bold) },
+                        secondaryLabel = { Text("${l.skaduaraL.size} të skaduara", color = Color.Black) },
+                        colors = ChipDefaults.chipColors(backgroundColor = Kuqe, contentColor = Color.Black),
+                    )
+                }
+            }
+            if (!bosh) item { ListHeader { Text((if (l?.sot?.size == 1) "SKADON SOT · " else "SKADOJNË SOT · ") + (l?.sot?.size ?: 0), color = Verdhe, fontWeight = FontWeight.SemiBold) } }
+            if (l != null && l.sot.isEmpty() && !bosh) item {
+                Text("Asnjë produkt s'skadon sot ✓", textAlign = TextAlign.Center, color = Color.White, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp))
+            }
+            if (l != null) {
+                val cs = celesaUnike("s", l.sot)
+                items(l.sot.size, key = { cs[it] }) { i ->
+                    val a = l.sot[i]
+                    RreshtiAfatit(a, pershkrimi(a), AfatAfer) { hap(Pamja.Detaji(a, true)) }
+                }
+            }
+            if (l != null && l.java.isNotEmpty()) {
+                item { ListHeader { Text("KËTË JAVË · ${l.javaN}", color = Gri, fontWeight = FontWeight.SemiBold) } }
+                val cj = celesaUnike("j", l.java)
+                items(l.java.size, key = { cj[it] }) { i ->
+                    val a = l.java[i]
+                    RreshtiAfatit(a, poshte(a), AfatAfer) { hap(Pamja.Detaji(a, false)) }
+                }
+            }
+            // 8 deri 30 ditë: pas "Këtë javë" (pa ato që janë te "Këtë javë" dhe pa të hequrat në radhë)
+            // v316 (pronari: "8 deri 30 dit bone te minimizume sikur ajo met gjelbert"): buton i mbyllur, lista hapet me prekje
+            if (l != null && muaji830 > 0) {
+                item { ChipGrupi("8 deri 30 ditë · $muaji830", "Prek për listën", AfatAfer) { hapMeKrejt(Pamja.Grupi("muaji")) } }
+            }
+            // v238: produktet me afat mbi 30 ditë (jo në faqen kryesore); kërkimi është butoni poshtë
+            if (l != null) {
+                item { ChipGrupi("Mbi 30 ditë", "Afat i gjatë", Gjelber) { hapMeKrejt(Pamja.Grupi("gjelber")) } }
+            }
+            gabim?.let { g -> item { Text(g, fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
+            // Poshtë: rifresko (majtas), kërko (mes) dhe Cilësimet (djathtas)
+            item {
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    ButoniRifresko(duke = duke, onClick = rifresko)
+                    Spacer(Modifier.size(6.dp))
+                    ButoniKerko { hapMeKrejt(Pamja.Kerko) }
+                    Spacer(Modifier.size(6.dp))
+                    ButoniCilesimet { hap(Pamja.Cilesimet) }
                 }
             }
         }
     }
 }
 
-// Kartela e produktit si te telefoni: e kuqe kur ka skaduar, e verdhë kur skadon së shpejti (ngjyrat s'varen nga Pamja)
+// Kartela e produktit si te telefoni: e kuqe kur ka skaduar, e verdhë kur skadon së shpejti (ngjyrat s'varen nga Pamja).
+// Emri, furnizuesi dhe marketi shkruhen siç janë (perkthe = false): në anglisht "Mars 51g" dilte "March 51g".
 @Composable
 fun RreshtiAfatit(a: Afat, poshte: String, ngjyra: Color, kurPreket: () -> Unit) {
     val kuq = ngjyra == Kuqe
@@ -488,8 +459,8 @@ fun RreshtiAfatit(a: Afat, poshte: String, ngjyra: Color, kurPreket: () -> Unit)
     Chip(
         modifier = Modifier.fillMaxWidth(),
         onClick = kurPreket,
-        label = { Text(a.emri, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, color = Color.White) },
-        secondaryLabel = { Text(poshte, maxLines = 2, overflow = TextOverflow.Ellipsis, color = dyte) },
+        label = { Text(a.emri, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, color = Color.White, perkthe = false) },
+        secondaryLabel = { Text(poshte, maxLines = 2, overflow = TextOverflow.Ellipsis, color = dyte, perkthe = false) },
         icon = { Box(Modifier.size(10.dp).background(ngjyra, CircleShape)) },
         colors = ChipDefaults.chipColors(
             backgroundColor = if (kuq) Color(0xFF3A1513) else if (gjelber) Color(0xFF0E2A1A) else Color(0xFF33280A),
@@ -515,9 +486,12 @@ fun ChipGrupi(titulli: String, nen: String, ngjyra: Color, kurPreket: () -> Unit
     )
 }
 
-// v241: emri i marketit para datës (merchandiserët: në cilin market është produkti)
-fun poshteMeFurnizues(a: Afat): String =
-    (if (a.marketi.isNotBlank()) a.marketi + " · " else "") + dataShkurt(a.data) + (a.sasia?.let { " · $it copë" } ?: "") + (if (a.furnizuesi.isNotBlank()) " · " + a.furnizuesi else "")
+/** Data dhe sasia nën emrin e produktit ("Skadoi 22.12 · 3 copë"), në gjuhën e zgjedhur */
+fun poshte(a: Afat, para: String = ""): String = Gjuha.t(para + dataShkurt(a.data) + (a.sasia?.let { " · $it copë" } ?: ""))
+
+// v241: emri i marketit para datës (merchandiserët: në cilin market është produkti); marketi dhe furnizuesi siç janë shkruar
+fun poshteMeFurnizues(a: Afat, para: String = ""): String =
+    (if (a.marketi.isNotBlank()) a.marketi + " · " else "") + poshte(a, para) + (if (a.furnizuesi.isNotBlank()) " · " + a.furnizuesi else "")
 
 // Kërkimi pa dallim shkronjash dhe pa shenja (ë = e, ç = c)
 private val SHENJAT_E_SHKRONJAVE = Regex("\\p{Mn}+") // një herë (më parë krijohej për çdo produkt, tri herë, në çdo vizatim)
@@ -526,8 +500,7 @@ fun normalizo(s: String): String =
 
 // v238: lista e një grupi (8 deri 30 ditë ose mbi 30 ditë)
 @Composable
-fun ListaEGrupit(titulli: String, ngjyra: Color, lista: List<Afat>?, duke: Boolean, gabim: String?, kurPreket: (Afat) -> Unit) {
-    val gjendja = rememberScalingLazyListState()
+fun ListaEGrupit(titulli: String, ngjyra: Color, lista: List<Afat>?, duke: Boolean, gabim: String?, gjendja: ScalingLazyListState = rememberScalingLazyListState(), kurPreket: (Afat) -> Unit) {
     Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
         ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
             item { ListHeader { Text(titulli + (lista?.let { " · ${it.size}" } ?: ""), color = ngjyra, fontWeight = FontWeight.Bold) } }
@@ -553,8 +526,7 @@ fun ListaEGrupit(titulli: String, ngjyra: Color, lista: List<Afat>?, duke: Boole
 const val CELESI_KERKIMIT = "kerko"
 
 @Composable
-fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, kurNdryshon: (String) -> Unit, kurPreket: (Afat, Boolean, Boolean) -> Unit) {
-    val gjendja = rememberScalingLazyListState()
+fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, kurNdryshon: (String) -> Unit, gjendja: ScalingLazyListState = rememberScalingLazyListState(), kurPreket: (Afat, Boolean, Boolean) -> Unit) {
     var paHyrje by remember { mutableStateOf(false) }
     val hyrja = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val t = r.data?.let { RemoteInput.getResultsFromIntent(it)?.getCharSequence(CELESI_KERKIMIT) }?.toString()
@@ -564,7 +536,7 @@ fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, ku
         val ri = RemoteInput.Builder(CELESI_KERKIMIT).setLabel(Gjuha.t("Produkti, furnizuesi ose barkodi")).build()
         val i = Intent("android.support.wearable.input.action.REMOTE_INPUT")
             .putExtra("android.support.wearable.input.extra.REMOTE_INPUTS", arrayOf<Parcelable>(ri))
-            .putExtra("android.support.wearable.input.extra.TITLE", "Kërko")
+            .putExtra("android.support.wearable.input.extra.TITLE", Gjuha.t("Kërko"))
         try { hyrja.launch(i); paHyrje = false } catch (e: Exception) { paHyrje = true }
     }
     // Hapja e parë (pa kërkim): hyrja e tekstit hapet vetë
@@ -581,7 +553,7 @@ fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, ku
                 Chip(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { hapHyrjen() },
-                    label = { Text(if (pyetja.isEmpty()) "Prek për të kërkuar" else pyetja, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    label = { Text(if (pyetja.isEmpty()) "Prek për të kërkuar" else pyetja, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, perkthe = pyetja.isEmpty()) },
                     secondaryLabel = { Text(if (pyetja.isEmpty()) "Produkti, furnizuesi ose barkodi" else "Prek për kërkim tjetër", color = Gri, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     icon = { Icon(imageVector = IkonaKerko, contentDescription = null, modifier = Modifier.size(20.dp)) },
                     colors = ChipDefaults.chipColors(backgroundColor = Kartela, contentColor = Color.White, secondaryContentColor = Gri, iconColor = Color.White),
@@ -605,7 +577,7 @@ fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, ku
                 val skaduar = krejt != null && a.data < krejt.dita
                 val sot = krejt != null && a.data == krejt.dita
                 val ngjyra = if (skaduar) Kuqe else if (krejt != null && a.data > krejt.d30) Gjelber else AfatAfer
-                RreshtiAfatit(a, (if (skaduar) "Skadoi " else "") + poshteMeFurnizues(a), ngjyra) { kurPreket(a, sot, skaduar) }
+                RreshtiAfatit(a, poshteMeFurnizues(a, if (skaduar) "Skadoi " else ""), ngjyra) { kurPreket(a, sot, skaduar) }
             }
             gabim?.let { g -> item { Text(g, fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
         }
@@ -619,7 +591,7 @@ fun Detaji(a: Afat, sot: Boolean, skaduar: Boolean = false, ekipa: Boolean, kurH
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
         ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
             item { Text(a.emri, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) }
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp), perkthe = false) }
             item {
                 Text((if (sot) "Skadon sot" else if (skaduar) "Skadoi më " + dataShkurt(a.data) else "Afati " + dataShkurt(a.data)) + (a.sasia?.let { " · $it copë" } ?: "") + (if (a.barkodi.isNotBlank()) " · " + a.barkodi else ""),
                     fontSize = 12.sp, color = if (skaduar) Kuqe else Gri, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp))
@@ -678,7 +650,7 @@ fun ZgjedhKolegun(a: Afat, kurDergohet: (String) -> Unit, kurHumbetLidhja: () ->
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
         ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
             item { ListHeader { Text("KUJT T'IA KËRKOSH?", color = Gri, fontWeight = FontWeight.SemiBold) } }
-            item { Text(a.emri, fontSize = 13.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+            item { Text(a.emri, fontSize = 13.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, perkthe = false) }
             val l = koleget
             if (l == null && gabim == null) item { CircularProgressIndicator(indicatorColor = Verdhe) }
             if (l != null) {
@@ -696,7 +668,7 @@ fun ZgjedhKolegun(a: Afat, kurDergohet: (String) -> Unit, kurHumbetLidhja: () ->
                     Chip(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { dergo(k) },
-                        label = { Text(k.emri, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                        label = { Text(k.emri, maxLines = 2, overflow = TextOverflow.Ellipsis, perkthe = false) },
                         icon = {
                             Box(Modifier.defaultMinSize(24.dp, 24.dp).background(Kartela, CircleShape).padding(2.dp), contentAlignment = Alignment.Center) {
                                 Text(k.emri.take(1).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Verdhe)
@@ -710,20 +682,6 @@ fun ZgjedhKolegun(a: Afat, kurDergohet: (String) -> Unit, kurHumbetLidhja: () ->
             gabim?.let { g -> item { Text(g, fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
             item { Chip(onClick = mbrapa, label = { Text("Mbrapa") }, colors = ChipDefaults.childChipColors()) }
         }
-    }
-}
-
-@Composable
-fun Konfirmim(titulli: String, tekst: String, butoni: String, kurButoni: () -> Unit) {
-    EkraniNeQender(28.dp) {
-        Box(Modifier.size(40.dp).background(Color(0xFF173A24), CircleShape), contentAlignment = Alignment.Center) {
-            Text("✓", fontSize = 22.sp, color = Gjelber, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(titulli, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(tekst, fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        androidx.wear.compose.material.CompactChip(onClick = kurButoni, label = { Text(butoni, fontWeight = FontWeight.Bold) }, colors = ChipDefaults.secondaryChipColors())
     }
 }
 
@@ -743,7 +701,7 @@ fun pershkrimi(a: Afat): String {
     val p = mutableListOf<String>()
     a.sasia?.let { p.add("$it copë") }
     if (a.barkodi.isNotBlank()) p.add(a.barkodi)
-    return if (p.isEmpty()) "Skadon sot" else p.joinToString(" · ")
+    return Gjuha.t(if (p.isEmpty()) "Skadon sot" else p.joinToString(" · "))
 }
 
 fun dataShkurt(iso: String): String {
@@ -772,46 +730,25 @@ fun HiqKrejt(n: Int, kurPo: () -> Unit, mbrapa: () -> Unit) {
     }
 }
 
-// Cilësimet e orës: versioni, përditësimi direkt nga ora, llogaria e lidhur, shkëputja
+// Cilësimet e orës: përditësimet (Google Play), llogaria e lidhur, shkëputja, gjuha, versioni
 @Composable
-fun Cilesimet(emri: String, iRiFillim: Pair<Int, String>?, kurGjendetIRi: (Pair<Int, String>?) -> Unit, kurShkeputet: () -> Unit, mbrapa: () -> Unit) {
+fun Cilesimet(emri: String, kurShkeputet: () -> Unit) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
     val versioni = remember { Api.versioni(ctx) } // pa pjesën e Play-it (1 000 000 + numri)
-    var iRi by remember { mutableStateOf(iRiFillim) }
-    var duke by remember { mutableStateOf(false) }
-    var mesazh by remember { mutableStateOf<String?>(null) }
     var pyetShkeputje by remember { mutableStateOf(false) }
     val gjendja = rememberScalingLazyListState()
     Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = gjendja) }) {
         ScalingLazyColumn(state = gjendja, modifier = Modifier.fillMaxSize().background(Color.Black), autoCentering = androidx.wear.compose.foundation.lazy.AutoCenteringParams(itemIndex = 0)) {
             item { Koka("Cilësimet") }
             item {
-                val v = iRi
                 Chip(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = {
-                        if (!duke) {
-                            duke = true; mesazh = null
-                            scope.launch {
-                                if (v != null) {
-                                    mesazh = Perditesimi.instalo(ctx, v.second)
-                                } else {
-                                    val r = Perditesimi.kontrollo(ctx, detyro = true)
-                                    iRi = r; kurGjendetIRi(r)
-                                    // Versioni play: u hap Google Play (s'kontrollohet këtu); më parë shkruante gabimisht "Ke versionin më të ri ✓"
-                                    mesazh = if (r != null || Perditesimi.NGA_PLAY) null else if (Perditesimi.deshtoi) "S'u kontrollua: s'ka internet." else "Ke versionin më të ri ✓"
-                                }
-                                duke = false
-                            }
-                        }
-                    },
-                    label = { Text(if (Perditesimi.NGA_PLAY) "Përditësimet" else if (duke) (if (v != null) "Duke shkarkuar…" else "Duke kontrolluar…") else if (v != null) "Përditëso tani" else "Kontrollo për përditësim", fontWeight = FontWeight.Bold) },
-                    secondaryLabel = { Text(if (Perditesimi.NGA_PLAY) "Hap Google Play" else if (v != null) "Version i ri: 1.0.${v.first}" else "Version i ri i aplikacionit", color = if (v != null) Color.Black else Gri, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    colors = if (v != null) ChipDefaults.primaryChipColors() else ChipDefaults.secondaryChipColors(),
+                    onClick = { hapGooglePlay(ctx) },
+                    label = { Text("Përditësimet", fontWeight = FontWeight.Bold) },
+                    secondaryLabel = { Text("Hap Google Play", color = Gri, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    colors = ChipDefaults.secondaryChipColors(),
                 )
             }
-            mesazh?.let { m -> item { Text(m, fontSize = 12.sp, color = if (m.endsWith("✓")) Gjelber else Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
             item {
                 Chip(
                     modifier = Modifier.fillMaxWidth(),
@@ -832,10 +769,15 @@ fun Cilesimet(emri: String, iRiFillim: Pair<Int, String>?, kurGjendetIRi: (Pair<
                 )
             }
             // Në fund: llogaria dhe versioni (si "Stoku 1.x" te telefoni)
-            if (emri.isNotBlank()) item { Text("Llogaria: $emri", fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp)) }
+            if (emri.isNotBlank()) item { Text(Gjuha.t("Llogaria") + ": " + emri, fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp), perkthe = false) }
             item { Text("Stoku për orë · 1.0.$versioni", fontSize = 12.sp, color = Gri, textAlign = TextAlign.Center) }
         }
     }
+}
+
+/** Përditësimet i bën vetë Google Play: butoni hap faqen e Stoku-t te Play Store i orës */
+fun hapGooglePlay(ctx: Context) {
+    try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
 }
 
 // Koka e ekraneve të Cilësimeve: vetëm titulli (mbrapa me butonin e orës ose me rrëshqitje djathtas)
@@ -843,8 +785,6 @@ fun Cilesimet(emri: String, iRiFillim: Pair<Int, String>?, kurGjendetIRi: (Pair<
 fun Koka(titulli: String) {
     Text(titulli, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
 }
-
-
 
 /**
  * Play (15.12.2026, "Wear App Quality Guidelines: Wear font size"): ekrani me përmbajtje në mes që RRËSHQET kur s'nxë (shkronjat e
