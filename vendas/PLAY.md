@@ -12,8 +12,8 @@ apk"). `play` ka mbetur si i vetmi `productFlavor`, që dosjet `src/play` dhe pu
 Testi `PlayTest` (vetëm play, CI "Versioni Play") e kontrollon paketën, anglishten dhe që asnjë ekran s'ka tekst shqip.
 
 ## Ku e gjen skedarin .aab
-Çdo ndryshim në `main` krijon Release-in `vendas-vNN` me skedarin **`stoku-play-NN.aab`**.
-Edhe te GitHub → Actions → "Stoku Play (telefoni)" → run-i → Artifacts → `stoku-play-aab`.
+S'duhet me dorë: çdo version shkon vetë te Google Play (shiko "Përditësimet e mëvonshme"). Kur duhet skedari: GitHub → Actions → "Stoku Play
+(telefoni)" ose "Stoku Play (ora)" → run-i → Artifacts → `stoku-play-aab` / `stoku-ora-play-aab` (90 ditë). Te Releases del vetëm kur Play s'e pranoi.
 
 Nënshkrimi i AAB-së: me "çelësin e ngarkimit" (upload key), që është çelësi i ri i `tel/` (`tel/celesi-i-ri.p12.enc`, i enkriptuar me
 sekretin `APK_FJALEKALIMI`; `.github/apk/aab.sh`). Gjurmët e tij (publike):
@@ -21,7 +21,7 @@ sekretin `APK_FJALEKALIMI`; `.github/apk/aab.sh`). Gjurmët e tij (publike):
 - SHA-1: `CE:78:DC:C7:F6:5D:1D:F9:E4:9E:58:45:B7:E3:64:DF:88:DD:F6:87`
 - SHA-256: `E7:E5:38:84:E3:58:9F:81:8A:DC:68:51:E2:6D:1D:CC:8D:2B:E1:E8:17:9E:92:01:BD:DD:9C:19:7C:2C:B6:52`
 
-## Hapat te Play Console (një herë)
+## Hapat te Play Console (një herë; të kryer, aplikacioni është në Production)
 1. **Llogaria e zhvilluesit**: https://play.google.com/console → regjistrimi (25 $ një herë) dhe verifikimi i identitetit.
    Kujdes: llogaritë personale të reja duhet ta testojnë aplikacionin së pari me **të paktën 12 testues për 14 ditë**
    ("Closed testing") para se ta publikojnë për të gjithë. Llogaria e organizatës (biznesit) s'e ka këtë kusht.
@@ -87,6 +87,7 @@ version para se të dalë (nga disa orë deri në disa ditë); pastaj del vetë,
 | Play Console (llogaria "Duli", mendurb@gmail.com) → Users and permissions | `stoku-play@...` aktiv, vetëm aplikacioni Stoku, lejet: *View app information*, *Edit and delete draft apps*, *Release to production...*, *Release apps to testing tracks* (asnjë financë, s'është admin) | https://play.google.com/console/u/0/developers/6334670304860510181/users-and-permissions |
 | GitHub stoku26/stoku | workflow-et `.github/workflows/vendas-apk.yml` dhe `ora-apk.yml` (puna `release`, `id-token: write`); track-u `production` / `wear:production` është i shkruar aty | https://github.com/stoku26/stoku/actions |
 
+- **Dërgimi i parë direkt në Production (22.12.2026):** telefoni 1.0.18 [425] dhe ora 1.0.22 [1000159], të dyja me sukses ("Rezultati" te puna `release`).
 - **Prova e parë (27.11.2026):** "Stoku APK" run 369 dhe "Stoku Ora APK" run 95: të dy hapat "Google Play" me sukses, si `completed` te
   Internal testing (telefoni) dhe Wear OS Internal testing (ora).
 - **Për ta ndalur ngarkimin automatik:** te Play Console hiqe `stoku-play` nga Users and permissions (ose te Google Cloud fshije lidhjen e

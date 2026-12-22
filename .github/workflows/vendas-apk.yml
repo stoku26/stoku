@@ -200,6 +200,8 @@ jobs:
       # vetëm për repo-n stoku26/stoku) si service account-i stoku-play, që te Play Console ka lejet e release. Track-u: GJITHMONË
       # "production" (pronari, 22.12.2026), për krejt përdoruesit, pas kontrollit të Google-it. Rezervat: pa dërgim automatik për kontroll,
       # pastaj "draft" (pronari e shtyp vetë te Play Console). Kur Play s'e pranon fare, AAB-ja del si Release në GitHub.
+      # upload-google-play dhe action-gh-release janë të fiksuar te SHA-ja që e bëri dërgimin e parë në Production (22.12.2026): një version i ri
+      # i tyre s'e prish dot dërgimin automatik (p.sh. "track" do të hiqet; atëherë: "tracks") dhe s'hyn kod i panjohur te Google Play.
       - name: Hyrja te Google (pa çelës)
         id: google
         continue-on-error: true
@@ -211,7 +213,7 @@ jobs:
         id: play
         if: steps.google.outcome == 'success'
         continue-on-error: true
-        uses: r0adkll/upload-google-play@v1
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
           serviceAccountJson: ${{ steps.google.outputs.credentials_file_path }}
           packageName: app.stoku.android
@@ -223,7 +225,7 @@ jobs:
         id: play2
         if: steps.google.outcome == 'success' && steps.play.outcome == 'failure'
         continue-on-error: true
-        uses: r0adkll/upload-google-play@v1
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
           serviceAccountJson: ${{ steps.google.outputs.credentials_file_path }}
           packageName: app.stoku.android
@@ -237,7 +239,7 @@ jobs:
         id: play3
         if: steps.google.outcome == 'success' && steps.play.outcome == 'failure' && steps.play2.outcome == 'failure'
         continue-on-error: true
-        uses: r0adkll/upload-google-play@v1
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
           serviceAccountJson: ${{ steps.google.outputs.credentials_file_path }}
           packageName: app.stoku.android
@@ -265,7 +267,7 @@ jobs:
       # AAB-ja në GitHub vetëm kur duhet: Play s'e pranoi (ose e la si draft), që pronari ta ngarkojë me dorë
       - name: Release (vetëm kur Play s'e pranoi)
         if: steps.play.outcome != 'success' && steps.play2.outcome != 'success'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: vendas-v${{ github.run_number }}
           name: Stoku për Android ${{ github.run_number }}
