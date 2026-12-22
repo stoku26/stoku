@@ -98,8 +98,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   await p.click('#btnOpsione'); await p.waitForTimeout(400);
   await p.click('#opsTema [data-v="light"]'); await p.waitForTimeout(300);
   s = await gjendja(p);
-  ok(s.grupet.join() === 'c:Ngjyrat:1. Letër' && s.kartela === 0, '2. PC "E çelët": vetëm "Ngjyrat" e mbyllur', s);
-  await p.click('.tm-grupi[data-k="c"] .tm-krye'); await p.waitForTimeout(200);
+  ok(s.grupet.join() === 'c:Ngjyrat:1. Letër' && s.kartela === 10, '2. PC "E çelët": 10 ngjyrat duken menjëherë (v372)', s);
   await p.click('.tm-grupi[data-k="c"] .tm-karta[data-n="5"]'); await p.waitForTimeout(300);
   s = await gjendja(p);
   ok(s.c === '5' && s.bg === '#f6f3fc' && s.accent === '#6d28d9' && s.kartela === 10, '2. PC: Livando', s);
@@ -107,7 +106,6 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   await p.click('#opsTema [data-v="dark"]'); await p.waitForTimeout(300);
   s = await gjendja(p);
   ok(s.grupet.join() === 'e:Ngjyrat:1. Mesnata' && s.bg === '#0f1115', '2. PC "E errët": vetëm të errëtat', s);
-  await p.click('.tm-grupi[data-k="e"] .tm-krye'); await p.waitForTimeout(200);
   await p.click('.tm-grupi[data-k="e"] .tm-karta[data-n="8"]'); await p.waitForTimeout(300);
   s = await gjendja(p);
   ok(s.e === '8' && s.bg === '#000000' && s.meta === '#000000', '2. PC: E zezë (OLED)', s);

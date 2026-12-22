@@ -41,8 +41,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   async function pcStoku(p) {
     await mbyll(p);
     await p.click('#btnOpsione'); await p.waitForTimeout(300); await p.click('#opsSkeda [data-faqe="stoku"]'); await p.waitForTimeout(300);
-    for (const s of ['#opsKujSeksion', '#opsFurnSeksion']) await p.click(s + ' .ops-palos');
-    for (const s of ['#opsKujPritjeSeksion', '#opsFurnPritjeSeksion']) if (await p.isVisible(s + ' .ops-palos')) await p.click(s + ' .ops-palos');
+    await require('./pw.js').opsKrejt(p);
     await p.waitForTimeout(200);
   }
   const emrat = (p, sel) => p.$$eval(sel + ' .ops-furn-rresht .ops-furn-emri', x => x.map(e => e.textContent.trim()));

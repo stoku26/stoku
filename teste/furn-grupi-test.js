@@ -19,7 +19,7 @@ const err=[];
  // 1. PC, koleg pa afate (si pda34): i sheh furnizuesit e grupit, vetëm për t'u parë
  let {p,ctx}=await faqe(b,'pda34',true);
  await p.click('#btnOpsione');await p.waitForTimeout(300);await p.click('#opsSkeda [data-faqe="stoku"]');await p.waitForTimeout(300);
- await p.click('#opsFurnSeksion .ops-palos');await p.waitForTimeout(150);
+ await require('./pw.js').opsKrejt(p);await p.waitForTimeout(150);
  let tx=await p.textContent('#opsFurnLista');
  ok(/Laberion/.test(tx)&&/Rugove/.test(tx)&&(await p.textContent('#opsFurnNumri'))==='2'&&!(await p.$('#opsFurnLista button')),'1. PC koleg pa afate: i sheh furnizuesit e grupit (2), pa butona',tx.replace(/\s+/g,' '));
  ok(await p.isVisible('#opsFurnPritjeSeksion')&&/Devoli/.test(await p.textContent('#opsFurnPritjeLista'))&&!(await p.$('#opsFurnPritjeLista button')),'1. PC koleg: "Furnizuesit e rinj" vetëm për t\'u parë');
@@ -29,8 +29,8 @@ const err=[];
  // 2. PC, administratori: Devoli te "Furnizuesit e rinj" (nga agim); riemërtimi në Devolli e kalon te Furnizuesit? jo: mbetet derisa të ruhet produkti
  ({p,ctx}=await faqe(b,'mendurberisha',true));
  await p.click('#btnOpsione');await p.waitForTimeout(300);await p.click('#opsSkeda [data-faqe="stoku"]');await p.waitForTimeout(300);
- ok(await p.isVisible('#opsFurnPritjeSeksion')&&(await p.textContent('#opsFurnPritjeNumri'))==='1','2. PC admin: karta "Furnizuesit e rinj" me 1');
- await p.click('#opsFurnPritjeSeksion .ops-palos');await p.waitForTimeout(150);
+ ok(await p.isVisible('[data-pjesa="furnizuesit-rinj"]')&&(await p.textContent('#opsFurnPritjeNumri'))==='1','2. PC admin: karta "Furnizuesit e rinj" me 1');
+ await require('./pw.js').opsKrejt(p);await p.waitForTimeout(150);
  tx=await p.textContent('#opsFurnPritjeLista');
  ok(/Devoli/.test(tx)&&/nga agim/.test(tx)&&!/Laberion/.test(tx),'2. Devoli (vetëm te produkti i ri i agimit) pret; Laberion jo (e ka edhe produkt të kontrolluar)',tx.replace(/\s+/g,' '));
  await p.screenshot({path:__dirname+'/furn-grupi-pc-admin.png'});
@@ -39,10 +39,10 @@ const err=[];
  let k=await p.evaluate(()=>JSON.parse(localStorage.getItem('stoku:kujtesa:v1')));
  ok(k['5550005'].f==='Devolli'&&!k['5550005'].s&&/Devolli/.test(await p.textContent('#opsFurnLista'))&&!(await p.isVisible('#opsFurnPritjeSeksion')),'2. v207 riemërtimi: furnizuesi "Devolli" ruhet si i kontrolluar (kalon te Furnizuesit); produkti mbetet në pritje',k['5550005']);
  // ruaje produktin te Produktet e reja → furnizuesi kalon te Furnizuesit
- await p.click('#opsKujPritjeSeksion .ops-palos');await p.waitForTimeout(150);
+ await require('./pw.js').opsKrejt(p);await p.waitForTimeout(150);
  await p.click('#opsKujPritjeLista .ops-furn-rresht:has-text("Biskota") button:has-text("Ruaj")');await p.waitForTimeout(300);
  await p.click('#opsSkeda [data-faqe="pamja"]');await p.click('#opsSkeda [data-faqe="stoku"]');await p.waitForTimeout(300);
- await p.click('#opsFurnSeksion .ops-palos');await p.waitForTimeout(150);
+ await require('./pw.js').opsKrejt(p);await p.waitForTimeout(150);
  ok(!(await p.isVisible('#opsFurnPritjeSeksion'))&&/Devolli/.test(await p.textContent('#opsFurnLista')),'2. pasi ruhet produkti: Devolli kalon te Furnizuesit, karta e të rinjve fshihet');
  await ctx.close();
  // 3. Telefoni, administratori: rreshti "Furnizuesit e rinj" + faqja; riemërtim në furnizues ekzistues = bashkim

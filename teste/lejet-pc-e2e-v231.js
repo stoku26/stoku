@@ -203,13 +203,13 @@ const VP = { width: 1440, height: 900 };
   await m.click('#toastBtn'); await m.waitForTimeout(400);
   ok(await m.evaluate(() => document.getElementById('dlgOpsione').classList.contains('hapur') && document.querySelector('.opsione-faqe[data-faqe="perdoruesit"]').classList.contains('aktiv')), '4. "Shiko" hap Cilësimet → Përdoruesit');
   ok(await duket(m, '#opsSkedaPerdoruesit') && /1 pa u kontrolluar/.test(await m.textContent('#opsPerdoruesitNen')), '4. skeda "Përdoruesit" · "1 pa u kontrolluar"', await m.textContent('#opsPerdoruesitNen'));
-  const lst = await m.evaluate(() => [...document.querySelectorAll('#pdPamja .ops-karta')].map(k => k.querySelector('.ops-titull') ? k.querySelector('.ops-titull').textContent + ': ' + [...k.querySelectorAll('.pd-emri')].map(x => x.textContent).join(',') : ''));
+  const lst = await m.evaluate(() => [...document.querySelectorAll('#pdLista .ops-karta')].map(k => k.querySelector('.ops-titull') ? k.querySelector('.ops-titull').textContent + ': ' + [...k.querySelectorAll('.pd-emri')].map(x => x.textContent).join(',') : ''));
   ok(lst[0] === 'Pa u kontrolluar1: besa' && /^Të kontrolluar4: agim,dren,kerim,vjosa$/.test(lst[1]), '4. lista: besa te "Pa u kontrolluar"; agim, dren, kerim, vjosa te "Të kontrolluar"', lst);
   await m.screenshot({ path: __dirname + '/v231-pc-lista.png' });
   // agim: lejo PDF-në → te PC-ja e agimit del butoni PDF në kohë reale
-  await m.evaluate(() => [...document.querySelectorAll('#pdPamja .pd-rresht')].find(x => /agim/.test(x.textContent)).click());
+  await m.evaluate(() => [...document.querySelectorAll('#pdLista .pd-rresht')].find(x => /agim/.test(x.textContent)).click());
   await m.waitForTimeout(300);
-  ok((await m.textContent('#pdTitulli')) === 'agim' && await duket(m, '#pdMbrapa'), '4. nënfaqja "agim" me "← Të gjithë përdoruesit"');
+  ok((await m.textContent('#pdTitulli')) === 'agim' && await duket(m, '#pdLista .pd-rresht.aktiv') && await m.textContent('#pdLista .pd-rresht.aktiv .pd-emri') === 'agim', '4. "agim" djathtas, lista mbetet në mes');
   ok((await m.evaluate(() => document.querySelectorAll('#pdPamja .lj-ndez input').length)) === L.CELESAT.length, '4. ' + L.CELESAT.length + ' leje');
   ok(await m.evaluate(() => !document.getElementById('pdLeja_eksportPdf').checked && document.getElementById('pdLeja_grupiHeq').disabled), '4. PDF e fikur; veprimet e Grupit çaktivizuar (pa Grupin)');
   await m.screenshot({ path: __dirname + '/v231-pc-agim.png', fullPage: true });
@@ -223,8 +223,7 @@ const VP = { width: 1440, height: 900 };
   ok(await prit(async () => await duket(a, '#btnAkordEkipi')), '4. agim: pllaka "Grupi" del');
   ok(await m.evaluate(() => !document.getElementById('pdLeja_grupiHeq').disabled), '4. veprimet e Grupit aktivizohen');
   // "Ndalo të gjitha" për vjosën → asgjë
-  await m.click('#pdMbrapa'); await m.waitForTimeout(200);
-  await m.evaluate(() => [...document.querySelectorAll('#pdPamja .pd-rresht')].find(x => /vjosa/.test(x.textContent)).click()); await m.waitForTimeout(300);
+  await m.evaluate(() => [...document.querySelectorAll('#pdLista .pd-rresht')].find(x => /vjosa/.test(x.textContent)).click()); await m.waitForTimeout(300);
   await m.click('#pdNdaloKrejt'); await m.waitForTimeout(300); await m.click('#kfPo'); await m.waitForTimeout(500);
   ok(L.teNdaluara(F.S.docs.get('lejet/u7').lejet) === NR_LEJEVE, '4. "Ndalo të gjitha": vjosa pa asnjë leje');
   ok(await prit(async () => await siTelefon(v), 10000), '4. vjosa pa asnjë leje: kalon te versioni i telefonit');
@@ -233,17 +232,15 @@ const VP = { width: 1440, height: 900 };
   await m.click('#pdLejoKrejt'); await m.waitForTimeout(500);
   ok(await prit(async () => await siPc(v) && await duket(v, '#btnAkordStoku'), 10000), '4. "Lejo të gjitha": vjosa kthehet vetë te PC-ja, me të gjitha pjesët');
   // besa: "U kontrollua"
-  await m.click('#pdMbrapa'); await m.waitForTimeout(200);
-  await m.evaluate(() => [...document.querySelectorAll('#pdPamja .pd-rresht')].find(x => /besa/.test(x.textContent)).click()); await m.waitForTimeout(300);
+  await m.evaluate(() => [...document.querySelectorAll('#pdLista .pd-rresht')].find(x => /besa/.test(x.textContent)).click()); await m.waitForTimeout(300);
   await m.click('#pdKontrollua'); await m.waitForTimeout(500);
   ok(!!F.S.docs.get('lejet/u2') && L.teNdaluara(F.S.docs.get('lejet/u2').lejet) === 0, '4. "U kontrollua": besa me të gjitha lejet');
   ok(/Lejet e llogarive/.test(await m.textContent('#opsPerdoruesitNen')), '4. skeda: s\'ka më të pakontrolluar', await m.textContent('#opsPerdoruesitNen'));
   ok(F.S.refuzime.filter(x => /^lejet\//.test(x.path)).length === 0, '4. asnjë refuzim nga rregullat');
   // Rregullat para v230: ruajtja dështon dhe çelësi kthehet si ishte
   F.S.paLejet = true;
-  await m.evaluate(() => [...document.querySelectorAll('#pdPamja .pd-rresht')].length ? null : null);
-  await m.click('#pdMbrapa').catch(() => {}); await m.waitForTimeout(200);
-  await m.evaluate(() => [...document.querySelectorAll('#pdPamja .pd-rresht')].find(x => /kerim/.test(x.textContent)).click()); await m.waitForTimeout(300);
+  await m.evaluate(() => [...document.querySelectorAll('#pdLista .pd-rresht')].length ? null : null);
+  await m.evaluate(() => [...document.querySelectorAll('#pdLista .pd-rresht')].find(x => /kerim/.test(x.textContent)).click()); await m.waitForTimeout(300);
   await m.click('label[for=pdLeja_ora]'); await m.waitForTimeout(600);
   ok(/S'u ruajt: rregullat e Firestore/.test(await toast(m)) && await m.evaluate(() => document.getElementById('pdLeja_ora').checked), '4. pa rregullat v230: "S\'u ruajt…" dhe çelësi kthehet', await toast(m));
   F.S.paLejet = false;

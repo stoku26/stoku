@@ -38,7 +38,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   async function pcProduktet(p) {
     await p.evaluate(() => document.querySelectorAll('.mbulese.hapur').forEach(d => d.classList.remove('hapur')));
     await p.click('#btnOpsione'); await p.waitForTimeout(300); await p.click('#opsSkeda [data-faqe="stoku"]'); await p.waitForTimeout(300);
-    await p.click('#opsKujSeksion .ops-palos'); await p.click('#opsFurnSeksion .ops-palos'); await p.waitForTimeout(200);
+    await require('./pw.js').opsKrejt(p); await p.waitForTimeout(200);
   }
   async function telFaqe(p, nen) {
     await p.evaluate(() => document.querySelectorAll('.mbulese.hapur').forEach(d => d.classList.remove('hapur')));

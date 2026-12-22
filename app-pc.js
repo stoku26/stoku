@@ -452,6 +452,7 @@
     if ($('llStatusi')) $('llStatusi').textContent = tx;
     if ($('opsLlStatusi')) $('opsLlStatusi').textContent = tx;
     if ($('opsNavSub')) $('opsNavSub').textContent = tekst;
+    if (opsFaqja === 'llogaria' && $('dlgOpsione').classList.contains('hapur')) rifreskoMesin();
   }
 
   // Zbaton lokalisht një gjendje nga cloud-i, gjithmonë e bashkuar me atë që ka tani ky kompjuter
@@ -1678,6 +1679,7 @@
   }
   function mbyllDialog(id) {
     if (id === 'dlgLexim' && !anuloLeximin.leje) { anuloLeximin(); return; }
+    if (id === 'dlgOpsione' && history.state && history.state.ops) history.replaceState(null, '', location.href);
     $(id).classList.remove('hapur');
     if (id === 'dlgLexim') mbyllFletenETelefonit(mbyllDialog.uRuajt === true);
     if (id === 'dlgKonfirmo' && konf.zgjidh) { var z = konf.zgjidh; konf.zgjidh = null; clearInterval(konf.kohez); z(false); }
@@ -3062,7 +3064,8 @@
     pc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>'
   };
   function pajisjetCloud() { return window.__stokuCloud && window.__stokuCloud.pajisjet; }
-  function vizatoPajisjet() {
+  function vizatoPajisjet() { vizatoListenEPajisjeve(); if (opsFaqja === 'llogaria') rifreskoMesin(); }
+  function vizatoListenEPajisjeve() {
     var el = $('llPajisjet');
     if (!el) return;
     el.textContent = '';
@@ -3244,8 +3247,13 @@
     rifreskoNenStokut();
     rifreskoOpsionet();
     rifreskoLlogarine();
+    if (!$('dlgOpsione').classList.contains('hapur')) {
+      opsPjesa = {}; rifreskoMesin();
+      history.pushState({ ops: 1 }, '', location.href); // faqe e plotë: butoni "Mbrapa" i shfletuesit kthen te Stoku
+    }
     hapDialog('dlgOpsione');
   }
+  window.addEventListener('popstate', function () { if ($('dlgOpsione').classList.contains('hapur')) mbyllDialog('dlgOpsione'); });
   // ---------- Furnizuesit (Cilësimet → Stoku): i sheh kushdo, emrat i ndryshon vetëm administratori ----------
   var furnNeEditim = null;
   // v302: administratori njihet nga uid-ja (ekipa.js ADMIN_UID, si rregullat e Firestore-it), jo nga emri i përdoruesit
@@ -3256,7 +3264,8 @@
       f.nePritje && f.nga && f.nga.length ? 'nga ' + f.nga.map(function (x) { return EN(x); }).join(', ') : ''].filter(Boolean).join(' · ') || 'Pa produkte';
   }
   // vetemKerkimi: shkronjë e re te kërkimi; ruajtja e furnizuesve (kalim mbi të gjitha afatet e produktet) s'bëhet për çdo shkronjë
-  function rifreskoFurnizuesit(vetemKerkimi) {
+  function rifreskoFurnizuesit(vetemKerkimi) { vizatoFurnizuesit(vetemKerkimi); rifreskoMesin(); }
+  function vizatoFurnizuesit(vetemKerkimi) {
     var admin = eshteAdminiIStokut();
     if (!admin) furnNeEditim = null;
     $('opsFurnHint').textContent = admin ? 'Furnizuesit e regjistrit të Stoku-t (të gjitha llogaritë). Ndrysho emrin e një furnizuesi: ndryshon te të gjitha afatet dhe produktet. Nëse i jep emrin e një furnizuesi tjetër, të dy bashkohen në një.'
@@ -3403,7 +3412,7 @@
     // lista vizatohet sërish: pozicioni i scroll-it mbetet aty ku ishte
     var ku = ['opsKujLista', 'opsKujPritjeLista'].map(function (id) { return $(id); }).concat([document.querySelector('.ops-djathtas')]);
     var y = ku.map(function (e) { return e ? e.scrollTop : 0; });
-    vizatoKujtesen();
+    vizatoKujtesen(); rifreskoMesin();
     ku.forEach(function (e, i) { if (e) e.scrollTop = y[i]; });
   }
   function butoniMeShume(shfaqur, gjithsej, kurKlikohet) {
@@ -3528,27 +3537,108 @@
     if (!document.querySelector('.opsione-faqe[data-faqe="stoku"].aktiv')) return;
     furnNeEditim = null; kujNeEditim = null; rifreskoFurnizuesit(); rifreskoKujtesen();
   });
-  // Furnizuesit dhe Produktet: të mbyllura kur hapet Stoku, hapen me klikim te koka e kartës (v200)
-  function palosKarten(karta, hap) {
-    karta.classList.toggle('mbyllur', !hap);
-    var b = karta.querySelector('.ops-palos');
-    b.setAttribute('aria-expanded', hap ? 'true' : 'false');
-    b.setAttribute('aria-label', (hap ? 'Mbyll' : 'Hap') + ' listën e ' + b.getAttribute('data-emri'));
+  // ---------- v372 (pronari zgjodhi idenë 8 "Tri kolona"): Cilësimet janë faqe e plotë: kategoria → lista në mes → detajet ----------
+  // Pjesët e një kategorie: elementet me data-p brenda faqes së saj. Shfaqet vetëm e zgjedhura (të tjerat kanë klasën "ops-jo").
+  // nen = vlera e tanishme (del nën emër); numri = sa ka; fsheh = pjesa s'del fare. Përdoruesit dhe Marketet kanë listat e veta.
+  var IK_PJ = {
+    tema: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>', dendesia: '<path d="M4 6h16M4 12h16M4 18h16"/>', shkronjat: '<path d="M3 19L8.5 5 14 19M5 14h7M18 19v-7M15 12h6"/>',
+    gjuha: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>', renditja: '<path d="M7 4v16M7 20l-3-3M7 20l3-3M14 6h7M14 12h5M14 18h3"/>',
+    furn: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>', prod: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.500l8 4.5 8-4.5M12 12v9"/>',
+    njeri: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', pajisje: '<path d="M3 5h12v9H3zM6 18h6M17 9h4v11h-4z"/>', fshi: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', hyr: '<path d="M14 4h6v16h-6M10 8l4 4-4 4M14 12H3"/>'
+  };
+  function tekstiI(id) { return $(id) ? $(id).textContent.trim() : ''; }
+  function emriAktivit(id) { var b = document.querySelector('#' + id + ' button.aktiv .ops-zgj-emri'); return b ? b.textContent : ''; }
+  function emriNgjyrave() { var ST = window.StokuTemat; return ST ? ST.emri(temaEfektive()) : ''; }
+  function meLlogari() { return !!perdoruesi(); }
+  function paLlogari() { return !perdoruesi(); }
+  var PJESET = {
+    pamja: [
+      { p: 'tema', t: 'Tema dhe ngjyrat', ik: 'tema', ngj: 'vjollce', nen: function () { return [emriAktivit('opsTema'), emriNgjyrave()].filter(Boolean).join(' · '); } },
+      { p: 'dendesia', t: 'Dendësia e tabelës', ik: 'dendesia', ngj: 'blu', nen: function () { return emriAktivit('opsDendesia'); } },
+      { p: 'shkronjat', t: 'Madhësia e shkronjave', ik: 'shkronjat', ngj: 'portokalli', nen: function () { return emriAktivit('opsMadhesia'); } },
+      { p: 'gjuha', t: 'Gjuha', ik: 'gjuha', ngj: 'gjelber', nen: function () { return emriAktivit('opsGjuha'); } }],
+    stoku: [
+      { p: 'produktet-reja', t: 'Produktet e reja', ik: 'prod', ngj: 'portokalli', pret: true, nen: function () { return 'Presin kontrollin'; }, numri: function () { return tekstiI('opsKujPritjeNumri'); }, fsheh: function () { return $('opsKujPritjeSeksion').hidden; } },
+      { p: 'furnizuesit-rinj', t: 'Furnizuesit e rinj', ik: 'furn', ngj: 'vjollce', pret: true, nen: function () { return 'Presin kontrollin'; }, numri: function () { return tekstiI('opsFurnPritjeNumri'); }, fsheh: function () { return $('opsFurnPritjeSeksion').hidden; } },
+      { p: 'produktet', t: 'Produktet', ik: 'prod', ngj: 'blu', nen: function () { return 'Emri dhe furnizuesi për çdo barkod'; }, numri: function () { return tekstiI('opsKujNumri'); } },
+      { p: 'furnizuesit', t: 'Furnizuesit', ik: 'furn', ngj: 'portokalli', nen: function () { return 'Emrat e furnizuesve'; }, numri: function () { return tekstiI('opsFurnNumri'); } },
+      { p: 'renditja', t: 'Renditja fillestare', ik: 'renditja', ngj: 'gri', nen: function () { var x = $('opsRendi'); return x.selectedIndex >= 0 ? x.options[x.selectedIndex].textContent : ''; } }],
+    llogaria: [
+      { p: 'hyrja', t: 'Hyrja', ik: 'hyr', ngj: 'gjelber', nen: function () { return tekstiI('opsLlJashteTitull'); }, fsheh: meLlogari },
+      { p: 'profili', t: 'Llogaria ime', ik: 'njeri', ngj: 'gjelber', nen: function () { return tekstiI('opsNavSub'); }, fsheh: paLlogari },
+      { p: 'pajisjet', t: 'Pajisjet ku je i kyçur', ik: 'pajisje', ngj: 'blu', nen: function () { return 'Shiko dhe shkëput'; }, numri: function () { return __pajL.length ? String(__pajL.length) : ''; }, fsheh: paLlogari },
+      { p: 'fshi', t: 'Fshi llogarinë', ik: 'fshi', ngj: 'kuqe', nen: function () { return 'Kjo s\'kthehet mbrapa'; }, fsheh: paLlogari }]
+  };
+  var opsFaqja = 'pamja', opsPjesa = {}; // pjesa e zgjedhur për çdo kategori (vetëm sa janë hapur Cilësimet)
+  function opsFaqjaEl(f) { return document.querySelector('.opsione-faqe[data-faqe="' + f + '"]'); }
+  // Lista në mes + cila pjesë shihet. Thirret sa herë ndryshon diçka që del te lista (numrat, vlerat, llogaria).
+  function rifreskoMesin() {
+    var l = PJESET && PJESET[opsFaqja], c = $('opsMesLista'); if (!l || !c) return;
+    var pj = l.filter(function (x) { return !(x.fsheh && x.fsheh()); });
+    if (!pj.some(function (x) { return x.p === opsPjesa[opsFaqja]; })) opsPjesa[opsFaqja] = pj.length ? pj[0].p : '';
+    var z = opsPjesa[opsFaqja], fokus = document.activeElement && c.contains(document.activeElement) ? document.activeElement.getAttribute('data-pjesa') : '';
+    c.textContent = '';
+    pj.forEach(function (x) {
+      var b = el('button', 'ops-pj' + (x.p === z ? ' aktiv' : '')); b.type = 'button'; b.setAttribute('data-pjesa', x.p); b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', x.p === z ? 'true' : 'false'); b.tabIndex = x.p === z ? 0 : -1;
+      var ik = el('span', 'ops-ik ngj-' + x.ngj); ik.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IK_PJ[x.ik] + '</svg>';
+      b.appendChild(ik);
+      var t = el('span', 'ops-pj-tekst'); t.appendChild(el('b', null, x.t)); t.appendChild(el('small', x.pret ? 'ops-nen-pritje' : '', x.nen())); b.appendChild(t);
+      var n = x.numri ? x.numri() : ''; if (n) b.appendChild(el('span', 'ops-numri' + (x.pret ? ' ops-numri--pritje' : ''), n));
+      b.addEventListener('click', function () { zgjidhPjesen(x.p); });
+      c.appendChild(b);
+      if (fokus === x.p) b.focus();
+    });
+    Array.prototype.forEach.call(opsFaqjaEl(opsFaqja).querySelectorAll('[data-p]'), function (e) { e.classList.toggle('ops-jo', e.getAttribute('data-p') !== z); });
   }
-  Array.prototype.forEach.call(document.querySelectorAll('.ops-furn-karta'), function (karta) {
-    karta.querySelector('.ops-furn-krye').addEventListener('click', function () { palosKarten(karta, karta.classList.contains('mbyllur')); });
+  function zgjidhPjesen(p) {
+    opsPjesa[opsFaqja] = p; rifreskoMesin();
+    document.querySelector('.ops-djathtas').scrollTop = 0;
+  }
+  // Shigjetat lart/poshtë lëvizin nëpër listën e mesit (edhe te përdoruesit)
+  $('opsMes').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    var b = ev.target.closest('.ops-pj, .pd-rresht'); if (!b) return;
+    var l = Array.prototype.slice.call($('opsMes').querySelectorAll('.ops-pj, .pd-rresht')).filter(function (x) { return x.offsetParent; });
+    var t = l[l.indexOf(b) + (ev.key === 'ArrowDown' ? 1 : -1)];
+    if (!t) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var k = t.getAttribute('data-pjesa') || t.getAttribute('data-uid'), a = t.hasAttribute('data-uid') ? 'data-uid' : 'data-pjesa';
+    t.click(); var r = $('opsMes').querySelector('[' + a + '="' + k + '"]'); if (r) { r.focus(); r.scrollIntoView({ block: 'nearest' }); }
   });
+  // Parapamja te Pamja: një Stoku i vogël me ngjyrat, dendësinë dhe shkronjat e vërteta (variablat e faqes), me të dhëna shembull
+  (function () {
+    var c = $('opsProve'); if (!c) return;
+    var an = el('div', 'op-an'); an.innerHTML = window.StokuLogot ? window.StokuLogot.svgLogo('stk-logo--prove') : '';
+    ['Ballina', 'Malli', 'Afatet', 'Grupi'].forEach(function (x) { an.appendChild(el('span', x === 'Afatet' ? 'aktiv' : '', x)); });
+    var tr = el('div', 'op-tr'), kr = el('div', 'op-kr'); kr.appendChild(el('b', null, 'Afatet e produkteve')); kr.appendChild(el('span', null, 'Shto afat')); tr.appendChild(kr);
+    var t = el('div', 'op-tab');
+    [['exp', 'Ka skaduar', 'Kos 500g', 3, 'Skadoi dje'], ['near', 'Afër skadimit', 'Coca Cola 0.5L', 12, '7 ditë'], ['near', 'Afër skadimit', 'Djathë 400g', 5, '18 ditë'], ['ok', 'Në rregull', 'Miell 1kg', 20, '64 ditë'], ['ok', 'Në rregull', 'Vaj 1L', 8, '90 ditë']].forEach(function (x) {
+      var r = el('div', 'op-r'); r.appendChild(el('span', 'op-st ' + x[0], x[1])); r.appendChild(el('b', null, x[2])); r.appendChild(el('span', 'op-n', String(x[3]))); r.appendChild(el('span', 'op-d ' + x[0], x[4])); t.appendChild(r);
+    });
+    tr.appendChild(t); c.appendChild(an); c.appendChild(tr);
+    if (an.firstChild) an.firstChild.__skanim = 1; // logot.js: pa barkodin e skanimit
+  })();
+  if ($('opsLogo') && window.StokuLogot) { $('opsLogo').innerHTML = window.StokuLogot.svgLogo('stk-logo--ops'); $('opsLogo').firstChild.__skanim = 1; }
   function zgjidhSkeden(f) {
     if ((f === 'perdoruesit' && !eshteAdminiIStokut()) || (f === 'stoku' && !leja('stoku')) || (f === 'harta' && !lejaHarta())) f = 'pamja';
+    opsFaqja = f;
+    var pjesaPara = opsPjesa[f]; // rifreskimet më poshtë mund ta ndërrojnë përkohësisht (p.sh. lista e produkteve të reja s'është vizatuar ende)
     if (f === 'perdoruesit') { pd.uid = null; $('pdKerkoInp') && ($('pdKerkoInp').value = ''); pdShenoTeParet(); }
     if (f === 'stoku') {
-      Array.prototype.forEach.call(document.querySelectorAll('.ops-furn-karta'), function (karta) { palosKarten(karta, false); });
       furnNeEditim = null; $('opsFurnKerko').value = ''; rifreskoFurnizuesit(); kujNeEditim = null; $('opsKujKerko').value = ''; kujSaShfaqen = pritjeSaShfaqen = KUJ_MAKS; rifreskoKujtesen();
     }
     Array.prototype.forEach.call(document.querySelectorAll('#opsSkeda button[data-faqe]'), function (b) { b.classList.toggle('aktiv', b.dataset.faqe === f); });
     Array.prototype.forEach.call(document.querySelectorAll('.opsione-faqe'), function (x) { x.classList.toggle('aktiv', x.dataset.faqe === f); });
+    var krye = opsFaqjaEl(f).querySelector('.ops-faqe-krye');
+    $('opsMesTitulli').textContent = f === 'perdoruesit' ? 'Përdoruesit' : krye.querySelector('h2').textContent;
+    $('opsMes').hidden = f === 'shkurtoret'; $('dlgOpsione').setAttribute('data-faqja', f);
+    $('opsMesLista').hidden = !PJESET[f]; $('pdLista').hidden = f !== 'perdoruesit'; $('htMes').hidden = f !== 'harta';
+    opsPjesa[f] = pjesaPara; rifreskoMesin();
     if (f === 'perdoruesit') pdVizato();
     if (f === 'harta') htHapFaqen(false);
+    $('opsMesNen').textContent = krye.querySelector('p').textContent;
+    document.querySelector('.ops-djathtas').scrollTop = 0; $('opsMes').scrollTop = 0;
   }
   Array.prototype.forEach.call(document.querySelectorAll('#opsSkeda button[data-faqe]'), function (b) {
     b.addEventListener('click', function () { zgjidhSkeden(b.dataset.faqe); });
@@ -3568,6 +3658,7 @@
     function seg(id, v) { Array.prototype.forEach.call(document.querySelectorAll('#' + id + ' button'), function (b) { b.classList.toggle('aktiv', b.dataset.v === v); }); }
     seg('opsTema', ops.tema); seg('opsDendesia', ops.dendesia); seg('opsMadhesia', ops.madhesia);
     $('opsRendi').value = ops.rendi;
+    rifreskoMesin();
   }
   [['opsTema', 'tema'], ['opsDendesia', 'dendesia'], ['opsMadhesia', 'madhesia']].forEach(function (x) {
     Array.prototype.forEach.call(document.querySelectorAll('#' + x[0] + ' button'), function (b) {
@@ -3585,7 +3676,7 @@
   $('opsRendi').addEventListener('change', function () {
     ops.rendi = $('opsRendi').value; ruajOps();
     var r = ops.rendi.split(':'); tab.rendiK = r[0]; tab.rendiD = parseInt(r[1], 10);
-    rivizato();
+    rivizato(); rifreskoMesin();
   });
   $('btnOpsione').addEventListener('click', function () { hapOpsionet(); });
   Array.prototype.forEach.call(document.querySelectorAll('#sbpTema button'), function (b) {
@@ -3669,8 +3760,8 @@
     if (!htHapur()) return;
     var admin = eshteAdminiIStokut();
     $('htIntro').textContent = admin
-      ? 'Pikat e marketeve që i kanë ruajtur merchandiserët. Në hartë dalin vetëm emrat e qyteteve, fshatrave dhe lagjeve. Kliko një pikë ose një rresht për ta gjetur; me "Ndrysho emrin" e ndërron emrin e pikës për të gjithë Stoku-n.'
-      : 'Marketet e Stoku-t, të njëjtat për të gjithë merchandiserët. Në hartë dalin vetëm emrat e qyteteve, fshatrave dhe lagjeve. Emrat i ndryshon vetëm administratori.';
+      ? 'Kliko një market për ta gjetur në hartë. "Ndrysho emrin" e ndërron emrin për të gjithë Stoku-n.'
+      : 'Marketet e Stoku-t, të njëjtat për të gjithë merchandiserët. Emrat i ndryshon vetëm administratori.';
     $('htShtoKuti').hidden = !admin; // v250: administratori shton market me dorë në hartë
     var c = $('htLista'); c.textContent = '';
     if (HT.inst) HT.inst.vendos(HT.pikat || []);
@@ -3888,7 +3979,14 @@
   }
   function pdVizato() {
     if (!eshteAdminiIStokut()) return;
-    if (pd.uid) pdVizatoDetajet(); else pdVizatoListen();
+    var lista = pdLista();
+    if (pd.llogarite && pd.lejet && (!pd.uid || !lista.some(function (a) { return a.uid === pd.uid; }))) { // i pari: ai që pret kontrollin
+      var iPari = lista.filter(function (a) { return a.statusi === 'ri'; }).sort(function (x, y) { return (y.krijuarSe || y.kycurSe || 0) - (x.krijuarSe || x.kycurSe || 0); })[0] ||
+        lista.slice().sort(function (x, y) { return String(x.emri).localeCompare(String(y.emri), 'sq'); })[0];
+      pd.uid = iPari ? iPari.uid : null;
+    }
+    var y = $('opsMes').scrollTop; pdVizatoListen(); $('opsMes').scrollTop = y;
+    if (pd.uid) pdVizatoDetajet(); else $('pdPamja').textContent = '';
   }
   function pdKarte(klasa) { return el('div', 'ops-karta' + (klasa ? ' ' + klasa : '')); }
   function pdInfo(tekst, kujdes) { var k = pdKarte(kujdes ? 'pd-paralajmerim' : ''); k.appendChild(el('p', 'ops-hint', tekst)); k.lastChild.style.margin = '0'; return k; }
@@ -3900,9 +3998,7 @@
   }
   function pdShkronja(a) { return el('span', 'pd-shkronja ' + a.statusi, (String(a.emri || '?').charAt(0) || '?').toUpperCase()); }
   function pdVizatoListen() {
-    var c = $('pdPamja'); c.textContent = '';
-    $('pdTitulli').textContent = 'Përdoruesit';
-    $('pdPershkrimi').hidden = false;
+    var c = $('pdLista'); c.textContent = '';
     if (!pd.llogarite || !pd.lejet) {
       c.appendChild(pdInfo(pd.gabimLlogari ? 'Llogaritë s\'u lexuan. Kontrollo internetin dhe provo sërish.' : 'Duke i marrë llogaritë…'));
       if (!pd.ndal.length) pdNis();
@@ -3930,7 +4026,7 @@
       kr.appendChild(el('div', 'ops-titull', x[0]));
       var nr = el('span', 'ops-numri' + (x[0] === 'Pa u kontrolluar' ? ' ops-numri--pritje' : ''), String(x[1].length)); kr.firstChild.appendChild(nr);
       if (x[0] === 'Pa u kontrolluar' && x[1].length > 1 && !q) {
-        var bk = el('button', 'btn dyte vogel pd-veprime-krye', 'Shëno të gjitha si të kontrolluara'); bk.type = 'button';
+        var bk = el('button', 'btn tekst vogel pd-shenoji', 'Shëno të gjitha si të kontrolluara'); bk.type = 'button';
         bk.addEventListener('click', async function () {
           var po = await konfirmo('T\'i shënosh të kontrolluar?', x[1].length + ' llogari mbeten me të gjitha lejet dhe s\'dalin më te "Pa u kontrolluar". Lejet mund t\'i ndryshosh kurdo.', 'Po, shënoji');
           if (!po) return;
@@ -3945,13 +4041,13 @@
       k.appendChild(kr);
       var l = el('div', 'pd-lista');
       x[1].forEach(function (a) {
-        var b = el('button', 'pd-rresht'); b.type = 'button';
+        var b = el('button', 'pd-rresht' + (a.uid === pd.uid ? ' aktiv' : '')); b.type = 'button'; b.setAttribute('data-uid', a.uid);
+        if (a.uid === pd.uid) b.setAttribute('aria-current', 'true');
         b.appendChild(pdShkronja(a));
         var t = el('div', 'pd-tekst');
         t.appendChild(el('div', 'pd-emri', a.emri));
         t.appendChild(el('div', 'pd-nen' + (a.statusi === 'ri' ? ' ri' : ''), pdNenTeksti(a)));
         b.appendChild(t);
-        b.appendChild(el('span', 'pd-shigjete', '›'));
         b.setAttribute('aria-label', 'Lejet e ' + a.emri);
         b.addEventListener('click', function () { pd.uid = a.uid; pdVizato(); $('dlgOpsione').querySelector('.ops-djathtas').scrollTop = 0; });
         l.appendChild(b);
@@ -3985,19 +4081,16 @@
     var c = $('pdPamja'); c.textContent = '';
     var L = window.StokuLejet;
     var a = pdLista().filter(function (x) { return x.uid === pd.uid; })[0];
-    var mbrapa = el('button', 'btn tekst vogel', '← Të gjithë përdoruesit'); mbrapa.type = 'button'; mbrapa.id = 'pdMbrapa';
-    mbrapa.addEventListener('click', function () { pd.uid = null; pdVizato(); });
-    $('pdPershkrimi').hidden = true;
-    if (!a) { $('pdTitulli').textContent = 'Përdoruesit'; c.appendChild(mbrapa); c.appendChild(pdInfo('Kjo llogari s\'ekziston më.')); return; }
-    $('pdTitulli').textContent = a.emri;
+    if (!a) { c.appendChild(pdInfo('Kjo llogari s\'ekziston më.')); return; }
     var lejet = (a.dok && a.dok.lejet) || null;
     var k = pdKarte();
     var kr = el('div', 'pd-krye');
     kr.appendChild(el('span', 'ops-av ops-av--madh', (String(a.emri).charAt(0) || '?').toUpperCase()));
-    var ki = el('div');
+    var ki = el('div', 'pd-kush');
     var n = L.teNdaluara(lejet);
+    ki.appendChild(el('h2', 'pd-kush-emri', a.emri)).id = 'pdTitulli';
     ki.appendChild(el('div', 'ops-titull', a.statusi === 'ri' ? 'Pa u kontrolluar: i ka të gjitha lejet' : a.statusi === 'kufizuar' ? (n === 1 ? '1 leje e ndaluar' : n + ' leje të ndaluara') : 'Të gjitha lejet'));
-    if (a.statusi === 'ri') ki.firstChild.style.color = 'var(--sb-ic-portokalli)';
+    if (a.statusi === 'ri') ki.lastChild.style.color = 'var(--sb-ic-portokalli)';
     var info = [a.krijuarSe ? 'U regjistrua ' + EKL.kohaRelative(a.krijuarSe) : '', a.kycurSe ? 'U kyç ' + EKL.kohaRelative(a.kycurSe) : '',
       a.grupi ? 'Në një grup' : 'Pa grup', pdMerchandiser(a) ? 'Merchandiser' : '', a.dok && a.dok.kontrolluarSe ? 'Kontrolluar ' + EKL.kohaRelative(a.dok.kontrolluarSe) + (a.dok.kontrolluarNga ? ' nga ' + EN(a.dok.kontrolluarNga) : '') : ''].filter(Boolean);
     ki.appendChild(el('p', 'pd-info-rresht', info.join(' · ') + '.'));
@@ -4022,7 +4115,6 @@
     kr.appendChild(vk);
     k.appendChild(kr);
     if (a.statusi === 'ri') k.appendChild(el('p', 'pd-info-rresht', 'Ndalo çfarë s\'duhet të përdorë (ruhet vetë), ose kliko "U kontrollua" që t\'i mbajë të gjitha lejet.'));
-    c.appendChild(mbrapa);
     c.appendChild(k);
     var rrjeti = el('div', 'pd-lejet-rrjeti');
     L.KATALOGU.forEach(function (g) {

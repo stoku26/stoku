@@ -11,7 +11,7 @@
 <style id="paKornize">html{display:none!important}</style>
 <script src="kornize.js?v=238"></script>
 <script src="vjeter.js?v=1"></script>
-<script src="perkthimi.js?v=371"></script>
+<script src="perkthimi.js?v=372"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stoku • Kompjuter</title>
 <link rel="manifest" href="manifest.webmanifest?v=90">
@@ -981,7 +981,7 @@
 <link rel="stylesheet" href="css/stoku-temat.css?v=2">
 <link rel="stylesheet" href="css/stoku-logot.css?v=2">
 <script src="logot.js?v=7"></script>
-<link rel="stylesheet" href="css/stoku-pc.css?v=53">
+<link rel="stylesheet" href="css/stoku-pc.css?v=54">
 </head>
 <body>
 <script src="es2020.js?v=238"></script>
@@ -1906,32 +1906,40 @@
 
 <!-- Opsionet -->
 <div class="mbulese" id="dlgOpsione">
+  <!-- v372 (pronari zgjodhi idenë 8): faqe e plotë me tri kolona: kategoria, lista (#opsMes), detajet (.ops-djathtas) -->
   <div class="dialog gjere ops-dlg" role="dialog" aria-modal="true" aria-label="Cilësimet">
     <div class="opsione-trup">
       <nav class="opsione-skeda" id="opsSkeda">
-        <div class="ops-nav-krye">Cilësimet</div>
+        <span class="ops-logo" id="opsLogo" aria-hidden="true"></span>
+        <button class="ops-mbyll" type="button" data-mbyll aria-label="Mbyll Cilësimet" title="Mbyll (Esc)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg><span class="ops-nav-tekst">Kthehu te Stoku</span></button>
+        <button type="button" data-faqe="pamja" title="Pamja" class="aktiv"><span class="ops-ik ngj-vjollce"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span><span class="ops-nav-tekst">Pamja<small>Tema, dendësia, shkronjat</small></span></button>
+        <button type="button" data-faqe="stoku" title="Malli" data-leja="stoku"><span class="ops-ik ngj-portokalli"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5M12 22V12"></path></svg></span><span class="ops-nav-tekst">Malli<small id="opsStokuNen">Renditja, furnizuesit, produktet</small></span></button>
+        <button type="button" data-faqe="llogaria" title="Llogaria"><span class="ops-ik ngj-gjelber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg></span><span class="ops-nav-tekst">Llogaria<small>Sinkronizimi, fjalëkalimi</small></span></button>
+        <button type="button" data-faqe="shkurtoret" title="Shkurtoret"><span class="ops-ik ngj-blu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 15h8"></path></svg></span><span class="ops-nav-tekst">Shkurtoret<small>Tastiera</small></span></button>
+        <button type="button" data-faqe="perdoruesit" title="Përdoruesit" id="opsSkedaPerdoruesit" hidden><span class="ops-ik ngj-kuqe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="m16 11 2 2 4-4"></path></svg></span><span class="ops-nav-tekst">Përdoruesit<small id="opsPerdoruesitNen">Lejet e llogarive</small></span></button>
+        <button type="button" data-faqe="harta" title="Marketet" id="opsSkedaHarta" hidden><span class="ops-ik ngj-gjelber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span><span class="ops-nav-tekst">Marketet<small id="opsHartaNen">Marketet në hartë</small></span></button>
+        <div class="ops-nav-fund">
+          <button type="button" class="ops-nav-privatesia" id="opsTeRejat" title="Çfarë ka të re"><span class="ops-ik ngj-roze"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg></span><span class="ops-nav-tekst">Çfarë ka të re</span></button>
+          <button type="button" class="ops-nav-privatesia" id="opsPrivatesia" title="Privatësia"><span class="ops-ik ngj-blu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><rect x="9" y="11" width="6" height="5" rx="1"></rect><path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11"></path></svg></span><span class="ops-nav-tekst">Privatësia</span></button>
+          <button type="button" class="ops-nav-privatesia" id="opsKushtet" title="Kushtet e përdorimit"><span class="ops-ik ngj-gri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6M8 9h2M8 13h8M8 17h8"></path></svg></span><span class="ops-nav-tekst">Kushtet e përdorimit</span></button>
+          <div class="ops-versioni"><span>Stoku <b id="opsVersioni"></b></span></div>
+        </div>
         <div class="ops-nav-profil">
           <span class="ops-av" id="opsNavAv" aria-hidden="true">?</span>
           <span class="ops-nav-profil__info"><span class="ops-nav-profil__emri" id="opsNavEmri"></span><span class="ops-nav-profil__sub" id="opsNavSub"></span></span>
         </div>
-        <button type="button" data-faqe="pamja" class="aktiv"><span class="ops-ik ngj-vjollce"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span><span class="ops-nav-tekst">Pamja<small>Tema, dendësia, shkronjat</small></span></button>
-        <button type="button" data-faqe="stoku" data-leja="stoku"><span class="ops-ik ngj-portokalli"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5M12 22V12"></path></svg></span><span class="ops-nav-tekst">Malli<small id="opsStokuNen">Renditja, furnizuesit, produktet</small></span></button>
-        <button type="button" data-faqe="llogaria"><span class="ops-ik ngj-gjelber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg></span><span class="ops-nav-tekst">Llogaria<small>Sinkronizimi, fjalëkalimi</small></span></button>
-        <button type="button" data-faqe="shkurtoret"><span class="ops-ik ngj-blu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 15h8"></path></svg></span><span class="ops-nav-tekst">Shkurtoret<small>Tastiera</small></span></button>
-        <button type="button" data-faqe="perdoruesit" id="opsSkedaPerdoruesit" hidden><span class="ops-ik ngj-kuqe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="m16 11 2 2 4-4"></path></svg></span><span class="ops-nav-tekst">Përdoruesit<small id="opsPerdoruesitNen">Lejet e llogarive</small></span></button>
-        <button type="button" data-faqe="harta" id="opsSkedaHarta" hidden><span class="ops-ik ngj-gjelber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span><span class="ops-nav-tekst">Marketet<small id="opsHartaNen">Marketet në hartë</small></span></button>
-        <div class="ops-nav-fund">
-          <button type="button" class="ops-nav-privatesia" id="opsTeRejat"><span class="ops-ik ngj-roze"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg></span><span class="ops-nav-tekst">Çfarë ka të re</span></button>
-          <button type="button" class="ops-nav-privatesia" id="opsPrivatesia"><span class="ops-ik ngj-blu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><rect x="9" y="11" width="6" height="5" rx="1"></rect><path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11"></path></svg></span><span class="ops-nav-tekst">Privatësia</span></button>
-          <button type="button" class="ops-nav-privatesia" id="opsKushtet"><span class="ops-ik ngj-gri"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6M8 9h2M8 13h8M8 17h8"></path></svg></span><span class="ops-nav-tekst">Kushtet e përdorimit</span></button>
-          <div class="ops-versioni"><span>Stoku <b id="opsVersioni"></b></span></div>
-        </div>
       </nav>
+      <div class="ops-mes" id="opsMes">
+        <div class="ops-mes-krye"><h2 id="opsMesTitulli">Pamja</h2><p id="opsMesNen"></p></div>
+        <div class="ops-mes-lista" id="opsMesLista" role="tablist" aria-orientation="vertical" aria-labelledby="opsMesTitulli"></div>
+        <div class="ops-mes-lista" id="pdLista" hidden></div>
+        <div class="ops-mes-lista ht-karta" id="htMes" hidden><p class="ht-info" id="htInfo"></p><div class="ops-furn-lista" id="htLista"></div></div>
+      </div>
       <div class="ops-djathtas">
 
         <div class="opsione-faqe aktiv" data-faqe="pamja">
           <div class="ops-faqe-krye"><h2>Pamja</h2><p>Si duket Stoku në këtë kompjuter. Ndryshimet zbatohen menjëherë.</p></div>
-          <div class="ops-karta">
+          <div class="ops-karta" data-p="tema">
             <div class="ops-karta-krye"><div class="ops-titull">Tema</div><p class="ops-hint">"Automatike" ndjek cilësimin e kompjuterit.</p></div>
             <div class="ops-zgjedhje ops-zgjedhje--3" id="opsTema">
               <button type="button" data-v="auto"><span class="ops-mock ops-mock--auto"><span class="m-an"></span><span class="m-tr"><b></b><i></i><i></i></span></span><span class="ops-zgj-emri">Automatike</span></button>
@@ -1939,8 +1947,8 @@
               <button type="button" data-v="dark"><span class="ops-mock ops-mock--dark"><span class="m-an"></span><span class="m-tr"><b></b><i></i><i></i></span></span><span class="ops-zgj-emri">E errët</span></button>
             </div>
           </div>
-          <div id="opsNgjyrat" class="ops-ngjyrat"></div>
-          <div class="ops-karta">
+          <div id="opsNgjyrat" class="ops-ngjyrat" data-p="tema"></div>
+          <div class="ops-karta" data-p="dendesia">
             <div class="ops-karta-krye"><div class="ops-titull">Dendësia e tabelës</div><p class="ops-hint">Sa rreshta shihen njëherësh. Ndikon në tabelën, në listat e përmbledhjes dhe te folderat anash.</p></div>
             <div class="ops-zgjedhje ops-zgjedhje--3" id="opsDendesia">
               <button type="button" data-v="kompakte"><span class="ops-rreshta ops-rreshta--k"><i></i><i></i><i></i><i></i><i></i></span><span class="ops-zgj-emri">Kompakte</span></button>
@@ -1948,7 +1956,7 @@
               <button type="button" data-v="gjere"><span class="ops-rreshta ops-rreshta--g"><i></i><i></i><i></i></span><span class="ops-zgj-emri">E gjerë</span></button>
             </div>
           </div>
-          <div class="ops-karta">
+          <div class="ops-karta" data-p="shkronjat">
             <div class="ops-karta-krye"><div class="ops-titull">Madhësia e shkronjave</div><p class="ops-hint">"E madhe" rrit tekstin dhe butonat në të gjithë aplikacionin.</p></div>
             <div class="ops-zgjedhje ops-zgjedhje--2" id="opsMadhesia">
               <button type="button" data-v="normale"><span class="ops-aa">Aa</span><span class="ops-zgj-emri">Normale</span></button>
@@ -1956,18 +1964,20 @@
             </div>
           </div>
           <!-- v355 (pronari): gjuha e pamjes, Shqip / English (perkthimi.js); emrat e gjuhëve s'përkthehen -->
-          <div class="ops-karta">
+          <div class="ops-karta" data-p="gjuha">
             <div class="ops-karta-krye"><div class="ops-titull">Gjuha</div><p class="ops-hint">Gjuha e aplikacionit në këtë pajisje.</p></div>
             <div class="ops-zgjedhje ops-zgjedhje--2" id="opsGjuha" data-pa-perkthim>
               <button type="button" data-v="sq"><span class="ops-aa">SQ</span><span class="ops-zgj-emri">Shqip</span></button>
               <button type="button" data-v="en"><span class="ops-aa">EN</span><span class="ops-zgj-emri">English</span></button>
             </div>
           </div>
+          <!-- Parapamja e gjallë: përdor ngjyrat, dendësinë dhe shkronjat e vërteta të aplikacionit -->
+          <div class="ops-prove"><div class="ops-prove-titull">Kështu duket Stoku</div><div class="ops-prove-dritare" id="opsProve" aria-hidden="true"></div></div>
         </div>
 
         <div class="opsione-faqe" data-faqe="stoku">
           <div class="ops-faqe-krye"><h2>Malli</h2><p id="opsStokuPershkrim">Si renditen produktet në tabelë, furnizuesit dhe produktet që Stoku i mban mend.</p></div>
-          <div class="ops-karta ops-rresht">
+          <div class="ops-karta ops-rresht" data-p="renditja">
             <span class="ops-ik ops-ik--madh ngj-blu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 4 4 4-4M7 20V4M21 8l-4-4-4 4M17 4v16"></path></svg></span>
             <div class="ops-rresht__tekst">
               <div class="ops-titull">Renditja fillestare</div>
@@ -1982,54 +1992,50 @@
               <option value="barkodi:1">Barkodi</option>
             </select>
           </div>
-          <div class="ops-karta ops-furn-karta mbyllur" id="opsFurnPritjeSeksion" hidden>
+          <div class="ops-karta ops-furn-karta" data-p="furnizuesit-rinj" id="opsFurnPritjeSeksion" hidden>
             <div class="ops-furn-krye">
               <span class="ops-ik ops-ik--madh ngj-vjollce"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3"></path><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"></path><circle cx="7.5" cy="17.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg></span>
               <div class="ops-rresht__tekst">
                 <div class="ops-titull">Furnizuesit e rinj<span class="ops-numri ops-numri--pritje" id="opsFurnPritjeNumri"></span></div>
                 <p class="ops-hint" id="opsFurnPritjeHint"></p>
               </div>
-              <button class="ops-palos" type="button" aria-expanded="false" aria-controls="opsFurnPritjeTrup" data-emri="furnizuesve të rinj" aria-label="Hap listën e furnizuesve të rinj"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
             </div>
             <div class="ops-furn-trup" id="opsFurnPritjeTrup">
               <div class="ops-furn-lista" id="opsFurnPritjeLista"></div>
             </div>
           </div>
-          <div class="ops-karta ops-furn-karta mbyllur" id="opsFurnSeksion">
+          <div class="ops-karta ops-furn-karta" data-p="furnizuesit" id="opsFurnSeksion">
             <div class="ops-furn-krye">
               <span class="ops-ik ops-ik--madh ngj-portokalli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3"></path><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"></path><circle cx="7.5" cy="17.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg></span>
               <div class="ops-rresht__tekst">
                 <div class="ops-titull">Furnizuesit<span class="ops-numri" id="opsFurnNumri"></span></div>
                 <p class="ops-hint" id="opsFurnHint">Ndrysho emrin e një furnizuesi: ndryshon te të gjitha afatet dhe produktet. Nëse i jep emrin e një furnizuesi tjetër, të dy bashkohen në një.</p>
               </div>
-              <button class="ops-palos" type="button" aria-expanded="false" aria-controls="opsFurnTrup" data-emri="furnizuesve" aria-label="Hap listën e furnizuesve"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
             </div>
             <div class="ops-furn-trup" id="opsFurnTrup">
               <input class="inp ops-furn-kerko" id="opsFurnKerko" type="search" autocomplete="off" spellcheck="false" placeholder="Kërko furnizuesin" aria-label="Kërko furnizuesin">
               <div class="ops-furn-lista" id="opsFurnLista"></div>
             </div>
           </div>
-          <div class="ops-karta ops-furn-karta mbyllur" id="opsKujPritjeSeksion" hidden>
+          <div class="ops-karta ops-furn-karta" data-p="produktet-reja" id="opsKujPritjeSeksion" hidden>
             <div class="ops-furn-krye">
               <span class="ops-ik ops-ik--madh ngj-portokalli"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg></span>
               <div class="ops-rresht__tekst">
                 <div class="ops-titull">Produktet e reja<span class="ops-numri ops-numri--pritje" id="opsKujPritjeNumri"></span></div>
                 <p class="ops-hint" id="opsKujPritjeHint"></p>
               </div>
-              <button class="ops-palos" type="button" aria-expanded="false" aria-controls="opsKujPritjeTrup" data-emri="produkteve të reja" aria-label="Hap listën e produkteve të reja"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
             </div>
             <div class="ops-furn-trup" id="opsKujPritjeTrup">
               <div class="ops-furn-lista" id="opsKujPritjeLista"></div>
             </div>
           </div>
-          <div class="ops-karta ops-furn-karta mbyllur" id="opsKujSeksion">
+          <div class="ops-karta ops-furn-karta" data-p="produktet" id="opsKujSeksion">
             <div class="ops-furn-krye">
               <span class="ops-ik ops-ik--madh ngj-blu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg></span>
               <div class="ops-rresht__tekst">
                 <div class="ops-titull">Produktet<span class="ops-numri" id="opsKujNumri"></span></div>
                 <p class="ops-hint" id="opsKujHint">Emri dhe furnizuesi që Stoku i mban mend për çdo barkod; kolegët i shohin kur skanojnë. Produktet e reja (edhe ato që i shton ti) dalin këtu pasi t'i kontrollosh te Produktet e reja. Atë që e ndryshon ti s'e ndryshon askush tjetër.</p>
               </div>
-              <button class="ops-palos" type="button" aria-expanded="false" aria-controls="opsKujTrup" data-emri="produkteve" aria-label="Hap listën e produkteve"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
             </div>
             <div class="ops-furn-trup" id="opsKujTrup">
               <input class="inp ops-furn-kerko" id="opsKujKerko" type="search" autocomplete="off" spellcheck="false" placeholder="Kërko emrin, barkodin ose furnizuesin" aria-label="Kërko produktin">
@@ -2040,14 +2046,14 @@
 
         <div class="opsione-faqe" data-faqe="llogaria">
           <div class="ops-faqe-krye"><h2>Llogaria</h2><p>Llogaria ruan stokun në internet dhe e sinkronizon me telefonat.</p></div>
-          <div class="ops-karta ops-rresht" id="opsLlJashte">
+          <div class="ops-karta ops-rresht" data-p="hyrja" id="opsLlJashte">
             <span class="ops-ik ops-ik--madh ngj-gjelber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg></span>
             <div class="ops-rresht__tekst"><div class="ops-titull" id="opsLlJashteTitull">Nuk ke hyrë</div><p class="ops-hint" id="opsLlJashteHint">Të dhënat ruhen vetëm në këtë kompjuter.</p></div>
             <button class="btn dyte fsheh" type="button" id="opsVizRinis">Fillo nga e para</button>
             <button class="btn" type="button" id="opsHapHyrjen">Hyr ose krijo llogari</button>
           </div>
           <div id="opsLlBrenda" class="fsheh">
-            <div class="ops-karta ops-profil">
+            <div class="ops-karta ops-profil" data-p="profili">
               <span class="ops-av ops-av--madh" id="opsLlAv" aria-hidden="true">?</span>
               <div class="ops-rresht__tekst">
                 <div class="ops-profil__emri" id="opsLlEmri"></div>
@@ -2059,7 +2065,7 @@
               </div>
             </div>
             <!-- v232: çfarë u fshi nga një pajisje tjetër (foldera, produkte) mbetet këtu si kopje, për t'u rikthyer -->
-            <div class="ops-karta" id="opsKopja" hidden>
+            <div class="ops-karta" data-p="profili" id="opsKopja" hidden>
               <div class="ops-titull">Të fshira nga një pajisje tjetër</div>
               <p class="ops-hint" id="opsKopjaTeksti"></p>
               <div class="ops-profil__veprime">
@@ -2067,7 +2073,7 @@
                 <button class="btn dyte" type="button" id="opsKopjaHiq">Hiq kopjen</button>
               </div>
             </div>
-            <div class="ops-karta">
+            <div class="ops-karta" data-p="profili">
               <div class="ops-fusha">
                 <span class="ops-ik ngj-vjollce"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></span>
                 <div class="ops-titull">Fotoja e profilit</div>
@@ -2095,9 +2101,9 @@
               <div class="gabim-tekst" id="opsLlGabim"></div>
             </div>
             <!-- v319: pajisjet ku je i kyçur (pajisjet.js) + "Shkëput" nga distanca -->
-            <div class="ops-karta ll-pajisjet-pc"><div class="ops-titull" style="margin-bottom:4px">Pajisjet ku je i kyçur</div><div id="llPajisjet"></div></div>
+            <div class="ops-karta ll-pajisjet-pc" data-p="pajisjet"><div class="ops-titull" style="margin-bottom:4px">Pajisjet ku je i kyçur</div><div id="llPajisjet"></div></div>
             <!-- v351 (Google Play): përdoruesi e fshin vetë llogarinë -->
-            <div class="ops-karta" id="llFshiKarta">
+            <div class="ops-karta" data-p="fshi" id="llFshiKarta">
               <div class="ops-fusha">
                 <div class="ops-titull">Fshi llogarinë</div>
                 <p class="ops-hint">Fshihen përgjithmonë stoku, afatet, fotoja e profilit, njoftimet dhe anëtarësia në grup, në të gjitha pajisjet. Kjo s'kthehet mbrapa.</p>
@@ -2105,19 +2111,17 @@
               </div>
               <div class="gabim-tekst" id="llFshiGabim"></div>
             </div>
-            <button class="ops-dil" type="button" id="opsDil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>Dil nga llogaria</button>
+            <button class="ops-dil" data-p="profili" type="button" id="opsDil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>Dil nga llogaria</button>
           </div>
         </div>
 
         <div class="opsione-faqe" data-faqe="perdoruesit">
-          <div class="ops-faqe-krye"><h2 id="pdTitulli">Përdoruesit</h2><p id="pdPershkrimi">Të gjitha llogaritë e Stoku-t. Kliko një përdorues për t'i caktuar çfarë mund të përdorë. Llogaritë e reja i kanë të gjitha lejet derisa t'i kontrollosh. Këtë faqe e sheh vetëm administratori.</p></div>
+          <div class="ops-faqe-krye"><h2>Përdoruesit</h2><p id="pdPershkrimi">Kliko një përdorues për t'i caktuar lejet. Këtë faqe e sheh vetëm administratori.</p></div>
           <div id="pdPamja"></div>
         </div>
 
         <div class="opsione-faqe" data-faqe="harta">
           <div class="ops-faqe-krye"><h2>Marketet</h2><p id="htIntro"></p></div>
-          <div class="ht-harta" id="htHarta" role="region" aria-label="Harta e marketeve"></div>
-          <div class="ht-gabim" id="htGabim" hidden><span id="htGabimTekst"></span><button class="btn dyte vogel" id="htProvo" type="button">Provo sërish</button></div>
           <div class="ht-shto" id="htShtoKuti" hidden>
             <button class="btn dyte vogel" id="htShto" type="button">+ Shto market në hartë</button>
             <div class="ht-shto-forma" id="htShtoForma" hidden>
@@ -2126,8 +2130,8 @@
               <div class="ops-furn-gabim" id="htShtoGabim" role="alert"></div>
             </div>
           </div>
-          <p class="ht-info" id="htInfo"></p>
-          <div class="ops-karta ht-karta"><div class="ops-furn-lista" id="htLista"></div></div>
+          <div class="ht-harta" id="htHarta" role="region" aria-label="Harta e marketeve"></div>
+          <div class="ht-gabim" id="htGabim" hidden><span id="htGabimTekst"></span><button class="btn dyte vogel" id="htProvo" type="button">Provo sërish</button></div>
         </div>
 
         <div class="opsione-faqe" data-faqe="shkurtoret">
@@ -2136,7 +2140,6 @@
         </div>
       </div>
     </div>
-    <button class="btn-ikone ops-mbyll" type="button" data-mbyll aria-label="Mbyll Cilësimet" title="Mbyll (Esc)">✕</button>
   </div>
 </div>
 
@@ -2155,9 +2158,9 @@
 <script src="harta.js?v=281"></script>
 <script src="ekipa.js?v=370"></script>
 <script src="temat.js?v=2"></script>
-<script src="versioni.js?v=371"></script>
-<script src="teRejat.js?v=371"></script>
-<script src="app-pc.js?v=371"></script>
+<script src="versioni.js?v=372"></script>
+<script src="teRejat.js?v=372"></script>
+<script src="app-pc.js?v=372"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js" integrity="sha384-vmcSy8TM1KhZWBIKMKTR8AxbrJQCuConAolGY+42odu9ZGIzw8L8xAT/u7ul4X2U" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" crossorigin="anonymous"></script>
 

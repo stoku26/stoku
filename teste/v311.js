@@ -73,7 +73,6 @@ const prit = async (fn, ms = 8000) => { const t0 = Date.now(); while (Date.now()
   ok(await prit(async () => { const s = await gj(pc); return s.tema === 'dark' && s.e === '5'; }), '1d. PC e re: hyn dhe merr pamjen (E errët, Ametisti)', await gj(pc));
   // 1e) PC e ndryshon, telefoni (i hapur) e merr
   await pc.click('#btnOpsione'); await pc.waitForTimeout(400);
-  await pc.click('.tm-grupi[data-k="e"] .tm-krye'); await pc.waitForTimeout(200);
   await pc.click('.tm-grupi[data-k="e"] .tm-karta[data-n="9"]');
   ok(await prit(() => doc('perdoruesit/u1').pamja && doc('perdoruesit/u1').pamja.e === 9), '1e. PC: Akull ruhet te llogaria', doc('perdoruesit/u1').pamja);
   ok(await prit(async () => (await gj(a)).e === '9'), '1e. telefoni i hapur e merr ndryshimin (Akull)', await gj(a));

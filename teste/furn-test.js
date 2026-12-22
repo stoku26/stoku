@@ -71,8 +71,7 @@ const furnLS=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('stoku:afatet:v1'
  await ctx.close();
  // PC, admin
  ({p,ctx}=await faqe(b,'mendurberisha',{viewport:{width:1366,height:768}},'/pc.html'));
- await p.click('#btnOpsione');await p.waitForTimeout(300);await p.click('#opsSkeda [data-faqe="stoku"]');await p.waitForTimeout(300);await p.click('#opsFurnSeksion .ops-palos');await p.click('#opsKujSeksion .ops-palos');
- ok(await p.isVisible('#opsFurnSeksion'),'pc admin: seksioni duket');
+ await p.click('#btnOpsione');await p.waitForTimeout(300);await p.click('#opsSkeda [data-faqe="stoku"]');await p.waitForTimeout(300);await require('./pw.js').opsKrejt(p);ok(await p.isVisible('#opsFurnSeksion'),'pc admin: seksioni duket');
  rr=await p.$$eval('#opsFurnLista .ops-furn-rresht',x=>x.map(e=>e.innerText.replace(/\n/g,' / ')));console.log('  pc lista:',JSON.stringify(rr));
  await p.screenshot({path:__dirname+'/furn-pc.png'});
  await p.click('#opsFurnLista .ops-furn-rresht:has-text("Extra Fruit") button');await p.waitForTimeout(200);
@@ -85,8 +84,7 @@ const furnLS=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('stoku:afatet:v1'
  await ctx.close();
  ({p,ctx}=await faqe(b,'agim',{viewport:{width:1366,height:768}},'/pc.html'));await p.click('#btnOpsione');await p.waitForTimeout(300);
  ok(await p.isVisible('#opsSkeda [data-faqe="stoku"]'),'pc jo-admin: e sheh skedën Stoku (v199)');
- await p.click('#opsSkeda [data-faqe="stoku"]');await p.waitForTimeout(300);await p.click('#opsFurnSeksion .ops-palos');await p.click('#opsKujSeksion .ops-palos');
- ok(await p.isVisible('#opsRendi') && await p.isEnabled('#opsRendi') && await p.isVisible('#opsFurnSeksion') && await p.isVisible('#opsKujSeksion'),'pc jo-admin: Renditja, Furnizuesit, Produktet duken');
+ await p.click('#opsSkeda [data-faqe="stoku"]');await p.waitForTimeout(300);await require('./pw.js').opsKrejt(p);ok(await p.isVisible('#opsRendi') && await p.isEnabled('#opsRendi') && await p.isVisible('#opsFurnSeksion') && await p.isVisible('#opsKujSeksion'),'pc jo-admin: Renditja, Furnizuesit, Produktet duken');
  rr=await p.$$eval('#opsFurnLista .ops-furn-rresht',x=>x.map(e=>e.innerText.replace(/\n/g,' / ')));
  ok(rr.length===4 && !(await p.$('#opsFurnLista button')) && !(await p.$('#opsKujLista button')),'pc jo-admin: pa butona ndryshimi',rr);
  ok(/vetëm administratori/.test(await p.textContent('#opsFurnHint')) && /vetëm administratori/.test(await p.textContent('#opsKujHint')),'pc jo-admin: teksti thotë që i ndryshon administratori');

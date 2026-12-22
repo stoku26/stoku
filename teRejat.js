@@ -21,6 +21,10 @@
   'use strict';
 
   var LISTA = [
+    { v: 372, versioni: '1.80.0', data: '2026-12-22', titulli: 'Cilësimet në faqe të plotë', platforma: 'pc', pikat: [
+      'Cilësimet s\'janë më dritare e vogël: hapen në krejt ekranin, me kategoritë majtas, listën në mes dhe detajet djathtas.',
+      'Te Pamja sheh menjëherë si duket Stoku me temën, ngjyrat, dendësinë dhe shkronjat që zgjedh.'
+    ] },
     { v: 371, versioni: '1.79.0', data: '2026-12-22', titulli: 'Faqja përshtatet në çdo ekran', platforma: 'pc', pikat: [
       'Në ekranet e mëdha (4K, QHD, ultrawide) shkronjat dhe butonat zmadhohen vetë dhe faqja e mbush ekranin.',
       'Në laptop dhe në dritare të ngushta emrat e produkteve kanë më shumë vend, dhe butoni "+" te sasia s\'pritet më.'
