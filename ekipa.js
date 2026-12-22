@@ -662,7 +662,8 @@
     async function merrHeqjetNgaOra(detyro) {
       if (!uid() || (!detyro && Date.now() - heqjetOraKoha < 120000)) return [];
       heqjetOraKoha = Date.now();
-      try { var r = await thirrOrarin({}, '/ora/hequrat'); return (r && r.ok && r.hequrat) || []; } catch (e) { return []; }
+      try { var r = await thirrOrarin({}, '/ora/hequrat'); if (!r || !r.ok) heqjetOraKoha = 0; return (r && r.ok && r.hequrat) || []; }
+      catch (e) { heqjetOraKoha = 0; return []; } // v373: pa internet provohet në hapjen e radhës, jo pas 2 minutash
     }
     async function pastroHeqjetNgaOra(ids) {
       if (!uid() || !ids || !ids.length) return;

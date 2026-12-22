@@ -62,9 +62,7 @@ object Regjistri {
                 delay(800)
                 withContext(Dispatchers.IO) {
                     try {
-                        val tmp = File(skedari.parentFile, skedari.name + ".tmp")
-                        tmp.writeText(teksti())
-                        if (!tmp.renameTo(skedari)) { skedari.delete(); tmp.renameTo(skedari) }
+                        Dyqani.shkruajSigurt(skedari, teksti())
                     } catch (e: Exception) { /* memoria plot: mbetet vetëm në memorie */ }
                 }
             }
@@ -130,7 +128,7 @@ object Regjistri {
     private fun ndalRegjistrin() {
         dReg?.remove(); dPritje?.remove(); dReg = null; dPritje = null
         regjGati = false; regjGabim = false; regjRemote = emptyMap(); regjNdryshuar.clear(); pritjetQePresin = null
-        kohezReg?.cancel(); kohezLeximit?.cancel()
+        kohezReg?.cancel(); kohezLeximit?.cancel(); kohezPritjes?.cancel()
         riprovimet = 0; _paDerguar.value = 0; _gabimi.value = ""
     }
 
@@ -145,9 +143,22 @@ object Regjistri {
 
     private fun nisRegjistrin() {
         degjoRegjistrin()
-        // Administratori: pritja e të gjitha llogarive → "Produktet e reja"
-        if (admin) dPritje = db.collection("kujtesa_pritje").addSnapshotListener { s, e ->
-            if (e != null || s == null) { dPritje?.remove(); dPritje = null; return@addSnapshotListener }
+        degjoPritjen()
+    }
+
+    /** Administratori: pritja e të gjitha llogarive → "Produktet e reja". Gabimi i dëgjuesit: provohet sërish pas 1 minute (më parë
+     *  mbetej i ndalur deri në rihapjen e aplikacionit dhe produktet e reja s'dilnin). */
+    private var kohezPritjes: Job? = null
+    private fun degjoPritjen() {
+        if (!admin) return
+        dPritje?.remove()
+        dPritje = db.collection("kujtesa_pritje").addSnapshotListener { s, e ->
+            if (e != null || s == null) {
+                dPritje?.remove(); dPritje = null
+                val u = uid; kohezPritjes?.cancel()
+                kohezPritjes = scope.launch { delay(60_000); if (u != null && uid == u && dPritje == null) degjoPritjen() }
+                return@addSnapshotListener
+            }
             val lista = s.documents.map { Triple(it.id, it.getString("emri").orEmpty(), it.get("p")) }
             if (!regjGati && !regjGabim) pritjetQePresin = lista else zbatoPritjet(lista)
         }
@@ -291,11 +302,16 @@ object Regjistri {
     // ---------------- Kujtesa e grupit (v197) ----------------
     private fun nisGrupin(g: String?) {
         if (g == grupiAktiv && dGrupi != null) return
-        dGrupi?.remove(); dGrupi = null; grupiGati = false; kohezGrupi?.cancel(); riprovimetGrupi = 0
+        dGrupi?.remove(); dGrupi = null; grupiGati = false; kohezGrupi?.cancel(); kohezLeximitGrupit?.cancel(); riprovimetGrupi = 0
         grupiAktiv = g
         if (g == null || uid == null) return
         dGrupi = db.collection("grupet").document(g).collection("kujtesa").addSnapshotListener { s, e ->
-            if (e != null || s == null) return@addSnapshotListener // p.sh. rregullat: mbetet kujtesa e pajisjes
+            if (e != null || s == null) { // p.sh. rregullat: mbetet kujtesa e pajisjes; dëgjuesi rinis pas 1 minute
+                dGrupi?.remove(); dGrupi = null
+                kohezLeximitGrupit?.cancel()
+                kohezLeximitGrupit = scope.launch { delay(60_000); if (grupiAktiv == g && dGrupi == null) nisGrupin(g) }
+                return@addSnapshotListener
+            }
             val remote = pjesetE(s.documents)
             val n = kujtesa.bashko(remote)
             if (!grupiGati) { grupiGati = true; grupiPritje.addAll(kujtesa.perDergim(remote)) } // çfarë di kjo pajisje më mirë shkon te grupi
@@ -304,6 +320,7 @@ object Regjistri {
         }
     }
 
+    private var kohezLeximitGrupit: Job? = null
     private var riprovimetGrupi = 0
     private var grupiDukeDerguar = false
     private fun planifikoGrupin(ms: Long = 2000) {

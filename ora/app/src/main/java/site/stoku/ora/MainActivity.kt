@@ -33,6 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -76,11 +78,11 @@ val AfatAfer = Color(0xFFF5B70A)
 
 // Rifreskimi automatik: vetëm kur hyn në aplikacion (hapje ose rikthim); përndryshe me butonin poshtë
 object Rikthimi {
-    var n by mutableStateOf(0)
+    var n by mutableIntStateOf(0)
     // A është aplikacioni përpara (ekrani ndezur)? Kur ekrani fiket, ekrani i lidhjes s'pyet më serverin dhe shiriti "Zhbëj" mbyllet.
     var perpara by mutableStateOf(false)
     // Pllaka, komplikacioni ose ikona u prek ndërsa aplikacioni ishte i hapur: shko te lista kryesore
-    var teLista by mutableStateOf(0)
+    var teLista by mutableIntStateOf(0)
 }
 
 // v252: tekstet kur heqja s'arrin te serveri (pa internet ose gabim i çastit i serverit): ruhet në orë dhe dërgohet vetë më vonë
@@ -141,7 +143,7 @@ const val KODI_SEKONDA = 15
 fun Lidhja(kurLidhet: () -> Unit) {
     val ctx = LocalContext.current
     var kodi by remember { mutableStateOf(Api.kodiIRi(ctx)) }
-    var mbeten by remember { mutableStateOf(KODI_SEKONDA) }
+    var mbeten by remember { mutableIntStateOf(KODI_SEKONDA) }
     var gabim by remember { mutableStateOf(false) }
     val perpara = Rikthimi.perpara
     val kohaKodit = remember { longArrayOf(System.currentTimeMillis()) }
@@ -223,7 +225,7 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
     var shiriti by remember { mutableStateOf<Shiriti?>(null) } // "Zhbëj", "U dërgua", gabimi: poshtë mbi listën (Shiriti.kt)
     // Vendi i listave mbahet kur hap një produkt dhe kthehesh (më parë lista nisej nga fillimi pas çdo produkti të hequr)
     val gjLista = rememberScalingLazyListState()
-    var hapja by remember { mutableStateOf(0) } // hapje e re e "Mbi 30 ditë" ose e kërkimit: nga fillimi
+    var hapja by remember { mutableIntStateOf(0) } // hapje e re e "Mbi 30 ditë" ose e kërkimit: nga fillimi
     val gjGrupi = key("grupi", hapja) { rememberScalingLazyListState() }
     val gjKerko = key("kerko", hapja) { rememberScalingLazyListState() }
 
@@ -269,7 +271,7 @@ fun ListaEkrani(kurShkeputet: () -> Unit, kurHumbetLidhja: () -> Unit) {
     LaunchedEffect(Rikthimi.teLista) { if (Rikthimi.teLista > 0) pamja = Pamja.Lista }
 
     // Prekja e dyfishtë: lista hapet menjëherë nën gisht, prandaj prekja e dytë s'duhet të hapë (dhe e treta të heqë) një produkt tjetër
-    var prekja by remember { mutableStateOf(0L) }
+    var prekja by remember { mutableLongStateOf(-1000L) }
     fun hap(p: Pamja) { if (SystemClock.uptimeMillis() - prekja > 450L) pamja = p }
     // "Mbi 30 ditë" dhe kërkimi: të gjitha produktet ngarkohen kur hapen nga lista kryesore (jo sa herë kthehesh nga një produkt)
     fun hapMeKrejt(p: Pamja) { hapja++; pamja = p; scope.launch { ngarkoKrejt() } }

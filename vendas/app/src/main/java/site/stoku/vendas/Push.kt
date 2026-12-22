@@ -320,7 +320,7 @@ object Push {
         if (!detyro && System.currentTimeMillis() - heqjetKoha < 120000) return 0
         heqjetKoha = System.currentTimeMillis()
         val r = kerkese("/ora/hequrat", emptyMap<String, Any?>())
-        if (!r.ok) return 0
+        if (!r.ok) { heqjetKoha = 0L; return 0 } // pa internet: provohet në hapjen e radhës, jo pas 2 minutash
         val kryer = ArrayList<String>()
         var n = 0
         r.te["hequrat"].siListe().forEach { h0 ->
@@ -334,7 +334,9 @@ object Push {
             Grupi.ngjarjeAfati("hequr", a, kur) // v288: ora kur u hoq në orën e dorës, jo ora kur e mori telefoni
             n++
         }
-        if (kryer.isNotEmpty()) kerkese("/ora/hequrat", mapOf("pastro" to kryer))
+        // 22.12.2026: së pari lista e re (pa produktet e hequra) te serveri, pastaj pastrimi. Më parë lista vonohej 5 s (dergoAfatet) dhe, kur
+        // aplikacioni mbyllej ndërkohë, ora i shihte sërish si të skaduara produktet që sapo i kishe hequr. Pa lista: pastrohet herën tjetër.
+        if (kryer.isNotEmpty() && dergoAfatet(detyro = true)?.ok == true) kerkese("/ora/hequrat", mapOf("pastro" to kryer))
         return n
     }
 }

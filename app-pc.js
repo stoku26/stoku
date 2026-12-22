@@ -696,7 +696,8 @@
       te.forEach(function (h) { ekNgjarjeAfati('hequr', afatSipasId(h.i), h.koha); }); // v288: ora kur u hoq në orën e dorës
       toast(te.length === 1 ? '1 produkt u shënua i hequr nga rafti (nga ora).' : te.length + ' produkte u shënuan të hequra nga rafti (nga ora).');
     }
-    if (kryer.length) e.pastroHeqjetNgaOra(kryer);
+    // v373 (si te telefoni): së pari lista e re te serveri, pastaj pastrimi, që ora të mos i shohë sërish produktet e hequra
+    if (kryer.length) { var rd = e.dergoAfatetPerOrarin ? await e.dergoAfatetPerOrarin(lejaELlogarise('afatet') ? MK.meEmra(afatet, marketet) : []) : { ok: true }; if (rd && rd.ok) e.pastroHeqjetNgaOra(kryer); }
   }
   function zbatoHeqjetMePritje() { setTimeout(function () { zbatoHeqjetNgaOra(true).catch(function () { /* ok */ }); }, 4000); }
   window.addEventListener('stoku-cloud-gati', zbatoHeqjetMePritje);

@@ -91,11 +91,17 @@ object Dyqani {
             val dok = obj("v" to 1L, "pronari" to gj.pronari, "foldera" to gj.foldera, "produktet" to gj.produktet,
                 "afatet" to gj.afatet, "marketet" to gj.marketet, "rendiKoha" to gj.rendiKoha, "fshira" to fsh)
             try {
-                val tmp = File(skedari.parentFile, "dyqani.json.tmp")
-                tmp.writeText(Json.shkruaj(dok))
-                if (!tmp.renameTo(skedari)) { skedari.delete(); tmp.renameTo(skedari) }
+                shkruajSigurt(skedari, Json.shkruaj(dok))
             } catch (e: Exception) { /* memoria plot: ndryshimi mbetet në memorie dhe shkon në cloud */ }
         }
+    }
+
+    /** Skedari i ri shkruhet krejt në disk (fsync) para se ta zëvendësojë të vjetrin: kur PDA-së i mbaron bateria në mes, mbetet i vjetri i
+     *  plotë, jo një skedar bosh */
+    fun shkruajSigurt(f: File, teksti: String) {
+        val tmp = File(f.parentFile, f.name + ".tmp")
+        java.io.FileOutputStream(tmp).use { o -> o.write(teksti.toByteArray(Charsets.UTF_8)); o.flush(); try { o.fd.sync() } catch (e: Exception) { } }
+        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
     }
 
     private fun kopjoFshirat(): MObj {
@@ -189,7 +195,7 @@ object Dyqani {
         _kopja.value = k
         if (!::skedariKopjes.isInitialized) return
         val dok = k?.let { obj("uid" to it.uid, "koha" to it.koha, "foldera" to it.foldera, "produktet" to it.produktet) }
-        shkruesi.execute { try { if (dok == null) skedariKopjes.delete() else skedariKopjes.writeText(Json.shkruaj(dok)) } catch (e: Exception) { /* memoria plot: pa kopje */ } }
+        shkruesi.execute { try { if (dok == null) skedariKopjes.delete() else shkruajSigurt(skedariKopjes, Json.shkruaj(dok)) } catch (e: Exception) { /* memoria plot: pa kopje */ } }
     }
     /** Para se të zbatohet gjendja e re: ruhet çfarë do të hiqej. Produkti i zhvendosur (i njëjti barkod në një folder tjetër)
      *  s'është i fshirë, përveç kur i hoqi bashkë folderi i vet. */

@@ -133,8 +133,8 @@ class Perkthyesi(private val fjalet: Map<String, String>, modelet: List<Pair<Str
         private val HAP = Regex("\\s+")
         private val HAP2 = Regex("\\s\\s")
         private fun eHapesire(c: Char) = c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\u000B' || c == '\u000C' ||
-            c == ' ' || c == '﻿' || c == ' ' || c in ' '..' ' || c == ' ' || c == ' ' ||
-            c == ' ' || c == ' ' || c == '　'
+            c == '\u00A0' || c == '\uFEFF' || c == '\u1680' || c in '\u2000'..'\u200A' || c == '\u2028' || c == '\u2029' ||
+            c == '\u202F' || c == '\u205F' || c == '\u3000'
 
         /** Nga JSON-i i `perkthimi/en.json` ({fjalet:{}, modelet:[[m, z]]}). */
         fun ngaJson(json: String): Perkthyesi {
