@@ -3568,7 +3568,7 @@
       { p: 'hyrja', t: 'Hyrja', ik: 'hyr', ngj: 'gjelber', nen: function () { return tekstiI('opsLlJashteTitull'); }, fsheh: meLlogari },
       { p: 'profili', t: 'Llogaria ime', ik: 'njeri', ngj: 'gjelber', nen: function () { return tekstiI('opsNavSub'); }, fsheh: paLlogari },
       { p: 'pajisjet', t: 'Pajisjet ku je i kyçur', ik: 'pajisje', ngj: 'blu', nen: function () { return 'Shiko dhe shkëput'; }, numri: function () { return __pajL.length ? String(__pajL.length) : ''; }, fsheh: paLlogari },
-      { p: 'fshi', t: 'Fshi llogarinë', ik: 'fshi', ngj: 'kuqe', nen: function () { return 'Kjo s\'kthehet mbrapa'; }, fsheh: paLlogari }]
+      { p: 'fshi', t: 'Fshi llogarinë', ik: 'fshi', ngj: 'kuqe', nen: function () { return 'Kjo s\'kthehet mbrapa'; }, fsheh: function () { return paLlogari() || eshteAdminiIStokut(); } /* v374: administratori s'e fshin dot veten; rreshti hapte faqe bosh */ }]
   };
   var opsFaqja = 'pamja', opsPjesa = {}; // pjesa e zgjedhur për çdo kategori (vetëm sa janë hapur Cilësimet)
   function opsFaqjaEl(f) { return document.querySelector('.opsione-faqe[data-faqe="' + f + '"]'); }

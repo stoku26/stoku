@@ -31,7 +31,8 @@ async function faqet(p, pc, pune) {
     for (const f of await p.$$eval('#opsSkeda [data-faqe]', l => l.filter(e => e.offsetParent).map(e => e.dataset.faqe))) {
       await klik(p, '#opsSkeda [data-faqe="' + f + '"]', 250);
       const pj = await p.$$eval('#opsMesLista:not([hidden]) .ops-pj', l => l.map(e => e.getAttribute('data-pjesa')));
-      for (const x of pj.length ? pj : ['']) { if (x) await klik(p, '[data-pjesa="' + x + '"]', 120); await pune('cilësimet/' + f + '/' + x); }
+      for (const x of pj.length ? pj : ['']) { if (x) await klik(p, '[data-pjesa="' + x + '"]', 120); await pune('cilësimet/' + f + '/' + x);
+        if (await p.evaluate(() => !((document.querySelector('.ops-djathtas') || {}).innerText || '').trim())) (p.__bosh = p.__bosh || []).push(f + '/' + x); }
     }
     await p.keyboard.press('Escape'); await p.waitForTimeout(150);
     return;
@@ -91,6 +92,7 @@ const kontrasti = p => p.evaluate(() => {
         if ((s.match(W) || []).some(w => SQ.has(w.toLowerCase())) || /[ëç]/i.test(s) && s.trim().length > 1 || /(^|[ ·])[EUI] [a-zë]/.test(s.replace(/\bI \w/g, ''))) keq[x.slice(0, 110)] = f; });
     });
     ok(pr.size > 150 && !Object.keys(keq).length, 'A. ' + (pc ? 'PC' : 'telefoni') + ' në anglisht si administrator: ' + pr.size + ' tekste, me shqip: ' + Object.keys(keq).length, Object.keys(keq).length ? keq : undefined);
+    ok(!p.__bosh, 'A. ' + (pc ? 'PC: asnjë pjesë e Cilësimeve bosh' : 'telefoni'), p.__bosh);
     const pj = await p.$$eval('#llPajisjet .ll-paj__tk b', l => l.map(e => e.textContent));
     ok(pj.length === 6 && pj.includes('Chrome on Windows') && pj.includes('Telefoni i Dulit (app)') && pj.includes('Safari on iPhone'), 'A. ' + (pc ? 'PC' : 'telefoni') + ': pajisjet me emra anglisht; emri i vetë përdoruesit mbetet', pj);
     gab.push(...p.__gab); await ctx.close();

@@ -66,6 +66,7 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
      mat kontrastin e çdo teksti në 20 temat (kufiri 3). Pamjet: `DALJA=/dosja TEMA=9 node teste/v374.js`.
    - Emri që përdoruesi ia ka vënë telefonit s'përkthehet (data-pa-perkthim; te Kotlin `Text(..., perkthe = false)`).
    - GitHub: 38 APK të vjetra (artifacts stoku-tel-apk / stoku-native-apk, tetor) u fshinë. Artifacts mbeten vetëm AAB.
+   - PC, Cilësimet → Llogaria: rreshti "Fshi llogarinë" s'del te administratori (ai s'e fshin dot veten; hapej faqe bosh).
    - Versioni i orës te Android: 1.0.142 ishte numri i ndërtimit = 1.0.5 te Google Play; i drejtë që nga 1.0.18 [425].
 0000000. **Production direkt, pritja vetëm te administratori, ora pa ekranin "Zhbëj", kontrolli i plotë (v373 = 1.80.1, 22.12.2026, web + Android
    Hyrja 133 + ora)**. Pronari: "Ato nuk duhet me pa perdoruesit tjer perveq meje si administrator qe duna mi kontrollu", "komplet android appin
