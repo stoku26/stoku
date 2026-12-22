@@ -79,7 +79,7 @@ dhe `ora/`; MOS e rikthe. MOS i riemërto `vendas-apk.yml` / `ora-apk.yml` (vers
 Google Play automatikisht, GJITHMONË te Production (pronari, 22.12.2026: "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti gjith i
 qon ne production sa her qe ndryshojna diqka ne app ose ne app te ores"): çdo push në `main` që ndryshon kodin e `vendas/` ose `ora/` i kalon testet dhe
 i ngarkon vetë AAB-të te Play (telefoni `production`, ora `wear:production`), pa çelës/sekret (Workload Identity, service account `stoku-play`). KURRË te
-internal, alpha ose closed. Vetëm fjalori (`assets/en.json`), testet ose .md: s'del version i ri. AAB-ja te GitHub Releases vetëm kur Play s'e pranoi. Mos
+internal, alpha ose closed pa "ok" të qartë nga pronari për atë rast ("mos qo mo ne closed testing edhe internal testing pa te thon une ok"). Vetëm fjalori (`assets/en.json`), testet ose .md: s'del version i ri. AAB-ja te GitHub Releases vetëm kur Play s'e pranoi. Mos
 shto çelës JSON as sekret `PLAY_SA_JSON`; mos e fshi lidhjen. Çka ka te Play tani: workflow "Gjendja te Google Play". Detajet: `vendas/PLAY.md` →
 "Përditësimet e mëvonshme".
 
