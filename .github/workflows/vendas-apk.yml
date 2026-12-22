@@ -80,7 +80,7 @@ jobs:
           gradle-version: '9.6.0'
       - name: Pamjet (Robolectric)
         continue-on-error: true
-        run: gradle -p vendas :app:testPlayDebugUnitTest --stacktrace --no-daemon
+        run: gradle -p vendas :app:testPlayDebugUnitTest --tests site.stoku.vendas.PamjetTest --stacktrace --no-daemon
       # Pronari (24.11.2026): aplikacioni = app.stoku.android, nis në anglisht, asnjë tekst shqip në ekrane
       - name: Versioni Play (app.stoku.android, anglisht)
         run: gradle -p vendas :app:testPlayDebugUnitTest --tests site.stoku.vendas.PlayTest --stacktrace --no-daemon

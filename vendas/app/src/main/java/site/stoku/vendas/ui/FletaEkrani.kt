@@ -494,7 +494,7 @@ fun PyetjaELeximit() {
     val k by PyetjaAI.kerkesa.collectAsState()
     val kerkesa = k ?: return
     Flete({ kerkesa.pergjigjja.complete(null) }) {
-        Text("Me çka ta lexoj fletën?", style = tx(22, 700, n.ink, -0.02))
+        Text("Me çfarë ta lexoj fletën?", style = tx(22, 700, n.ink, -0.02))
         Text("AI në cloud është më i sakti. Modeli në telefon punon edhe pa internet dhe fotoja s'del nga telefoni, por është më i ngadalshëm.",
             style = tx(14, 400, n.ink2))
         Buton("AI në cloud", { kerkesa.pergjigjja.complete("cloud") }, Modifier.fillMaxWidth(), ikona = Ik.Re)
