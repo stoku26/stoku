@@ -280,6 +280,13 @@ console.log('OK ' + sk + ' ' + (fs.statSync(sk).size / 1024 | 0) + ' KB; pjesët
     { lloji: 'heqje-pranuar', uid: 'u1', emri: 'besa', koha: TANI_G - 100e3, afatId: 'zz', produkti: 'X', kerkuesUid: 'u3' },
     { lloji: 'afate-te-reja', uid: 'u2', emri: 'agim', koha: TANI_G - 1e3, n: 3, ngaFoto: true },
     { lloji: 'afate-te-reja', uid: 'u1', emri: 'besa', koha: TANI_G - 1e3 },
+    // v370: emrat e produkteve te "shtove …"
+    { lloji: 'afate-te-reja', uid: 'u1', emri: 'besa', koha: TANI_G - 1e3, n: 1, artikujt: [{ id: 'q1', emri: ' Qumësht Vita 1L ', barkodi: '38' }] },
+    { lloji: 'afate-te-reja', uid: 'u2', emri: 'agim', koha: TANI_G - 1e3, n: 1, artikujt: [{ id: 'q1', barkodi: '383001' }] },
+    { lloji: 'afate-te-reja', uid: 'u2', emri: 'agim', koha: TANI_G - 1e3, n: 2, artikujt: [{ emri: 'Kos' }, { emri: 'Kos' }] },
+    { lloji: 'afate-te-reja', uid: 'u2', emri: 'agim', koha: TANI_G - 1e3, n: 4, ngaFoto: true, artikujt: [{ emri: 'Kos' }, { emri: 'Bukë' }, { emri: 'Kos' }, { emri: 'Ujë' }] },
+    { lloji: 'afate-te-reja', uid: 'u1', emri: 'besa', koha: TANI_G - 1e3, n: 4, artikujt: [{ emri: 'A' }, { emri: 'B' }, { emri: 'C' }, { emri: 'D' }] },
+    { lloji: 'afate-te-reja', uid: 'u1', emri: 'besa', koha: TANI_G - 1e3, n: 40, artikujt: [{ emri: 'A' }, { emri: 'B' }] },
     { lloji: 'rikthyer', uid: 'u1', emri: 'besa', koha: TANI_G, barkodi: '5' },
     { lloji: 'anetar-i-ri', uid: 'u1', emri: 'besa', koha: TANI_G, anetariUid: 'u3', anetariEmri: 'drini' },
     { lloji: 'anetar-i-ri', uid: 'u3', emri: 'drini', koha: TANI_G },

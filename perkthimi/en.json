@@ -48,6 +48,7 @@
   " afate të reja": " new expiry dates",
   " afate të zgjedhura": " selected expiry dates",
   " afate u fshinë.": " expiry dates were deleted.",
+  " afate)": " expiry dates)",
   " afate.": " expiry dates.",
   " afate:": " expiry dates:",
   " afate?": " expiry dates?",
@@ -2871,6 +2872,22 @@
   [
    "^(?:shtove|shtoi) (\\d+) afate të reja$",
    "added $1 new expiry dates"
+  ],
+  [
+   "^(?:shtove|shtoi) ([^·]+) \\((\\d+) afate\\)$",
+   "added $1 ($2 expiry dates)"
+  ],
+  [
+   "^(?:shtove|shtoi) ([^·]+) e 1 tjetër$",
+   "added $1 and 1 more"
+  ],
+  [
+   "^(?:shtove|shtoi) ([^·]+) e (\\d+) të tjera$",
+   "added $1 and $2 more"
+  ],
+  [
+   "^(?:shtove|shtoi) ([^·]+)$",
+   "added $1"
   ],
   [
    "^e hoqi (?!nga rafti)(.+)$",

@@ -357,6 +357,18 @@ object GrupiLogjika {
         return a as? String ?: ""
     }
 
+    /** v370 (si produktetEShtuara te ekipa.js): "shtove Kos 500g", jo "shtove 1 afat të ri"; deri në 3 emra, pastaj "e N të tjera".
+     *  "" = ngjarje e vjetër pa emra. */
+    private fun produktetEShtuara(ng: Obj): String {
+        val l = artikujtENgjarjes(ng).map { ose(it["emri"], it["barkodi"]) }
+        if (l.isEmpty()) return ""
+        val n = maxOf(numerOse0(ng["n"]).toLong(), l.size.toLong())
+        val emrat = l.distinct(); val paret = emrat.take(3)
+        val mbetur = n - l.count { it in paret }
+        if (emrat.size == 1 && n > 1 && mbetur == 0L) return emrat[0] + " (" + n + " afate)"
+        return paret.joinToString(", ") + (if (mbetur > 0) " e " + mbetur + (if (mbetur == 1L) " tjetër" else " të tjera") else "")
+    }
+
     fun tekstiNgjarjes(ng: Obj, uidIm: String?): Teksti {
         val une = ng["uid"] == uidIm
         val kush = if (une) "Ti" else ((ng["emri"] as? String)?.ifEmpty { null } ?: "Dikush")
@@ -380,7 +392,7 @@ object GrupiLogjika {
             }
             "afate-te-reja" -> {
                 val n = numerOse0(ng["n"]).toLong().let { if (it == 0L) 1L else it }
-                Teksti("afate-te-reja", kush, (if (une) "shtove " else "shtoi ") + n + (if (n == 1L) " afat të ri" else " afate të reja"),
+                Teksti("afate-te-reja", kush, (if (une) "shtove " else "shtoi ") + produktetEShtuara(ng).ifEmpty { n.toString() + (if (n == 1L) " afat të ri" else " afate të reja") },
                     if (eVertete(ng["ngaFoto"])) "nga fleta e fotografuar" else "")
             }
             "rikthyer" -> Teksti("rikthyer", kush, (if (une) "e ktheve" else "e ktheu") + " në raft: " + produkti, "")

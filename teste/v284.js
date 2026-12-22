@@ -75,7 +75,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   await agim.evaluate(() => history.back()); await agim.waitForTimeout(400);
   ok(!(await lexo(agim)).hapur, '2. tel: butoni "prapa" e mbyll dritaren');
   ok(!(await agim.evaluate(() => /njoftoi|Mbledhje nesër në 9/.test(document.getElementById('ekipiTrup').textContent))), '2. tel: v320: njoftimi i vjetër për krejt grupin s\'del');
-  await agim.click('#ekipiTrup .ek-ngjarje:has-text("shtoi 1 afat") >> nth=1'); await agim.waitForTimeout(400);
+  await agim.click('#ekipiTrup .ek-ngjarje:has-text("shtoi Salcë e fshirë")'); await agim.waitForTimeout(400);
   const t4 = await lexo(agim);
   ok(t4.hapur && /Salcë e fshirë/.test(t4.t) && /Meridian/.test(t4.t) && /3 copë/.test(t4.t), '2. tel: afati i fshirë shihet nga fotografia e ngjarjes', t4.t);
   await agim.click('#ekDtMbyll'); await agim.waitForTimeout(200);
