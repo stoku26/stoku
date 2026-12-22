@@ -59,8 +59,8 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
 0000000. **Pa APK, vetëm Google Play + emri i produktit te Aktiviteti (v370 = 1.78.3, 22.12.2026, web tel + PC + Android Hyrja 132 + ora)**.
    - Pronari: "Qaj butoni shkarko appin ne android ... duhet me kon shkarko ne google play e jo apk ... veq versioni aab na vyn per playstore
      jo tjeter. Fshije total apk", pastaj "Edhe dergoje total". RREGULL: MOS e rikthe APK-në. U fshi: flavor-i `github` (vendas + ora:
-     `src/github`, `proguard-github.pro`), PerditesimiUI.kt, `faqja-android.js`, `nenshkruaj.sh`, `celesat.sh`, `apk-celesat.yml`, APK-të
-     te GitHub Releases (mbeten vetëm AAB-të). Mbeten: çelësat te `tel/` dhe `ora/`, sekreti APK_FJALEKALIMI (nënshkruan AAB-në).
+     `src/github`, `proguard-github.pro`), PerditesimiUI.kt, `faqja-android.js`, `nenshkruaj.sh`, `celesat.sh`, `apk-celesat.yml`. APK-të
+     e vjetra te GitHub Releases: sesioni s'ka leje t'i fshijë (HTTP 403); pronari i fshin me Actions → "Fshi Releases e vjetra" → Run workflow. Mbeten: çelësat te `tel/` dhe `ora/`, sekreti APK_FJALEKALIMI (nënshkruan AAB-në).
    - Web tel (Chrome Android): butoni te Cilësimet = "Shkarko nga Google Play" → play.google.com/...id=app.stoku.android; `android.html` mbetet
      për lidhjet e vjetra, me butonin e Play-it dhe udhëzimin për ata që kanë ende APK-në. `api.github.com` mbeti te CSP (s'prish punë; heqja
      do rregullën te Cloudflare).
