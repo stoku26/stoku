@@ -108,7 +108,23 @@ object Grupi {
         }
     }
 
+    /** E njëjta për dëgjuesit e llogarisë (treguesi i grupit, anëtarësia, ftesat, njoftimet): rinisen pas 1 min, 2 min … 10 min. Grupi që është
+     *  në ekran s'preket (s'pastrohet, s'del "duke u lidhur"); nga fillimi lexohet vetëm kur ende s'është hapur dot. */
+    private var rinisjaEPerdoruesit: Job? = null
+    private var rinisjetELlogarise = 0
+    private fun llogariaDeshtoi(u0: String) {
+        if (uid != u0 || rinisjaEPerdoruesit?.isActive == true) return
+        rinisjaEPerdoruesit = scope.launch {
+            delay(minOf(600_000L, 60_000L shl minOf(rinisjetELlogarise++, 4)))
+            rinisjaEPerdoruesit = null
+            if (uid != u0) return@launch
+            if (gjendja.value.qasja != "anetar" && gjendja.value.qasja != "pa-grup") gNdjekur = null
+            degjoLlogarine(u0)
+        }
+    }
+
     private fun ndryshoPerdoruesin(p: Perdoruesi?) {
+        rinisjaEPerdoruesit?.cancel(); rinisjaEPerdoruesit = null; rinisjetELlogarise = 0
         degjuesitPerdoruesit.forEach { it.remove() }; degjuesitPerdoruesit.clear()
         ndalGrupin(); ndalAnetaresine?.remove(); ndalAnetaresine = null; gNdjekur = null
         rikthimiProvuar = false; rikthimiNeRruge = false
@@ -116,10 +132,15 @@ object Grupi {
         ftesatEMia.value = emptyList(); kerkesatEMia.value = emptyList(); njoftimet.value = emptyList()
         if (p == null) { gjendja.value = Gjendja(); return }
         gjendja.value = Gjendja("duke")
-        val u0 = p.uid
+        degjoLlogarine(p.uid)
+        scope.launch { delay(8000); if (uid == p.uid) kontrolloDergimet() }
+    }
+
+    private fun degjoLlogarine(u0: String) {
+        degjuesitPerdoruesit.forEach { it.remove() }; degjuesitPerdoruesit.clear()
         degjuesitPerdoruesit.add(db.collection("perdoruesit").document(u0).addSnapshotListener(MetadataChanges.INCLUDE) { s, e ->
             if (uid != u0) return@addSnapshotListener
-            if (e != null) { if (gjendja.value.qasja == "duke") gjendja.value = Gjendja("gabim"); return@addSnapshotListener }
+            if (e != null) { if (gjendja.value.qasja == "duke") gjendja.value = Gjendja("gabim"); llogariaDeshtoi(u0); return@addSnapshotListener }
             if (s == null) return@addSnapshotListener
             val nga = s.metadata.isFromCache
             if (!s.exists() && nga) return@addSnapshotListener
@@ -142,19 +163,21 @@ object Grupi {
             ndiq(g as? String ?: "") // pa tregues fare (llogari shumë e vjetër): pa grup derisa ta hapë web-in
         })
         // Hyrja 64: ftesat vetëm sipas uid-së sime
-        degjuesitPerdoruesit.add(db.collection("ftesat").whereEqualTo("uid", u0).addSnapshotListener { s, _ ->
+        degjuesitPerdoruesit.add(db.collection("ftesat").whereEqualTo("uid", u0).addSnapshotListener { s, e ->
+            if (e != null) llogariaDeshtoi(u0)
             if (s != null && uid == u0) ftesatEMia.value = Emrat.perditesoListen(s.documents.map { (it.data ?: emptyMap()).me("id" to it.id) }) // v308
         })
-        degjuesitPerdoruesit.add(db.collection("kerkesat_grupi").whereEqualTo("uid", u0).addSnapshotListener { s, _ ->
+        degjuesitPerdoruesit.add(db.collection("kerkesat_grupi").whereEqualTo("uid", u0).addSnapshotListener { s, e ->
+            if (e != null) llogariaDeshtoi(u0)
             if (s != null && uid == u0) kerkesatEMia.value = s.documents.map { (it.data ?: emptyMap()).me("id" to it.id) }
         })
-        degjuesitPerdoruesit.add(db.collection("perdoruesit").document(u0).collection("njoftimet").whereEqualTo("lexuar", false).addSnapshotListener { s, _ ->
+        degjuesitPerdoruesit.add(db.collection("perdoruesit").document(u0).collection("njoftimet").whereEqualTo("lexuar", false).addSnapshotListener { s, e ->
+            if (e != null) llogariaDeshtoi(u0)
             if (s != null && uid == u0) {
                 njoftimet.value = Emrat.perditesoListen(paLajmerime(s.documents.map { (it.data ?: emptyMap()).me("id" to it.id) })).sortedByDescending { numerOse0(it["koha"]) } // v308
                 zbatoAfatetEKolegeve(njoftimet.value)
             }
         })
-        scope.launch { delay(8000); if (uid == u0) kontrolloDergimet() }
     }
 
     private fun ndiq(g: String) {
@@ -168,6 +191,7 @@ object Grupi {
             if (uid != u0 || gNdjekur != g) return@addSnapshotListener
             if (e != null) {
                 gjendja.value = Gjendja(if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) "pa-rregulla" else "gabim")
+                llogariaDeshtoi(u0) // provohet vetë sërish (më parë vetëm pas rihapjes së aplikacionit)
                 return@addSnapshotListener
             }
             if (s == null) return@addSnapshotListener
@@ -188,16 +212,31 @@ object Grupi {
     }
 
     private fun ndalGrupin() {
+        rinisjaEGrupit?.cancel(); rinisjaEGrupit = null; rinisjet = 0
         degjuesitGrupit.forEach { it.remove() }; degjuesitGrupit.clear()
         grupiDoc.value = null; anetaret.value = emptyList(); permbledhjet.value = null; malli.value = emptyMap(); ngjarjet.value = emptyList(); ngjarjetGati.value = false
         ftesatEGrupit.value = emptyList(); kerkesatEGrupit.value = emptyList()
     }
 
+    /** Një dëgjues i grupit dështoi (p.sh. tokeni i skaduar): Firestore e ndal përgjithmonë, prandaj të gjithë rinisen pas 1 min, 2 min … 10 min
+     *  (më parë ajo pjesë e grupit mbetej e vjetër deri në rihapjen e aplikacionit) */
+    private var rinisjaEGrupit: Job? = null
+    private var rinisjet = 0
+    private fun degjuesiDeshtoi(g: String) {
+        if (gNdjekur != g || rinisjaEGrupit?.isActive == true) return
+        rinisjaEGrupit = scope.launch {
+            delay(minOf(600_000L, 60_000L shl minOf(rinisjet++, 4)))
+            rinisjaEGrupit = null
+            if (gNdjekur == g && grupi() == g) nisGrupin(g, gjendja.value.roli)
+        }
+    }
+
     private fun nisGrupin(g: String, roli: String) {
         degjuesitGrupit.forEach { it.remove() }; degjuesitGrupit.clear()
         val ref = db.collection("grupet").document(g)
-        degjuesitGrupit.add(ref.addSnapshotListener { s, _ -> if (s != null && gNdjekur == g) grupiDoc.value = if (s.exists()) Emrat.perditeso((s.data ?: emptyMap()).me("id" to g)) else null })
-        degjuesitGrupit.add(ref.collection("anetaret").addSnapshotListener { s, _ ->
+        degjuesitGrupit.add(ref.addSnapshotListener { s, e -> if (e != null) degjuesiDeshtoi(g); if (s != null && gNdjekur == g) grupiDoc.value = if (s.exists()) Emrat.perditeso((s.data ?: emptyMap()).me("id" to g)) else null })
+        degjuesitGrupit.add(ref.collection("anetaret").addSnapshotListener { s, e ->
+            if (e != null) degjuesiDeshtoi(g)
             if (s == null || gNdjekur != g) return@addSnapshotListener
             anetaret.value = s.documents.map { d ->
                 val x = d.data ?: emptyMap()
@@ -211,26 +250,31 @@ object Grupi {
                 njoftimet.value = njoftimet.value.map { Emrat.perditeso(it) }
             }
         })
-        degjuesitGrupit.add(ref.collection("afatet").addSnapshotListener { s, _ ->
+        degjuesitGrupit.add(ref.collection("afatet").addSnapshotListener { s, e ->
+            if (e != null) degjuesiDeshtoi(g)
             if (s == null || gNdjekur != g) return@addSnapshotListener
             permbledhjet.value = s.documents.associate { d -> val x = d.data ?: emptyMap(); d.id to obj("emri" to (x["emri"] ?: ""), "afatet" to (x["afatet"] as? List<*> ?: emptyList<Any>()), "ndryshuarSe" to (x["ndryshuarSe"] ?: 0L)) }
         })
         // Hyrja 96: malli i kolegëve (rregull i ri; pa të, dëgjuesi dështon në heshtje dhe kërkimi s'e tregon)
-        degjuesitGrupit.add(ref.collection("malli").addSnapshotListener { s, _ ->
+        degjuesitGrupit.add(ref.collection("malli").addSnapshotListener { s, e ->
+            if (e != null) degjuesiDeshtoi(g)
             if (s == null || gNdjekur != g) return@addSnapshotListener
             malli.value = s.documents.associate { d -> val x = d.data ?: emptyMap(); d.id to obj("emri" to (x["emri"] ?: ""), "p" to (x["p"] as? List<*> ?: emptyList<Any>())) }
         })
-        degjuesitGrupit.add(ref.collection("feed").orderBy("koha", Query.Direction.DESCENDING).limit(150).addSnapshotListener { s, _ ->
+        degjuesitGrupit.add(ref.collection("feed").orderBy("koha", Query.Direction.DESCENDING).limit(150).addSnapshotListener { s, e ->
+            if (e != null) degjuesiDeshtoi(g)
             if (s == null || gNdjekur != g) return@addSnapshotListener
             ngjarjet.value = Emrat.perditesoListen(paLajmerime(s.documents.map { (it.data ?: emptyMap()).me("id" to it.id) })) // v308: emrat e tanishëm
             ngjarjetGati.value = true
             zbatoKerkesatEKryera(ngjarjet.value) // Hyrja 77
         })
         if (roli == "pronar") {
-            degjuesitGrupit.add(db.collection("ftesat").whereEqualTo("gid", g).addSnapshotListener { s, _ ->
+            degjuesitGrupit.add(db.collection("ftesat").whereEqualTo("gid", g).addSnapshotListener { s, e ->
+                if (e != null) degjuesiDeshtoi(g)
                 if (s != null && gNdjekur == g) ftesatEGrupit.value = Emrat.perditesoListen(s.documents.map { (it.data ?: emptyMap()).me("id" to it.id) })
             })
-            degjuesitGrupit.add(db.collection("kerkesat_grupi").whereEqualTo("gid", g).addSnapshotListener { s, _ ->
+            degjuesitGrupit.add(db.collection("kerkesat_grupi").whereEqualTo("gid", g).addSnapshotListener { s, e ->
+                if (e != null) degjuesiDeshtoi(g)
                 if (s != null && gNdjekur == g) kerkesatEGrupit.value = Emrat.perditesoListen(s.documents.map { (it.data ?: emptyMap()).me("id" to it.id) })
             })
         }

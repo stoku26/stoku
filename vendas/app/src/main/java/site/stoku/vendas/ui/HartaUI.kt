@@ -229,6 +229,7 @@ fun HartaEMarketeve(pikat: List<PikaEHartes>, zgjedhur: String, shenjestra: Bool
     var satelit by remember { mutableStateOf(StokuApp.prefsOseB("harta_satelit", false)) }
     var zoom by remember { mutableDoubleStateOf(HartaStili.KOSOVA_ZOOM) }
     var gabim by remember { mutableStateOf("") }
+    var provo by remember { mutableStateOf(0) }
     var stiliGati by remember { mutableStateOf(false) }
     var pershtatur by remember { mutableStateOf(false) }
     val pikatTani by rememberUpdatedState(pikat)
@@ -284,13 +285,14 @@ fun HartaEMarketeve(pikat: List<PikaEHartes>, zgjedhur: String, shenjestra: Bool
         }
     }
     // Stili (ngarkohet sërish kur ndryshon tema ose sateliti)
-    LaunchedEffect(mapView, erret, satelit) {
+    LaunchedEffect(mapView, erret, satelit, provo) {
         mapView.getMapAsync { m ->
             stiliGati = false
             m.setStyle(Style.Builder().fromJson(HartaStili.stili(erret, satelit, zgjedhurTani, pikatTani))) {
                 stiliGati = true
                 gabim = "" // stili u ngarkua: mesazhi i vjetër "Harta s'u hap" s'vlen më
-                if (!pershtatur) { pershtatur = true; kontrolli.pershtat(pikatTani) }
+                // Pa pika ende (vijnë pak më vonë nga serveri): del Kosova dhe harta përshtatet kur të vijnë (më parë mbetej te Kosova)
+                if (!pershtatur) { pershtatur = pikatTani.any { it.kaVend }; kontrolli.pershtat(pikatTani) }
             }
         }
     }
@@ -334,8 +336,10 @@ fun HartaEMarketeve(pikat: List<PikaEHartes>, zgjedhur: String, shenjestra: Bool
         if (shenjestra) Icon(Ik.Vendi, null, Modifier.align(Alignment.Center).offset(y = (-17).dp).size(34.dp), tint = n.accent)
         if (satelit) Text("Powered by Esri", style = tx(10, 600, Color.White), modifier = Modifier.align(Alignment.BottomStart).padding(6.dp)
             .clip(RoundedCornerShape(4.dp)).background(Color(0x99000000)).padding(horizontal = 6.dp, vertical = 2.dp))
-        if (gabim.isNotEmpty()) Box(Modifier.fillMaxSize().background(n.surface2).padding(20.dp), contentAlignment = Alignment.Center) {
+        if (gabim.isNotEmpty()) Column(Modifier.fillMaxSize().background(n.surface2).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
             Text(gabim, style = txR(13.5f, 500, n.muted), textAlign = TextAlign.Center)
+            Lidhje("Provo sërish", { gabim = ""; provo++ }, madhesia = 15)
         }
     }
 }

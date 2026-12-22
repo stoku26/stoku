@@ -260,6 +260,7 @@ object Sinkronizimi {
         var pjeset: Map<String, Map<String, Any?>> = emptyMap(); var kaPjese = false
         var pritjeK = false; var pritjeP = false
         fun njofto() {
+            pritjaDegjuesit = 15000L // punon: gabimi i radhës provohet sërish shpejt
             if (!kaKryesor || !kaPjese || uid != u) return
             val n = numerOse0(kryesori?.get("pjeset")).toInt()
             val l = (0 until n).map { pjeset["p$it"] }
@@ -286,8 +287,8 @@ object Sinkronizimi {
     private var pritjaDegjuesit = 15000L
     private fun rinisPasPak() {
         ndalDegjuesin()
-        pritjaDegjuesit = minOf(5 * 60000L, pritjaDegjuesit * 2)
         dora.postDelayed({ if (uid != null && dKryesori == null) nisDegjuesin() }, pritjaDegjuesit)
+        pritjaDegjuesit = minOf(5 * 60000L, pritjaDegjuesit * 2)
     }
 
     private fun ndalDegjuesin() {

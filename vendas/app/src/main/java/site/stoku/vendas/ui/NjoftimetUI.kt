@@ -540,7 +540,7 @@ private fun OraELidhurKarta(o: Push.OraELidhur, kurShkeputet: () -> Unit) {
             Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(n.accentTint), contentAlignment = Alignment.Center) { Text("✓", style = tx(18, 800, n.accent)) }
             Column { Text("Ora është e lidhur", style = tx(16, 700, n.ink)); Text(o.model.ifBlank { "Ora e dorës" }, style = txR(12.5f, 400, n.muted)) }
         }
-        listOf("Llogaria" to (Llogaria.perdoruesi.value?.emri ?: o.emri).ifBlank { "–" }, "U lidh" to data(o.koha), "Hera e fundit aktive" to relative(o.aktiv), "Versioni në orë" to (if (o.v > 0) "1.0.${o.v}" else "–")).forEach { (k, v) ->
+        listOf("Llogaria" to (Llogaria.perdoruesi.value?.emri ?: o.emri).ifBlank { "–" }, "U lidh" to data(o.koha), "Hera e fundit aktive" to relative(o.aktiv), "Versioni në orë" to o.versioni).forEach { (k, v) ->
             Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(1.dp).background(n.line))
             Row(Modifier.fillMaxWidth().padding(top = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) { Text(k, style = txR(13.5f, 400, n.muted)); Text(v, style = txR(13.5f, 500, n.ink)) }
         }

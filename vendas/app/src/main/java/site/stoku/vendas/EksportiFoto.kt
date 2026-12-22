@@ -233,7 +233,10 @@ object EksportiFoto {
             val np = (l.size + MAKS - 1) / MAKS
             for (i in 0 until np) {
                 val bmp = vizato(ctx, emri, meta, l.subList(i * MAKS, minOf(l.size, (i + 1) * MAKS)), erret, data, ora, if (np > 1) "Pjesa ${i + 1} nga $np" else "")
-                val file = File(dir, Skedaret.pastroEmrin("afatet_" + Eksportet.sluguFolderit(emri) + "_" + dita + (if (np > 1) "_${i + 1}" else "") + ".jpg"))
+                // Dy furnizues me emra që dalin njësoj ("Elm" dhe "Ëlm", ose emra pa shkronja latine): pa numrin, fotoja e dytë e zëvendësonte të parën
+                val baza = "afatet_" + Eksportet.sluguFolderit(emri) + "_" + dita + (if (np > 1) "_${i + 1}" else "")
+                var file = File(dir, Skedaret.pastroEmrin("$baza.jpg")); var nr = 2
+                while (file in dalja) { file = File(dir, Skedaret.pastroEmrin("${baza}_v$nr.jpg")); nr++ }
                 file.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
                 bmp.recycle()
                 dalja.add(file)

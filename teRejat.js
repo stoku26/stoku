@@ -21,6 +21,13 @@
   'use strict';
 
   var LISTA = [
+    { v: 373, versioni: '1.80.1', data: '2026-12-22', titulli: 'Rregullime dhe përmirësime', pikat: [
+      'Në anglisht, emrat e produkteve mbeten si i ke shkruar (p.sh. "Mars 51g").',
+      'Produkti që e heq nga rafti në orë s\'kthehet më te lista e orës.'
+    ] },
+    { v: 373, versioni: '1.80.1', data: '2026-12-22', titulli: 'Kontrolli vetëm te ti', vetemAdmini: true, pikat: [
+      'Produktet dhe furnizuesit që presin kontrollin i sheh vetëm administratori.'
+    ] },
     { v: 372, versioni: '1.80.0', data: '2026-12-22', titulli: 'Cilësimet në faqe të plotë', platforma: 'pc', pikat: [
       'Cilësimet s\'janë më dritare e vogël: hapen në krejt ekranin, me kategoritë majtas, listën në mes dhe detajet djathtas.',
       'Te Pamja sheh menjëherë si duket Stoku me temën, ngjyrat, dendësinë dhe shkronjat që zgjedh.'

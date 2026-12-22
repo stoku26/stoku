@@ -19,6 +19,6 @@ ok(!/"site\.stoku\.vendas\.(skedaret|fileprovider)"/.test(fs.readdirSync(RR + '/
 ok(/getString\("gjuha", "en"\)/.test(lex('vendas/app/src/main/java/site/stoku/vendas/ui/Gjuha.kt')), '4. aplikacioni nis në anglisht');
 ok(/fun Icon\(imageVector: ImageVector, contentDescription: String\?/.test(lex('vendas/app/src/main/java/site/stoku/vendas/ui/Gjuha.kt')), '5. Icon me përshkrim të përkthyer (TalkBack)');
 ok(/Xlsx\.build\(te\) \{ site\.stoku\.vendas\.ui\.Gjuha\.t\(it\) \}/.test(lex('vendas/app/src/main/java/site/stoku/vendas/Eksportet.kt')) && /Gjuha\.t\(t\), x, y, p\)/.test(lex('vendas/app/src/main/java/site/stoku/vendas/EksportiPdf.kt')), '6. eksportet Android (Excel, PDF) në gjuhën e pamjes');
-ok(/app\.stoku\.android/.test(lex('.github/apk/aab.sh')) && /testPlayDebugUnitTest --tests site\.stoku\.vendas\.PlayTest/.test(lex('.github/workflows/vendas-apk.yml')), '7. CI: AAB me app.stoku.android + PlayTest');
+ok(/app\.stoku\.android/.test(lex('.github/apk/aab.sh')) && (lex('.github/workflows/vendas-apk.yml').match(/run: gradle -p vendas :app:testPlayDebugUnitTest --stacktrace/g) || []).length === 2, '7. CI: AAB me app.stoku.android + PlayTest');
 ok(/'worker\/stoku-push\.js'/.test(lex('teste/perkthimi-nxirr.py')) && /cancelled/.test(JSON.stringify(require(RR + '/perkthimi/en.json').fjalet)) === false, '8. tekstet e serverit kontrollohen; drejtshkrimi amerikan (canceled)');
 console.log(g ? 'GABIME: ' + g : 'KREJT OK'); process.exit(g ? 1 : 0);

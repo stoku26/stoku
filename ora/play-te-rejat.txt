@@ -1,3 +1,9 @@
+• After you remove a product from the shelf, the list opens right away with a small Undo strip. No more screen that stays open.
+• Removals are saved on the watch and sent as soon as there is internet, even when the app is closed.
+• Removed products no longer come back to the list.
+• Swipe right to go back; the tile always opens the main list.
+• Settings show the same version as Google Play.
+
 • Small internal updates to match the phone app.
 
 • Text follows the watch's font size setting and is never cut off: all text is at least 12 sp and screens scroll with large fonts.

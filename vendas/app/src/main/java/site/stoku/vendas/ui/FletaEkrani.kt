@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,10 +38,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -143,7 +145,7 @@ fun KuFletaDritarja(uri: Uri, stok: Boolean, mbyll: () -> Unit, vazhdoKetu: () -
                 }
                 val nr = rreshtat.size
                 gjendja = "gati"
-                teksti = "U lexuan " + nr + (if (nr == 1) " rresht" else " rreshta") + ". Në kompjuter (me të njëjtën llogari) do të dalë njoftimi për fletën. Mund ta kontrollosh kur të kesh kohë."
+                teksti = (if (nr == 1) "U lexua 1 rresht" else "U lexuan $nr rreshta") + ". Në kompjuter (me të njëjtën llogari) do të dalë njoftimi për fletën. Mund ta kontrollosh kur të kesh kohë."
             } catch (e: Throwable) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 gabim("Diçka s'shkoi mirë. Vazhdoje këtu në telefon.")
@@ -172,6 +174,8 @@ private class Rreshti(
     /** Vendi i rreshtit në foto (0..1, nga AI-ja), për numrin mbi foton e zmadhuar */
     val x: Double? = null, val y: Double? = null
 ) {
+    val nr: Int = RADHA.incrementAndGet() // çelësi i kartës te lista
+    companion object { private val RADHA = java.util.concurrent.atomic.AtomicInteger() }
     var barkodi by mutableStateOf(barkodi)
     var emri by mutableStateOf(emri)
     var data by mutableStateOf(data) // DD-MM-VV në fushë
@@ -198,13 +202,27 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
     var statusi by remember { mutableStateOf("Duke përgatitur foton…") }
     var gabim by remember { mutableStateOf(false) }
     var punon by remember { mutableStateOf(true) }
+    var iPrere by remember { mutableStateOf(false) } // modeli në telefon s'e mbaroi fletën: mund të mungojnë rreshta
     val rreshtat = remember { mutableStateListOf<Rreshti>() }
     var anulo by remember { mutableStateOf(false) }
     val gj by Dyqani.gjendja.collectAsState()
     var folderi by remember { mutableStateOf(StokuApp.prefsOse("import_folderi", "")) }
     if (stok && gj.foldera.none { it["id"] == folderi }) folderi = (gj.foldera.firstOrNull()?.get("id") as? String) ?: ""
     var folderIRi by remember { mutableStateOf(false) }
+    val gjLista = rememberLazyListState()
+    val scope = rememberFusha()
+    var uProvua by remember { mutableStateOf(false) } // pas "Ruaj" me rreshta të paplotë: ata dalin me vijë të kuqe derisa të plotësohen
     PyetjaELeximit() // 09.12.2026: cloud apo modeli në telefon
+
+    // Rreshti krejt bosh s'ruhet dhe s'numërohet si gabim; i paplotë = pa datë, pa emër e barkod, ose me sasi që s'është numër
+    fun bosh(r: Rreshti) = r.barkodi.isBlank() && r.emri.isBlank() && (if (stok) r.furnizuesi.isBlank() && r.sasia.isBlank() else r.data.isBlank())
+    fun iPaplote(r: Rreshti) = !bosh(r) && (if (stok) r.barkodi.isBlank() || Afatet.lexoSasine(r.sasia) == ""
+        else r.iso.isEmpty() || (r.barkodi.isBlank() && r.emri.isBlank()) || (r.sasia.isNotBlank() && Afatet.lexoSasine(r.sasia) == ""))
+    fun shkoTeIPaploti() { // lista zbret te rreshti i parë i paplotë (te një fletë me 40 rreshta duhej kërkuar me dorë)
+        uProvua = true
+        val i = rreshtat.indexOfFirst { iPaplote(it) }
+        if (i >= 0) scope.launch { gjLista.animateScrollToItem(i + 1) }
+    }
 
     fun shtoRresht() {
         rreshtat.add(Rreshti("", "", "", "", rreshtat.lastOrNull()?.furnizuesi ?: "", "", false, true))
@@ -224,6 +242,7 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
         }) {
             is LeximiAI.Rez.Gabim -> { statusi = LeximiAI.mesazhi(rez.kodi); gabim = true; shtoRresht() }
             is LeximiAI.Rez.Ok -> {
+                iPrere = rez.iPrere && rez.rreshtat.isNotEmpty()
                 rez.rreshtat.forEach { r ->
                     val b = r["barkodi"] as String
                     val iso = r["data"] as String
@@ -250,13 +269,10 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
         if (!Llogaria.leja("stokuImporto")) return
         val fid = folderi
         if (fid.isEmpty() || Dyqani.g.foldera.none { it["id"] == fid }) { Toast.trego("Zgjidh folderin ku do të importohen produktet."); return }
-        var pa = 0
-        val teVlefshem = rreshtat.filter { r ->
-            if (r.barkodi.isBlank() && r.emri.isBlank() && r.furnizuesi.isBlank() && r.sasia.isBlank()) return@filter false
-            if (r.barkodi.isBlank() || Afatet.lexoSasine(r.sasia) == "") { pa++; return@filter false }
-            true
-        }
+        val pa = rreshtat.count { iPaplote(it) }
+        val teVlefshem = rreshtat.filter { !bosh(it) }
         if (pa > 0) {
+            shkoTeIPaploti()
             Toast.trego(if (pa == 1) "1 rresht s'ka barkod ose sasi (numër i plotë). Plotësoje ose hiqe me ✕."
             else "$pa rreshta s'kanë barkod ose sasi (numër i plotë). Plotësoji ose hiqi me ✕.", 4000)
             return
@@ -296,7 +312,7 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
                 "furnizuesi" to if (paFurnizues) "" else r.furnizuesi.trim(), "statusi" to "aktiv", "krijuarSe" to tani + i, "ndryshuarSe" to tani,
                 "krijuarNga" to (Llogaria.perdoruesi.value?.emri ?: ""), "ngaFoto" to true).also { o -> if (mkId != null) o["m"] = mkId })
         }
-        teReja.forEach { Dyqani.shtoAfatin(it) }
+        Dyqani.shtoAfatet(teReja) // një ndryshim i vetëm (më parë një për secilin rresht)
         site.stoku.vendas.Regjistri.mesoNgaImporti(teReja) // v209: si importet e tjera (kolegët: presin kontrollin)
         Grupi.afateTeReja(teReja.size, true, teReja.mapNotNull { it["id"] as? String })
         val nk = teReja.count { Afatet.statusi(it) == "skaduar" }
@@ -312,13 +328,10 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
     fun ruaj() {
         if (stok) { importo(); return }
         if (!Llogaria.leja("afatetShto") && !Llogaria.leja("afatetAI")) return
-        var pa = 0
-        val teVlefshem = rreshtat.filter { r ->
-            if (r.barkodi.isBlank() && r.emri.isBlank() && r.data.isBlank()) return@filter false
-            if (r.iso.isEmpty() || (r.barkodi.isBlank() && r.emri.isBlank()) || (r.sasia.isNotBlank() && Afatet.lexoSasine(r.sasia) == "")) { pa++; return@filter false }
-            true
-        }
+        val pa = rreshtat.count { iPaplote(it) }
+        val teVlefshem = rreshtat.filter { !bosh(it) }
         if (pa > 0) {
+            shkoTeIPaploti()
             Toast.trego(if (pa == 1) "1 rresht s'ka datë ose emër/barkod (ose sasia s'është numër). Plotësoje ose hiqe me ✕."
             else "$pa rreshta s'kanë datë ose emër/barkod (ose sasia s'është numër). Plotësoji ose hiqi me ✕.", 4000)
             return
@@ -359,7 +372,9 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
                 Spacer(Modifier.width(12.dp))
                 Text(if (stok) "Kontrollo listën" else "Kontrollo fletën", style = tx(26, 700, n.ink, -0.025), modifier = Modifier.weight(1f))
             }
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            // Hyrja 133: listë "dembele": një fletë me 40–50 rreshta (4–5 fusha secili) krijohej krejt përnjëherë dhe ekrani ngecte, sidomos në PDA
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = gjLista, contentPadding = PaddingValues(horizontal = 20.dp)) {
+                item(key = "koka") { Column {
                 foto?.let { b ->
                     Box(Modifier.fillMaxWidth()) {
                         Image(b, "Fleta e fotografuar", contentScale = ContentScale.Fit,
@@ -375,6 +390,8 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
                     if (punon) { Rrotullues(); Spacer(Modifier.width(10.dp)) }
                     Text(statusi, style = tx(14, 400, if (gabim) n.expInk else n.ink2))
                 }
+                if (iPrere) Text("Leximi u ndal përgjysmë: kontrollo nëse mungojnë rreshta në fund të fletës dhe shtoji me dorë.",
+                    style = tx(13, 600, n.nearInk), modifier = Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(n.nearTint).padding(12.dp))
                 Spacer(Modifier.size(12.dp))
                 if (stok) {
                     Text("Importo në folderin", style = tx(13, 600, n.ink3), modifier = Modifier.padding(start = 2.dp, bottom = 6.dp))
@@ -383,8 +400,9 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
                         if (Llogaria.leja("stokuFoldera")) Cip("+ Folder i ri…", null, false) { folderIRi = true }
                     }
                 }
-                rreshtat.forEachIndexed { i, r -> KartaERreshtit(i, r, paFurnizues, stok) { rreshtat.remove(r) } }
-                if (!punon) Buton("+ Shto rresht me dorë", { shtoRresht() }, Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp), lloji = "dyte")
+                } }
+                itemsIndexed(rreshtat, key = { _, r -> r.nr }) { i, r -> KartaERreshtit(i, r, paFurnizues, stok, uProvua && iPaplote(r)) { rreshtat.remove(r) } }
+                if (!punon) item(key = "shto") { Buton("+ Shto rresht me dorë", { shtoRresht() }, Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp), lloji = "dyte") }
             }
             Row(Modifier.fillMaxWidth().background(n.surface).windowInsetsPadding(shiritat.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom))
                 .padding(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -442,7 +460,7 @@ internal fun Rrotullues() {
 }
 
 @Composable
-private fun KartaERreshtit(i: Int, r: Rreshti, paFurnizues: Boolean, stok: Boolean, hiq: () -> Unit) {
+private fun KartaERreshtit(i: Int, r: Rreshti, paFurnizues: Boolean, stok: Boolean, iPaplote: Boolean, hiq: () -> Unit) {
     val n = N
     val iso = r.iso
     val st = if (iso.isNotEmpty()) Afatet.statusi(mapOf("data" to iso)) else ""
@@ -451,7 +469,7 @@ private fun KartaERreshtit(i: Int, r: Rreshti, paFurnizues: Boolean, stok: Boole
     // Shiriti i ngjyrës majtas (6 px) sipas statusit të datës; i verdhë rreth kartës kur AI-ja s'është e sigurt
     Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(forma).background(n.surface)
         .drawBehind { drawRect(ngj, size = Size(6.dp.toPx(), size.height)) }
-        .border(if (r.dyshim) 2.dp else 1.dp, if (r.dyshim) n.near else n.line, forma).padding(start = 6.dp)) {
+        .border(if (r.dyshim || iPaplote) 2.dp else 1.dp, if (iPaplote) n.exp else if (r.dyshim) n.near else n.line, forma).padding(start = 6.dp)) {
         Column(Modifier.weight(1f).padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Rreshti ${i + 1}" + if (r.dyshim) " · ⚠ kontrolloje" else "", style = tx(12, 700, n.muted), modifier = Modifier.weight(1f).padding(start = 2.dp))
@@ -460,15 +478,15 @@ private fun KartaERreshtit(i: Int, r: Rreshti, paFurnizues: Boolean, stok: Boole
                 }
             }
             Fusha(r.barkodi, { r.barkodi = it.trim() }, Modifier.fillMaxWidth(), "Barkodi", tastiera = KeyboardType.Ascii, lartesia = 44.dp,
-                veprimi = ImeAction.Next, kurVeprim = { if (r.emri.isBlank()) r.emri = Dyqani.emriNgaBarkodi(r.barkodi) })
+                veprimi = ImeAction.Next, vazhdo = true, kurVeprim = { if (r.emri.isBlank()) r.emri = Dyqani.emriNgaBarkodi(r.barkodi) })
             Fusha(r.emri, { r.emri = it }, Modifier.fillMaxWidth(), "Emri i produktit", lartesia = 44.dp, veprimi = ImeAction.Next)
             if (stok) Fusha(r.sasia, { r.sasia = it.take(30) }, Modifier.fillMaxWidth(), "Sasia", tastiera = KeyboardType.Phone, lartesia = 44.dp,
-                veprimi = ImeAction.Next, kurVeprim = { if (Afatet.sasiaSiShume(r.sasia).isNotEmpty()) r.sasia = Afatet.lexoSasine(r.sasia).toString() })
+                veprimi = ImeAction.Next, vazhdo = true, kurVeprim = { if (Afatet.sasiaSiShume(r.sasia).isNotEmpty()) r.sasia = Afatet.lexoSasine(r.sasia).toString() })
             else Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Fusha(r.data, { r.data = it; r.dyshim = false },
                     Modifier.weight(1f), "Data (DD-MM-VV)", tastiera = KeyboardType.Number, lartesia = 44.dp, veprimi = ImeAction.Next,
                     formato = { v, para -> if (v.length < para.length) v else Afatet.formatoDatenGjateShkrimit(v) })
-                Fusha(r.sasia, { r.sasia = it.take(30) }, Modifier.weight(1f), "Sasia", tastiera = KeyboardType.Phone, lartesia = 44.dp, veprimi = ImeAction.Next,
+                Fusha(r.sasia, { r.sasia = it.take(30) }, Modifier.weight(1f), "Sasia", tastiera = KeyboardType.Phone, lartesia = 44.dp, veprimi = ImeAction.Next, vazhdo = true,
                     kurVeprim = { Afatet.lexoSasine(r.sasia).let { s -> if (s != "") r.sasia = s.toString() } })
             }
             // Pronari (28.11.2026): data e pasaktë tregon pse (si te "Afat i ri")

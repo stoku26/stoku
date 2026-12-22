@@ -156,7 +156,8 @@ fun Fusha(
     kurVeprim: (() -> Unit)? = null, fjalekalim: Boolean = false, stili: TextStyle? = null, lartesia: Dp = 50.dp,
     fokusi: FocusRequester? = null, vetemLexim: Boolean = false, djathtas: (@Composable () -> Unit)? = null,
     sfondi: Color? = null, ngjyraTekstit: Color? = null, paVije: Boolean = false, rrezja: Dp = 14.dp,
-    formato: ((riu: String, para: String) -> String)? = null, stiliPlaceholder: TextStyle? = null
+    formato: ((riu: String, para: String) -> String)? = null, stiliPlaceholder: TextStyle? = null,
+    vazhdo: Boolean = false // pas kurVeprim bëhet edhe veprimi i zakonshëm i butonit (Next = fusha tjetër)
 ) {
     val n = N
     val ia = remember { MutableInteractionSource() }
@@ -189,11 +190,14 @@ fun Fusha(
     val vt = if (fjalekalim) PasswordVisualTransformation() else VisualTransformation.None
     val ko = KeyboardOptions(keyboardType = if (fjalekalim) KeyboardType.Password else tastiera, imeAction = veprimi)
     val mf = if (fokusi != null) m.focusRequester(fokusi) else m
+    // Hyrja 133: KeyboardActions me onAny e zëvendëson veprimin e zakonshëm, ndaj te fushat pa kurVeprim butoni i tastierës s'bënte asgjë:
+    // "Done" (✓) s'e mbyllte tastierën te kërkimet dhe "Next" (→) s'kalonte te fusha tjetër
+    val veprimet = KeyboardActions(onAny = { kurVeprim?.invoke(); if (kurVeprim == null || vazhdo) defaultKeyboardAction(veprimi) })
     if (formato == null) {
         BasicTextField(
             value = vlera, onValueChange = ndrysho, singleLine = true, readOnly = vetemLexim,
             textStyle = st, cursorBrush = SolidColor(n.accent), interactionSource = ia, visualTransformation = vt,
-            keyboardOptions = ko, keyboardActions = KeyboardActions(onAny = { kurVeprim?.invoke() }), modifier = mf, decorationBox = dekorimi
+            keyboardOptions = ko, keyboardActions = veprimet, modifier = mf, decorationBox = dekorimi
         )
         return
     }
@@ -208,7 +212,7 @@ fun Fusha(
             if (f != vlera) ndrysho(f)
         }, singleLine = true, readOnly = vetemLexim,
         textStyle = st, cursorBrush = SolidColor(n.accent), interactionSource = ia, visualTransformation = vt,
-        keyboardOptions = ko, keyboardActions = KeyboardActions(onAny = { kurVeprim?.invoke() }), modifier = mf, decorationBox = dekorimi
+        keyboardOptions = ko, keyboardActions = veprimet, modifier = mf, decorationBox = dekorimi
     )
 }
 
@@ -241,10 +245,15 @@ fun Flete(mbyll: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
         containerColor = n.surface, contentColor = n.ink, scrimColor = n.overlay,
         dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 14.dp).size(40.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(n.track)) }
     ) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp).navigationBarsPadding().imePadding(),
-            verticalArrangement = Arrangement.spacedBy(14.dp), content = content
-        )
+        Box {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp).navigationBarsPadding().imePadding(),
+                verticalArrangement = Arrangement.spacedBy(14.dp), content = content
+            )
+            // Hyrja 133: dritarja është një dritare më vete mbi ekranin, ndaj njoftimi i ekranit ("Shkruaj datën e skadimit…", "S'u ruajt…") dilte
+            // prapa saj dhe s'shihej (dukej sikur "Ruaj" s'bën asgjë); tani del edhe këtu, mbi butonin e fundit
+            Box(Modifier.matchParentSize().navigationBarsPadding().imePadding(), contentAlignment = Alignment.BottomCenter) { ToastPamja(poshte = 88.dp) }
+        }
     }
 }
 
@@ -298,11 +307,12 @@ fun ToastPamja(modifier: Modifier = Modifier, poshte: Dp = 90.dp) {
     var duket by remember { mutableStateOf(false) }
     var teksti by remember { mutableStateOf("") }
     LaunchedEffect(t) {
-        val x = t ?: return@LaunchedEffect
+        // null: e mbylli një ToastPamja tjetër (ekrani, dritarja dhe kamera kanë secila të vetën); pa këtë njoftimi mbetej i hapur
+        val x = t ?: run { duket = false; return@LaunchedEffect }
         teksti = x.first; duket = true
         delay(x.second)
         duket = false
-        Toast.pastro()
+        Toast.pastro(x.first)
     }
     Box(modifier.fillMaxWidth().padding(bottom = poshte, start = 16.dp, end = 16.dp), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(duket, enter = fadeIn(), exit = fadeOut()) {

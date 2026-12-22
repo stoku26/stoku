@@ -76,11 +76,15 @@ Ndryshimet vetëm në `vendas/` ose `ora/` (Kotlin): pa version të web-it, vet�
 GitHub Actions (në push të degës për kontroll, në main për publikim).
 Vetëm AAB për Google Play (pronari, 22.12.2026: "veq versioni aab na vyn ... Fshije total apk"): versioni `github` (APK) u fshi te `vendas/`
 dhe `ora/`; MOS e rikthe. MOS i riemërto `vendas-apk.yml` / `ora-apk.yml` (versionCode numërohet sipas skedarit). Udhëzuesi `vendas/PLAY.md`.
-Google Play automatikisht (27.11.2026): çdo push në `main` që prek `vendas/` ose `ora/` i ngarkon vetë AAB-të te Play (track `alpha` = Closed testing, që nga 04.12.2026,
-ose ndryshorja e repo-s `PLAY_TRACK`), pa çelës/sekret (Workload Identity, service account `stoku-play`). Mos shto çelës JSON as sekret
-`PLAY_SA_JSON`; mos e fshi lidhjen. Detajet dhe çka ndryshohet ku: `vendas/PLAY.md` → "Përditësimet e mëvonshme".
+Google Play automatikisht, GJITHMONË te Production (pronari, 22.12.2026: "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti gjith i
+qon ne production sa her qe ndryshojna diqka ne app ose ne app te ores"): çdo push në `main` që ndryshon kodin e `vendas/` ose `ora/` i kalon testet dhe
+i ngarkon vetë AAB-të te Play (telefoni `production`, ora `wear:production`), pa çelës/sekret (Workload Identity, service account `stoku-play`). KURRË te
+internal, alpha ose closed. Vetëm fjalori (`assets/en.json`), testet ose .md: s'del version i ri. AAB-ja te GitHub Releases vetëm kur Play s'e pranoi. Mos
+shto çelës JSON as sekret `PLAY_SA_JSON`; mos e fshi lidhjen. Çka ka te Play tani: workflow "Gjendja te Google Play". Detajet: `vendas/PLAY.md` →
+"Përditësimet e mëvonshme".
 
 ## Testet (`teste/`)
+- Fjalia e re me vlera brenda (emër, numër, datë) shtohet edhe te `teste/anglishtja-fjali.json` (`v373-anglisht.js`: asnjë fjalë shqip në anglisht).
 - Playwright + Firestore i rremë (`fs-server.js`); `teste/wp/` për Worker-in. Herën e parë në kontejner të ri:
   `(cd teste/npm && npm ci) && (cd teste/wp && npm ci)`.
 - `teste/server-cloudflare.py` (porti 8765) i shton çdo përgjigjeje header-at si Cloudflare (CSP nga `CSP_CLOUDFLARE`).

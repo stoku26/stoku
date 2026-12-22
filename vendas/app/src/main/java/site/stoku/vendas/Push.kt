@@ -29,7 +29,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.TimeZone
 
-/*
+/**
  * Njoftimet push me Firebase Cloud Messaging (si ekipa.js në aplikacionin e vjetër Android):
  *  - Grupi: kjo pajisje regjistrohet te grupet/{g}/push/{uid_hash} = { uid, emri, platforma, koha, endpoint: "fcm:…", fcm }
  *    (Worker-i ua dërgon kërkesat dhe njoftimet e grupit vetëm këtyre). Pa lejen "Grupi" s'regjistrohet.
@@ -293,12 +293,22 @@ object Push {
         if (uid() == null) return "pa-hyrje"
         // rt: që ora të mund t'i dërgojë kërkesa grupit në emrin tënd (merret në hyrje, shih Llogaria.tokeniPerOren)
         val r = kerkese("/ora/lidh", mapOf("kodi" to kodi.filter { it.isDigit() }, "emri" to emri(), "rt" to StokuApp.prefsOse("ora_rt", "")))
-        if (r.ok) { shkruajPref("orari_afatet", null); try { dergoAfatet(true) } catch (e: Exception) { } }
+        if (r.ok) { oretRuajtur = null; shkruajPref("orari_afatet", null); try { dergoAfatet(true) } catch (e: Exception) { } }
         return if (r.ok) "ok" else r.arsye.ifEmpty { "gabim" }
     }
 
     /** Hyrja 78 (web v316, Worker 173): orët e lidhura; null kur serveri s'u arrit ose ka kodin e vjetër (faqja mbetet me kodin) */
-    class OraELidhur(val id: String, val model: String, val koha: Long, val aktiv: Long, val v: Int, val emri: String)
+    class OraELidhur(val id: String, val model: String, val koha: Long, val aktiv: Long, val v: Int, val emri: String) {
+        /** Si te Google Play dhe te Cilësimet e orës: emri nis nga 1.0.0 (ndërtimi 137, ora/app/build.gradle.kts); ora dërgon numrin e ndërtimit */
+        val versioni: String get() = if (v > 0) "1.0." + maxOf(0, v - 137) else "–"
+    }
+    /** Orët e fundit të njohura (Ballina): karta del menjëherë dhe serveri s'pyetet sa herë hapet faqja (më së shumti çdo 10 minuta) */
+    private var oretRuajtur: Triple<String, Long, List<OraELidhur>>? = null
+    fun oretENjohura(): List<OraELidhur> = oretRuajtur?.takeIf { it.first == uid() }?.third ?: emptyList()
+    suspend fun oretPerBallinen(): List<OraELidhur>? {
+        val r = oretRuajtur
+        return if (r != null && r.first == uid() && System.currentTimeMillis() - r.second < 10 * 60000L) r.third else oretELidhura()
+    }
     suspend fun oretELidhura(): List<OraELidhur>? {
         if (uid() == null) return null
         val r = kerkese("/ora/oret", emptyMap<String, Any>())
@@ -306,12 +316,13 @@ object Push {
         val l = (r.te["oret"] as? List<*>)?.mapNotNull { it.siObj() }?.map { o ->
             OraELidhur(o["id"] as? String ?: "", o["model"] as? String ?: "", numerOse0(o["koha"]).toLong(), numerOse0(o["aktiv"]).toLong(), numerOse0(o["v"]).toInt(), o["emri"] as? String ?: "")
         } ?: return null
+        oretRuajtur = Triple(uid() ?: "", System.currentTimeMillis(), l)
         // emri i ri i llogarisë te ora, pa e lidhur prapë
         val e = emri()
         if (e.isNotBlank() && l.any { it.emri != e }) try { kerkese("/ora/emri", mapOf("emri" to e)) } catch (x: Exception) { }
         return l
     }
-    suspend fun shkeputOren(id: String): String { val r = kerkese("/ora/shkeput-tel", mapOf("id" to id)); return if (r.ok) "ok" else r.arsye.ifEmpty { "gabim" } }
+    suspend fun shkeputOren(id: String): String { val r = kerkese("/ora/shkeput-tel", mapOf("id" to id)); if (r.ok) oretRuajtur = oretRuajtur?.let { Triple(it.first, it.second, it.third.filter { o -> o.id != id }) }; return if (r.ok) "ok" else r.arsye.ifEmpty { "gabim" } }
 
     private var heqjetKoha = 0L
     /** Heqjet nga rafti të bëra në orë: zbatohen këtu (si çdo heqje tjetër) dhe pastrohen te serveri */
@@ -320,7 +331,7 @@ object Push {
         if (!detyro && System.currentTimeMillis() - heqjetKoha < 120000) return 0
         heqjetKoha = System.currentTimeMillis()
         val r = kerkese("/ora/hequrat", emptyMap<String, Any?>())
-        if (!r.ok) return 0
+        if (!r.ok) { heqjetKoha = 0L; return 0 } // pa internet: provohet në hapjen e radhës, jo pas 2 minutash
         val kryer = ArrayList<String>()
         var n = 0
         r.te["hequrat"].siListe().forEach { h0 ->
@@ -334,7 +345,9 @@ object Push {
             Grupi.ngjarjeAfati("hequr", a, kur) // v288: ora kur u hoq në orën e dorës, jo ora kur e mori telefoni
             n++
         }
-        if (kryer.isNotEmpty()) kerkese("/ora/hequrat", mapOf("pastro" to kryer))
+        // 22.12.2026: së pari lista e re (pa produktet e hequra) te serveri, pastaj pastrimi. Më parë lista vonohej 5 s (dergoAfatet) dhe, kur
+        // aplikacioni mbyllej ndërkohë, ora i shihte sërish si të skaduara produktet që sapo i kishe hequr. Pa lista: pastrohet herën tjetër.
+        if (kryer.isNotEmpty() && dergoAfatet(detyro = true)?.ok == true) kerkese("/ora/hequrat", mapOf("pastro" to kryer))
         return n
     }
 }

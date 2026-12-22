@@ -1317,6 +1317,8 @@
   var PRINDI_I_FAQES = { furnPritje: 'lista', furnizuesit: 'lista', pritje: 'lista', produktet: 'lista', perdoruesi: 'perdoruesit', perdoruesiAfatet: 'perdoruesi' };
   var TITULLI_I_NENFAQES = { furnPritje: 'Furnizuesit e rinj', furnizuesit: 'Furnizuesit', pritje: 'Produktet e reja', produktet: 'Produktet', perdoruesi: 'Përdoruesi',
     marketet: 'Marketet', perdoruesiAfatet: 'Afatet', gjuha: 'Gjuha' };
+  // v373 (pronari: "Ato nuk duhet me pa perdoruesit tjer perveq meje si administrator"): çka pret kontrollin e sheh VETËM administratori
+  function eFaqeKontrolli(f) { return f === 'furnPritje' || f === 'pritje'; }
   function neFaqenEStokut() { return !!faqjaEOpsioneve && (faqjaEOpsioneve === 'lista' || PRINDI_I_FAQES[faqjaEOpsioneve] === 'lista'); }
   // Ndryshoi diçka (llogaria, kujtesa nga grupi): rifresko vetëm atë që shihet tani te Cilësimet → Stoku
   function rifreskoStokunNeCilesime() {
@@ -1327,12 +1329,16 @@
     else if (kujNeEditim === null) rifreskoKujtesen();
   }
   window.addEventListener('stoku-auth-ndryshoi', function () {
+    if (!eshteAdminiIStokut()) { $('kujPritjeLista').textContent = ''; $('furnPritjeLista').textContent = ''; }
     if (!neFaqenEStokut()) return;
-    furnNeEditim = null; kujNeEditim = null; rifreskoStokunNeCilesime();
+    furnNeEditim = null; kujNeEditim = null;
+    if (eFaqeKontrolli(faqjaEOpsioneve) && !eshteAdminiIStokut()) aktivizoTabin('lista'); // llogari tjetër ndërsa faqja ishte e hapur
+    rifreskoStokunNeCilesime();
   });
   function aktivizoTabin(emriFaqes) {
     if (emriFaqes === 'ora' && !leja('ora')) return;
     if ((emriFaqes === 'lista' || PRINDI_I_FAQES[emriFaqes] === 'lista') && !leja('stoku')) return; // Cilësimet → Stoku
+    if (eFaqeKontrolli(emriFaqes) && !eshteAdminiIStokut()) emriFaqes = 'lista';
     if ((emriFaqes === 'perdoruesit' || emriFaqes === 'perdoruesi' || emriFaqes === 'perdoruesiAfatet') && !eshteAdminiIStokut()) emriFaqes = null;
     if (emriFaqes === 'harta') emriFaqes = 'marketet'; // v256: Harta është brenda Marketeve
     if (emriFaqes === 'marketet' && !lejaMarketet()) emriFaqes = null;
@@ -1366,16 +1372,17 @@
   Array.prototype.forEach.call(document.querySelectorAll('#stokuHyrjet [data-nenfaqe]'), function (b) {
     b.addEventListener('click', function () { aktivizoTabin(b.getAttribute('data-nenfaqe')); });
   });
-  // Rreshtat te Cilësimet → Stoku: sa furnizues, sa produkte presin kontrollin, sa produkte
+  // Rreshtat te Cilësimet → Stoku: sa furnizues, sa produkte; sa presin kontrollin vetëm te administratori (v373)
   function rifreskoHyrjetEStokut() {
     var k = KJ(), l = k ? k.lista() : [];
     var nP = l.filter(function (x) { return x.nePritje; }).length, nK = l.length - nP;
     var lf = window.StokuAfatet.listaEFurnizuesve(afatet, produktet, l, k ? k.furnizuesit() : []);
     var nFP = lf.filter(function (f) { return f.nePritje; }).length, nF = lf.length - nFP;
     $('stFurnizuesitStatus').textContent = nF ? sasiaETekst(nF, 'furnizues', 'furnizues') : 'Ende s\'ka';
-    $('stFurnPritje').style.display = nFP ? '' : 'none';
+    var admin = eshteAdminiIStokut();
+    $('stFurnPritje').style.display = admin && nFP ? '' : 'none';
     $('stFurnPritjeStatus').textContent = nFP === 1 ? '1 pret kontrollin' : nFP + ' presin kontrollin';
-    $('stPritje').style.display = nP ? '' : 'none';
+    $('stPritje').style.display = admin && nP ? '' : 'none';
     $('stPritjeStatus').textContent = nP === 1 ? '1 pret kontrollin' : nP + ' presin kontrollin';
     $('stPritjeStatus').classList.add('kat-status--pritje');
     $('stProduktetStatus').textContent = nK ? sasiaETekst(nK, 'produkt', 'produkte') : 'Ende s\'ka';
@@ -1410,13 +1417,12 @@
     if (!admin) furnNeEditim = null;
     $('furnIntro').textContent = admin ? 'Furnizuesit e regjistrit të Stoku-t (të gjitha llogaritë). Ndrysho emrin e një furnizuesi: ndryshon te të gjitha afatet dhe produktet. Nëse i jep emrin e një furnizuesi tjetër, të dy bashkohen në një.'
       : 'Furnizuesit e regjistrit të Stoku-t (të njëjtët për të gjitha llogaritë) dhe të afateve të tua. Emrat i ndryshon vetëm administratori.';
-    $('furnPritjeIntro').textContent = admin ? 'Furnizuesit e rinj, të kolegëve dhe ata që i shton ti. Prek njërin: ruaje ashtu siç është ose ndrysho emrin (ndryshon te të gjitha produktet e tij), pastaj kalon te Furnizuesit. Fshirja e produkteve s\'e fshin furnizuesin.'
-      : 'Furnizuesit e rinj. I kontrollon administratori, pastaj kalojnë te Furnizuesit.';
+    $('furnPritjeIntro').textContent = 'Furnizuesit e rinj, të kolegëve dhe ata që i shton ti. Prek njërin: ruaje ashtu siç është ose ndrysho emrin (ndryshon te të gjitha produktet e tij), pastaj kalon te Furnizuesit. Fshirja e produkteve s\'e fshin furnizuesin.';
     if (admin) ruajFurnizuesitEMiratuar();
     var AFL = window.StokuAfatet, kj = KJ();
     var teGjithe = AFL.listaEFurnizuesve(afatet, produktet, kj ? kj.lista() : [], kj ? kj.furnizuesit() : []);
     // v212: të ruajturit nga administratori në krye, më i riu i pari
-    var pritje = AFL.renditSipasRuajtjes(teGjithe.filter(function (f) { return f.nePritje; }));
+    var pritje = admin ? AFL.renditSipasRuajtjes(teGjithe.filter(function (f) { return f.nePritje; })) : []; // v373: vetëm administratori
     var lista = AFL.renditSipasRuajtjes(teGjithe.filter(function (f) { return !f.nePritje; }));
     var cp = $('furnPritjeLista'); cp.textContent = '';
     if (!pritje.length) { var bp = document.createElement('div'); bp.className = 'ops-furn-bosh'; bp.textContent = 'Asnjë furnizues i ri për kontroll.'; cp.appendChild(bp); }
@@ -1574,7 +1580,7 @@
     var k = KJ(), teGjitha = k ? k.lista() : [];
     // v201: produktet e shkruara nga kolegët presin te "Produktet e reja" derisa t'i kontrollojë dhe ruajë administratori
     var lista = window.StokuAfatet.renditSipasRuajtjes(teGjitha.filter(function (x) { return !x.nePritje; })); // v212: të ruajturat e fundit në krye
-    rifreskoPritjen(teGjitha.filter(function (x) { return x.nePritje; }), admin);
+    rifreskoPritjen(admin ? teGjitha.filter(function (x) { return x.nePritje; }) : [], admin); // v373: vetëm administratori
     rifreskoStatusinEStokut();
     var q = ($('kujtesaKerko').value || '').trim().toLocaleLowerCase('sq');
     $('kujtesaKerkoKuti').hidden = lista.length < 8 && !q;
@@ -1590,8 +1596,7 @@
     if (fil.length > kujSaShfaqen) cont.appendChild(butoniMeShume(kujSaShfaqen, fil.length, function () { kujSaShfaqen += KUJ_MAKS; rifreskoKujtesen(); }));
   }
   function rifreskoPritjen(pritje, admin) {
-    $('kujPritjeIntro').textContent = admin ? 'Produktet e reja, të kolegëve dhe ato që i shton ti. Kontrolloji emrat dhe ruaji: pastaj kalojnë te Produktet.'
-      : 'Produktet e reja. I kontrollon administratori, pastaj kalojnë te Produktet.';
+    $('kujPritjeIntro').textContent = 'Produktet e reja, të kolegëve dhe ato që i shton ti. Kontrolloji emrat dhe ruaji: pastaj kalojnë te Produktet.';
     var cont = $('kujPritjeLista'); cont.textContent = '';
     if (!pritje.length) { var bosh = document.createElement('div'); bosh.className = 'ops-furn-bosh'; bosh.textContent = 'Asnjë produkt i ri për kontroll.'; cont.appendChild(bosh); return; }
     pritje.sort(function (a, b) { return b.koha - a.koha; }); // më të rejat lart
@@ -2287,7 +2292,7 @@
       var tk = document.createElement('div'); var b = document.createElement('div'); b.className = 'ops-ll-titull'; b.textContent = 'Ora është e lidhur';
       var m = document.createElement('div'); m.className = 'kat-status'; m.textContent = o.model || 'Ora e dorës';
       tk.appendChild(b); tk.appendChild(m); krye.appendChild(ok); krye.appendChild(tk); k.appendChild(krye);
-      [['Llogaria', emriPerdoruesitAktual() || o.emri || '–'], ['U lidh', o.koha ? dataOres(o.koha) : '–'], ['Hera e fundit aktive', kohaRelativeOres(o.aktiv)], ['Versioni në orë', o.v ? '1.0.' + o.v : '–']].forEach(function (x) {
+      [['Llogaria', emriPerdoruesitAktual() || o.emri || '–'], ['U lidh', o.koha ? dataOres(o.koha) : '–'], ['Hera e fundit aktive', kohaRelativeOres(o.aktiv)], ['Versioni në orë', o.v ? '1.0.' + Math.max(0, o.v - 137) : '–']].forEach(function (x) {
         var r = document.createElement('div'); r.className = 'ora-lidhur__rr';
         var a = document.createElement('span'); a.textContent = x[0]; var v = document.createElement('span'); v.textContent = x[1];
         r.appendChild(a); r.appendChild(v); k.appendChild(r);
@@ -2333,7 +2338,9 @@
       ekNgjarjeAfati('hequr', a, { koha: h.koha }); n++; // v288: ora kur u hoq në orën e dorës, jo ora kur e mori telefoni
     });
     if (n) toast(n === 1 ? '1 produkt u shënua i hequr nga rafti (nga ora).' : n + ' produkte u shënuan të hequra nga rafti (nga ora).');
-    if (kryer.length) e.pastroHeqjetNgaOra(kryer);
+    // v373: së pari lista e re (pa produktet e hequra) te serveri, pastaj pastrimi: më parë lista vonohej disa sekonda dhe, kur Stoku
+    // mbyllej ndërkohë, ora i shihte sërish produktet që sapo i kishe hequr
+    if (kryer.length) { var rd = e.dergoAfatetPerOrarin ? await e.dergoAfatetPerOrarin(afatetPerServerin()) : { ok: true }; if (rd && rd.ok) e.pastroHeqjetNgaOra(kryer); }
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) zbatoHeqjetNgaOra(false).catch(function () { /* ok */ }); });
   window.addEventListener('stoku-cloud-gati', function () { setTimeout(function () { zbatoHeqjetNgaOra(true).catch(function () { /* ok */ }); }, 4000); });
@@ -4975,7 +4982,7 @@
     // v366 (pronari: "me mujt me lyp qaty edhe settings e krejta tmujshme"): çdo faqe e Cilësimeve me fjalët e saj, shqip dhe anglisht
     var FJALET_CIL = { pamja: ['Tema', 'E errët', 'E çelët', 'Automatike', 'Ngjyrat', 'Madhësia e shkronjave'], gjuha: ['Shqip', 'English', 'Anglisht'],
       skenimi: ['PDA', 'Kamera', 'Tingulli', 'Skaneri', 'Tastiera', 'Kursori'], njoftimet: ['Njoftimi ditor', 'Ora e njoftimit', 'Llojet e njoftimeve'],
-      ora: ['Galaxy Watch', 'Apple Watch', 'Lidh orën'], marketet: ['Harta', 'GPS'], lista: ['Renditja e produkteve', 'Produktet e reja'],
+      ora: ['Galaxy Watch', 'Apple Watch', 'Lidh orën'], marketet: ['Harta', 'GPS'], lista: ['Renditja e produkteve', 'Furnizuesit', 'Produktet'].concat(eshteAdminiIStokut() ? ['Produktet e reja', 'Furnizuesit e rinj'] : []),
       perdoruesit: ['Lejet'], llogaria: ['Ndrysho fjalëkalimin', 'Fjalëkalimi', 'Dil nga llogaria', 'Pajisjet', 'Fshi llogarinë', 'Foto e profilit'] };
     var tG = function (x) { return window.StokuGjuha ? window.StokuGjuha.t(x) : x; };
     var kaT = function (x) { return ka(x) || ka(tG(x)); };
@@ -7131,6 +7138,18 @@
   }
   window.__stokuEkipaK = ekK; // v320: për testet (si te app-pc.js)
   function ekAnetaret() { return ekK ? ekK.anetaretMeAfate() : []; }
+
+  // v373: emrat që i ka shkruar përdoruesi (produktet, furnizuesit, marketet, kolegët, regjistri) s'përkthehen: në anglisht "Mars 51g" dilte
+  // "March 51g". Prova si vizitor (null): të dhënat shembull përkthehen.
+  var emratERegjistrit = [], emratERegjistritKoha = 0;
+  if (window.StokuGjuha && window.StokuGjuha.lidhEmrat) window.StokuGjuha.lidhEmrat(function () {
+    if (ngaVizitori()) return null;
+    if (Date.now() - emratERegjistritKoha > 10000) { // mijëra emra: jo më shpesh se çdo 10 s
+      emratERegjistritKoha = Date.now();
+      try { var k = window.StokuAfatet.kujtesa(); emratERegjistrit = k.lista().concat(k.furnizuesit()); } catch (e) { emratERegjistrit = []; }
+    }
+    return [Object.keys(produktet).map(function (k) { return produktet[k]; }), afatet, marketet, ekAnetaret(), emratERegjistrit];
+  });
   function ekTeGjithaAfatet(anetaret) { var l = []; anetaret.forEach(function (a) { l = l.concat(a.afatet); }); return l; }
 
   function hapEkipiFaqe(pamja) {
@@ -8989,7 +9008,7 @@
         return;
       }
       var n = rez.rreshtat.length;
-      gjendjaKfh('gati', 'U lexuan ' + n + (n === 1 ? ' rresht' : ' rreshta') + '. Në kompjuter (me të njëjtën llogari) do të dalë njoftimi për fletën. Mund ta kontrollosh kur të kesh kohë.');
+      gjendjaKfh('gati', (n === 1 ? 'U lexua 1 rresht' : 'U lexuan ' + n + ' rreshta') + '. Në kompjuter (me të njëjtën llogari) do të dalë njoftimi për fletën. Mund ta kontrollosh kur të kesh kohë.');
     } catch (e) {
       if (!ky.anuluar) gjendjaKfh('gabim', 'Diçka s\'shkoi mirë. Vazhdoje këtu në telefon.');
     }

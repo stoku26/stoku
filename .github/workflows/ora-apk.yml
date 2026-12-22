@@ -1,5 +1,6 @@
-# Ndërton aplikacionin Stoku për orë (Wear OS, Galaxy Watch): AAB për Google Play; në main ngarkohet vetë te Play dhe ruhet si Release
-# "ora-vNN" (vetëm AAB). Pronari (22.12.2026): "Fshije total apk": s'ndërtohet më asnjë APK.
+# Ndërton aplikacionin Stoku për orë (Wear OS, Galaxy Watch): AAB për Google Play; në main, pasi të kalojnë testet, ngarkohet vetë te Play.
+# Pronari (22.12.2026): "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti gjith i qon ne production": GJITHMONË track-u
+# "wear:production". "Fshije total apk ... e qet veq aab kur na duhet": asnjë APK; AAB-ja del si Release vetëm kur Play s'e pranoi.
 # MOS e riemërto këtë skedar: numri i ndërtimit (versionCode) numërohet sipas tij.
 name: Stoku Play (ora)
 
@@ -20,8 +21,23 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publiko: ${{ steps.ndryshimi.outputs.publiko }}
     steps:
       - uses: actions/checkout@v5
+      # Publikohet vetëm kur ka ndryshuar vetë aplikacioni: një version i web-it që prek vetëm fjalorin (assets/en.json) ose testet s'dërgon
+      # version të ri në Production (secili kalon kontrollin e Google-it). Për ta dërguar megjithatë: Actions → Run workflow (main).
+      - name: A ka ndryshuar aplikacioni
+        id: ndryshimi
+        env:
+          PARA: ${{ github.event.before }}
+        run: |
+          po() { echo "publiko=po" >> "$GITHUB_OUTPUT"; echo "Publikohet: $1"; exit 0; }
+          if [ "$GITHUB_EVENT_NAME" != push ]; then po "nisur me dorë"; fi
+          git fetch -q --depth=1 origin "$PARA" || po "s'dihet çka ndryshoi"
+          git diff --name-only "$PARA" "$GITHUB_SHA" -- ora > ndryshimet.txt; cat ndryshimet.txt
+          if grep -vE '/src/test[A-Za-z]*/|/assets/en\.json$|\.md$' ndryshimet.txt | grep -q .; then po "ka ndryshime në kod"; fi
+          echo "publiko=jo" >> "$GITHUB_OUTPUT"; echo "S'publikohet: vetëm fjalori, testet ose dokumentet"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -39,13 +55,16 @@ jobs:
         run: bash .github/apk/aab.sh ora/app/build/outputs/bundle/playRelease/app-play-release.aab stoku-ora-play-${{ github.run_number }}.aab
       # Google Play "What's new" (anglisht): ora/play-te-rejat.txt, paragrafi i parë
       - name: Shënimet e versionit për Play (ora)
-        run: python3 .github/apk/shenimet-play.py ora whatsnew
+        run: |
+          python3 .github/apk/shenimet-play.py ora whatsnew
+          cp .github/apk/play-gjendja.py play-gjendja.py
       - uses: actions/upload-artifact@v5
         with:
           name: stoku-ora-play-aab
           path: |
             stoku-ora-play-${{ github.run_number }}.aab
             whatsnew/
+            play-gjendja.py
 
   # Pamjet e orës për Google Play (Robolectric, pa orë), vetëm në degët e punës: çdo PNG ruhet si blob i git-it dhe "sha"-të dalin si
   # shënim (si te vendas-apk.yml), që të merren me API-në e GitHub-it
@@ -115,10 +134,31 @@ jobs:
                   print('LINT', i.get('severity'), i.get('id'), loc, '|', (i.get('message') or '')[:300])
           PY
 
-  release:
-    needs: build
+  # Në main: të njëjtat teste para se versioni t'u shkojë të gjithëve (Production). Pa leje shkrimi, se këtu punon kodi i projektit.
+  provat:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '9.6.0'
+      - name: Testet e orës (Robolectric)
+        run: gradle -p ora :app:testPlayDebugUnitTest --stacktrace --no-daemon
+
+  release:
+    needs: [build, provat]
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.publiko == 'po'
+    runs-on: ubuntu-latest
+    # Telefoni dhe ora janë i njëjti aplikacion te Play dhe Play mban vetëm një "edit" të hapur: publikohen njëri pas tjetrit (më parë
+    # "This Edit has been deleted" kur shkonin bashkë)
+    concurrency:
+      group: google-play
+      cancel-in-progress: false
     permissions:
       contents: write
       id-token: write # Google Play pa çelës (Workload Identity)
@@ -126,19 +166,11 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: stoku-ora-play-aab
-      - name: Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ora-v${{ github.run_number }}
-          name: Stoku për orë ${{ github.run_number }}
-          body: Aplikacioni Stoku për Galaxy Watch (Wear OS). Skedari AAB për Google Play (Wear OS, i njëjti aplikacion si telefoni).
-          files: |
-            stoku-ora-play-${{ github.run_number }}.aab
       # Google Play automatikisht (pronari 27.11.2026: "kur boj updates me i qit automatikisht"): AAB-ja ngarkohet vetë te Play Console.
       # Pa asnjë çelës/sekret: GitHub hyn te Google me Workload Identity (projekti stoku-appi, pool "github", provider "stoku", i lejuar
-      # vetëm për repo-n stoku26/stoku) si service account-i stoku-play, që te Play Console ka lejet e release. Track-u: ndryshorja PLAY_TRACK
-      # e repo-s (internal, alpha, production...; pa të = internal). Kur aplikacioni s'është publikuar ende asnjëherë, Play pranon vetëm
-      # "draft": atëherë provohet sërish si draft. Nëse Google/Play s'përgjigjet, Release-i në GitHub mbetet (hapat s'e ndalin punën).
+      # vetëm për repo-n stoku26/stoku) si service account-i stoku-play, që te Play Console ka lejet e release. Track-u: GJITHMONË
+      # "wear:production" (pronari, 22.12.2026), për krejt orët, pas kontrollit të Google-it. Rezervat: pa dërgim automatik për kontroll,
+      # pastaj "draft" (pronari e shtyp vetë te Play Console). Kur Play s'e pranon fare, AAB-ja del si Release në GitHub.
       - name: Hyrja te Google (pa çelës)
         id: google
         continue-on-error: true
@@ -156,7 +188,7 @@ jobs:
           packageName: app.stoku.android
           releaseFiles: stoku-ora-play-${{ github.run_number }}.aab
           whatsNewDirectory: whatsnew
-          track: ${{ vars.PLAY_TRACK && format('wear:{0}', vars.PLAY_TRACK) || 'wear:Ora - Closed testing' }}
+          track: wear:production
           status: completed
       - name: Google Play (ora, pa dërgim automatik për kontroll)
         id: play2
@@ -168,11 +200,12 @@ jobs:
           packageName: app.stoku.android
           releaseFiles: stoku-ora-play-${{ github.run_number }}.aab
           whatsNewDirectory: whatsnew
-          track: ${{ vars.PLAY_TRACK && format('wear:{0}', vars.PLAY_TRACK) || 'wear:Ora - Closed testing' }}
+          track: wear:production
           status: completed
           # Vetëm pas një refuzimi (15.12.2026) Google s'pranon dërgim automatik; pa refuzim, ky opsion jep gabim (22.12.2026), prandaj provohet i dyti
           changesNotSentForReview: true
       - name: Google Play (ora, si draft)
+        id: play3
         if: steps.google.outcome == 'success' && steps.play.outcome == 'failure' && steps.play2.outcome == 'failure'
         continue-on-error: true
         uses: r0adkll/upload-google-play@v1
@@ -181,5 +214,38 @@ jobs:
           packageName: app.stoku.android
           releaseFiles: stoku-ora-play-${{ github.run_number }}.aab
           whatsNewDirectory: whatsnew
-          track: ${{ vars.PLAY_TRACK && format('wear:{0}', vars.PLAY_TRACK) || 'wear:Ora - Closed testing' }}
+          track: wear:production
           status: draft
+      - name: Tokeni për leximin e gjendjes
+        id: lexim
+        if: steps.google.outcome == 'success'
+        continue-on-error: true
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/107114545225/locations/global/workloadIdentityPools/github/providers/stoku
+          service_account: stoku-play@stoku-appi.iam.gserviceaccount.com
+          create_credentials_file: false
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Çka ka tani te Google Play
+        if: steps.lexim.outcome == 'success'
+        continue-on-error: true
+        env:
+          TOK: ${{ steps.lexim.outputs.access_token }}
+        run: python3 play-gjendja.py
+      # AAB-ja në GitHub vetëm kur duhet: Play s'e pranoi (ose e la si draft), që pronari ta ngarkojë me dorë
+      - name: Release (vetëm kur Play s'e pranoi)
+        if: steps.play.outcome != 'success' && steps.play2.outcome != 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ora-v${{ github.run_number }}
+          name: Stoku për orë ${{ github.run_number }}
+          body: Aplikacioni Stoku për Galaxy Watch (Wear OS). Skedari AAB për Google Play (Wear OS, i njëjti aplikacion si telefoni).
+          files: |
+            stoku-ora-play-${{ github.run_number }}.aab
+      - name: Rezultati
+        if: always()
+        run: |
+          if [ "${{ steps.play.outcome }}" = success ]; then echo "::notice title=publikimi::Ora ${{ github.run_number }}: u dërgua në Production (pret kontrollin e Google-it)."
+          elif [ "${{ steps.play2.outcome }}" = success ]; then echo "::warning title=publikimi::Ora ${{ github.run_number }}: te Production, por duhet shtypur 'Send for review' te Publishing overview."
+          else echo "::error title=publikimi::Ora ${{ github.run_number }}: Play s'e pranoi (draft: ${{ steps.play3.outcome }}). AAB-ja është te Releases."; exit 1; fi

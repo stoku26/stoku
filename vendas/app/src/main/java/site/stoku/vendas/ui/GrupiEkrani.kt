@@ -611,7 +611,8 @@ private fun FtesaKarta(f: Obj, ctx: Konteksti) {
                     ". Malli dhe afatet e tua s'preken.", "Kalo", false) { prano() })
             } else prano()
         }, aktiv = !duke, lartesia = 38.dp)
-        Buton("Refuzo", { scope.launch { if (Grupi.refuzoFtesen(f) != null) Toast.trego("S'u refuzua. Kontrollo internetin.", 4000) } }, lloji = "tekst", lartesia = 38.dp)
+        Buton("Refuzo", { duke = true; scope.launch { val r = Grupi.refuzoFtesen(f); duke = false; if (r != null) Toast.trego("S'u refuzua. Kontrollo internetin.", 4000) } },
+            aktiv = !duke, lloji = "tekst", lartesia = 38.dp)
     }
 }
 
@@ -743,9 +744,10 @@ private fun AfatetEGrupit(uid: String, filtri: String?, ndryshoFiltrin: (String?
     val zgj = if (uid == "krejt") null else an.firstOrNull { it["uid"] == uid }
     val afatet = if (zgj != null) afatetE(zgj) else ctx.krejtAfatet
     val ngarkuar = if (zgj != null) zgj["ngarkuar"] == true else ctx.ngarkuar
-    val nr = Afatet.numero(afatet)
     val k = kerkimi.trim().lowercase()
-    val te = afatet.filter { a ->
+    // Llogaritet vetëm kur ndryshojnë afatet, filtri ose kërkimi (si te Afatet), jo në çdo rivizatim
+    val nr = remember(an, uid, ctx.tani) { Afatet.numero(afatet) }
+    val te = remember(an, uid, filtri, k, ctx.tani) { afatet.filter { a ->
         val st = Afatet.statusi(a)
         val ok = when {
             filtri == "hequr" -> st == "hequr"
@@ -756,7 +758,7 @@ private fun AfatetEGrupit(uid: String, filtri: String?, ndryshoFiltrin: (String?
             else -> true
         }
         ok && (k.isEmpty() || ((a["emri"] as? String).orEmpty() + " " + jsString(a["barkodi"] ?: "") + " " + (a["furnizuesi"] as? String).orEmpty() + " " + (a["pronariEmri"] as? String).orEmpty()).lowercase().contains(k))
-    }.let { l -> if (filtri == "hequr") l.sortedByDescending { kohaE(it, "hequrSe") } else l.sortedWith { a, b -> Afatet.krahaso(a, b) } }
+    }.let { l -> if (filtri == "hequr") l.sortedByDescending { kohaE(it, "hequrSe") } else l.sortedWith { a, b -> Afatet.krahaso(a, b) } } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
         item {
             ShiritiSegmentuar(listOf(
@@ -860,7 +862,7 @@ private fun Kalendari(ctx: Konteksti) {
         viti = v; muaji = m
         dita = if (v == sot.year && m == sot.monthValue - 1) Afatet.isoNgaData(sot) else null
     }
-    val lista = te.filter { it["data"] == dita }.sortedWith { a, b -> Afatet.krahaso(a, b) }
+    val lista = remember(te, dita) { te.filter { it["data"] == dita }.sortedWith { a, b -> Afatet.krahaso(a, b) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -947,6 +949,7 @@ private fun Koleget(doc: Obj?, ftesat: List<Obj>, ftesatG: List<Obj>, kerkesatG:
     var emriRi by remember { mutableStateOf("") }
     var fto by rememberSaveable { mutableStateOf("") }
     var ftoHapur by rememberSaveable { mutableStateOf(false) } // Hyrja 81: fusha e ftesës del pas butonit me plus
+    var dukeFtuar by remember { mutableStateOf(false) }
     var cilesimet by rememberSaveable { mutableStateOf(false) } // Hyrja 82: "Cilësimet e grupit" (butoni me tri pika)
     val emriG = (doc?.get("emri") as? String)?.ifEmpty { null } ?: "Grupi"
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
@@ -1005,15 +1008,17 @@ private fun Koleget(doc: Obj?, ftesat: List<Obj>, ftesatG: List<Obj>, kerkesatG:
                 Row(Modifier.padding(top = 12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     fun dergo() {
                         val em = fto.trim()
-                        if (em.isEmpty()) return
+                        if (em.isEmpty() || dukeFtuar) return
+                        dukeFtuar = true
                         scope.launch {
                             val r = Grupi.ftoNeGrup(em)
+                            dukeFtuar = false
                             if (r == null) { fto = ""; Toast.trego("Ftesa iu dërgua \"" + em.lowercase() + "\". E sheh te Grupi kur e hap Stoku-n.", 4500) }
                             else Toast.trego(tekstiGabimitTeFtesa(r), 4500)
                         }
                     }
                     Fusha(fto, { fto = it.take(40) }, Modifier.weight(1f), placeholder = "Emri i përdoruesit të tij", kurVeprim = { dergo() }, lartesia = 46.dp)
-                    Buton("Fto", { dergo() }, lartesia = 46.dp)
+                    Buton("Fto", { dergo() }, aktiv = !dukeFtuar, lartesia = 46.dp)
                 }
                 Text("Shkruaj emrin e përdoruesit me të cilin shoku hyn në Stoku. Ai e sheh ftesën te Grupi dhe e pranon. Pa ftesë askush s'e sheh grupin.",
                     style = tx(13, 400, n.muted), modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp))
@@ -1349,7 +1354,13 @@ private fun ZiljaFlete(ctx: Konteksti, mbyll: () -> Unit) {
         val l = Grupi.merrNjoftimet()
         gabim = l == null
         lista = l ?: emptyList()
-        Grupi.shenoNjoftimetTeLexuara()
+        if (l != null) Grupi.shenoNjoftimetTeLexuara() // pa internet s'u panë: shenja e ziles mbetet
+    }
+    val nePune = remember { mutableStateOf(setOf<String>()) } // njoftimet me vendim në punë: prekja e dytë s'dërgon dy herë
+    fun meRadhe(id: String, puna: suspend () -> Unit) {
+        if (id in nePune.value) return
+        nePune.value = nePune.value + id
+        scope.launch { try { puna() } finally { nePune.value = nePune.value - id } }
     }
     Flete(mbyll) {
         Text("Njoftimet", style = tx(22, 700, n.ink, -0.02))
@@ -1379,7 +1390,7 @@ private fun ZiljaFlete(ctx: Konteksti, mbyll: () -> Unit) {
                                 val kr = Grupi.kryeresiIKerkeses(nj)
                                 if (kr != null) Text(if (kr.first) "✓ E hoqe nga rafti" else "✓ E hoqi " + kr.second, style = tx(13, 700, n.ok), modifier = Modifier.padding(top = 8.dp))
                                 else if (Llogaria.leja("grupiKerkesat")) Buton("E hoqa nga rafti", {
-                                    scope.launch {
+                                    meRadhe(id) {
                                         val r = Grupi.kryejKerkesen(nj)
                                         if (r == null) { vendime.value = vendime.value + (id to "✓ E hoqe nga rafti"); Toast.trego(((nj["emri"] as? String) ?: "Kolegu") + " u njoftua që e hoqe.") }
                                         else Toast.trego("S'u ruajt. Kontrollo internetin dhe provo sërish.")
@@ -1393,13 +1404,13 @@ private fun ZiljaFlete(ctx: Konteksti, mbyll: () -> Unit) {
                                     style = tx(13, 700, n.ok), modifier = Modifier.padding(top = 8.dp))
                                 else if (Llogaria.leja("afatet") && Llogaria.leja("afatetShto")) Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     fun vendos(pranoj: Boolean) {
-                                        scope.launch {
+                                        meRadhe(id) {
                                             val (r, info) = Grupi.vendosPerAfatin(nj, pranoj)
                                             if (r in setOf("pranuar", "refuzuar", "skadoi")) {
                                                 vendime.value = vendime.value + (id to when (r) { "pranuar" -> "✓ E pranove"; "refuzuar" -> "✕ E refuzove"; else -> "Kaluan 10 ditë: iu kthye $kush" })
-                                                Toast.trego(if (r == "skadoi") "Kaluan 10 ditë: afati iu kthye $kush." else "Ky afat u vendos ndërkohë nga një pajisje tjetër.", 4500); return@launch
+                                                Toast.trego(if (r == "skadoi") "Kaluan 10 ditë: afati iu kthye $kush." else "Ky afat u vendos ndërkohë nga një pajisje tjetër.", 4500); return@meRadhe
                                             }
-                                            if (r != null) { Toast.trego(if (r == "fshire") "Ky njoftim u fshi ndërkohë." else "S'u ruajt. Kontrollo internetin dhe provo sërish.", 4500); return@launch }
+                                            if (r != null) { Toast.trego(if (r == "fshire") "Ky njoftim u fshi ndërkohë." else "S'u ruajt. Kontrollo internetin dhe provo sërish.", 4500); return@meRadhe }
                                             vendime.value = vendime.value + (id to if (pranoj) "✓ E pranove" else "✕ E refuzove")
                                             val af = nj["afat"] as? Map<*, *>
                                             Toast.trego(when {
@@ -1422,9 +1433,9 @@ private fun ZiljaFlete(ctx: Konteksti, mbyll: () -> Unit) {
                                 if (v != null) Text(if (v == "pranuar") "✓ E pranove" else "✕ E refuzove", style = tx(13, 700, n.ok), modifier = Modifier.padding(top = 8.dp))
                                 else if (Llogaria.leja("afatetNdrysho")) Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     fun vendos(pranoj: Boolean) {
-                                        scope.launch {
+                                        meRadhe(id) {
                                             val r = Grupi.vendosPerHeqjen(nj, pranoj)
-                                            if (r != null) { Toast.trego("S'u ruajt. Kontrollo internetin dhe provo sërish."); return@launch }
+                                            if (r != null) { Toast.trego("S'u ruajt. Kontrollo internetin dhe provo sërish."); return@meRadhe }
                                             vendime.value = vendime.value + (id to if (pranoj) "✓ E pranove" else "✕ E refuzove")
                                             val kush = (nj["emri"] as? String)?.ifEmpty { null } ?: "Kolegu"
                                             Toast.trego(if (pranoj) "\"" + ((nj["produkti"] as? String)?.ifEmpty { null } ?: "Produkti") + "\" u hoq nga rafti. $kush u njoftua." else "$kush u njoftua që produkti mbetet në raft.")

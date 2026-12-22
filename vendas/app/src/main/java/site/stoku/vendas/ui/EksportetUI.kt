@@ -154,6 +154,8 @@ fun AfatetExcelFlete(zgjedhura: List<Obj>?, eFiltruara: (String) -> List<Obj>, m
     if (furn.isNotEmpty() && furnizuesit.none { it.celes == furn }) furn = ""
     val lista = if (krejt) eFiltruara(muaji).filter { a -> paFurnizues || furn.isEmpty() || Afatet.celesiFurnizuesit(a) == furn } else zgjedhura!!.sortedWith { a, b -> Afatet.krahaso(a, b) }
     val emriFurn = if (!paFurnizues && furn.isNotEmpty()) furnizuesit.firstOrNull { it.celes == furn }?.emri.orEmpty() else ""
+    val scope = rememberFusha()
+    var duke by remember { mutableStateOf(false) }
 
     Flete(mbyll) {
         Text("Eksporto afatet në Excel", style = tx(22, 700, n.ink, -0.02))
@@ -178,10 +180,15 @@ fun AfatetExcelFlete(zgjedhura: List<Obj>?, eFiltruara: (String) -> List<Obj>, m
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Buton("Anulo", mbyll, Modifier.weight(1f), lloji = "tekst")
             Buton("Eksporto", {
-                if (!Llogaria.leja("eksportExcel") || lista.isEmpty()) return@Buton
-                val sk = Eksportet.excelIAfateve(lista, paFurnizues, if (krejt) muaji else "", if (krejt) emriFurn else "")
-                mbyll(); gati(sk)
-            }, Modifier.weight(1.4f), aktiv = lista.isNotEmpty())
+                if (!Llogaria.leja("eksportExcel") || lista.isEmpty() || duke) return@Buton
+                duke = true
+                scope.launch { // në sfond: me shumë afate ekrani ngrinte derisa të krijohej
+                    val sk = withContext(Dispatchers.Default) { try { Eksportet.excelIAfateve(lista, paFurnizues, if (krejt) muaji else "", if (krejt) emriFurn else "") } catch (e: Exception) { null } }
+                    duke = false
+                    if (sk == null) { Toast.trego("Skedari s'u krijua. Provo përsëri."); return@launch }
+                    mbyll(); gati(sk)
+                }
+            }, Modifier.weight(1.4f), aktiv = lista.isNotEmpty() && !duke)
         }
     }
 }

@@ -1,6 +1,8 @@
 # Ndërton aplikacionin Stoku për Android (vendas/, pa WebView): provon logjikën (vendas/logjika, e njëjtë me web-in) dhe e ndërton
-# AAB-në për Google Play; në main ngarkohet vetë te Play (pa çelës, Workload Identity) dhe ruhet si Release "vendas-vNN" (vetëm AAB).
-# Pronari (22.12.2026): "Fshije total apk": s'ndërtohet më asnjë APK. Udhëzimi: vendas/PLAY.md.
+# AAB-në për Google Play; në main, pasi të kalojnë të gjitha testet, ngarkohet vetë te Play (pa çelës, Workload Identity).
+# Pronari (22.12.2026): "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti gjith i qon ne production": GJITHMONË track-u
+# "production". "Fshije total apk ... e qet veq aab kur na duhet": asnjë APK; AAB-ja del si Release në GitHub vetëm kur Play s'e pranoi.
+# Udhëzimi: vendas/PLAY.md.
 # MOS e riemërto këtë skedar: numri i ndërtimit (versionCode) numërohet sipas tij; emër i ri = nga 1 dhe Play s'e pranon.
 name: Stoku Play (telefoni)
 
@@ -20,8 +22,23 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publiko: ${{ steps.ndryshimi.outputs.publiko }}
     steps:
       - uses: actions/checkout@v5
+      # Publikohet vetëm kur ka ndryshuar vetë aplikacioni: një version i web-it që prek vetëm fjalorin (assets/en.json) ose testet s'dërgon
+      # version të ri në Production (secili kalon kontrollin e Google-it). Për ta dërguar megjithatë: Actions → Run workflow (main).
+      - name: A ka ndryshuar aplikacioni
+        id: ndryshimi
+        env:
+          PARA: ${{ github.event.before }}
+        run: |
+          po() { echo "publiko=po" >> "$GITHUB_OUTPUT"; echo "Publikohet: $1"; exit 0; }
+          if [ "$GITHUB_EVENT_NAME" != push ]; then po "nisur me dorë"; fi
+          git fetch -q --depth=1 origin "$PARA" || po "s'dihet çka ndryshoi"
+          git diff --name-only "$PARA" "$GITHUB_SHA" -- vendas > ndryshimet.txt; cat ndryshimet.txt
+          if grep -vE '/src/test[A-Za-z]*/|/assets/en\.json$|\.md$' ndryshimet.txt | grep -q .; then po "ka ndryshime në kod"; fi
+          echo "publiko=jo" >> "$GITHUB_OUTPUT"; echo "S'publikohet: vetëm fjalori, testet ose dokumentet"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -54,6 +71,7 @@ jobs:
           PY
           # Google Play "What's new" (anglisht, gjuha bazë e Play-it), nga TeRejat.kt + perkthimi/en.json
           python3 .github/apk/shenimet-play.py tel whatsnew
+          cp .github/apk/play-gjendja.py play-gjendja.py
       - uses: actions/upload-artifact@v5
         with:
           name: stoku-play-aab
@@ -61,6 +79,7 @@ jobs:
             stoku-play-${{ github.run_number }}.aab
             whatsnew/
             shenimet.md
+            play-gjendja.py
 
   # Pamjet e ekraneve (Robolectric, pa telefon) vetëm në degët e punës: çdo PNG ruhet si blob i git-it (pa prekur asnjë degë)
   # dhe "sha"-të dalin si shënim (annotation), që të lexohen me API-në e GitHub-it dhe të krahasohen me pamjet e web-it.
@@ -78,12 +97,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '9.6.0'
-      - name: Pamjet (Robolectric)
-        continue-on-error: true
-        run: gradle -p vendas :app:testPlayDebugUnitTest --tests site.stoku.vendas.PamjetTest --stacktrace --no-daemon
-      # Pronari (24.11.2026): aplikacioni = app.stoku.android, nis në anglisht, asnjë tekst shqip në ekrane
-      - name: Versioni Play (app.stoku.android, anglisht)
-        run: gradle -p vendas :app:testPlayDebugUnitTest --tests site.stoku.vendas.PlayTest --stacktrace --no-daemon
+      # Krejt testet e ekraneve: PamjetTest (pamjet), PlayTest (app.stoku.android, nis në anglisht, asnjë tekst shqip në ekrane) dhe
+      # RrjedhaTelTest (prekjet: mesazhet mbi dritare, butoni i tastierës, "mbrapa")
+      - name: Testet dhe pamjet (Robolectric)
+        run: gradle -p vendas :app:testPlayDebugUnitTest --stacktrace --no-daemon
       - name: Blob-et e pamjeve
         if: always()
         env:
@@ -146,10 +163,31 @@ jobs:
                   print('LINT', i.get('severity'), i.get('id'), loc, '|', (i.get('message') or '')[:300])
           PY
 
-  release:
-    needs: build
+  # Në main: të njëjtat teste para se versioni t'u shkojë të gjithëve (Production). Pa leje shkrimi, se këtu punon kodi i projektit.
+  provat:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '9.6.0'
+      - name: Testet e ekraneve (Robolectric)
+        run: gradle -p vendas :app:testPlayDebugUnitTest --stacktrace --no-daemon
+
+  release:
+    needs: [build, provat]
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.publiko == 'po'
+    runs-on: ubuntu-latest
+    # Telefoni dhe ora janë i njëjti aplikacion te Play dhe Play mban vetëm një "edit" të hapur: publikohen njëri pas tjetrit (më parë
+    # "This Edit has been deleted" kur shkonin bashkë)
+    concurrency:
+      group: google-play
+      cancel-in-progress: false
     permissions:
       contents: write
       id-token: write # Google Play pa çelës (Workload Identity)
@@ -157,19 +195,11 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: stoku-play-aab
-      - name: Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: vendas-v${{ github.run_number }}
-          name: Stoku për Android ${{ github.run_number }}
-          body_path: shenimet.md
-          files: |
-            stoku-play-${{ github.run_number }}.aab
       # Google Play automatikisht (pronari 27.11.2026: "kur boj updates me i qit automatikisht"): AAB-ja ngarkohet vetë te Play Console.
       # Pa asnjë çelës/sekret: GitHub hyn te Google me Workload Identity (projekti stoku-appi, pool "github", provider "stoku", i lejuar
-      # vetëm për repo-n stoku26/stoku) si service account-i stoku-play, që te Play Console ka lejet e release. Track-u: ndryshorja PLAY_TRACK
-      # e repo-s (internal, alpha, production...; pa të = internal). Kur aplikacioni s'është publikuar ende asnjëherë, Play pranon vetëm
-      # "draft": atëherë provohet sërish si draft. Nëse Google/Play s'përgjigjet, Release-i në GitHub mbetet (hapat s'e ndalin punën).
+      # vetëm për repo-n stoku26/stoku) si service account-i stoku-play, që te Play Console ka lejet e release. Track-u: GJITHMONË
+      # "production" (pronari, 22.12.2026), për krejt përdoruesit, pas kontrollit të Google-it. Rezervat: pa dërgim automatik për kontroll,
+      # pastaj "draft" (pronari e shtyp vetë te Play Console). Kur Play s'e pranon fare, AAB-ja del si Release në GitHub.
       - name: Hyrja te Google (pa çelës)
         id: google
         continue-on-error: true
@@ -187,7 +217,7 @@ jobs:
           packageName: app.stoku.android
           releaseFiles: stoku-play-${{ github.run_number }}.aab
           whatsNewDirectory: whatsnew
-          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          track: production
           status: completed
       - name: Google Play (telefoni, pa dërgim automatik për kontroll)
         id: play2
@@ -199,11 +229,12 @@ jobs:
           packageName: app.stoku.android
           releaseFiles: stoku-play-${{ github.run_number }}.aab
           whatsNewDirectory: whatsnew
-          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          track: production
           status: completed
           # Kur Google s'pranon dërgim automatik (p.sh. pas një refuzimi): pronari shtyp "Send for review" te Publishing overview
           changesNotSentForReview: true
       - name: Google Play (telefoni, si draft)
+        id: play3
         if: steps.google.outcome == 'success' && steps.play.outcome == 'failure' && steps.play2.outcome == 'failure'
         continue-on-error: true
         uses: r0adkll/upload-google-play@v1
@@ -212,5 +243,38 @@ jobs:
           packageName: app.stoku.android
           releaseFiles: stoku-play-${{ github.run_number }}.aab
           whatsNewDirectory: whatsnew
-          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          track: production
           status: draft
+      - name: Tokeni për leximin e gjendjes
+        id: lexim
+        if: steps.google.outcome == 'success'
+        continue-on-error: true
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/107114545225/locations/global/workloadIdentityPools/github/providers/stoku
+          service_account: stoku-play@stoku-appi.iam.gserviceaccount.com
+          create_credentials_file: false
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Çka ka tani te Google Play
+        if: steps.lexim.outcome == 'success'
+        continue-on-error: true
+        env:
+          TOK: ${{ steps.lexim.outputs.access_token }}
+        run: python3 play-gjendja.py
+      # AAB-ja në GitHub vetëm kur duhet: Play s'e pranoi (ose e la si draft), që pronari ta ngarkojë me dorë
+      - name: Release (vetëm kur Play s'e pranoi)
+        if: steps.play.outcome != 'success' && steps.play2.outcome != 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: vendas-v${{ github.run_number }}
+          name: Stoku për Android ${{ github.run_number }}
+          body_path: shenimet.md
+          files: |
+            stoku-play-${{ github.run_number }}.aab
+      - name: Rezultati
+        if: always()
+        run: |
+          if [ "${{ steps.play.outcome }}" = success ]; then echo "::notice title=publikimi::Telefoni ${{ github.run_number }}: u dërgua në Production (pret kontrollin e Google-it)."
+          elif [ "${{ steps.play2.outcome }}" = success ]; then echo "::warning title=publikimi::Telefoni ${{ github.run_number }}: te Production, por duhet shtypur 'Send for review' te Publishing overview."
+          else echo "::error title=publikimi::Telefoni ${{ github.run_number }}: Play s'e pranoi (draft: ${{ steps.play3.outcome }}). AAB-ja është te Releases."; exit 1; fi

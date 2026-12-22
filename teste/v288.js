@@ -24,13 +24,18 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
     const b = await chromium.launch();
     const ctx = await b.newContext(pc ? { viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' } : { userAgent: 'Mozilla/5.0 (Linux; Android 13) Chrome/140 Mobile', viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     // Worker-i i rremë: një heqje nga ora 2 orë më parë (a1)
-    const kurOra = T - 7200e3; let pastruar = [];
+    const kurOra = T - 7200e3; let pastruar = []; const rendi = []; // v373: rendi i kërkesave (lista e re para pastrimit)
     await ctx.route(u => !u.href.startsWith('http://127.0.0.1'), async r => {
       const u = r.request().url();
       if (/\/ora\/hequrat/.test(u)) {
         let t = {}; try { t = JSON.parse(r.request().postData() || '{}'); } catch (e) {}
-        if (Array.isArray(t.pastro)) { pastruar = pastruar.concat(t.pastro); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, hequrat: [] }) }); }
+        if (Array.isArray(t.pastro)) { rendi.push('pastro'); pastruar = pastruar.concat(t.pastro); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, hequrat: [] }) }); }
         return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, hequrat: pastruar.includes('a1') ? [] : [{ i: 'a1', koha: kurOra }] }) });
+      }
+      if (/\/orari$/.test(u.split('?')[0]) && r.request().method() === 'POST') {
+        let t = {}; try { t = JSON.parse(r.request().postData() || '{}'); } catch (e) {}
+        if (Array.isArray(t.afatet)) rendi.push('lista:' + t.afatet.map(a => a.i).join(','));
+        return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true }) });
       }
       if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
       return r.abort();
@@ -44,6 +49,8 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
     const dq = F.S.docs.get('dyqane/u1') || {};
     ok(hq.length === 1 && hq[0].koha === kurOra, (pc ? '3. ' : '2. ') + em + ': heqja nga ora del te aktiviteti me orën kur u hoq (2 orë më parë), jo me orën e marrjes', hq.map(x => ({ koha: x.koha, para: Math.round((Date.now() - x.koha) / 60000) + ' min' })));
     ok(pastruar.includes('a1'), (pc ? '3. ' : '2. ') + em + ': heqja pastrohet te serveri pasi zbatohet', pastruar);
+    const iP = rendi.indexOf('pastro'), iL = rendi.lastIndexOf('lista:a2', iP);
+    ok(iP > 0 && iL >= 0 && iL < iP, (pc ? '3. ' : '2. ') + em + ': së pari shkon lista e re pa produktin e hequr, pastaj pastrimi (ora s\'e sheh sërish)', rendi);
     // 4) heqja e zakonshme (këtu, tani) mban orën e tanishme
     const para = Date.now();
     if (!pc) {

@@ -104,7 +104,8 @@ fun CilesimetEkrani(tema: String, ndryshoTemen: (String) -> Unit) {
     val lejuar = when (faqja) {
         "ora" -> Llogaria.leja("ora")
         "marketet" -> Llogaria.leja("marketet") || Llogaria.eshteAdmin() // v256: edhe administratori (harta)
-        "lista", "furnPritje", "furnizuesit", "pritje", "produktet" -> Llogaria.leja("stoku")
+        "lista", "furnizuesit", "produktet" -> Llogaria.leja("stoku")
+        "furnPritje", "pritje" -> Llogaria.eshteAdmin() // pronari (22.12.2026): çka pret kontrollin e sheh vetëm administratori
         "perdoruesit", "perdoruesi", "perdoruesiAfatet" -> site.stoku.vendas.Admini.eshteAdmin()
         "llogaria" -> p != null || Llogaria.eshteVizitor()
         "ai" -> true
@@ -112,7 +113,7 @@ fun CilesimetEkrani(tema: String, ndryshoTemen: (String) -> Unit) {
     }
     LaunchedEffect(lejuar, faqja) { if (!lejuar) faqja = "" }
 
-    when (faqja) {
+    when (if (lejuar) faqja else "") {
         "pamja" -> FaqjaECilesimeve("Pamja", mbrapa) { Pamja(tema, ndryshoTemen) }
         // Pronari (28.11.2026): "heke gjuhen prej pamja, qite gjuha te cilesimet edhe aty me kon nveti"
         "gjuha" -> FaqjaECilesimeve("Gjuha", mbrapa) { ZgjedhjaEGjuhes() }
@@ -528,7 +529,9 @@ private fun MalliCilesimet(hap: (String) -> Unit) {
             RreshtRadio(r.ikona, r.ngj, r.titulli, r.hint, rendi == r.k, vije = i > 0) { StokuApp.vendosPref("rendi", r.k); rendi = r.k }
         }
     }
-    val h = remember(kujtesa) { KujtesaUI.hyrjetEStokut() }
+    val p by Llogaria.perdoruesi.collectAsState()
+    val dq by site.stoku.vendas.Dyqani.gjendja.collectAsState()
+    val h = remember(kujtesa, p?.uid, dq) { KujtesaUI.hyrjetEStokut() } // furnPritje/produktePritje: 0 te të gjithë përveç administratorit
     TitulliGrupit("Furnizuesit dhe produktet")
     GrupiOps {
         var vije = false

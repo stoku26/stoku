@@ -35,7 +35,9 @@ import java.util.Locale
 
 /*
  * Cilësimet → Stoku → Furnizuesit, Furnizuesit e rinj, Produktet e reja, Produktet (app-tel.js: rifreskoFurnizuesit,
- * vizatoKujtesen, rifreskoPritjen). I sheh kushdo që ka lejen "stoku"; i ndryshon vetëm administratori.
+ * vizatoKujtesen, rifreskoPritjen). Furnizuesit dhe Produktet i sheh kushdo që ka lejen "stoku", i ndryshon vetëm administratori.
+ * Pronari (22.12.2026: "Ato nuk duhet me pa perdoruesit tjer perveq meje si administrator"): çka pret kontrollin ("Furnizuesit e
+ * rinj", "Produktet e reja") e sheh VETËM administratori.
  */
 
 /** Numrat dhe statuset e Stoku-t te Cilësimet (rifreskoHyrjetEStokut, rifreskoStatusinEStokut te web-i) */
@@ -53,7 +55,8 @@ object KujtesaUI {
         val nP = l.count { it.nePritje }
         val lf = furnizuesit()
         val nFP = lf.count { it.nePritje }
-        return Hyrjet(lf.size - nFP, nFP, l.size - nP, nP)
+        val admin = Llogaria.eshteAdmin()
+        return Hyrjet(lf.size - nFP, if (admin) nFP else 0, l.size - nP, if (admin) nP else 0)
     }
 
     /** Te menyja: administratori sheh sa produkte presin kontrollin */
@@ -132,8 +135,7 @@ fun FurnizuesitFaqja(pritje: Boolean, mbrapa: () -> Unit) {
     }
 
     FaqjaECilesimeve(if (pritje) "Furnizuesit e rinj" else "Furnizuesit", mbrapa) {
-        IntroOps(if (pritje) (if (admin) "Furnizuesit e rinj, të kolegëve dhe ata që i shton ti. Prek njërin: ruaje ashtu siç është ose ndrysho emrin (ndryshon te të gjitha produktet e tij), pastaj kalon te Furnizuesit. Fshirja e produkteve s'e fshin furnizuesin."
-            else "Furnizuesit e rinj. I kontrollon administratori, pastaj kalojnë te Furnizuesit.")
+        IntroOps(if (pritje) "Furnizuesit e rinj, të kolegëve dhe ata që i shton ti. Prek njërin: ruaje ashtu siç është ose ndrysho emrin (ndryshon te të gjitha produktet e tij), pastaj kalon te Furnizuesit. Fshirja e produkteve s'e fshin furnizuesin."
         else if (admin) "Furnizuesit e regjistrit të Stoku-t (të gjitha llogaritë). Ndrysho emrin e një furnizuesi: ndryshon te të gjitha afatet dhe produktet. Nëse i jep emrin e një furnizuesi tjetër, të dy bashkohen në një."
         else "Furnizuesit e regjistrit të Stoku-t (të njëjtët për të gjitha llogaritë) dhe të afateve të tua. Emrat i ndryshon vetëm administratori.")
         val q = kerkimi.trim().lowercase(SQ)
@@ -200,8 +202,7 @@ fun ProduktetFaqja(pritje: Boolean, mbrapa: () -> Unit) {
         else Furnizuesit.renditSipasRuajtjes(te, Furnizuesit::kohaERuajtjes) // v212: të ruajturat e fundit në krye
     }
     FaqjaECilesimeve(if (pritje) "Produktet e reja" else "Produktet", mbrapa) {
-        IntroOps(if (pritje) (if (admin) "Produktet e reja, të kolegëve dhe ato që i shton ti. Kontrolloji emrat dhe ruaji: pastaj kalojnë te Produktet."
-            else "Produktet e reja. I kontrollon administratori, pastaj kalojnë te Produktet.")
+        IntroOps(if (pritje) "Produktet e reja, të kolegëve dhe ato që i shton ti. Kontrolloji emrat dhe ruaji: pastaj kalojnë te Produktet."
         else if (admin) "Emri dhe furnizuesi që Stoku i mban mend për çdo barkod; të gjitha llogaritë e Stoku-t i shohin kur skanojnë. Produktet e reja (të kujtdo, edhe ato që i shton ti) dalin këtu pasi t'i kontrollosh te Produktet e reja. Atë që e ndryshon ti s'e ndryshon askush tjetër. Prek një produkt për ta ndryshuar."
         else "Regjistri i Stoku-t: emri dhe furnizuesi për çdo barkod, i njëjtë për të gjitha llogaritë; plotësohen vetë kur skanon. Produktet e reja i kontrollon dhe i ndryshon vetëm administratori.")
         if (admin) PaDerguarNeCloud()

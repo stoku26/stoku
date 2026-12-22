@@ -40,7 +40,7 @@ object LeximiAI {
 
     class Foto(val base64: String, val gjeresia: Int, val lartesia: Int, val pamja: Bitmap)
     sealed class Rez {
-        class Ok(val rreshtat: List<MObj>) : Rez()
+        class Ok(val rreshtat: List<MObj>, val iPrere: Boolean = false) : Rez() // iPrere: modeli në telefon u ndal përgjysmë (fletë e gjatë)
         class Gabim(val kodi: String) : Rez()
     }
 
@@ -258,19 +258,22 @@ Detyra: lexo ÇDO rresht/produkt në foto dhe ktheje si JSON. Rregulla:
             gabimiIFundit = "lokal: " + e.toString().take(300)
             return Rez.Gabim("lokal")
         }
-        val rreshtat = try { nxirrRreshtat(tekst) } catch (e: Exception) { return Rez.Gabim("lokal-json") }
+        val (rreshtat, iPrere) = try { nxirrRreshtat(tekst) } catch (e: Exception) { return Rez.Gabim("lokal-json") }
         return Rez.Ok(rreshtat.map { Afatet.normalizoRreshtin(it) }.filter {
             (it["barkodi"] as String).isNotEmpty() || (it["emri"] as String).isNotEmpty() || (it["data"] as String).isNotEmpty()
-        })
+        }, iPrere)
     }
 
     /** Si nxirrRreshtat te worker/stoku-afatet.js: JSON-i i modelit → rreshtat e pastruar */
-    fun nxirrRreshtat(tekst0: String): List<MObj> {
+    /** (rreshtat, a u ndal përgjysmë). Modeli në telefon ndalet te 4096 shenja: te një fletë e gjatë JSON-i mbetet pa fund dhe më parë humbte
+     *  krejt leximi (1–3 minuta pritje); tani merren rreshtat që u shkruan të plotë. */
+    fun nxirrRreshtat(tekst0: String): Pair<List<MObj>, Boolean> {
         var t = tekst0.trim().replace(Regex("^```(?:json)?\\s*", RegexOption.IGNORE_CASE), "").replace(Regex("```\\s*$"), "")
         val i = t.indexOf('{'); val f = t.lastIndexOf('}')
         if (i >= 0 && f > i) t = t.substring(i, f + 1)
-        val j = Json.lexo(t)
-        val rr = (j as? List<*>) ?: j.siObj()?.get("rreshtat").siListe()
+        val j = Json.lexoOse(t)
+        val iPrere = j == null
+        val rr = if (iPrere) objektetEPlota(tekst0).ifEmpty { throw IllegalStateException("json") } else (j as? List<*>) ?: j.siObj()?.get("rreshtat").siListe()
         fun s(v: Any?, n: Int) = (if (v == null) "" else if (v is Double && v == Math.floor(v)) v.toLong().toString() else v.toString()).take(n)
         fun poz(v: Any?): Double? = (v as? Number)?.toDouble()?.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0)
         return rr.take(300).mapNotNull { it.siObj() }.map { r ->
@@ -281,7 +284,28 @@ Detyra: lexo ÇDO rresht/produkt në foto dhe ktheje si JSON. Rregulla:
                 put("furnizuesi", s(r["furnizuesi"], 80)); put("dyshim", r["dyshim"] == true)
                 put("x", poz(r["x"])); put("y", poz(r["y"]))
             }
+        } to iPrere
+    }
+
+    /** Objektet { … } që u mbyllën brenda listës së parë [ … ] të një JSON-i të prerë (thonjëzat dhe \" merren parasysh) */
+    internal fun objektetEPlota(t: String): List<Any?> {
+        val l = ArrayList<Any?>()
+        var i = t.indexOf('[') + 1
+        if (i == 0) return l
+        var thellesia = 0; var fillimi = -1; var neTekst = false; var ikje = false
+        while (i < t.length) {
+            val c = t[i]
+            if (neTekst) { if (ikje) ikje = false else if (c == '\\') ikje = true else if (c == '"') neTekst = false }
+            else if (c == '"') neTekst = true
+            else if (c == '{') { if (thellesia == 0) fillimi = i; thellesia++ }
+            else if (c == '}') {
+                thellesia--
+                if (thellesia < 0) break
+                if (thellesia == 0) Json.lexoOse(t.substring(fillimi, i + 1))?.let { l.add(it) }
+            } else if (c == ']' && thellesia == 0) break
+            i++
         }
+        return l
     }
 }
 

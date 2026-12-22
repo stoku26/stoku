@@ -4,9 +4,12 @@ import android.content.ComponentName
 import android.content.Context
 import androidx.wear.tiles.TileService
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -18,13 +21,19 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.security.SecureRandom
+import java.time.LocalDate
 import java.util.TimeZone
 
 // v241: marketi = emri i marketit (`mk`), kur përdoruesi punon në disa markete (merchandiserët)
 data class Afat(val id: String, val emri: String, val barkodi: String, val data: String, val sasia: Int?, val furnizuesi: String = "", val marketi: String = "")
 
 // v238: të gjitha afatet aktive (GET /ora/krejt): d7/d30 = data e sotme + 7 / + 30 ditë (krahasime teksti, si te serveri)
-data class Krejt(val dita: String, val d7: String, val d30: String, val krejt: List<Afat>)
+data class Krejt(val dita: String, val d7: String, val d30: String, val krejt: List<Afat>) {
+    /** Pa produktet e hequra */
+    fun pa(ids: Set<String>) = copy(krejt = krejt.filter { it.id !in ids })
+    /** Produktet kthehen ("Zhbëj"), sipas datës */
+    fun me(l: List<Afat>): Krejt { val ka = krejt.map { it.id }.toSet(); return copy(krejt = (krejt + l.filter { it.id !in ka }).sortedWith(compareBy({ it.data }, { it.emri }))) }
+}
 
 data class Lista(
     val dita: String,
@@ -35,7 +44,26 @@ data class Lista(
     val skaduaraL: List<Afat>,
     val ekipa: Boolean,
     val emri: String,
-)
+) {
+    /** Pa produktet e hequra (edhe numrat: `java` dhe `skaduaraL` kanë më së shumti 60, numrat janë të plotë) */
+    fun pa(ids: Set<String>) = copy(
+        sot = sot.filter { it.id !in ids },
+        java = java.filter { it.id !in ids }, javaN = (javaN - java.count { it.id in ids }).coerceAtLeast(0),
+        skaduaraL = skaduaraL.filter { it.id !in ids }, skaduara = (skaduara - skaduaraL.count { it.id in ids }).coerceAtLeast(0),
+    )
+    /** Produktet kthehen ("Zhbëj", ose heqja s'u ruajt), secili në vendin e vet sipas datës, me renditjen e serverit */
+    fun me(l: List<Afat>): Lista {
+        val ka = (sot + java + skaduaraL).map { it.id }.toSet()
+        val reja = l.filter { it.id !in ka }
+        val d7 = try { LocalDate.parse(dita).plusDays(7).toString() } catch (e: Exception) { dita }
+        val sk = reja.filter { it.data < dita }; val s = reja.filter { it.data == dita }; val j = reja.filter { it.data > dita && it.data <= d7 }
+        return copy(
+            sot = (sot + s).sortedBy { it.emri },
+            java = (java + j).sortedBy { it.data }, javaN = javaN + j.size,
+            skaduaraL = (skaduaraL + sk).sortedByDescending { it.data }, skaduara = skaduara + sk.size,
+        )
+    }
+}
 
 data class Koleg(val uid: String, val emri: String)
 
@@ -46,7 +74,8 @@ class PaLidhje : Exception("pa-lidhje")
 // Lidhja me serverin stoku-push (Cloudflare). Ora identifikohet me një sekret 64-hex që krijohet këtu dhe
 // lidhet me llogarinë kur përdoruesi e shkruan kodin 6-shifror te telefoni (Cilësimet → Ora e dorës → Lidh orën).
 object Api {
-    private const val SERVERI = "https://stoku-push.mendurb.workers.dev"
+    /** Vetëm testet (server i rremë) e ndryshojnë */
+    @androidx.annotation.VisibleForTesting @Volatile internal var serveri = "https://stoku-push.mendurb.workers.dev"
     private val rastesi = SecureRandom()
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("stoku", Context.MODE_PRIVATE)
@@ -84,13 +113,16 @@ object Api {
      *  përndryshe Cilësimet shkruanin "1.0.1000095" dhe Worker-i (numerOres < 100 000) e hidhte, telefoni tregonte "Versioni në orë: –". */
     fun versioni(ctx: Context): Int = try { (ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode % 1_000_000L).toInt() } catch (e: Exception) { 0 }
 
+    /** Emri i versionit si te Google Play ("1.0.15"); më parë Cilësimet tregonin numrin e ndërtimit ("1.0.152") */
+    fun emriVersionit(ctx: Context): String = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
+
     // Shkëputja (Cilësimet → Shkëput orën): këtu fshihet menjëherë krejt (sekreti, lista, radha) dhe krijohet sekret i ri, që ora
     // të mos e lexojë më llogarinë e vjetër; serveri njoftohet në sfond me sekretin e vjetër dhe e fshin lidhjen. Më parë ora priste
     // serverin (deri në 25 s pa internet) para se të dilte ekrani i kodit.
     fun shkeput(ctx: Context) {
         val sekret = prefs(ctx).getString("sekret", null)
-        prefs(ctx).edit().clear().apply() // apply: leximet e mëpasshme e shohin menjëherë
-        listaNdryshoi = false
+        synchronized(kyci) { prefs(ctx).edit().clear().apply() } // apply: leximet e mëpasshme e shohin menjëherë; edhe radha
+        RadhaJob.anulo(ctx)
         rifreskoTileDheKomplikacionin(ctx)
         if (sekret != null) sfondi.launch { try { thirr("POST", "/ora/shkeput", JSONObject(), sekret) } catch (e: Exception) { } }
     }
@@ -110,7 +142,7 @@ object Api {
     // shpejt: për tile-in dhe komplikacionin. Kërkesa e bllokuar s'ndalet nga withTimeoutOrNull, prandaj kufijtë e
     // lidhjes janë vetë të shkurtër (përndryshe tile-i rrinte bosh deri në 25 s para se të shfaqte listën e ruajtur)
     private fun thirr(metoda: String, rruga: String, trup: JSONObject?, sekret: String?, shpejt: Boolean = false): Pair<Int, JSONObject> {
-        val c = URL(SERVERI + rruga).openConnection() as HttpURLConnection
+        val c = URL(serveri + rruga).openConnection() as HttpURLConnection
         try {
             c.requestMethod = metoda
             c.connectTimeout = if (shpejt) 4000 else 10000
@@ -159,14 +191,11 @@ object Api {
         }
         if (st != 200 || !j.optBoolean("ok")) throw Exception("serveri-$st")
         prefs(ctx).edit().putString("lista", j.toString()).putLong("listaKoha", System.currentTimeMillis()).apply()
-        listaNdryshoi = false
-        paHequrat(ctx, lexo(j))
+        lexo(j).pa(teHequrat(ctx))
     }
 
-    // Lista ndryshoi te ora (heqje, zhbërje): tile-i dhe komplikacioni e marrin sërish nga serveri, jo nga kopja e ruajtur
-    @Volatile var listaNdryshoi = false
-
-    // Lista e ndryshuar këtu (heqje nga rafti): ruhet si kopja e fundit, që tile-i dhe komplikacioni ta shohin edhe pa internet
+    // Lista e ndryshuar këtu (heqje nga rafti, zhbërje): ruhet si kopja e fundit, që tile-i dhe komplikacioni ta shohin menjëherë dhe
+    // edhe pa internet (22.12.2026: pa e pyetur më serverin pas çdo heqjeje, dy kërkesa për secilën)
     fun ruajListen(ctx: Context, l: Lista) {
         fun arr(a: List<Afat>) = JSONArray().also { j ->
             a.forEach { x -> j.put(JSONObject().put("i", x.id).put("e", x.emri).put("b", x.barkodi).put("d", x.data).also { o -> x.sasia?.let { o.put("s", it) }; if (x.furnizuesi.isNotBlank()) o.put("f", x.furnizuesi); if (x.marketi.isNotBlank()) o.put("mk", x.marketi) }) }
@@ -186,20 +215,20 @@ object Api {
             throw PaLidhje()
         }
         if (st != 200 || !j.optBoolean("ok")) throw Exception("serveri-$st")
-        prefs(ctx).edit().putString("krejt", j.toString()).apply()
-        val k = lexoKrejt(j)
-        val h = teHequratNeRadhe(ctx)
-        if (h.isEmpty()) k else k.copy(krejt = k.krejt.filter { it.id !in h })
+        prefs(ctx).edit().putString("krejt", j.toString()).putLong("krejtKoha", System.currentTimeMillis()).apply()
+        lexoKrejt(j).pa(teHequrat(ctx))
     }
     fun krejtERuajtur(ctx: Context): Krejt? = try {
-        prefs(ctx).getString("krejt", null)?.let { j -> val k = lexoKrejt(JSONObject(j)); val h = teHequratNeRadhe(ctx); if (h.isEmpty()) k else k.copy(krejt = k.krejt.filter { it.id !in h }) }
+        prefs(ctx).getString("krejt", null)?.let { j -> lexoKrejt(JSONObject(j)).pa(teHequrat(ctx)) }
     } catch (e: Exception) { null }
+    /** Sa ms më parë u shkarkua krejt lista */
+    fun moshaEKrejt(ctx: Context): Long = System.currentTimeMillis() - prefs(ctx).getLong("krejtKoha", 0L)
     private fun lexoKrejt(j: JSONObject) = Krejt(dita = j.optString("dita"), d7 = j.optString("d7"), d30 = j.optString("d30"), krejt = afatet(j.optJSONArray("krejt")))
 
     // Lista e fundit e ruajtur (për tile-in dhe komplikacionin kur s'ka internet), pa produktet që presin heqjen në radhë
     // (më parë tile-i dhe komplikacioni i numëronin ende pas heqjes pa internet)
     fun listaERuajtur(ctx: Context): Lista? = try {
-        prefs(ctx).getString("lista", null)?.let { paHequrat(ctx, lexo(JSONObject(it))) }
+        prefs(ctx).getString("lista", null)?.let { lexo(JSONObject(it)).pa(teHequrat(ctx)) }
     } catch (e: Exception) { null }
 
     // Tile-i dhe komplikacioni: kopja e ruajtur kur është e freskët (< 3 min, e së njëjtës ditë), që hapja e aplikacionit
@@ -208,136 +237,100 @@ object Api {
         if (!lidhur(ctx)) return null
         val ruajtur = listaERuajtur(ctx)
         val mosha = System.currentTimeMillis() - prefs(ctx).getLong("listaKoha", 0L)
-        if (!listaNdryshoi && ruajtur != null && mosha in 0..180_000L && ruajtur.dita == java.time.LocalDate.now().toString()) return ruajtur
+        if (ruajtur != null && mosha in 0..180_000L && ruajtur.dita == LocalDate.now().toString()) return ruajtur
         return try { merrListen(ctx, shpejt = true) } catch (e: Exception) { if (lidhur(ctx)) listaERuajtur(ctx) else null }
     }
 
-    // ---------- v252: heqjet pa internet ----------
-    // Heqja (ose zhbërja) që s'arrin te serveri sepse s'ka internet ruhet në orë (radha, me renditjen e bërjes) dhe
-    // dërgohet vetë sa ka lidhje: kur hapet aplikacioni, kur rifreskohet tile-i/komplikacioni dhe kur kthehet rrjeti.
-    // Lista e serverit shfaqet pa produktet që presin heqjen. Zhbërja e një heqjeje ende në radhë thjesht e anulon.
-    private val radhaM = Mutex()
-    private fun radha(ctx: Context): JSONArray = try { JSONArray(prefs(ctx).getString("radha", "[]")) } catch (e: Exception) { JSONArray() }
-    private fun ruajRadhen(ctx: Context, r: JSONArray) { prefs(ctx).edit().putString("radha", r.toString()).apply() }
-    fun neRadhe(ctx: Context): Int = radha(ctx).length()
-    // Id-të që presin heqjen (heqja e fundit për secilin, pa zhbërje pas saj)
-    fun teHequratNeRadhe(ctx: Context): Set<String> {
-        val r = radha(ctx)
-        val h = mutableSetOf<String>()
-        for (i in 0 until r.length()) {
-            val o = r.getJSONObject(i)
-            if (o.optBoolean("z")) h.remove(o.optString("i")) else h.add(o.optString("i"))
-        }
-        return h
+    // ---------- Heqjet nga rafti (v252, 22.12.2026) ----------
+    // Çdo heqje ose zhbërje shënohet së pari në orë (radha, me renditjen e bërjes), pastaj dërgohet në sfond. Kështu s'humb as kur s'ka
+    // internet, as kur aplikacioni mbyllet menjëherë pas prekjes (më parë ruhej në orë vetëm pasi dështonte dërgimi). Dërgohet nga
+    // aplikacioni, nga pllaka/komplikacioni dhe nga vetë Android-i sapo ka internet (RadhaJob), edhe me aplikacionin e mbyllur.
+    private val radhaM = Mutex() // një dërgues në një kohë
+    private val kyci = Any() // leximi + shkrimi i radhës (prekja në ekran dhe dërguesi punojnë njëkohësisht)
+    private var neRruge = 0 // sa të parat e radhës po dërgohen tash: "Zhbëj" s'i anulon dot më, dërgon zhbërjen pas tyre
+
+    /** krejt = false: diçka mbeti në radhë (pa internet); refuzuar: id-të që serveri s'i pranoi */
+    class Dergimi(val krejt: Boolean, val refuzuar: Set<String>)
+
+    private fun radha(ctx: Context): MutableList<JSONObject> = try {
+        val a = JSONArray(prefs(ctx).getString("radha", "[]")); (0 until a.length()).mapTo(ArrayList()) { a.getJSONObject(it) }
+    } catch (e: Exception) { ArrayList() }
+    private fun ruajRadhen(ctx: Context, r: List<JSONObject>) { prefs(ctx).edit().putString("radha", JSONArray(r).toString()).apply() }
+    fun neRadhe(ctx: Context): Int = synchronized(kyci) { radha(ctx).size }
+
+    // Të hequrat e fundit (2 minuta pas heqjes ose pas dërgimit): serveri mund ta japë produktin edhe pak pas heqjes (KV-ja e Cloudflare-it
+    // përhapet deri në 60 s) dhe lista mund të rifreskohet ndërsa heqja është ende në rrugë (dora u ngrit sërish): produkti s'duhet të kthehet.
+    private const val E_FRESKET_MS = 120_000L
+    private fun teFundit(ctx: Context): MutableMap<String, Long> {
+        val m = HashMap<String, Long>()
+        try { val o = JSONObject(prefs(ctx).getString("hequrTash", "{}") ?: "{}"); val tani = System.currentTimeMillis()
+            o.keys().forEach { k -> val t = o.optLong(k); if (tani - t in 0..E_FRESKET_MS) m[k] = t } } catch (e: Exception) { }
+        return m
     }
-    private fun paHequrat(ctx: Context, l: Lista): Lista {
-        val h = teHequratNeRadhe(ctx)
-        if (h.isEmpty()) return l
-        return l.copy(
-            sot = l.sot.filter { it.id !in h },
-            java = l.java.filter { it.id !in h },
-            javaN = (l.javaN - l.java.count { it.id in h }).coerceAtLeast(0),
-            skaduaraL = l.skaduaraL.filter { it.id !in h },
-            skaduara = (l.skaduara - l.skaduaraL.count { it.id in h }).coerceAtLeast(0),
-        )
+    private fun ruajTeFundit(ctx: Context, m: Map<String, Long>) { prefs(ctx).edit().putString("hequrTash", JSONObject(m).toString()).apply() }
+
+    /** Produktet që s'shfaqen: heqja pret në radhë (pa zhbërje pas saj) ose sapo u bë */
+    fun teHequrat(ctx: Context): Set<String> = synchronized(kyci) {
+        val h = HashSet(teFundit(ctx).keys)
+        for (o in radha(ctx)) if (o.optBoolean("z")) h.remove(o.optString("i")) else h.add(o.optString("i"))
+        h
     }
-    private fun shtoNeRadhe(ctx: Context, ids: List<String>, zhbej: Boolean, kur: Long = System.currentTimeMillis()) {
-        val r = radha(ctx)
-        if (zhbej && ids.size == 1) {
-            // heqja e këtij produkti s'është dërguar ende: zhbërja e anulon (asgjë s'shkon te serveri)
-            var j = r.length() - 1
-            while (j >= 0 && !(r.getJSONObject(j).optString("i") == ids[0] && !r.getJSONObject(j).optBoolean("z"))) j--
-            if (j >= 0) {
-                val e = JSONArray()
-                for (i in 0 until r.length()) if (i != j) e.put(r.getJSONObject(i))
-                ruajRadhen(ctx, e)
-                return
+
+    /** Shënon heqjen (ose zhbërjen) në orë, menjëherë dhe pa rrjet; koha = kur u shtyp (v168). Zhbërja e një heqjeje të panisur e anulon. */
+    fun sheno(ctx: Context, ids: List<String>, zhbej: Boolean) {
+        val kur = System.currentTimeMillis()
+        synchronized(kyci) {
+            val r = radha(ctx); val f = teFundit(ctx)
+            for (id in ids) {
+                val j = if (zhbej) r.indices.lastOrNull { it >= neRruge && r[it].optString("i") == id && !r[it].optBoolean("z") } else null
+                if (j != null) r.removeAt(j) else r.add(JSONObject().put("i", id).put("z", zhbej).put("k", kur))
+                if (zhbej) f.remove(id) else f[id] = kur
             }
+            ruajRadhen(ctx, r); ruajTeFundit(ctx, f)
         }
-        // v168: ora kur u shtyp heqja (dërgohet te serveri edhe kur ora ishte pa internet)
-        ids.forEach { r.put(JSONObject().put("i", it).put("z", zhbej).put("k", kur)) }
-        ruajRadhen(ctx, r)
+        RadhaJob.planifiko(ctx)
     }
-    // Dërgon radhën me renditje; kthen true kur u zbraz. Pa internet ndalet (provohet herën tjetër).
-    private suspend fun dergoRadhenPaKyc(ctx: Context, shpejt: Boolean = false): Boolean {
-        val sekret = prefs(ctx).getString("sekret", null) ?: return true
-        var njeNgaNje = false
+
+    /** Dërgimi i radhës jashtë ekranit: vazhdon edhe kur aplikacioni mbyllet; ekrani e pret vetëm rezultatin */
+    fun dergo(ctx: Context): Deferred<Dergimi> { val c = ctx.applicationContext; return sfondi.async { dergoRadhen(c) } }
+
+    // Dërgon radhën me renditje, disa bashkë kur janë të njëjtit lloj (serveri merr deri në 200). shpejt: pllaka dhe komplikacioni.
+    suspend fun dergoRadhen(ctx: Context, shpejt: Boolean = false): Dergimi = withContext(Dispatchers.IO) { radhaM.withLock { dergoPaKyc(ctx, shpejt) } }
+    private suspend fun dergoPaKyc(ctx: Context, shpejt: Boolean): Dergimi {
+        val refuzuar = HashSet<String>()
+        var riprovuar = false
         while (true) {
-            val r = radha(ctx)
-            if (r.length() == 0) return true
-            val o = r.getJSONObject(0)
-            val z = o.optBoolean("z")
-            var n = 1
-            if (!z && !njeNgaNje) while (n < r.length() && !r.getJSONObject(n).optBoolean("z")) n++
-            val trup = if (n > 1) JSONObject().put("ids", JSONArray((0 until n).map { r.getJSONObject(it).optString("i") })).put("i", "")
-                    .put("kohet", JSONArray((0 until n).map { r.getJSONObject(it).optLong("k", 0L) }))
-                else JSONObject().put("i", o.optString("i")).put("zhbej", z).also { if (o.optLong("k", 0L) > 0L) it.put("koha", o.optLong("k")) }
-            val st = try { thirr("POST", "/ora/hiq", trup, sekret, shpejt).first } catch (e: java.io.IOException) { return false }
-            if (st == 401) throw PaLidhje()
-            if (st == 400 && n > 1) { njeNgaNje = true; continue } // serveri i vjetër (pa "ids"): një nga një
-            if (provoMeVone(st)) return false // provohet më vonë (më parë 429 e hiqte heqjen nga radha pa u ruajtur)
-            // u ruajt (ose s'ruhet dot kurrë, p.sh. afati s'ekziston më): hiqet nga radha
-            val e = JSONArray()
-            for (i in n until r.length()) e.put(r.getJSONObject(i))
-            ruajRadhen(ctx, e)
-            if (e.length() > 0) delay(1100) // KV-ja pranon ~1 shkrim në sekondë për të njëjtin çelës (edhe pas një grupi)
+            val sekret = prefs(ctx).getString("sekret", null) ?: return Dergimi(true, refuzuar)
+            val g = synchronized(kyci) { val r = radha(ctx); val z = r.firstOrNull()?.optBoolean("z"); r.takeWhile { it.optBoolean("z") == z }.take(100).also { neRruge = it.size } }
+            if (g.isEmpty()) return Dergimi(true, refuzuar)
+            val z = g[0].optBoolean("z")
+            val trup = if (g.size == 1) JSONObject().put("i", g[0].optString("i")).put("zhbej", z).put("koha", g[0].optLong("k"))
+                else JSONObject().put("i", "").put("ids", JSONArray(g.map { it.optString("i") })).put("zhbej", z).put("kohet", JSONArray(g.map { it.optLong("k") }))
+            val st = try { thirr("POST", "/ora/hiq", trup, sekret, shpejt).first } catch (e: java.io.IOException) { 0 }
+            if (st == 0 || st == 401 || provoMeVone(st)) {
+                synchronized(kyci) { neRruge = 0 }
+                if (st == 401) throw PaLidhje()
+                // KV-ja pranon ~1 shkrim në sekondë për të njëjtin çelës (p.sh. "Zhbëj" menjëherë pas heqjes): edhe një herë pas 1.2 s
+                if (st != 0 && !riprovuar && !shpejt) { riprovuar = true; delay(1200); continue }
+                return Dergimi(false, refuzuar)
+            }
+            riprovuar = false
+            val ids = g.map { it.optString("i") }
+            synchronized(kyci) {
+                ruajRadhen(ctx, radha(ctx).drop(g.size)); neRruge = 0
+                val f = teFundit(ctx); val tani = System.currentTimeMillis()
+                if (!z) ids.forEach { if (st == 200) f[it] = tani else f.remove(it) }
+                // u zhbë ndërkohë (pret në radhë): s'është më e hequr
+                radha(ctx).forEach { if (it.optBoolean("z")) f.remove(it.optString("i")) }
+                ruajTeFundit(ctx, f)
+            }
+            if (st != 200) refuzuar += ids // s'ruhet dot kurrë: s'provohet më
+            if (neRadhe(ctx) > 0) delay(1100)
         }
     }
-    // shpejt: tile-i dhe komplikacioni (kufij të shkurtër lidhjeje, si te thirr)
     private suspend fun dergoRadhenPaGabim(ctx: Context, shpejt: Boolean = false) {
         if (neRadhe(ctx) == 0) return
-        try { radhaM.withLock { dergoRadhenPaKyc(ctx, shpejt) } } catch (e: PaLidhje) { throw e } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { }
-    }
-
-    // Një kërkesë /ora/hiq; kur serveri s'e ruan dot tash (p.sh. "Zhbëj" menjëherë pas heqjes: KV-ja pranon ~1 shkrim në sekondë
-    // për të njëjtin çelës), provohet edhe një herë pas 1.2 s
-    private suspend fun postoHeqjen(ctx: Context, trup: JSONObject): Pair<Int, JSONObject> {
-        val r = thirr("POST", "/ora/hiq", trup, sekreti(ctx))
-        if (!provoMeVone(r.first)) return r
-        delay(1200)
-        return thirr("POST", "/ora/hiq", trup, sekreti(ctx))
-    }
-
-    // Kthen true kur serveri e ruajti, false kur s'u arrit serveri (pa internet ose gabim i çastit: heqja u ruajt në orë dhe
-    // dërgohet vetë më vonë); gabimet e tjera të serverit hidhen (që aplikacioni të mos thotë "u shënua" pa qenë e vërtetë)
-    suspend fun hiq(ctx: Context, id: String, zhbej: Boolean = false): Boolean = withContext(Dispatchers.IO) {
-        val kur = System.currentTimeMillis() // v168: ora e shtypjes (jo ora kur arrin kërkesa, pas radhës ose riprovimit)
-        radhaM.withLock {
-            if (!dergoRadhenPaKyc(ctx)) { shtoNeRadhe(ctx, listOf(id), zhbej, kur); return@withLock false } // renditja: radha e para
-            val (st, j) = try { postoHeqjen(ctx, JSONObject().put("i", id).put("zhbej", zhbej).put("koha", kur)) }
-                catch (e: java.io.IOException) { shtoNeRadhe(ctx, listOf(id), zhbej, kur); return@withLock false }
-            if (st == 401) throw PaLidhje()
-            if (provoMeVone(st)) { shtoNeRadhe(ctx, listOf(id), zhbej, kur); return@withLock false }
-            if (st != 200 || !j.optBoolean("ok", true)) throw Exception("serveri-$st")
-            true
-        }
-    }
-
-    // "Hiqi të gjitha": një kërkesë e vetme (serveri v162). Serveri i vjetër (400: pa "i") → një nga një, me pushim 1.1 s
-    // (KV-ja pranon ~1 shkrim në sekondë për të njëjtin çelës). Kthen sa s'u ruajtën; -1 = pa internet (u ruajtën në orë
-    // dhe dërgohen vetë më vonë).
-    suspend fun hiqShume(ctx: Context, ids: List<String>): Int = withContext(Dispatchers.IO) {
-        if (ids.isEmpty()) return@withContext 0
-        val kur = System.currentTimeMillis() // v168: ora e shtypjes
-        radhaM.withLock {
-            if (!dergoRadhenPaKyc(ctx)) { shtoNeRadhe(ctx, ids, false, kur); return@withLock -1 }
-            val (st, j) = try { postoHeqjen(ctx, JSONObject().put("ids", JSONArray(ids)).put("i", "").put("kohet", JSONArray(ids.map { kur }))) }
-                catch (e: java.io.IOException) { shtoNeRadhe(ctx, ids, false, kur); return@withLock -1 }
-            if (st == 401) throw PaLidhje()
-            if (st == 200 && j.optBoolean("ok", true)) return@withLock 0
-            if (provoMeVone(st)) { shtoNeRadhe(ctx, ids, false, kur); return@withLock -1 }
-            if (st != 400) throw Exception("serveri-$st")
-            var deshtoi = 0
-            ids.forEachIndexed { i, id ->
-                if (i > 0) delay(1100)
-                val r = try { thirr("POST", "/ora/hiq", JSONObject().put("i", id).put("zhbej", false).put("koha", kur), sekreti(ctx)).first }
-                    catch (e: java.io.IOException) { shtoNeRadhe(ctx, ids.drop(i), false, kur); return@withLock -1 }
-                if (r == 401) throw PaLidhje()
-                if (provoMeVone(r)) { shtoNeRadhe(ctx, ids.drop(i), false, kur); return@withLock -1 }
-                if (r != 200) deshtoi++
-            }
-            deshtoi
-        }
+        try { dergoRadhen(ctx, shpejt) } catch (e: PaLidhje) { throw e } catch (e: CancellationException) { throw e } catch (e: Exception) { }
     }
 
     // Kolegët e ekipës (për kërkesat "hiqe nga rafti")
@@ -389,8 +382,7 @@ object Api {
         emri = j.optString("emri"),
     )
 
-    fun rifreskoTileDheKomplikacionin(ctx: Context, ndryshoi: Boolean = false) {
-        if (ndryshoi) listaNdryshoi = true
+    fun rifreskoTileDheKomplikacionin(ctx: Context) {
         try { TileService.getUpdater(ctx).requestUpdate(StokuTile::class.java) } catch (e: Exception) { }
         try {
             ComplicationDataSourceUpdateRequester.create(ctx, ComponentName(ctx, StokuKomplikacion::class.java)).requestUpdateAll()

@@ -370,12 +370,12 @@ private fun PjesaEGrupit(prek: () -> Unit) {
     }
 }
 
-/** Ora e dorës: vetëm kur ka orë të lidhur (pyetet serveri një herë kur hapet Ballina) */
+/** Ora e dorës: vetëm kur ka orë të lidhur (serveri pyetet më së shumti çdo 10 minuta) */
 @Composable
 private fun PjesaEOres(skaduara: Int, prek: () -> Unit) {
     val n = N
-    var oret by remember { mutableStateOf<List<Push.OraELidhur>>(emptyList()) }
-    LaunchedEffect(Unit) { if (!StokuApp.neProve && !Llogaria.eshteVizitor()) Push.oretELidhura()?.let { oret = it } }
+    var oret by remember { mutableStateOf(Push.oretENjohura()) }
+    LaunchedEffect(Unit) { if (!StokuApp.neProve && !Llogaria.eshteVizitor()) Push.oretPerBallinen()?.let { oret = it } }
     val o = oret.firstOrNull() ?: return
     PjesaEBallines("Ora e dorës", prek) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -565,9 +565,12 @@ fun kerkoKudo(q: String): List<GrupiIRezultateve> {
         Triple("njoftimet", "Njoftimet", listOf("Njoftimi ditor", "Ora e njoftimit", "Llojet e njoftimeve")),
         if (Llogaria.leja("ora")) Triple("ora", "Ora e dorës", listOf("Galaxy Watch", "Apple Watch", "Lidh orën")) else null,
         if (Llogaria.leja("marketet") || Llogaria.eshteAdmin()) Triple("marketet", "Marketet", listOf("Harta", "GPS")) else null,
-        if (Llogaria.leja("stoku")) Triple("lista", "Malli", listOf("Renditja e produkteve", "Produktet e reja")) else null,
+        if (Llogaria.leja("stoku")) Triple("lista", "Malli", listOf("Renditja e produkteve")) else null,
         if (Llogaria.leja("stoku")) Triple("furnizuesit", "Furnizuesit", emptyList()) else null,
         if (Llogaria.leja("stoku")) Triple("produktet", "Produktet", emptyList()) else null,
+        // Çka pret kontrollin: vetëm administratori (pronari, 22.12.2026)
+        if (Llogaria.eshteAdmin()) Triple("pritje", "Produktet e reja", emptyList()) else null,
+        if (Llogaria.eshteAdmin()) Triple("furnPritje", "Furnizuesit e rinj", emptyList()) else null,
         if (site.stoku.vendas.Admini.eshteAdmin()) Triple("perdoruesit", "Përdoruesit", listOf("Lejet")) else null,
         if (Llogaria.perdoruesi.value != null || Llogaria.eshteVizitor()) Triple("llogaria", "Llogaria",
             listOf("Ndrysho fjalëkalimin", "Fjalëkalimi", "Dil nga llogaria", "Pajisjet", "Fshi llogarinë", "Foto e profilit")) else null

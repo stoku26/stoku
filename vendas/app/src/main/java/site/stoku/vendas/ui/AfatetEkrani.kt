@@ -105,6 +105,8 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
     }
     LaunchedEffect(Unit) { Merchandiseri.pyetMarketinEPare() } // merchandiseri pa asnjë market: pyetet një herë
     if (!Llogaria.leja("afatet")) return
+    // "Mbrapa" gjatë zgjedhjes e mbyll zgjedhjen (më parë dilte nga Afatet te Ballina dhe zgjedhja humbte)
+    androidx.activity.compose.BackHandler(enabled = zgjedhja != null) { zgjedhja = null }
 
     val aktiviM by Merchandiseri.aktivi.collectAsState()
     val lejet by Llogaria.lejet.collectAsState()
@@ -256,7 +258,7 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(Ik.Excel, null, Modifier.size(18.dp), tint = n.invFg); Spacer(Modifier.width(6.dp)); Text("Excel", style = tx(14, 600, n.invFg))
                 }
-                if (Llogaria.leja("afatetFshi")) Row(Modifier.clip(RoundedCornerShape(10.dp)).clickable { fshiZgjedhjen = true }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (Llogaria.leja("afatetFshi")) Row(Modifier.clip(RoundedCornerShape(10.dp)).clickable { if (z.isNotEmpty()) fshiZgjedhjen = true }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Ik.Kosh, null, Modifier.size(18.dp), tint = n.exp); Spacer(Modifier.width(6.dp)); Text("Fshi", style = tx(14, 600, n.exp))
                 }
             }
@@ -280,7 +282,7 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
             "Fshihen nga të gjitha pajisjet. Nëse produktet thjesht u hoqën nga rafti, përdor \"U hoq nga rafti\" (mbeten si histori).", "Fshi",
             mbyll = { fshiZgjedhjen = false }) {
             if (Llogaria.leja("afatetFshi")) {
-                ids.forEach { Dyqani.fshijAfatin(it) }
+                Dyqani.fshijAfatet(ids)
                 Toast.trego(if (ids.size == 1) "U fshi 1 afat." else "U fshinë ${ids.size} afate.")
                 zgjedhja = null
             }
@@ -485,6 +487,7 @@ fun AfatiFlete(id: String?, barkodiISkanuar: String, skano: ((String) -> Unit) -
     var mk by remember { mutableStateOf(if (a != null) (a["m"] as? String)?.takeIf { Marketet.sipasId(Merchandiseri.marketet(), it) != null } else Merchandiseri.idAktiv()) }
     val fEmri = remember { FocusRequester() }
     val fData = remember { FocusRequester() }
+    val fSasia = remember { FocusRequester() }
     val fBarkodi = remember { FocusRequester() }
 
     fun plotesoNgaBarkodi() {
@@ -601,7 +604,7 @@ fun AfatiFlete(id: String?, barkodiISkanuar: String, skano: ((String) -> Unit) -
         // v254: pa datat e shpejta (1 javë, 2 javë, 1 muaj, 3 muaj), vetëm fusha e datës (si te web-i)
         // Hyrja 34: formatimi brenda Fusha-s, që kursori të kalojë pas vizës së shtuar (shiko kursoriPasFormatimit)
         Fusha(data, { data = it }, Modifier.fillMaxWidth(), "DD-MM-VV",
-            tastiera = KeyboardType.Number, fokusi = fData, vetemLexim = vetemLexim, veprimi = ImeAction.Next,
+            tastiera = KeyboardType.Number, fokusi = fData, vetemLexim = vetemLexim, veprimi = ImeAction.Next, kurVeprim = { fSasia.requestFocus() },
             formato = { v, para -> if (v.length < para.length) v else Afatet.formatoDatenGjateShkrimit(v) })
         // Pronari (28.11.2026): data e pasaktë (p.sh. 33-05-426) tregon pse, me të kuqe, që në shkrim
         val gabimiDates = remember(data) { Afatet.gabimiIDates(data) }
@@ -621,7 +624,7 @@ fun AfatiFlete(id: String?, barkodiISkanuar: String, skano: ((String) -> Unit) -
             if (!vetemLexim) Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(n.surface2).clickable {
                 val v = (Afatet.lexoSasine(sasia) as? Long) ?: 0L; sasia = maxOf(0L, v - 1).toString()
             }, contentAlignment = Alignment.Center) { Text("−", style = tx(22, 600, n.ink)) }
-            Fusha(sasia, { sasia = it.take(30) }, Modifier.width(80.dp), "0", tastiera = KeyboardType.Number, vetemLexim = vetemLexim,
+            Fusha(sasia, { sasia = it.take(30) }, Modifier.width(80.dp), "0", tastiera = KeyboardType.Number, fokusi = fSasia, vetemLexim = vetemLexim,
                 stili = tx(22, 700).copy(textAlign = TextAlign.Center), paVije = true, sfondi = Color.Transparent)
             if (!vetemLexim) Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(n.accent).clickable {
                 val v = (Afatet.lexoSasine(sasia) as? Long) ?: 0L; sasia = (v + 1).toString()

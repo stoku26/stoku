@@ -30,7 +30,7 @@ const mock = ([emri, pc]) => {
       ok(prod.length >= 3 && prod.every(x => x.n === 'agim' && !x.s), T + ' produktet e importuara presin kontrollin (nga agim)', prod);
       await p.evaluate(() => document.querySelectorAll('.mbulese.hapur').forEach(d => d.classList.remove('hapur')));
       await p.click('#btnOpsione'); await p.waitForTimeout(300); await p.click('#tabLista'); await p.waitForTimeout(300);
-      ok(await p.isVisible('#stPritje') && /presin kontrollin/.test(await p.textContent('#stPritjeStatus')), T + ' te Cilësimet → Stoku: "Produktet e reja"', await p.textContent('#stPritjeStatus'));
+      ok(await p.isVisible('#stProduktet') && !(await p.isVisible('#stPritje')) && !(await p.isVisible('#stFurnPritje')), T + ' v373: te Cilësimet → Malli kolegu s\'i sheh ato që presin kontrollin (vetëm administratori)');
     } else {
       ok(prod.length >= 3 && prod.every(x => x.s), T + ' importi i administratorit ruhet si i kontrolluar', prod.map(x => x.e));
     }

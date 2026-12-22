@@ -158,6 +158,14 @@ private fun FaqjaEMallit(hapFolderin: (String?) -> Unit, hapProduktin: (String, 
     val tefundit = remember(te) { te.filter { (it["prekurSe"] as? Number)?.toLong()?.let { t -> t > 0 } == true }
         .sortedByDescending { (it["prekurSe"] as Number).toLong() }.take(5) }
     val copa = remember(te) { te.sumOf { sasiaE(it).coerceAtLeast(0L) } }
+    // Kërkimi në krejt folderat: filtrohet dhe renditet vetëm kur ndryshon teksti ose malli (me mijëra produkte, shkrimi ngecte në PDA)
+    val k = kerkimi.trim().lowercase()
+    val gjetura = remember(te, k) {
+        if (k.isEmpty()) emptyList() else te.filter {
+            (it["emri"] as? String).orEmpty().lowercase().contains(k) || jsString(it["barkodi"]).lowercase().contains(k) ||
+                (it["furnizuesi"] as? String).orEmpty().lowercase().contains(k)
+        }.sortedWith(krahasuesi())
+    }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -190,14 +198,9 @@ private fun FaqjaEMallit(hapFolderin: (String?) -> Unit, hapProduktin: (String, 
             CipiIMarketit(Modifier.padding(bottom = 12.dp))
         }
         if (!Llogaria.leja("stoku")) return@LazyColumn
-        val k = kerkimi.trim().lowercase()
         if (k.isNotEmpty()) {
-            val fil = te.filter {
-                (it["emri"] as? String).orEmpty().lowercase().contains(k) || jsString(it["barkodi"]).lowercase().contains(k) ||
-                    (it["furnizuesi"] as? String).orEmpty().lowercase().contains(k)
-            }.sortedWith(krahasuesi())
-            if (fil.isEmpty()) item { Text("Nuk u gjet asnjë produkt në asnjë folder.", style = tx(14, 400, n.muted), modifier = Modifier.padding(vertical = 16.dp)) }
-            items(fil.take(300), key = { "k:" + it["kategoriaId"] + "::" + it["barkodi"] }) { pr ->
+            if (gjetura.isEmpty()) item { Text("Nuk u gjet asnjë produkt në asnjë folder.", style = tx(14, 400, n.muted), modifier = Modifier.padding(vertical = 16.dp)) }
+            items(gjetura.take(300), key = { "k:" + it["kategoriaId"] + "::" + it["barkodi"] }) { pr ->
                 RreshtiIKerkimit(pr) { hapProduktin(pr["kategoriaId"] as String, pr["barkodi"] as String) }
             }
             return@LazyColumn
@@ -377,6 +380,7 @@ private fun FolderiEkrani(id: String, mbrapa: () -> Unit, skano: ((String) -> Un
     var fshiKrejt by remember { mutableStateOf(false) }
     var skedari by remember { mutableStateOf<Skedari?>(null) } // Excel/PDF i gatshëm: "Dërgo në PC", "Ruaje në telefon", "Ndaje"
     var pdfPune by remember { mutableStateOf(false) }
+    var excelPune by remember { mutableStateOf(false) }
     val scope = rememberFusha()
     val fBarkodi = remember { FocusRequester() }
     val fKerko = remember { FocusRequester() }
@@ -441,6 +445,18 @@ private fun FolderiEkrani(id: String, mbrapa: () -> Unit, skano: ((String) -> Un
         }
     }
 
+    // Edhe Excel-i në sfond (si PDF-ja): me mijëra produkte ekrani ngrinte derisa të krijohej
+    fun eksportoExcel() {
+        if (excelPune) return
+        if (Dyqani.produktetEFolderit(id).isEmpty()) { Toast.trego("Nuk ka produkte për eksport në këtë folder."); return }
+        excelPune = true
+        scope.launch {
+            val sk = try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { Eksportet.excelIFolderit(id) } } catch (e: Exception) { null }
+            excelPune = false
+            if (sk == null) Toast.trego("Skedari s'u krijua. Provo përsëri.") else skedari = sk
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = if (lejaKamera) 104.dp else 16.dp)) {
@@ -453,10 +469,8 @@ private fun FolderiEkrani(id: String, mbrapa: () -> Unit, skano: ((String) -> Un
                         maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     if (Llogaria.leja("eksportExcel")) {
                         Spacer(Modifier.width(8.dp))
-                        ButonIkone(Ik.Excel, "Eksporto Excel", {
-                            val sk = Eksportet.excelIFolderit(id)
-                            if (sk == null) Toast.trego("Nuk ka produkte për eksport në këtë folder.") else skedari = sk
-                        }, madhesia = 42.dp, ngjyra = if (n.bg.luminance() < 0.5f) Color(0xFF4CC783) else Color(0xFF1E7F45))
+                        ButonIkone(Ik.Excel, "Eksporto Excel", { eksportoExcel() }, madhesia = 42.dp,
+                            ngjyra = if (excelPune) n.disabled else if (n.bg.luminance() < 0.5f) Color(0xFF4CC783) else Color(0xFF1E7F45))
                     }
                     if (Llogaria.leja("eksportPdf")) {
                         Spacer(Modifier.width(8.dp))
@@ -618,6 +632,7 @@ fun ProduktiFlete(folderId: String, barkodi: String, burimi: String, mbyll: () -
     var fshi by remember { mutableStateOf(false) }
     val paFurnizues = Llogaria.eshteMerchandiser()
     val fSasia = remember { FocusRequester() }
+    val fFurn = remember { FocusRequester() }
     // "Pa emër": produktet e reja regjistrohen pa emër dhe fusha e emrit fshihet (atyre që kanë emër s'u fshihet)
     val paEmer = Opsionet.paEmer.collectAsState().value && e == null
 
@@ -639,8 +654,10 @@ fun ProduktiFlete(folderId: String, barkodi: String, burimi: String, mbyll: () -
     Flete(mbyll) {
         Text(if (e != null) "Produkti ekziston (tani: ${sasiaE(e)})" else "Produkt i ri", style = tx(22, 700, n.ink, -0.02))
         Text("Barkodi: $barkodi", style = tx(15, 400, n.ink2))
-        if (!paEmer) Fusha(emri, { emri = it }, Modifier.fillMaxWidth(), "Emri", veprimi = ImeAction.Next)
-        if (!paFurnizues) Fusha(furn, { furn = it }, Modifier.fillMaxWidth(), "Furnizuesi (opsional)", veprimi = ImeAction.Next)
+        if (!paEmer) Fusha(emri, { emri = it }, Modifier.fillMaxWidth(), "Emri", veprimi = ImeAction.Next,
+            kurVeprim = { try { if (paFurnizues) fSasia.requestFocus() else fFurn.requestFocus() } catch (x: Exception) { } })
+        if (!paFurnizues) Fusha(furn, { furn = it }, Modifier.fillMaxWidth(), "Furnizuesi (opsional)", veprimi = ImeAction.Next, fokusi = fFurn,
+            kurVeprim = { try { fSasia.requestFocus() } catch (x: Exception) { } })
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             KatrorSasie("−") { val v = sasia.trim().toLongOrNull() ?: 0L; sasia = (v - 1).toString() }
             Fusha(sasia, { sasia = it.filter { c -> c.isDigit() || c == '-' }.take(8) }, Modifier.weight(1f), "Sasia", tastiera = KeyboardType.Number,
