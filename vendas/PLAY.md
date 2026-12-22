@@ -87,6 +87,7 @@ version para se të dalë (nga disa orë deri në disa ditë); pastaj del vetë,
 | Play Console (llogaria "Duli", mendurb@gmail.com) → Users and permissions | `stoku-play@...` aktiv, vetëm aplikacioni Stoku, lejet: *View app information*, *Edit and delete draft apps*, *Release to production...*, *Release apps to testing tracks* (asnjë financë, s'është admin) | https://play.google.com/console/u/0/developers/6334670304860510181/users-and-permissions |
 | GitHub stoku26/stoku | workflow-et `.github/workflows/vendas-apk.yml` dhe `ora-apk.yml` (puna `release`, `id-token: write`); track-u `production` / `wear:production` është i shkruar aty | https://github.com/stoku26/stoku/actions |
 
+- **Dërgimi i parë direkt në Production (22.12.2026):** telefoni 1.0.18 [425] dhe ora 1.0.22 [1000159], të dyja me sukses ("Rezultati" te puna `release`).
 - **Prova e parë (27.11.2026):** "Stoku APK" run 369 dhe "Stoku Ora APK" run 95: të dy hapat "Google Play" me sukses, si `completed` te
   Internal testing (telefoni) dhe Wear OS Internal testing (ora).
 - **Për ta ndalur ngarkimin automatik:** te Play Console hiqe `stoku-play` nga Users and permissions (ose te Google Cloud fshije lidhjen e

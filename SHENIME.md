@@ -67,6 +67,8 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
      (pronari: "e qet veq aab kur na duhet"); AAB-ja mbetet edhe te artifacts e run-it 90 ditë. `PLAY_TRACK` s'përdoret më.
    - `play-gjendja.yml` ("Gjendja te Google Play", vetëm lexim, me dorë) + `.github/apk/play-gjendja.py`: track-et, versionet, statusi (del si
      shënim "play" te run-i). Më 22.12.2026 para këtij versioni: production 1.0.0 [407], wear:production 1.0.5 [1000142].
+   - DËRGIMI I PARË direkt në Production (22.12.2026, 19:03 UTC, PR #386): telefoni 1.0.18 [425], ora 1.0.22 [1000159], të dyja me sukses në provën e
+     parë ("completed"), presin kontrollin e Google-it. Veprimet e palëve të treta te puna `release` janë të fiksuara te SHA-ja e atij dërgimi.
    - Pritja: "Produktet e reja" / "Furnizuesit e rinj" (web tel, PC, Android: menyja, faqet, statusi, kërkimi i Ballinës) vetëm për
      administratorin; edhe pas ndërrimit të llogarisë lista e fshehur pastrohet. Të tjerët shtojnë si më parë. Testi `teste/v373.js`.
    - Ora: shkaku i ekranit që mbetej: `delay(3000)` numëron vetëm kohën zgjuar; kur ulet dora ora fle dhe ekrani ishte ende aty. Tani pas "E hoqa
