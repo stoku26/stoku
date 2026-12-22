@@ -10,6 +10,12 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(133, "2026-12-22", "Rregullime dhe përmirësime", listOf(
+            "Mesazhet e gabimit dalin tani mbi dritaren e hapur (p.sh. te \"Afat i ri\"), jo prapa saj.",
+            "Butoni i tastierës: ✓ e mbyll tastierën, → kalon te fusha tjetër.",
+            "Te Kontrollo fletën, rreshti i paplotë del me të kuqe dhe lista shkon vetë te ai.",
+            "Në anglisht, emrat e produkteve mbeten si i ke shkruar (p.sh. \"Mars 51g\")."
+        )),
         Hyrja(132, "2026-12-22", "Aktiviteti me emrin e produktit", listOf(
             "Te Aktiviteti i grupit del emri i produktit (p.sh. \"Ti shtove Kos 500g\"), jo më vetëm numri i afateve.",
             "Mesazhi i kuq \"s'ka arritur ende në cloud\" s'del më për një çast kur ruajtja shkon mirë."

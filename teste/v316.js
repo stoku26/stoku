@@ -41,10 +41,10 @@ const B = 'http://127.0.0.1:8765', PUSH = 'https://stoku-push.mendurb.workers.de
   }
   const gj = p => p.evaluate(() => ({ karta: !document.getElementById('oraLidhur').hidden, kodi: !document.getElementById('oraLidhKuti').hidden, tx: document.getElementById('oraLidhur').textContent }));
   // 1) ora e lidhur: karta me detajet, pa kutinë e kodit; emri i vjetër dërgohet te ora
-  let lista = [{ id: 'abcdef0123456789', model: 'Galaxy Watch6 Classic', koha: Date.now() - 3 * 864e5, aktiv: Date.now() - 2 * 60000, v: 77, emri: 'mendurberisha' }];
+  let lista = [{ id: 'abcdef0123456789', model: 'Galaxy Watch6 Classic', koha: Date.now() - 3 * 864e5, aktiv: Date.now() - 2 * 60000, v: 152, emri: 'mendurberisha' }];
   const a = await faqe(() => lista);
   let s = await gj(a.p);
-  ok(s.karta && !s.kodi && /Ora është e lidhur/.test(s.tx) && /Galaxy Watch6 Classic/.test(s.tx) && /duli96/.test(s.tx) && /para 2 minutash/.test(s.tx) && /1\.0\.77/.test(s.tx) && /U lidh/.test(s.tx), '1. karta: modeli, llogaria, u lidh, aktive, versioni; pa kutinë e kodit', s.tx);
+  ok(s.karta && !s.kodi && /Ora është e lidhur/.test(s.tx) && /Galaxy Watch6 Classic/.test(s.tx) && /duli96/.test(s.tx) && /para 2 minutash/.test(s.tx) && /1\.0\.15(?!\d)/.test(s.tx) && /U lidh/.test(s.tx), '1. karta: modeli, llogaria, u lidh, aktive, versioni; pa kutinë e kodit', s.tx);
   ok(a.thirrjet.some(x => x.startsWith('/ora/emri') && /duli96/.test(x)), '1. emri i ri i dërgohet orës (ora kishte emrin e vjetër)', a.thirrjet);
   // 2) shkëputja: prek dy herë
   await a.p.click('.ora-lidhur__shkeput'); await a.p.waitForTimeout(200);

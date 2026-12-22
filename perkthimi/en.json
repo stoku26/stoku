@@ -346,6 +346,7 @@
   "+ Shto rresht": "+ Add row",
   "+ Shto rresht me dorë": "+ Add row manually",
   "+ copë": "+ pcs",
+  "+1 tjetër": "+1 more",
   ", jo çdo minutë, prandaj njoftimi për ": ", not every minute, so the notification for ",
   ", me butonin \"Shkarko\".": ", with the \"Download\" button.",
   ", me butonin \"Shkarko\". Duhet e njëjta llogari në kompjuter.": ", with the \"Download\" button. The same account is needed on the computer.",
@@ -468,6 +469,7 @@
   "Aktive": "Active",
   "Aktive ": "Active ",
   "Aktive kur Stoku është hapur": "Active when Stoku is open",
+  "Aktive pa datë": "Active, no date",
   "Aktivitet i vjetër: afatet u gjetën sipas kohës kur u shtuan.": "Old activity: the expiry dates were found by the time they were added.",
   "Aktiviteti": "Activity",
   "Aktiviteti i fundit": "Recent activity",
@@ -562,6 +564,7 @@
   "Butonat e skanimit": "Scan buttons",
   "Butonat poshtë brenda folderit: blu = Skano me kamerë, i verdhë = Skanim i shpejtë. Zgjidh ku të dalin.": "The buttons at the bottom inside a folder: blue = Scan with camera, yellow = Quick scan. Choose where they appear.",
   "Butonat poshtë janë gjithmonë në të njëjtin vend, me Ballinën në mes. Kur një pjesë s'të lejohet, mungon vetëm butoni i saj.": "The bottom buttons always stay in the same place, with Home in the middle. When a section isn't allowed for you, only its button is missing.",
+  "Butoni i tastierës: ✓ e mbyll tastierën, → kalon te fusha tjetër.": "Keyboard button: ✓ closes the keyboard, → moves to the next field.",
   "Bëje admin": "Make admin",
   "Bëje një foto të këtij ekrani dhe dërgoja zhvilluesit, që ta rregullojë. Pastaj shtyp \"Vazhdo\".": "Take a photo of this screen and send it to the developer to fix it. Then tap \"Continue\".",
   "Bëje një foto të këtij teksti dhe dërgoja zhvilluesit.\n\n": "Take a photo of this text and send it to the developer.\n\n",
@@ -625,6 +628,7 @@
   "Do të fshihet folderi bashkë me ": "The folder will be deleted together with ",
   "Do të zëvendësohen të gjitha ": "To be replaced: all ",
   "Do të zëvendësohet produkti aktual": "The current product will be replaced",
+  "Do të zëvendësohet produkti aktual me ato të ruajtura në cloud për këtë llogari.": "The current product will be replaced with the ones saved in the cloud for this account.",
   "Drejtoje kamerën te barkodi": "Point the camera at the barcode",
   "Drita": "Light",
   "Drita (për vende të errëta)": "Light (for dark places)",
@@ -686,6 +690,7 @@
   "Dërgo skedarët në PC": "Send files to PC",
   "Dërgo sërish kërkesën": "Send the request again",
   "Dërgo te ": "Send to ",
+  "Dërgoja këtë tekst atij që e mirëmban Stoku-n.": "Send this text to whoever maintains Stoku.",
   "Dërgoja një kolegu": "Send it to a colleague",
   "Dërgoji një kolegu një produkt për ta hequr": "Send a colleague a product to remove",
   "Dërguar nga ": "Sent by ",
@@ -703,6 +708,7 @@
   "E hoqi": "Removed by",
   "E hoqi ": "Removed by ",
   "E hënë": "Monday",
+  "E ke te lista jote.": "It's back in your list.",
   "E kërkoi": "Requested by",
   "E lidhur · ": "Connected · ",
   "E madhe": "Large",
@@ -915,6 +921,7 @@
   "Fshiji": "Delete them",
   "Fshiji të gjitha": "Delete them all",
   "Fshirja dështoi. Provo sërish.": "Deleting failed. Try again.",
+  "Ftesa del këtu.": "The invitation appears here.",
   "Ftesa iu dërgua \"": "The invitation was sent to \"",
   "Ftesa në pritje (": "Pending invitations (",
   "Ftesa s'u dërgua. Kontrollo internetin dhe provo përsëri.": "The invitation wasn't sent. Check the internet and try again.",
@@ -1188,6 +1195,7 @@
   "Konfirmo": "Confirm",
   "Konfirmo dhe vazhdo": "Confirm and continue",
   "Kontrast i lartë": "High contrast",
+  "Kontrolli vetëm te ti": "Review only for you",
   "Kontrollo fletën": "Review the sheet",
   "Kontrollo fletën e lexuar": "Review the read sheet",
   "Kontrollo internetin (ose rregullat e Firebase-it).": "Check the internet (or the Firebase rules).",
@@ -1195,11 +1203,13 @@
   "Kontrollo listën": "Review the list",
   "Kontrollo për përditësim": "Check for update",
   "Kontrollo te Google Play": "Check on Google Play",
+  "Kontrolloja lejet": "Review their permissions",
   "Kontrolluar ": "Checked ",
   "Kor": "Jul",
   "Korrik": "July",
   "Kos 500g": "Yogurt 500g",
   "Krahaso çdo rresht me foton para ruajtjes. Rreshtat e paqartë shënohen me të verdhë.": "Compare each row with the photo before saving. Unclear rows are marked in yellow.",
+  "Krahasoji me foton dhe korrigjo ku duhet": "Compare them with the photo and correct where needed",
   "Krejt": "All",
   "Krijimi i llogarisë": "Creating an account",
   "Krijimi i llogarive s'është i lejuar në Firebase (Authentication → Email/Password).": "Creating accounts isn't allowed in Firebase (Authentication → Email/Password).",
@@ -1262,6 +1272,7 @@
   "Ky kompjuter s'e shfaq dot hartën (WebGL). Lista e pikave është më poshtë.": "This computer can't show the map (WebGL). The list of points is below.",
   "Ky muaj ka vetëm ": "This month has only ",
   "Ky njoftim u fshi ndërkohë.": "This notification was deleted in the meantime.",
+  "Ky produkt duhet të hiqet nga rafti/pozita.": "This product must be removed from the shelf/position.",
   "Ky produkt ka ": "This product has ",
   "Ky produkt ka 1 afat:": "This product has 1 expiry date:",
   "Ky përdorues është ftuar tashmë.": "This user has already been invited.",
@@ -1327,10 +1338,12 @@
   "Kërko produkt ose barkod": "Search product or barcode",
   "Kërko produkt, barkod ose furnizues…": "Search product, barcode or supplier…",
   "Kërko produktin": "Search product",
+  "Kërko për t'i gjetur të tjerat.": "Search to find the others.",
   "Kërko përdoruesin": "Search user",
   "Kërko të hysh": "Ask to join",
   "Kërkoji një kolegu (ose të gjithë grupit) ta heqë nga rafti një produkt": "Ask a colleague (or the whole group) to remove a product from the shelf",
   "Kërkoji një kolegu ose të gjithë grupit ta heqë një produkt nga rafti.": "Ask a colleague or the whole group to remove a product from the shelf.",
+  "Këshillë: eksporto fillimisht në Excel nëse do një kopje.": "Tip: export to Excel first if you want a copy.",
   "Kështu duket Stoku": "This is how Stoku looks",
   "Këto afate nuk gjenden më. Mund të jenë fshirë ose ndryshuar.": "These expiry dates can't be found anymore. They may have been deleted or changed.",
   "Këto janë të dhëna shembull dhe ruhen vetëm në këtë telefon: provo lirisht. Me llogari ruhen në cloud, i sheh në çdo pajisje dhe punon me Grupin. Kur hyn, prova fshihet.": "This is sample data and it's saved only on this phone: try freely. With an account it's saved in the cloud, you see it on every device and you work with the Group. When you sign in, the trial is deleted.",
@@ -1416,6 +1429,7 @@
   "Makarona 500g": "Pasta 500g",
   "Malli": "Stock",
   "Malli dhe afatet": "Stock and expiry dates",
+  "Malli dhe afatet e tua s'preken.": "Your stock and expiry dates are not affected.",
   "Malli dhe afatet, nën kontroll.": "Stock and expiry dates, under control.",
   "Malli dhe afatet.": "Stock and expiry dates.",
   "Malli i kolegëve": "Colleagues' stock",
@@ -1460,6 +1474,7 @@
   "Mente": "Mint",
   "Merchandiser": "Merchandiser",
   "Merchandiser (disa markete)": "Merchandiser (several markets)",
+  "Mesazhet e gabimit dalin tani mbi dritaren e hapur (p.sh. te \"Afat i ri\"), jo prapa saj.": "Error messages now appear on top of the open window (e.g. in \"New expiry date\"), not behind it.",
   "Mesazhi i kuq \"s'ka arritur ende në cloud\" s'del më për një çast kur ruajtja shkon mirë.": "The red \"not in the cloud yet\" message no longer flashes when saving works normally.",
   "Mesnata": "Midnight",
   "Miell 1kg": "Flour 1kg",
@@ -1480,6 +1495,7 @@
   "Muaji tjetër": "Next month",
   "Muajt: ": "Months: ",
   "Mund ta ndryshosh kurdo edhe duke klikuar titujt e kolonave në tabelë.": "You can also change it anytime by clicking the column headers in the table.",
+  "Mund ta zhbësh menjëherë pas fshirjes.": "You can undo it right after deleting.",
   "Mungon data e skadimit. Plotësoje.": "The expiry date is missing. Fill it in.",
   "Më i sakti në telefon. Për telefona të fuqishëm.": "The most accurate on the phone. For powerful phones.",
   "Më i sakti. Punon online, s'ka nevojë për shkarkim (0 GB). E lidhur tashmë.": "The most accurate. Works online, no download needed (0 GB). Already connected.",
@@ -1498,6 +1514,7 @@
   "Ndryshimet e fundit në Stoku": "Recent changes in Stoku",
   "Ndryshimet e fundit s'janë ruajtur në cloud": "The latest changes aren't saved in the cloud",
   "Ndryshimet e tua në provë fshihen dhe kthehen të dhënat shembull.": "Your changes in the trial are deleted and the sample data comes back.",
+  "Ndryshimet nga telefonat shfaqen këtu automatikisht.": "Changes from the phones appear here automatically.",
   "Ndryshimet ruhen vetë dhe vlejnë menjëherë te telefoni dhe kompjuteri i ": "Changes save automatically and apply right away on the phone and computer of ",
   "Ndryshimi i emrit s'lejohet nga cilësimet e Firebase (Email enumeration protection).": "Changing the name isn't allowed by the Firebase settings (Email enumeration protection).",
   "Ndryshimi i emrit s'lejohet nga cilësimet e Firebase-it (Email enumeration protection). ": "Changing the name isn't allowed by the Firebase settings (Email enumeration protection). ",
@@ -1594,6 +1611,7 @@
   "Në anglisht përkthehen edhe përshkrimet për lexuesin e ekranit, njoftimet e vogla dhe skedarët Excel, PDF e foto.": "In English, the screen reader descriptions, the short messages and the Excel, PDF and photo files are translated too.",
   "Në anglisht përkthehen edhe tekstet me emra dhe numra (p.sh. \"3 foldera dhe 45 produkte u fshinë…\", kodi i rivendosjes së fjalëkalimit, butonat me numërim).": "In English, texts with names and numbers are now translated too (e.g. \"3 folders and 45 products deleted…\", the password reset code, buttons with a countdown).",
   "Në anglisht, aktiviteti i grupit dhe njoftimet s'kanë më fjalë shqip (p.sh. \"You removed it from the shelf\").": "In English, the group activity and the notifications no longer have Albanian words (e.g. \"You removed it from the shelf\").",
+  "Në anglisht, emrat e produkteve mbeten si i ke shkruar (p.sh. \"Mars 51g\").": "In English, product names stay as you wrote them (e.g. \"Mars 51g\").",
   "Në anglisht, fjala \"Today\" te kutia e ditëve të afatit s'ndahet më në dy rreshta.": "In English, the word \"Today\" in the expiry date box no longer breaks onto two lines.",
   "Në cilin folder?": "Which folder?",
   "Në cilin market je?": "Which market are you in?",
@@ -1609,6 +1627,7 @@
   "Në iPhone hap aplikacionin": "On iPhone open the app",
   "Në iPhone hap aplikacionin **Watch** → **Njoftimet** (Notifications) → poshtë te **Pasqyro sinjalizimet e iPhone nga** (Mirror iPhone Alerts From) → ndize **Stoku**.": "On iPhone open the **Watch** app → **Notifications** → down to **Mirror iPhone Alerts From** → turn on **Stoku**.",
   "Në iPhone njoftimet vijnë vetëm kur Stoku hapet nga ekrani bazë: te Safari shtyp butonin e ndarjes (katrori me shigjetën lart) →": "On iPhone notifications arrive only when Stoku is opened from the home screen: in Safari tap the share button (the square with the arrow up) →",
+  "Në kompjuter (me të njëjtën llogari) do të dalë njoftimi për fletën. Mund ta kontrollosh kur të kesh kohë.": "The computer (same account) will show a notification about the sheet. You can review it when you have time.",
   "Në kompjuter ekrani është më i madh: rreshtat kontrollohen dhe korrigjohen më lehtë.": "The computer screen is bigger: rows are easier to check and correct.",
   "Në këtë pajisje janë të dhënat e një llogarie": "This device has the data of an account",
   "Në laptop dhe në dritare të ngushta emrat e produkteve kanë më shumë vend, dhe butoni \"+\" te sasia s'pritet më.": "On laptops and in narrow windows product names have more room, and the \"+\" button for quantity is no longer cut off.",
@@ -1700,6 +1719,7 @@
   "Pas hyrjes, logoja lart e bën këtë vetëm një herë; pastaj mbetet vetëm \"stoku.\" derisa ta mbyllësh dhe ta hapësh sërish aplikacionin.": "After signing in, the logo at the top does this only once; then it stays \"stoku.\" until you close and reopen the app.",
   "Pas shkëputjes, ora s'e sheh më llogarinë dhe kërkon kod të ri.": "After disconnecting, the watch no longer sees the account and asks for a new code.",
   "Pasqyro sinjalizimet e iPhone nga": "Mirror iPhone Alerts From",
+  "Pastaj hape Stoku-n nga ikona e re dhe aktivizo njoftimet.": "Then open Stoku from the new icon and turn on notifications.",
   "Pastro": "Clear",
   "Pastro kërkimin dhe filtrat": "Clear search and filters",
   "Pastro marketin": "Clear the market",
@@ -1741,6 +1761,7 @@
   "Presin kontrollin": "Waiting for review",
   "Pret miratimin e ": "Waiting for approval from ",
   "Pret miratimin tënd.": "Waiting for your approval.",
+  "Pret pranimin nga admini i grupit.": "Waiting for the group admin to accept.",
   "Pri": "Apr",
   "Prill": "April",
   "Prit pak, po ngarkohen kolegët e grupit…": "Wait a moment, loading the group colleagues…",
@@ -1753,6 +1774,7 @@
   "Produkte": "Products",
   "Produkte gjithsej": "Total products",
   "Produktet": "Products",
+  "Produktet dhe furnizuesit që presin kontrollin i sheh vetëm administratori.": "Only the administrator sees the products and suppliers waiting for review.",
   "Produktet e reja": "New products",
   "Produktet e reja, të kolegëve dhe ato që i shton ti. Kontrolloji emrat dhe ruaji: pastaj kalojnë te Produktet.": "New products, from colleagues and the ones you add. Check the names and save them: then they move to Products.",
   "Produktet e reja. I kontrollon administratori, pastaj kalojnë te Produktet.": "New products. The administrator reviews them, then they move to Products.",
@@ -1766,6 +1788,7 @@
   "Produktet sipas folderave": "Products by folder",
   "Produkti": "Product",
   "Produkti ekziston (tani: ": "The product exists (now: ",
+  "Produkti që e heq nga rafti në orë s'kthehet më te lista e orës.": "A product you remove from the shelf on the watch no longer comes back to the watch list.",
   "Produkti · Furnizuesi": "Product · Supplier",
   "Produkti, furnizuesi ose barkodi": "Product, supplier or barcode",
   "Prova filloi nga e para.": "The trial started over.",
@@ -1847,6 +1870,7 @@
   "Rikthimi i fjalëkalimit s'është aktivizuar ende te serveri. Lajmëroje administratorin.": "Password recovery isn't enabled on the server yet. Let the administrator know.",
   "Rregull": "OK",
   "Rregullat për përdorimin e Stoku-t": "The rules for using Stoku",
+  "Rregullime dhe përmirësime": "Fixes and improvements",
   "Rreshta për faqe": "Rows per page",
   "Rreshtat e kësaj flete nuk do të ": "The rows of this sheet won't be ",
   "Rreshtat e lexuar nuk do të importohen.": "The rows that were read won't be imported.",
@@ -2034,6 +2058,7 @@
   "Shfletuesi": "Browser",
   "Shih të gjitha": "See all",
   "Shiko": "View",
+  "Shiko \"Të gjitha afatet e grupit\" për listën e plotë.": "See \"All group expiry dates\" for the full list.",
   "Shiko afatet e ": "See the expiry dates of ",
   "Shiko afatet →": "See expiry dates →",
   "Shiko detajet": "View details",
@@ -2126,6 +2151,7 @@
   "Shënim për kolegun": "Note for the colleague",
   "Shëno një ose disa produkte të skaduara. Kolegu e merr njoftimin edhe në telefon.": "Mark one or more expired products. The colleague also gets the notification on the phone.",
   "Shëno që e hoqe ti nga rafti": "Mark that you removed it from the shelf",
+  "Shëno që e hoqe ti nga rafti (kolegu njoftohet)": "Mark that you removed it from the shelf (the colleague gets notified)",
   "Shëno që produkti u hoq nga rafti/pozita": "Mark that the product was removed from the shelf/position",
   "Shëno të gjitha si të kontrolluara": "Mark all as checked",
   "Shëno të hequr": "Mark as removed",
@@ -2139,6 +2165,7 @@
   "Si punon skanimi me kamerë, me PDA ose me skaner të lidhur.": "How scanning works with the camera, a PDA or a connected scanner.",
   "Si renditen produktet brenda një folderi. Zgjedhja ruhet në këtë telefon.": "How products are sorted inside a folder. The choice is saved on this phone.",
   "Si renditen produktet në tabelë, furnizuesit dhe produktet që Stoku i mban mend.": "How products are sorted in the table, the suppliers and the products Stoku remembers.",
+  "Si vizitor ato hiqen nga kjo pajisje. Ato që janë ruajtur në cloud kthehen kur të hysh sërish me llogari.": "As a visitor, it's removed from this device. What was saved in the cloud comes back when you sign in again.",
   "Sinkronizimi dështoi. Kontrollo internetin.": "Sync failed. Check the internet.",
   "Sinkronizimi dështoi. Kontrollo internetin. Provohet sërish vetë.": "Sync failed. Check the internet. It will retry automatically.",
   "Sinkronizimi, fjalëkalimi": "Sync, password",
@@ -2262,6 +2289,9 @@
   "Te Cilësimet → **Njoftimet** shtyp **Aktivizo njoftimet** dhe lejoji.": "In Settings → **Notifications** tap **Turn on notifications** and allow them.",
   "Te Cilësimet → Njoftimet zgjedh cilat lloje njoftimesh të vijnë: kërkesat për heqje nga rafti, heqjet, afatet nga kolegët, administratori, ftesat e grupit.": "In Settings → Notifications, choose which types of notifications you get: shelf removal requests, removals, expiry dates from colleagues, the administrator, group invitations.",
   "Te Cilësimet → Ora e dorës, versioni nga Google Play tregon si instalohet Stoku në orë.": "In Settings → Watch, the Google Play version shows how to install Stoku on the watch.",
+  "Te Cloudflare → stoku-push → Settings → Trigger Events duhet të jetë \"Every minute\".": "In Cloudflare → stoku-push → Settings → Trigger Events it must be \"Every minute\".",
+  "Te Cloudflare → stoku-push → Settings → Trigger Events duhet të jetë vetëm \"Every minute\". Pastaj te stoku-push → Logs shih a del \"stoku-push cron\".": "In Cloudflare → stoku-push → Settings → Trigger Events it must be only \"Every minute\". Then check in stoku-push → Logs whether \"stoku-push cron\" appears.",
+  "Te Kontrollo fletën, rreshti i paplotë del me të kuqe dhe lista shkon vetë te ai.": "In Review the sheet, an incomplete row turns red and the list scrolls to it.",
   "Te Malli, në vend të numrit të afateve të skaduara, del sasia e copëve gjithsej në stok (afatet janë te faqja e tyre).": "In Stock, instead of the number of expired dates, you now see the total pieces in stock (expiry dates have their own page).",
   "Te Pamja sheh menjëherë si duket Stoku me temën, ngjyrat, dendësinë dhe shkronjat që zgjedh.": "Under Appearance you instantly see how Stoku looks with the theme, colors, density and text size you choose.",
   "Te hyrja janë shtuar lidhjet \"Privatësia\" dhe \"Kushtet e përdorimit\".": "The sign-in screen now has the \"Privacy\" and \"Terms of use\" links.",
@@ -2365,6 +2395,7 @@
   "U dërgua": "Sent",
   "U dërgua në PC": "Sent to the PC",
   "U dërgua në PC. E gjen në kompjuter ": "Sent to the PC. You'll find it on the computer ",
+  "U dërgua. Pret pranimin nga admini i grupit.": "Sent. Waiting for the group admin to accept.",
   "U fshi 1 afat.": "1 expiry date was deleted.",
   "U fshi 1 produkt": "1 product was deleted",
   "U fshi 1 rresht.": "1 row was deleted.",
@@ -2664,12 +2695,15 @@
   "Çdo ditë në ": "Every day at ",
   "Çfarë ka të re": "What's new",
   "Çfarë ndodh": "What happens",
+  "Çfarë nuk i lejohet, i zhduket krejt, pa asnjë mesazh.": "Whatever they aren't allowed to use disappears completely, without any message.",
   "Çfarë ruan Stoku dhe kush e sheh": "What Stoku saves and who sees it",
   "Çfarë të përfshihet": "What to include",
   "Ëmbëlsira": "Sweets",
   "çdo ": "every ",
   "çdo minutë": "every minute",
   "… dhe ": "… and ",
+  "… dhe 1 rresht tjetër.": "… and 1 more row.",
+  "… dhe 1 tjetër. Shiko \"Të gjitha afatet e grupit\" për listën e plotë.": "… and 1 more. See \"All group expiry dates\" for the full list.",
   "‹ Skedar tjetër": "‹ Another file",
   "← Të gjithë kolegët": "← All colleagues",
   "← Të gjithë përdoruesit": "← All users",
@@ -2699,6 +2733,222 @@
   "✕ Pastro": "✕ Clear"
  },
  "modelet": [
+  [
+   "(\\d\\d\\.\\d\\d(?:\\.\\d{4})?), ora (\\d{1,2}:\\d\\d)(?!\\d)",
+   "$1, $2"
+  ],
+  [
+   "^\"(.+)\" u bë \"(.+)\" \\((.+)\\)\\.$",
+   "\"$1\" is now \"$2\" (@3)."
+  ],
+  [
+   "^\"(.+)\" u bë \"(.+)\"\\.$",
+   "\"$1\" is now \"$2\"."
+  ],
+  [
+   "^\"(.+)\" u fshi\\. 1 produkt mbeti pa furnizues\\.$",
+   "\"$1\" was deleted. 1 product was left without a supplier."
+  ],
+  [
+   "^\"(.+)\" u fshi\\. (\\d+) produkte mbetën pa furnizues\\.$",
+   "\"$1\" was deleted. $2 products were left without a supplier."
+  ],
+  [
+   "^\"(.+)\" u fshi\\.$",
+   "\"$1\" was deleted."
+  ],
+  [
+   "^Të gjitha fletët \\((\\d+)\\)$",
+   "All sheets ($1)"
+  ],
+  [
+   "^(U ruajt(?:ën)? .+?) \\(1 ekzistonte tashmë\\)\\.$",
+   "@1 (1 already existed)."
+  ],
+  [
+   "^U regjistrua (.+)$",
+   "Registered @1"
+  ],
+  [
+   "^✓ Serveri punon\\. Njoftimi i radhës: sot në (.+)\\.$",
+   "✓ The server works. Next notification: today at $1."
+  ],
+  [
+   "^para (\\d+) minutash$",
+   "$1 minutes ago"
+  ],
+  [
+   "^Ftesa në pritje \\((\\d+)\\)$",
+   "Pending invitations ($1)"
+  ],
+  [
+   "^✓ E hoqi (.+)$",
+   "✓ Removed by $1"
+  ],
+  [
+   "^Emri i pikës \\(e shtoi (.+)\\)$",
+   "Point name (added by $1)"
+  ],
+  [
+   "^Parë (.+)$",
+   "Seen @1"
+  ],
+  [
+   "^parë (.+)$",
+   "seen @1"
+  ],
+  [
+   "^([\\d., \\u00a0]+)–([\\d., \\u00a0]+) nga ([\\d., \\u00a0]+) \\(filtruar nga ([\\d., \\u00a0]+)\\)$",
+   "$1–$2 of $3 (filtered from $4)"
+  ],
+  [
+   "^([\\d., \\u00a0]+)–([\\d., \\u00a0]+) nga ([\\d., \\u00a0]+)$",
+   "$1–$2 of $3"
+  ],
+  [
+   "^U zhvendos te \"(.+)\" dhe u bashkua \\(tani: (.+)\\)\\.$",
+   "Moved to \"$1\" and merged (now: $2)."
+  ],
+  [
+   "^Do të fshihen (\\d+) produktet e zgjedhura nga të gjitha pajisjet\\.$",
+   "The $1 selected products will be deleted from all devices."
+  ],
+  [
+   "^U fshinë (\\d+) produkte\\.$",
+   "Deleted $1 products."
+  ],
+  [
+   "^U fshinë (\\d+) produkte nga \"(.+)\"\\.$",
+   "Deleted $1 products from \"$2\"."
+  ],
+  [
+   "^U fshi 1 produkt nga \"(.+)\"\\.$",
+   "Deleted 1 product from \"$1\"."
+  ],
+  [
+   "^(\\d+) produkte u zhvendosën te \"(.+)\" \\(1 u bashkua me një ekzistues\\)\\.$",
+   "$1 products were moved to \"$2\" (1 was merged with an existing one)."
+  ],
+  [
+   "^(\\d+) produkte u zhvendosën te \"(.+)\" \\((\\d+) u bashkuan me ekzistuesit\\)\\.$",
+   "$1 products were moved to \"$2\" ($3 were merged with existing ones)."
+  ],
+  [
+   "^(\\d+) produkte u zhvendosën te \"(.+)\"\\.$",
+   "$1 products were moved to \"$2\"."
+  ],
+  [
+   "^U zhvendos te \"(.+)\" \\(1 u bashkua me një ekzistues\\)\\.$",
+   "Moved to \"$1\" (merged with an existing one)."
+  ],
+  [
+   "^Do të fshihet folderi bashkë me (\\d+ produkte?) brenda tij, në të gjitha pajisjet\\.$",
+   "The folder and the @1 in it will be deleted on all devices."
+  ],
+  [
+   "^Folderi \"(.+)\" u fshi\\.$",
+   "The folder \"$1\" was deleted."
+  ],
+  [
+   "^Do të fshihen të gjitha (\\d+) produktet nga folderi \"(.+)\"\\. Folderi mbetet\\.$",
+   "All $1 products will be deleted from the folder \"$2\". The folder stays."
+  ],
+  [
+   "^Do të fshihet 1 produkt nga folderi \"(.+)\"\\. Folderi mbetet\\.$",
+   "1 product will be deleted from the folder \"$1\". The folder stays."
+  ],
+  [
+   "^U shkarkua: (.+) \\(1 etiketë\\)$",
+   "Downloaded: $1 (1 label)"
+  ],
+  [
+   "^… dhe (\\d+) rreshta të tjerë\\.$",
+   "… and $1 more rows."
+  ],
+  [
+   "^Tani: \"(.+)\" · e shtoi (.+)$",
+   "Now: \"$1\" · added by $2"
+  ],
+  [
+   "^Tani: \"(.+)\"$",
+   "Now: \"$1\""
+  ],
+  [
+   "^… dhe (\\d+) të tjera\\. Shiko \"Të gjitha afatet e grupit\" për listën e plotë\\.$",
+   "… and $1 more. See \"All group expiry dates\" for the full list."
+  ],
+  [
+   "^U hoq nga (?!rafti)(.+?) · (.+)$",
+   "Removed by $1 · @2"
+  ],
+  [
+   "^U hoq nga (?!rafti)(.+)$",
+   "Removed by $1"
+  ],
+  [
+   "^u hoq nga (?!rafti)(.+)$",
+   "removed by $1"
+  ],
+  [
+   "^Shëno që e hoqe ti nga rafti \\((?!kolegu njoftohet)(.+) njoftohet\\)$",
+   "Mark that you removed it from the shelf ($1 gets notified)"
+  ],
+  [
+   "^\\+(\\d+) të tjera$",
+   "+$1 more"
+  ],
+  [
+   "^U dërgua (.+)\\. Pret pranimin nga admini i grupit\\.$",
+   "Sent @1. Waiting for the group admin to accept."
+  ],
+  [
+   "^ftuar nga (.+)$",
+   "invited by $1"
+  ],
+  [
+   "^Shfaqen (\\d+) nga (\\d+) afate\\.$",
+   "Showing $1 of $2 expiry dates."
+  ],
+  [
+   "^(.+) e hoqi nga rafti: (.+) \\(kërkesa jote\\)$",
+   "$1 removed from the shelf: $2 (your request)"
+  ],
+  [
+   "^(.+) e hoqi nga rafti: (.+) \\(skadoi më ([\\d.]+)\\)$",
+   "$1 removed from the shelf: $2 (expired on $3)"
+  ],
+  [
+   "^(.+) e refuzoi heqjen nga rafti: (.+) \\(mbetet në raft\\)$",
+   "$1 declined the shelf removal: $2 (stays on the shelf)"
+  ],
+  [
+   "^çdo (\\d+) minuta$",
+   "every $1 minutes"
+  ],
+  [
+   "^Fshi llogarinë e (.+) komplet$",
+   "Delete the account of $1 completely"
+  ],
+  [
+   "^(.+) • Stoku$",
+   "@1 • Stoku"
+  ],
+  [
+   "^Grupi • (.+)$",
+   "Group • @1"
+  ],
+  [
+   "^Fletë stoku nga telefoni(.*?): (\\d+ rresht.*)$",
+   "Stock sheet from the phone@1: @2"
+  ],
+  [
+   "^Fletë nga telefoni(.*?): (\\d+ rresht.*)$",
+   "Sheet from the phone@1: @2"
+  ],
+  [
+   "^U lexuan (\\d+) rreshta\\. Krahasoji me foton dhe korrigjo ku duhet(.*)$",
+   "$1 rows were read. Compare them with the photo and correct where needed@2"
+  ],
   [
    "^Mars$",
    "March"
@@ -3785,6 +4035,11 @@
   ]
  ],
  "injoro": [
+  ". \"Rikthe\" ",
+  ". ${pr ?: ",
+  "ekziston: ",
+  "lokal: ",
+  "shenja: ",
   "koka",
   " button.aktiv .ops-zgj-emri",
   "Coca Cola 0.5L",

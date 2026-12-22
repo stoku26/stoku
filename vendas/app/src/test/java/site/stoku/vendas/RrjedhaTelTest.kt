@@ -79,6 +79,7 @@ class RrjedhaTelTest {
         r.waitForIdle()
     }
     private fun sa(t: String) = r.onAllNodesWithText(t).fetchSemanticsNodes(atLeastOneRootRequired = false).size
+    private fun saMe(t: String) = r.onAllNodesWithText(t, substring = true).fetchSemanticsNodes(atLeastOneRootRequired = false).size
     private fun kliko(t: String) { r.onAllNodesWithText(t)[0].performClick(); r.waitForIdle() }
     private fun shtypMbrapa() { r.runOnUiThread { mbrapa!!.onBackPressed() }; r.waitForIdle() }
 
@@ -124,7 +125,9 @@ class RrjedhaTelTest {
     @Test fun mbrapaMbyllZgjedhjen() {
         mbush()
         hap { Rrenja("light") {} }
-        kliko("Afatet")
+        kliko("Malli"); kliko("Afatet") // nga Malli "Afatet" është vetëm tabi (te Ballina është edhe karta)
+        if (sa("Kos Vita 500g") == 0) throw AssertionError("ekrani: " + r.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Text))
+            .fetchSemanticsNodes().joinToString(" | ") { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString(" ") }.take(1500) + " · afate: " + Dyqani.g.afatet.size)
         r.onAllNodesWithText("Kos Vita 500g")[0].performTouchInput { longClick() }; r.waitForIdle()
         assertEquals(1, sa("1 e zgjedhur"))
         shtypMbrapa()
@@ -161,10 +164,10 @@ class RrjedhaTelTest {
         for (i in 0 until 400) { r.waitForIdle(); if (sa("Ruaj 30 afate") > 0) break; Thread.sleep(50) }
         assertEquals("u lexuan 30 rreshta", 1, sa("Ruaj 30 afate"))
         assertEquals("paralajmërimi kur leximi u ndal përgjysmë", 1, sa("Leximi u ndal përgjysmë: kontrollo nëse mungojnë rreshta në fund të fletës dhe shtoji me dorë."))
-        assertEquals("rreshti 25 s'është krijuar ende", 0, sa("Rreshti 25"))
+        assertEquals("rreshti 25 s'është krijuar ende", 0, saMe("Rreshti 25"))
         kliko("Ruaj 30 afate")
         r.mainClock.advanceTimeBy(1500); r.waitForIdle()
-        assertEquals("lista zbriti te rreshti pa datë", 1, sa("Rreshti 25"))
+        assertEquals("lista zbriti te rreshti pa datë", 1, saMe("Rreshti 25"))
         assertEquals("asgjë s'u ruajt", 2, Dyqani.g.afatet.size)
     }
 

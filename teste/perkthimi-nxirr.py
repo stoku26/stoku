@@ -6,6 +6,7 @@ RR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 # v355 (pronari: "kshyr kunke harru fjale ose fjali pa i perkthy", p.sh. "Krejt"): çdo varg me të paktën 2 shkronja numërohet;
 # ai që s'është tekst i pamjes (CSS, kod, emra teknikë, të dhëna shembull) shtohet te "injoro" i perkthimi/en.json.
 ALB = re.compile(r"[A-Za-zËÇëç]{2}")
+# v373: fjalitë që nisin me ". " (". Ftesa del këtu.") ose me "fjalë: " hidheshin bashkë me selektorët e CSS-it dhe çelësat; tani numërohen
 # Jo tekst: klasat e CSS-it, shtigjet, çelësat
 JO = re.compile(r"^\s*([a-z][a-z0-9]*(-{1,2}[a-z0-9]+)+(\s+[a-z][a-z0-9-]*)*|/[\w/.-]*|[a-z]+[A-Z]\w*|[a-z0-9_]*_[a-z0-9_]*)\s*$")
 WEB = ['index.html', 'pc.html', 'app-tel.js', 'app-pc.js', 'ekipa.js', 'porta.js', 'afatet.js', 'njoftimet.js', 'pajisjet.js', 'eksportet.js',
@@ -52,7 +53,7 @@ def mblidh(lloji):
                 for t in re.split(r'\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_.]*(?:\(\))?', t0):
                     t = t.replace('\\$', '$')
                     d.setdefault(t, set()).add(os.path.basename(f))
-    return {t: sorted(f) for t, f in d.items() if ALB.search(t) and not JO.match(t) and len(t.strip()) > 1 and not re.match(r'^(stoku:|[a-z_]+:|#|\.|data-|https?:)', t)}
+    return {t: sorted(f) for t, f in d.items() if ALB.search(t) and not JO.match(t) and len(t.strip()) > 1 and not re.match(r'^(stoku:|[a-z_]+:(?! )|#|\.(?=[\w\-:\[#*/.])|data-|https?:)', t)}
 if __name__ == '__main__':
     lloji = sys.argv[1] if len(sys.argv) > 1 else 'web'
     en = json.load(open(os.path.join(RR, 'perkthimi', 'en.json'), encoding='utf-8'))
@@ -60,6 +61,11 @@ if __name__ == '__main__':
     # "injoro": vargje që s'janë tekst i pamjes (CSS, JSON, emra teknikë): s'përkthehen
     for t in en.get('injoro', []): fj[t] = t
     d = mblidh(lloji)
-    mungon = {t: f for t, f in d.items() if t not in fj and t.strip() not in fj}
+    # Pjesa pas pikës (". Ftesa del këtu.") përkthehet si copë brenda fjalisë kur ka të paktën 8 shenja (FRAG te perkthimi.js)
+    pa_skaje = {k.strip(' "'): 1 for k in fj}
+    def ka(t):
+        u = re.sub(r'^[\s.,:;!?)"]+', '', t).rstrip(' "')
+        return t in fj or t.strip() in fj or (len(re.sub(r'\s', '', u)) >= 8 and (u in pa_skaje or u.rstrip('. ') in pa_skaje))
+    mungon = {t: f for t, f in d.items() if not ka(t)}
     json.dump(sorted(mungon), sys.stdout, ensure_ascii=False, indent=0)
     print('\n', len(d), 'gjithsej,', len(mungon), 'pa përkthim', file=sys.stderr)

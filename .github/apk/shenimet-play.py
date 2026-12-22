@@ -15,7 +15,10 @@ def shkurto(rreshtat):
         tjeter = (t + '\n' + r) if t else r
         if len(tjeter) > MAKS: break
         t = tjeter
-    return t
+    # Titulli i një hyrjeje pa asnjë pikë poshtë (s'nxuri më) s'thotë gjë: hiqet
+    l = t.rstrip().split('\n')
+    if len(l) > 1 and not l[-1].startswith('•') and l[-2] == '': l = l[:-2]
+    return '\n'.join(l)
 
 if lloji == 'tel':
     s = pathlib.Path('vendas/app/src/main/java/site/stoku/vendas/TeRejat.kt').read_text(encoding='utf-8')
