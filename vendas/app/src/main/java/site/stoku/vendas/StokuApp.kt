@@ -59,7 +59,19 @@ class StokuApp : Application() {
             Regjistri.nis(app) // kujtesa e produkteve: regjistri i përbashkët, pritja, grupi
             try { Push.nis() } catch (e: Exception) { } // njoftimet push (pa Firebase Messaging aplikacioni punon njësoj)
             Admini.nis() // vetëm për administratorin: të gjitha llogaritë dhe lejet
+            pastroModeletAI()
         }
+
+        /** Hyrja 134: AI në telefon (Gemma) u hoq (pronari: "leje veq opsionin 1 ... se spo bojke gemma"). Modeli i shkarkuar (2.6 ose 3.7 GB) ose
+         *  shkarkimi i nisur fshihet nga telefoni; kur dosja s'ekziston s'bën asgjë. */
+        private fun pastroModeletAI() = Thread {
+            try {
+                val dm = app.getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+                for (m in listOf("gemma4-e4b", "gemma4-e2b")) prefsOse("ai_shkarkimi_$m", "").toLongOrNull()?.let { dm.remove(it); vendosPref("ai_shkarkimi_$m", "") }
+                val dosja = java.io.File(app.getExternalFilesDir(null) ?: app.filesDir, "modelet")
+                if (dosja.exists()) dosja.deleteRecursively()
+            } catch (e: Exception) { }
+        }.start()
 
         /**
          * Rrjeta e sigurisë për korutinat: një gabim i papritur (p.sh. nga Firebase ose interneti) s'e mbyll më krejt

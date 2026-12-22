@@ -158,25 +158,16 @@ class RrjedhaTelTest {
         org.robolectric.Shadows.shadowOf(ctx.contentResolver).registerInputStreamSupplier(uri) { java.io.FileInputStream(f) }
         LeximiAI.lexoPerProve = { _ ->
             LeximiAI.Rez.Ok((1..30).map { i -> obj("barkodi" to (389100000 + i).toString(), "emri" to "Produkti $i", "data" to if (i == 25) "" else data(i.toLong()), "sasia" to 1L) }
-                .map { Afatet.normalizoRreshtin(it) }, iPrere = true)
+                .map { Afatet.normalizoRreshtin(it) })
         }
         hap { site.stoku.vendas.ui.FletaEkrani(uri, {}) }
         for (i in 0 until 400) { r.waitForIdle(); if (sa("Ruaj 30 afate") > 0) break; Thread.sleep(50) }
         assertEquals("u lexuan 30 rreshta", 1, sa("Ruaj 30 afate"))
-        assertEquals("paralajmërimi kur leximi u ndal përgjysmë", 1, sa("Leximi u ndal përgjysmë: kontrollo nëse mungojnë rreshta në fund të fletës dhe shtoji me dorë."))
         assertEquals("rreshti 25 s'është krijuar ende", 0, saMe("Rreshti 25"))
         kliko("Ruaj 30 afate")
         r.mainClock.advanceTimeBy(1500); r.waitForIdle()
         assertEquals("lista zbriti te rreshti pa datë", 1, saMe("Rreshti 25"))
         assertEquals("asgjë s'u ruajt", 2, Dyqani.g.afatet.size)
-    }
-
-    /** Modeli në telefon ndalet te 4096 shenja: rreshtat e plotë mbeten */
-    @Test fun leximiIPrere() {
-        val (l, iPrere) = LeximiAI.nxirrRreshtat("```json\n{\"rreshtat\":[{\"barkodi\":\"1\",\"emri\":\"A \\\" } {x\",\"data\":\"2026-12-31\",\"sasia\":\"60+30\"},{\"barkodi\":\"2\",\"emri\":\"B\",\"data\":\"2027-01-0")
-        assertTrue(iPrere); assertEquals(1, l.size); assertEquals("A \" } {x", l[0]["emri"]); assertEquals("60+30", l[0]["sasia"])
-        val (l2, prere2) = LeximiAI.nxirrRreshtat("{\"rreshtat\":[{\"barkodi\":\"1\"},{\"barkodi\":\"2\"}]}")
-        assertTrue(!prere2); assertEquals(2, l2.size)
     }
 
     /** Pronari (22.12.2026): çka pret kontrollin e sheh vetëm administratori */
