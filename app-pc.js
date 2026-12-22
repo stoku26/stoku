@@ -849,12 +849,7 @@
     return d === null ? '' : d < 0 ? 'Skadoi' : d === 0 ? 'Sot' : d === 1 ? 'Nesër' : AF.ditetTekst(d);
   }
   // v334 (pronari zgjodhi idenë 2, me Grupin te anësorja dhe grafikun djathtas poshtë): lart përshëndetja, fjalia e ditës,
-  // butonat dhe numrat; poshtë tabela e afateve të 14 ditëve, djathtas Furnizuesit dhe grafiku i 6 muajve.
-  function blButon(tekst, klasa, ik, prek) {
-    var b = blEl('button', 'bl-btn' + (klasa ? ' ' + klasa : '')); b.type = 'button';
-    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ik + '</svg>';
-    b.appendChild(document.createTextNode(tekst)); b.addEventListener('click', prek); return b;
-  }
+  // dhe numrat; poshtë tabela e afateve të 14 ditëve, djathtas Furnizuesit dhe grafiku i 6 muajve.
   function renderBallinen() {
     var AF = window.StokuAfatet;
     var c = $('blPjeset'); c.textContent = '';
@@ -862,7 +857,7 @@
     var meAfate = leja('afatet'), meMall = leja('stoku');
     var sot = AF.sot(), d0 = new Date(sot + 'T12:00:00');
     $('blNen').textContent = '';
-    // ---- Lart: përshëndetja, fjalia e ditës, butonat, numrat ----
+    // ---- Lart: përshëndetja, fjalia e ditës, numrat ----
     var hero = blEl('div', 'bl-hero'), majtas = blEl('div', 'bl-hero-majtas');
     var ora = oraKs().getHours(), emri = emriPerdoruesit();
     majtas.appendChild(blEl('div', 'bl-pershendetja', (ora < 12 ? 'Mirëmëngjes' : ora < 18 ? 'Mirëdita' : 'Mirëmbrëma') + (emri ? ', ' + emri : '') + ' · ' + d0.getDate() + ' ' + AF.EMRAT_MUAJVE[d0.getMonth()]));
@@ -879,12 +874,7 @@
       pjeset.forEach(function (x, k) { if (k) fj.appendChild(document.createTextNode(', ')); fj.appendChild(blEl('span', x[1], x[0])); });
     } else fj.textContent = meMall ? num(Object.keys(produktet).length) + ' produkte në mall' : 'Mirë se erdhe';
     majtas.appendChild(fj);
-    var bt = blEl('div', 'bl-butonat');
-    if (leja('afatetShto')) bt.appendChild(blButon('Afat i ri', 'kryesor', '<path d="M12 5v14M5 12h14"/>', function () { hapAfatinPc(null); }));
-    if (leja('afatetAI')) bt.appendChild(blButon('Lexo nga foto', '', '<path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/>', function () { $('afBtnFoto').click(); }));
-    if (leja('afatetImporto')) bt.appendChild(blButon('Importo Excel', '', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l4 5M12 13l-4 5"/>', hapImportinEAfateve));
-    if (leja('eksportPdf') && meAfate) bt.appendChild(blButon('PDF për printim', '', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>', apHap));
-    if (bt.children.length) majtas.appendChild(bt);
+    // v374 (pronari: "heki se svyjn aty masi jan te afatet e te malli"): pa butonat Afat i ri, Lexo nga foto, Importo Excel, PDF për printim
     hero.appendChild(majtas);
     if (meAfate) {
       var nm = blEl('div', 'bl-hero-numrat');
@@ -3086,7 +3076,7 @@
       var r = document.createElement('div'); r.className = 'll-paj'; r.setAttribute('data-id', x.id);
       var ik = document.createElement('span'); ik.className = 'll-paj__ik'; ik.innerHTML = x.lloji === 'pc' ? IK_PAJ.pc : IK_PAJ.tel; r.appendChild(ik);
       var tk = document.createElement('div'); tk.className = 'll-paj__tk';
-      var b = document.createElement('b'); b.textContent = x.emri + (x.lloji === 'android' ? ' (aplikacioni)' : ''); tk.appendChild(b);
+      var b = document.createElement('b'); if (x.lloji === 'android') { var em = document.createElement('span'); em.setAttribute('data-pa-perkthim', ''); em.textContent = x.emri; b.appendChild(em); b.appendChild(document.createTextNode(' (aplikacioni)')); } else b.textContent = x.emri; /* v374: emri që ia ka vënë përdoruesi telefonit s'përkthehet */ tk.appendChild(b);
       var nen = document.createElement('span');
       if (x.kjo) { nen.className = 'kjo'; nen.textContent = 'Kjo pajisje'; }
       else nen.textContent = 'Aktive ' + (x.paraSe ? EKL.kohaRelative(x.paraSe) : 'pa datë');
@@ -3578,7 +3568,7 @@
       { p: 'hyrja', t: 'Hyrja', ik: 'hyr', ngj: 'gjelber', nen: function () { return tekstiI('opsLlJashteTitull'); }, fsheh: meLlogari },
       { p: 'profili', t: 'Llogaria ime', ik: 'njeri', ngj: 'gjelber', nen: function () { return tekstiI('opsNavSub'); }, fsheh: paLlogari },
       { p: 'pajisjet', t: 'Pajisjet ku je i kyçur', ik: 'pajisje', ngj: 'blu', nen: function () { return 'Shiko dhe shkëput'; }, numri: function () { return __pajL.length ? String(__pajL.length) : ''; }, fsheh: paLlogari },
-      { p: 'fshi', t: 'Fshi llogarinë', ik: 'fshi', ngj: 'kuqe', nen: function () { return 'Kjo s\'kthehet mbrapa'; }, fsheh: paLlogari }]
+      { p: 'fshi', t: 'Fshi llogarinë', ik: 'fshi', ngj: 'kuqe', nen: function () { return 'Kjo s\'kthehet mbrapa'; }, fsheh: function () { return paLlogari() || eshteAdminiIStokut(); } /* v374: administratori s'e fshin dot veten; rreshti hapte faqe bosh */ }]
   };
   var opsFaqja = 'pamja', opsPjesa = {}; // pjesa e zgjedhur për çdo kategori (vetëm sa janë hapur Cilësimet)
   function opsFaqjaEl(f) { return document.querySelector('.opsione-faqe[data-faqe="' + f + '"]'); }

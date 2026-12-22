@@ -14,9 +14,9 @@ const t = window.StokuGjuha.t;
 const PRITET = [
   // 1. aktiviteti: subjekti dhe teksti veç (Compose/HTML: <b>Ti</b> + " e hoqe…")
   ['Ti', 'You'],
-  ['e hoqe nga rafti: Kos 500g', 'removed it from the shelf: Kos 500g'],
-  ['e hoqi nga rafti: produkt', 'removed it from the shelf: product'],
-  ['e ktheve në raft: Kos 500g', 'returned it to the shelf: Kos 500g'],
+  ['e hoqe nga rafti: Kos 500g', 'removed from the shelf: Kos 500g'],
+  ['e hoqi nga rafti: produkt', 'removed from the shelf: product'],
+  ['e ktheve në raft: Kos 500g', 'returned to the shelf: Kos 500g'],
   ['e pranove heqjen nga rafti: Kos 500g', 'accepted the shelf removal: Kos 500g'],
   ['e refuzoi heqjen nga rafti: Kos 500g', 'declined the shelf removal: Kos 500g'],
   ['e fshive: Kos 500g', 'deleted: Kos 500g'],
@@ -42,7 +42,7 @@ const PRITET = [
   ['mbetet në raft · e kishte hequr agim', 'stays on the shelf · had been removed by agim'],
   ['i përket: kolegut · pret miratimin', 'belongs to: a colleague · waiting for approval'],
   // 1b. bashkë në një rresht (Ballina)
-  ['Ti e hoqe nga rafti: Kos 500g · para 5 min', 'You removed it from the shelf: Kos 500g · 5 min ago'],
+  ['Ti e hoqe nga rafti: Kos 500g · para 5 min', 'You removed from the shelf: Kos 500g · 5 min ago'],
   ['Ti shtove 3 afate të reja · dje 10:00', 'You added 3 new expiry dates · yesterday 10:00'],
   ['Ti e fshive: Kos 500g', 'You deleted: Kos 500g'],
   ['Administratori e fshiu: Kos 500g', 'The administrator deleted: Kos 500g'],

@@ -10,6 +10,11 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(134, "2026-12-22", "Rregullime", listOf(
+            "Fleta lexohet vetëm me AI në cloud, më i sakti; u hoqën modelet që shkarkoheshin në telefon dhe faqja e tyre te Cilësimet.",
+            "Anglishtja u ndreq në shumë vende (p.sh. \"Added by\", \"11 days\").",
+            "Tekstet e zbehta lexohen mirë në çdo temë."
+        )),
         Hyrja(133, "2026-12-22", "Rregullime dhe përmirësime", listOf(
             "Mesazhet e gabimit dalin tani mbi dritaren e hapur (p.sh. te \"Afat i ri\"), jo prapa saj.",
             "Butoni i tastierës: ✓ e mbyll tastierën, → kalon te fusha tjetër.",
@@ -19,10 +24,6 @@ object TeRejat {
         Hyrja(132, "2026-12-22", "Aktiviteti me emrin e produktit", listOf(
             "Te Aktiviteti i grupit del emri i produktit (p.sh. \"Ti shtove Kos 500g\"), jo më vetëm numri i afateve.",
             "Mesazhi i kuq \"s'ka arritur ende në cloud\" s'del më për një çast kur ruajtja shkon mirë."
-        )),
-        Hyrja(131, "2026-12-09", "AI në telefon", listOf(
-            "Cilësimet → Leximi me AI: mund të shkarkosh modelin Gemma 4 (E4B 3.7 GB ose E2B 2.6 GB) që e lexon fletën direkt në telefon, edhe pa internet. Asnjë s'shkarkohet vetë.",
-            "Pas fotos së fletës, nëse ke shkarkuar një model, Stoku të pyet: AI në cloud apo modeli në telefon."
         )),
         Hyrja(130, "2026-12-03", "Dritarja e njoftimeve", listOf(
             "Dritarja e njoftimeve: anglishtja u ndreq dhe produktet që kanë skaduar dalin të parat, para atyre që skadojnë sot."

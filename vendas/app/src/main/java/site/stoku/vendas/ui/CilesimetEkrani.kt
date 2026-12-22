@@ -108,7 +108,6 @@ fun CilesimetEkrani(tema: String, ndryshoTemen: (String) -> Unit) {
         "furnPritje", "pritje" -> Llogaria.eshteAdmin() // pronari (22.12.2026): çka pret kontrollin e sheh vetëm administratori
         "perdoruesit", "perdoruesi", "perdoruesiAfatet" -> site.stoku.vendas.Admini.eshteAdmin()
         "llogaria" -> p != null || Llogaria.eshteVizitor()
-        "ai" -> true
         else -> true
     }
     LaunchedEffect(lejuar, faqja) { if (!lejuar) faqja = "" }
@@ -119,7 +118,6 @@ fun CilesimetEkrani(tema: String, ndryshoTemen: (String) -> Unit) {
         "gjuha" -> FaqjaECilesimeve("Gjuha", mbrapa) { ZgjedhjaEGjuhes() }
         "skenimi" -> FaqjaECilesimeve("Skenimi", mbrapa) { Skenimi() }
         // Pronari (09.12.2026): modelet AI në telefon për leximin e fletës, vetëm versioni play
-        "ai" -> FaqjaECilesimeve("Leximi me AI", mbrapa) { ModeletAIFaqja() }
         "njoftimet" -> NjoftimetFaqja(mbrapa)
         "ora" -> OraFaqja(mbrapa)
         "marketet" -> MarketetFaqja(mbrapa)
@@ -163,7 +161,6 @@ private fun Menyja(tema: String, hap: (String) -> Unit, hapTeRejat: () -> Unit) 
         RreshtiMenyse(Ik.Hena, "vjollce", "Pamja", TEMAT.first { it.first == tema }.second, false) { hap("pamja") },
         RreshtiMenyse(Ik.Gjuha, "blu", "Gjuha", if (Gjuha.en) "English" else "Shqip", false) { hap("gjuha") },
         RreshtiMenyse(Ik.Skano, "blu", "Skenimi", if (pda) "PDA i ndezur" else "PDA i fikur", false) { hap("skenimi") },
-        RreshtiMenyse(Ik.AI, "vjollce", "Leximi me AI", statusiIModeleve(ctx), false) { hap("ai") },
         RreshtiMenyse(Ik.Zile, "vjollce", "Njoftimet", stNj, false) { hap("njoftimet") },
         if (Llogaria.leja("ora")) RreshtiMenyse(Ik.Ora, "blu", "Ora e dorës", "Galaxy Watch, Apple Watch", false) { hap("ora") } else null,
         if (Llogaria.leja("marketet") || Llogaria.eshteAdmin()) RreshtiMenyse(Ik.Vendi, "gjelber", "Marketet", statusiIMarketeve(), false) { hap("marketet") } else null,
@@ -266,7 +263,7 @@ private fun PajisjetEMia() {
                     Icon(if (p.lloji == "pc") Ik.Kompjuter else Ik.Telefon, null, Modifier.size(20.dp), tint = n.ink2)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(p.emri + if (p.lloji == "android") " (aplikacioni)" else "", style = tx(15, 700, n.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (p.lloji == "android") p.emri + Gjuha.t(" (aplikacioni)") else Gjuha.t(p.emri), perkthe = false, style = tx(15, 700, n.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(if (p.kjo) "Kjo pajisje" else "Aktive " + (if (p.paraSe > 0) site.stoku.logjika.GrupiLogjika.kohaRelative(p.paraSe, tani) else "pa datë"),
                         style = tx(12, if (p.kjo) 600 else 400, if (p.kjo) n.ok else n.muted), modifier = Modifier.padding(top = 2.dp))
                 }

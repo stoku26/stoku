@@ -1,3 +1,5 @@
+• English wording fixed (for example "11 days").
+
 • After you remove a product from the shelf, the list opens right away with a small Undo strip. No more screen that stays open.
 • Removals are saved on the watch and sent as soon as there is internet, even when the app is closed.
 • Removed products no longer come back to the list.

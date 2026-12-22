@@ -85,7 +85,7 @@ const prit = (fn, ms = 8000) => new Promise(async z => { const t0 = Date.now(); 
   ok(/Je i fundit në grup: grupi fshihet komplet/.test(pyetjaV), '4. pyetja: "Je i fundit në grup: grupi fshihet komplet"', pyetjaV);
   await vjosa.click('#kfPo');
   ok(await prit(() => !doc('grupet/g1')), '4. grupi u fshi');
-  ok(!keys('grupet/g1/').filter(k => !/\/kujtesa\//.test(k)).length && !doc('grupet_publike/g1') && doc('perdoruesit/u4').grupi === '', '4. pa anëtarë, aktivitet, listë publike; treguesi i vjosës bosh', keys('grupet/g1'));
+  ok(await prit(() => doc('perdoruesit/u4').grupi === '') && !keys('grupet/g1/').filter(k => !/\/kujtesa\//.test(k)).length && !doc('grupet_publike/g1') && doc('perdoruesit/u4').grupi === '', '4. pa anëtarë, aktivitet, listë publike; treguesi i vjosës bosh', keys('grupet/g1'));
   await vjosa.reload(); await vjosa.waitForTimeout(3000);
   ok(!doc('grupet/g1') && !keys('grupet/g1/anetaret/').length && doc('perdoruesit/u4').grupi === '', '4. pas rifreskimit grupi s\'rikrijohet');
 

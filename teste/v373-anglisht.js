@@ -16,7 +16,7 @@ const fjali = JSON.parse(fs.readFileSync(path.join(__dirname, 'anglishtja-fjali.
 const ANGLISHT = new Set(['xlsx', 'pdf', 'csv', 'sm', 'gb', 'ram', 'mp', 'e4b', 'auth', 'xyz', 'stoku', 'gemma']);
 Object.values(w.STOKU_FJALORI_EN.fjalet).forEach(v => (v.match(/[A-Za-z]{2,}/g) || []).forEach(x => ANGLISHT.add(x.toLowerCase())));
 const mbeti = (sq, en) => { en = en.replace(/\S+\.(pdf|xlsx|csv)/g, ''); const f = new Set(sq.match(/[A-Za-zËÇëç]{2,}/g) || []); return (en.replace(EMRAT, '').match(/[A-Za-zËÇëç]{2,}/g) || []).filter(x => f.has(x) && !ANGLISHT.has(x.toLowerCase())); };
-const keq = fjali.map(f => [f, T.t(f)]).filter(x => SHQIP.test(x[1].replace(EMRAT, '')) || mbeti(x[0], x[1]).length);
+const keq = fjali.map(f => [f, T.t(f)]).filter(x => SHQIP.test(x[1].replace(EMRAT, '')) || /(^|· )[EU] [a-z]/.test(x[1]) || mbeti(x[0], x[1]).length);
 ok(fjali.length > 200 && !keq.length, 'fjalitë e përbëra në anglisht: ' + fjali.length + ', me shqip brenda: ' + keq.length, keq.length ? keq.slice(0, 12) : undefined);
 // Tekstet që dalin VETË (nyje teksti te HTML-ja, createTextNode('Muajt: '), textContent = '…'): motori i krahason pa hapësirat anash, prandaj
 // çelësi "Muajt: " te fjalori s'mjafton (kontrolli i copave s'e shihte: "Muajt: ", "Foldera të rinj: " dhe "shtyp" mbeteshin shqip)
@@ -33,6 +33,10 @@ const HTML = { nbsp: '\u00a0', amp: '&', quot: '"', lt: '<', gt: '>' };
   while ((m = re.exec(h))) shiko(f, m[1].replace(/&(\w+);/g, (x, k) => HTML[k] || x).replace(/\s+/g, ' ').trim());
 });
 ok(pare.size > 450 && !pa.length, 'tekstet që dalin vetë: ' + pare.size + ', pa përkthim: ' + pa.length, pa.length ? pa.slice(0, 12) : undefined);
+// v374: numri që mbaron me 1 është shumës: "11 ditë" dilte "11 day" dhe "91 produkte" → "91 producte" ("1 ditë" / "1 produkt" kapte fundin)
+const NJ = ['ditë', 'ditësh', 'orësh', 'min', 'minuta', 'produkte', 'afate', 'copë', 'foldera', 'rreshta', 'kolegë', 'markete', 'furnizues', 'llogari', 'fletë', 'të skaduara', 'njoftime', 'kërkesa', 'ftesa', 'skadojnë sot'];
+const sh = []; NJ.forEach(u => ['# ' + u, 'Kos · # ' + u, '# ' + u + ' · Kos', 'Kos (# ' + u + ')', 'para # ' + u].forEach(f => { const r = n => T.t(f.replace('#', n)).replace(String(n), '#'); [11, 21, 71, 101].forEach(n => { if (r(n) !== r(7)) sh.push([f.replace('#', n), T.t(f.replace('#', n))]); }); }));
+ok(!sh.length, 'numrat që mbarojnë me 1 në shumës', sh.length ? sh.slice(0, 8) : undefined);
 // Emrat e shkruar nga përdoruesi mbeten siç janë (lidhEmrat): "Mars 51g" s'është muaji mars; datat me muaj përkthehen
 T.lidhEmrat(() => [[{ emri: 'Letra 10 copë', furnizuesi: 'Fundi i vitit' }, { emri: 'Sot 1L' }]]);
 const p = [['Mars 51g', 'Mars 51g'], ['Mars 2026', 'March 2026'], ['Letra 10 copë', 'Letra 10 copë'], ['10 copë', '10 pcs'], ['Sot 1L', 'Sot 1L'], ['Sot', 'Today']];

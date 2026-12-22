@@ -313,6 +313,7 @@
   "(Cilësimet → poshtë,": "(Settings → bottom,",
   "(Mirror iPhone Alerts From) → ndize": "(Mirror iPhone Alerts From) → turn it on",
   "(Notifications) → poshtë te": "(Notifications) → down to",
+  "(aplikacioni)": "(app)",
   "(asnjë)": "(none)",
   "(je i fundit në grup: grupi fshihet bashkë me aktivitetin)": "(you're the last one in the group: the group is deleted along with its activity)",
   "(katrori me shigjetë) →": "(the square with an arrow) →",
@@ -415,7 +416,6 @@
   "AFATET E PRODUKTEVE": "PRODUCT EXPIRY DATES",
   "AI": "AI",
   "AI në cloud": "Cloud AI",
-  "AI në cloud është më i sakti. Modeli në telefon punon edhe pa internet dhe fotoja s'del nga telefoni, por është më i ngadalshëm.": "Cloud AI is the most accurate. The on-phone model works even without internet and the photo doesn't leave the phone, but it's slower.",
   "AI në telefon": "AI on the phone",
   "Admin i Grupit": "Group admin",
   "Admin i grupit": "Group admin",
@@ -482,6 +482,7 @@
   "Ametisti": "Amethyst",
   "Anglisht": "English",
   "Anglishtja më e saktë": "More accurate English",
+  "Anglishtja u ndreq në shumë vende (p.sh. \"Added by\", \"11 days\").": "English was fixed in many places (e.g. \"Added by\", \"11 days\").",
   "Anulo": "Cancel",
   "Anulo importin": "Cancel import",
   "Anulo kërkesën": "Cancel request",
@@ -538,6 +539,8 @@
   "Ballina": "Home",
   "Ballina dhe njoftimet si te aplikacioni": "Home and notifications like in the app",
   "Ballina më e lehtë": "A simpler Home",
+  "Ballina më e pastër": "A cleaner Home",
+  "Ballina është pa butonat e afateve: të njëjtat veprime janë te Afatet.": "Home no longer has the expiry date buttons: the same actions are in Expiry dates.",
   "Ballina: afatet, malli dhe grupi me një shikim": "Home: expiry dates, stock and group at a glance",
   "Ballina: kartat s'kanë më \"Hape\" dhe \"Krejt\". Prek kartën ose numrin dhe hapet pikërisht ajo që tregon (p.sh. \"Të skaduara\" hap afatet e skaduara, një muaj te grafiku hap afatet e atij muaji).": "Home: the cards no longer have \"Open\" and \"All\". Tap a card or a number to open exactly what it shows (e.g. \"Expired\" opens the expired dates, a month in the chart opens that month's expiry dates).",
   "Ballina: kartat s'kanë më \"Hape\" dhe \"Krejt\"; prek kartën, numrin ose muajin te grafiku dhe hapet pikërisht ajo që tregon.": "Home: the cards no longer have \"Open\" and \"All\"; tap a card, a number or a month in the chart to open exactly what it shows.",
@@ -561,6 +564,7 @@
   "Bukë e bardhë 500g": "White bread 500g",
   "Bulmet": "Dairy",
   "Burimet e hartës": "Map sources",
+  "Butonat \"Shkëput\" te pajisjet dhe tekstet e zbehta lexohen mirë në çdo temë.": "The \"Disconnect\" buttons in devices and the faded texts are easy to read in every theme.",
   "Butonat + dhe - te lista e produkteve dhe numërimi kur skanon me kamerë një produkt që e ke.": "The + and - buttons in the product list and counting when you scan a product you already have with the camera.",
   "Butonat e skanimit": "Scan buttons",
   "Butonat poshtë brenda folderit: blu = Skano me kamerë, i verdhë = Skanim i shpejtë. Zgjidh ku të dalin.": "The buttons at the bottom inside a folder: blue = Scan with camera, yellow = Quick scan. Choose where they appear.",
@@ -579,7 +583,6 @@
   "Cilësimet në faqe të plotë": "Settings on a full page",
   "Cilësimet s'janë më dritare e vogël: hapen në krejt ekranin, me kategoritë majtas, listën në mes dhe detajet djathtas.": "Settings are no longer a small window: they open full screen, with categories on the left, the list in the middle and details on the right.",
   "Cilësimet · ": "Settings · ",
-  "Cilësimet → Leximi me AI: mund të shkarkosh modelin Gemma 4 (E4B 3.7 GB ose E2B 2.6 GB) që e lexon fletën direkt në telefon, edhe pa internet. Asnjë s'shkarkohet vetë.": "Settings → AI reading: you can download the Gemma 4 model (E4B 3.7 GB or E2B 2.6 GB) that reads the sheet directly on the phone, even without internet. Nothing downloads by itself.",
   "Cilësimet → Njoftimet → \"Llojet e njoftimeve\": zgjedh cilat njoftime të vijnë.": "Settings → Notifications → \"Notification types\": choose which notifications you get.",
   "Cloud + ": "Cloud + ",
   "Cloud-i s'është gati. Kontrollo internetin dhe rifresko faqen.": "The cloud isn't ready. Check the internet and refresh the page.",
@@ -847,6 +850,7 @@
   "Fleta e fotografuar": "The photographed sheet",
   "Fleta e stokut mbeti në pritje. E gjen te \"Përmbledhja\".": "The stock sheet is still pending. You'll find it in \"Overview\".",
   "Fleta lexohet me AI në cloud, që është tashmë e lidhur dhe s'ka nevojë për shkarkim. Përveç saj, mund të shkarkosh ": "The sheet is read with cloud AI, which is already connected and needs no download. Besides it, you can download ",
+  "Fleta lexohet vetëm me AI në cloud, më i sakti; u hoqën modelet që shkarkoheshin në telefon dhe faqja e tyre te Cilësimet.": "The sheet is read only with cloud AI, the most accurate; the models downloaded to the phone and their page in Settings were removed.",
   "Fleta mbeti në pritje. E gjen te \"Afatet e produkteve\".": "The sheet is still pending. You'll find it in \"Product expiry dates\".",
   "Fleta s'u dërgua. Kontrollo internetin dhe provo sërish, ose vazhdoje këtu në telefon.": "The sheet wasn't sent. Check the internet and try again, or continue here on the phone.",
   "Fleta s'u lexua (": "The sheet couldn't be read (",
@@ -959,9 +963,6 @@
   "Gabimi i fundit": "Last error",
   "Gati. Njoftimet vijnë edhe kur Stoku është i mbyllur.": "Ready. Notifications arrive even when Stoku is closed.",
   "Gati. S'je në asnjë grup, prandaj s'ka njoftime të grupit.": "Ready. You're not in any group, so there are no group notifications.",
-  "Gemma": "Gemma",
-  "Gemma 4 E2B": "Gemma 4 E2B",
-  "Gemma 4 E4B": "Gemma 4 E4B",
   "Gjej me GPS": "Find with GPS",
   "Gjendet në: ": "Found in: ",
   "Gjithmonë i ndezur: kodi për rivendosjen e fjalëkalimit.": "Always on: the code to reset your password.",
@@ -1291,8 +1292,6 @@
   "Ky shfletues është shumë i vjetër për hyrjen në Stoku. Përditëso Chrome (dhe \"Android System WebView\" nga Play Store) ose Safari, pastaj hape sërish.": "This browser is too old to sign in to Stoku. Update Chrome (and \"Android System WebView\" from the Play Store) or Safari, then open it again.",
   "Ky skedar nuk është foto.": "This file isn't a photo.",
   "Ky telefon s'e shfaq dot hartën. Lista e pikave është më poshtë.": "This phone can't show the map. The list of points is below.",
-  "Ky telefon s'i mbështet modelet AI në telefon.": "This phone doesn't support on-phone AI models.",
-  "Ky telefon s'i mbështet modelet AI në telefon. Fleta lexohet me AI në cloud.": "This phone doesn't support on-phone AI models. The sheet is read with cloud AI.",
   "Ky veprim NUK mund të kthehet.": "This CAN'T be undone.",
   "Ky veprim nuk kthehet.": "This can't be undone.",
   "Ky është PDA (skaner i brendshëm)": "This is a PDA (built-in scanner)",
@@ -1334,7 +1333,7 @@
   "Kërko heqje nga grupi": "Ask the group to remove it",
   "Kërko heqje nga rafti": "Request removal from the shelf",
   "Kërko kolegun": "Search colleague",
-  "Kërko kudo": "Search everywhere",
+  "Kërko kudo": "Search",
   "Kërko kudo (emër ose barkod, në të gjithë folderat)": "Search everywhere (name or barcode, in all folders)",
   "Kërko kudo (në të gjithë folderat)": "Search everywhere (in all folders)",
   "Kërko kudo: barkod, produkt, afat…": "Search everywhere: barcode, product, expiry date…",
@@ -1380,7 +1379,6 @@
   "Leximi me AI": "AI reading",
   "Leximi me AI s'është konfiguruar plotësisht (mungon çelësi API në Worker). Shkruaji rreshtat me dorë.": "AI reading isn't fully configured (the API key is missing in the Worker). Type the rows by hand.",
   "Leximi u anulua. Shkruaji rreshtat me dorë ose fotografo fletën sërish.": "Reading was canceled. Type the rows by hand or photograph the sheet again.",
-  "Leximi u ndal përgjysmë: kontrollo nëse mungojnë rreshta në fund të fletës dhe shtoji me dorë.": "Reading stopped halfway: check whether rows are missing at the end of the sheet and add them by hand.",
   "Lexo fletën me AI": "Read the sheet with AI",
   "Lexo fletën nga foto": "Read the sheet from a photo",
   "Lexo nga foto": "Read from photo",
@@ -1475,7 +1473,6 @@
   "Me më shumë produkte që skadojnë": "With the most expiring products",
   "Me sasi 0": "With quantity 0",
   "Me të njëjtën datë, copat i shtohen atij afati (s'krijohet rresht i ri).": "With the same date, the pieces are added to that expiry date (no new row is created).",
-  "Me çfarë ta lexoj fletën?": "How should I read the sheet?",
   "Menaxho kolegët": "Manage colleagues",
   "Mente": "Mint",
   "Merchandiser": "Merchandiser",
@@ -1490,10 +1487,7 @@
   "Mirëdita": "Good afternoon",
   "Mirëmbrëma": "Good evening",
   "Mirëmëngjes": "Good morning",
-  "Modelet: Gemma 4 nga Google (licenca Apache 2.0), shkarkohen nga Hugging Face. Mbeten te telefoni derisa t'i fshish ": "Models: Gemma 4 by Google (Apache 2.0 license), downloaded from Hugging Face. They stay on the phone until you delete them ",
   "Modeli": "Model",
-  "Modeli në telefon s'arriti ta lexojë fletën (ndoshta s'ka mjaft memorie). Provo AI në cloud, modelin më të vogël, ose shkruaji rreshtat me dorë.": "The on-phone model couldn't read the sheet (maybe not enough memory). Try cloud AI, the smaller model, or type the rows by hand.",
-  "Modeli në telefon s'e lexoi fletën qartë. Provo AI në cloud ose shkruaji rreshtat me dorë.": "The on-phone model didn't read the sheet clearly. Try cloud AI or type the rows by hand.",
   "Mos e prek (shto vetëm produktet e reja)": "Don't touch it (add only new products)",
   "Muaji": "Month",
   "Muaji duhet të jetë nga 1 deri 12.": "The month must be from 1 to 12.",
@@ -1877,6 +1871,7 @@
   "Rikthimi i fjalëkalimit s'është aktivizuar ende te serveri. Lajmëroje administratorin.": "Password recovery isn't enabled on the server yet. Let the administrator know.",
   "Rregull": "OK",
   "Rregullat për përdorimin e Stoku-t": "The rules for using Stoku",
+  "Rregullime": "Fixes",
   "Rregullime dhe përmirësime": "Fixes and improvements",
   "Rreshta për faqe": "Rows per page",
   "Rreshtat e kësaj flete nuk do të ": "The rows of this sheet won't be ",
@@ -2311,6 +2306,7 @@
   "Te hyrja, barkodi që kthehet në logo është tani saktë në mes të ekranit, si shkronjat.": "On the sign-in screen, the barcode that turns into the logo is now exactly centered, like the letters.",
   "Te njoftimet, emrat e produkteve mbeten siç i ke shkruar, edhe kur gjuha është anglisht.": "In notifications, product names stay as you wrote them, even when the language is English.",
   "Te telefoni: Cilësimet → Ora e dorës → Lidh orën": "On the phone: Settings → Watch → Link the watch",
+  "Tekstet e zbehta lexohen mirë në çdo temë.": "Faded texts are easy to read in every theme.",
   "Telefoni": "Phone",
   "Telefoni s'është lidhur ende me shërbimin e njoftimeve të Google-it. Provo pas pak.": "The phone isn't connected to Google's notification service yet. Try again in a moment.",
   "Telefoni u regjistrua te grupi, por serveri i njoftimeve (stoku-push) s'u përgjigj (kodi: ": "The phone was registered in the group, but the notification server (stoku-push) didn't respond (code: ",
@@ -2693,6 +2689,7 @@
   "skadon sot": "expires today",
   "sot": "today",
   "sot ose nesër": "today or tomorrow",
+  "tani": "now",
   "te Afatet": "in Expiry dates",
   "te Malli, te Përmbledhja": "in Stock, in Overview",
   "të gjithë grupin": "the whole group",
@@ -2755,6 +2752,98 @@
   "✕ Pastro": "✕ Clear"
  },
  "modelet": [
+  [
+   "^(.+) ›$",
+   "@1 ›"
+  ],
+  [
+   "^([\\d.,\\s]+) produkte të reja për kontroll$",
+   "$1 new products to review"
+  ],
+  [
+   "^(\\d+ (?:të skaduara?|i skaduar)) në raft$",
+   "@1 on the shelf"
+  ],
+  [
+   "^Administratori: hiqe afatin e (.+) \\(njoftohet\\)$",
+   "Administrator: remove the expiry date of @1 (they get notified)"
+  ],
+  [
+   "^Administratori: fshije afatin e (.+) \\(njoftohet\\)$",
+   "Administrator: delete the expiry date of @1 (they get notified)"
+  ],
+  [
+   "^Administratori: ktheje(?: në raft)? afatin e (.+) \\(njoftohet\\)$",
+   "Administrator: return the expiry date of @1 to the shelf (they get notified)"
+  ],
+  [
+   "^E shtoi ([^·]+)$",
+   "Added by $1"
+  ],
+  [
+   "^(Chrome|Edge|Opera|Samsung Internet|Firefox|Safari|Shfletuesi) në (iPhone|iPad|Android|Windows|Mac|Linux)$",
+   "@1 on $2"
+  ],
+  [
+   "^(Chrome|Edge|Opera|Samsung Internet|Firefox|Safari|Shfletuesi) në pajisje$",
+   "@1 on a device"
+  ],
+  [
+   "^Aktive (\\d\\d\\.\\d\\d(?:\\.\\d{4})? \\d{1,2}:\\d\\d)$",
+   "Active $1"
+  ],
+  [
+   "^\"(Chrome|Edge|Opera|Samsung Internet|Firefox|Safari|Shfletuesi) në (iPhone|iPad|Android|Windows|Mac|Linux)\" del nga llogaria jote sapo të lidhet me internetin\\. Për të hyrë sërish duhet fjalëkalimi\\.$",
+   "\"@1 on $2\" signs out of your account as soon as it connects to the internet. The password is needed to sign in again."
+  ],
+  [
+   "^(\\d{1,2}) Janar$",
+   "$1 January"
+  ],
+  [
+   "^(\\d{1,2}) Shkurt$",
+   "$1 February"
+  ],
+  [
+   "^(\\d{1,2}) Mars$",
+   "$1 March"
+  ],
+  [
+   "^(\\d{1,2}) Prill$",
+   "$1 April"
+  ],
+  [
+   "^(\\d{1,2}) Maj$",
+   "$1 May"
+  ],
+  [
+   "^(\\d{1,2}) Qershor$",
+   "$1 June"
+  ],
+  [
+   "^(\\d{1,2}) Korrik$",
+   "$1 July"
+  ],
+  [
+   "^(\\d{1,2}) Gusht$",
+   "$1 August"
+  ],
+  [
+   "^(\\d{1,2}) Shtator$",
+   "$1 September"
+  ],
+  [
+   "^(\\d{1,2}) Tetor$",
+   "$1 October"
+  ],
+  [
+   "^(\\d{1,2}) Nëntor$",
+   "$1 November"
+  ],
+  [
+   "^(\\d{1,2}) Dhjetor$",
+   "$1 December"
+  ],
   [
    "^Të reja: (\\d+)$",
    "New: $1"
@@ -2984,22 +3073,6 @@
    "March"
   ],
   [
-   "^Duke e lexuar fletën me (.+) në telefon… \\(mund të zgjasë 1–3 minuta\\)$",
-   "Reading the sheet with $1 on the phone… (may take 1–3 minutes)"
-  ],
-  [
-   "^Duke e lexuar fletën me (.+) në telefon… \\(mund të zgjasë 1–3 minuta; fotoja s'del nga telefoni\\)$",
-   "Reading the sheet with $1 on the phone… (may take 1–3 minutes; the photo doesn't leave the phone)"
-  ],
-  [
-   "^Telefoni yt: (\\d+) GB RAM, ([\\d.]+ GB) vend i lirë\\. Për shkarkim përdor Wi-Fi nëse mundesh\\.$",
-   "Your phone: $1 GB RAM, $2 free space. Use Wi-Fi for the download if you can."
-  ],
-  [
-   "^(.+\\.) Kërkon rreth (\\d+) GB RAM\\. Në telefon\\.$",
-   "@1 Needs about $2 GB RAM. On the phone."
-  ],
-  [
    "^Duke shkarkuar… ([\\d.]+ GB) nga ([\\d.]+ GB) \\((\\d+)%\\)$",
    "Downloading… $1 of $2 ($3%)"
   ],
@@ -3010,10 +3083,6 @@
   [
    "^Ta fshij (.+)\\?$",
    "Delete $1?"
-  ],
-  [
-   "^Lirohen ([\\d.]+ GB) në telefon\\. Mund ta shkarkosh sërish kur të duash\\.$",
-   "This frees $1 on the phone. You can download it again whenever you want."
   ],
   [
    "^S'ka vend të mjaftueshëm në telefon\\. Duhen të paktën ([\\d.]+ GB) të lira\\.$",
@@ -3060,40 +3129,40 @@
    "@1 asks the group to remove from the shelf: $2 products ($3 and 1 more)$4"
   ],
   [
-   "^([^·]+?) (shtove .+|shtoi .+|kërkove .+|kërkoi .+|e pranove heqjen .+|e pranoi heqjen .+|e refuzove heqjen .+|e refuzoi heqjen .+|e lajmërove .+|e lajmëroi .+|e ktheve .+|e ktheu .+|e hoqe .+|e hoqi nga .+|e fshive: .+|e fshiu: .+|ndryshove: .+|ndryshoi: .+|u pranove .+|u bashkove .+|u bashkua .+)$",
+   "^(?!E shtoi )([^·]+?) (shtove .+|shtoi .+|kërkove .+|kërkoi .+|e pranove heqjen .+|e pranoi heqjen .+|e refuzove heqjen .+|e refuzoi heqjen .+|e lajmërove .+|e lajmëroi .+|e ktheve .+|e ktheu .+|e hoqe .+|e hoqi nga .+|e fshive: .+|e fshiu: .+|ndryshove: .+|ndryshoi: .+|u pranove .+|u bashkove .+|u bashkua .+)$",
    "@1 @2"
   ],
   [
    "^e (?:hoqe|hoqi) nga rafti: produkt$",
-   "removed it from the shelf: product"
+   "removed from the shelf: product"
   ],
   [
    "^e (?:hoqe|hoqi) nga rafti: produkt · (.+)$",
-   "removed it from the shelf: product · @1"
+   "removed from the shelf: product · @1"
   ],
   [
    "^e (?:hoqe|hoqi) nga rafti: ([^·]+?) · (.+)$",
-   "removed it from the shelf: $1 · @2"
+   "removed from the shelf: $1 · @2"
   ],
   [
    "^e (?:hoqe|hoqi) nga rafti: (.+)$",
-   "removed it from the shelf: $1"
+   "removed from the shelf: $1"
   ],
   [
    "^e (?:ktheve|ktheu) në raft: produkt$",
-   "returned it to the shelf: product"
+   "returned to the shelf: product"
   ],
   [
    "^e (?:ktheve|ktheu) në raft: produkt · (.+)$",
-   "returned it to the shelf: product · @1"
+   "returned to the shelf: product · @1"
   ],
   [
    "^e (?:ktheve|ktheu) në raft: ([^·]+?) · (.+)$",
-   "returned it to the shelf: $1 · @2"
+   "returned to the shelf: $1 · @2"
   ],
   [
    "^e (?:ktheve|ktheu) në raft: (.+)$",
-   "returned it to the shelf: $1"
+   "returned to the shelf: $1"
   ],
   [
    "^e (?:pranove|pranoi) heqjen nga rafti: produkt$",
@@ -3780,7 +3849,7 @@
    "$1in $2 days"
   ],
   [
-   "([^A-Za-zËÇëç]|^)1 ditë(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç\\d]|^)1 ditë(?![A-Za-zËÇëç])",
    "$11 day"
   ],
   [
@@ -3804,7 +3873,7 @@
    "$1$2 pcs"
   ],
   [
-   "([^A-Za-zËÇëç]|^)1 produkt(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç\\d]|^)1 produkt(?![A-Za-zËÇëç])",
    "$11 product"
   ],
   [
@@ -3812,7 +3881,7 @@
    "$1$2 products"
   ],
   [
-   "([^A-Za-zËÇëç]|^)1 afat(?![A-Za-zËÇëç])",
+   "([^A-Za-zËÇëç\\d]|^)1 afat(?![A-Za-zËÇëç])",
    "$11 expiry date"
   ],
   [
@@ -4204,10 +4273,6 @@
    "daily $1"
   ],
   [
-   "^E shtoi (.+)$",
-   "Added by $1"
-  ],
-  [
    "^foto (\\d.*)$",
    "photo $1"
   ],
@@ -4246,6 +4311,10 @@
   [
    "([^A-Za-zËÇëç]|^)(\\d+) etiketa(?![A-Za-zËÇëç])",
    "$1$2 labels"
+  ],
+  [
+   "( )tani(?=$|\\.)",
+   "$1now"
   ],
   [
    "([^:·()\\n]{2,40}): (\\d+)$",

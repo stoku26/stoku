@@ -3340,7 +3340,7 @@
       var r = document.createElement('div'); r.className = 'll-paj'; r.setAttribute('data-id', x.id);
       var ik = document.createElement('span'); ik.className = 'll-paj__ik'; ik.innerHTML = x.lloji === 'pc' ? IK_PAJ.pc : IK_PAJ.tel; r.appendChild(ik);
       var tk = document.createElement('div'); tk.className = 'll-paj__tk';
-      var b = document.createElement('b'); b.textContent = x.emri + (x.lloji === 'android' ? ' (aplikacioni)' : ''); tk.appendChild(b);
+      var b = document.createElement('b'); if (x.lloji === 'android') { var em = document.createElement('span'); em.setAttribute('data-pa-perkthim', ''); em.textContent = x.emri; b.appendChild(em); b.appendChild(document.createTextNode(' (aplikacioni)')); } else b.textContent = x.emri; /* v374: emri që ia ka vënë përdoruesi telefonit s'përkthehet */ tk.appendChild(b);
       var nen = document.createElement('span');
       if (x.kjo) { nen.className = 'kjo'; nen.textContent = 'Kjo pajisje'; }
       else nen.textContent = 'Aktive ' + (x.paraSe ? EKL.kohaRelative(x.paraSe) : 'pa datë');

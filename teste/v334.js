@@ -52,14 +52,11 @@ const ADM = 'USfaW6Lbm3dbxEF95aKMKadIaok1';
     anesore: !document.getElementById('blAnesore').hidden, kolege: [...document.querySelectorAll('#blAnesore .bl-an-emri')].map(x => x.textContent),
     akt: [...document.querySelectorAll('#blAnesore .bl-an-ngjarje')].map(x => x.textContent), data: document.getElementById('blNen').textContent }));
   ok(/^1 produkt skadon sot, 2 nesër$/.test(s.fjalia), '1. PC: fjalia e ditës', s.fjalia);
-  ok(s.butonat.includes('Afat i ri') && s.butonat.includes('PDF për printim') && s.butonat.includes('Importo Excel'), '1. PC: butonat', s.butonat);
+  ok(s.butonat.length === 0, '1. PC: pa butonat e afateve (v374, pronari: janë te Afatet)', s.butonat);
   ok(s.tabela.length === 4 && s.tabela[0] === 'EKO Vishnje 1L' && !s.tabela.includes('Lëng Frutti'), '1. PC: tabela e 14 ditëve (pa atë pas 40 ditësh)', s.tabela);
   ok(['Afatet e 14 ditëve të ardhshme', 'Furnizuesit', 'Afatet në 6 muajt e ardhshëm'].every(x => s.kartat.includes(x)) && !s.kartat.includes('Grupi'), '1. PC: tabela, furnizuesit, grafiku (pa kartën Grupi)', s.kartat);
   ok(s.anesore && s.kolege[0] === 'duli96' && s.kolege.includes('pda34') && s.kolege.includes('tonnyaliu'), '1. PC: anësorja me kolegët (online së pari)', s.kolege);
   await pc.screenshot({ path: SC + 'v334-pc-ballina.png' });
-  await pc.click('#blPjeset .bl-btn:has-text("PDF për printim")'); await pc.waitForTimeout(400);
-  ok(await pc.evaluate(() => document.getElementById('dlgAfPdf').classList.contains('hapur')), '1. PC: "PDF për printim" hap dritaren');
-  await pc.keyboard.press('Escape'); await pc.waitForTimeout(300);
   await pc.click('#btnAkordStoku'); await pc.waitForTimeout(400);
   ok(await pc.evaluate(() => document.getElementById('blAnesore').hidden), '1. PC: anësorja e Ballinës fshihet te Malli');
   ok(!pc.__gab.length, '1. PC: pa gabime JS', pc.__gab);
