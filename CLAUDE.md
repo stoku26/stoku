@@ -55,7 +55,7 @@ Përditësoje në të njëjtin PR me çdo ndryshim domethënës.
   `#/ekipa/anetaret` dhe `#/ekipa...` duhet të punojnë gjithmonë.
 - Emrat e përdoruesve (`emrat/{emri}`) mbeten të llogarisë; lirohen vetëm kur administratori e fshin llogarinë (v309).
 - Pa emra ose identifikues modelesh të AI-së në commit, PR, kod ose skedarë.
-- Gjuha (v355, pronari: "me majt men mos e harro"): kodi shqip, pamja shqip + anglisht (web tel, PC, Android github + play). Çdo tekst
+- Gjuha (v355, pronari: "me majt men mos e harro"): kodi shqip, pamja shqip + anglisht (web tel, PC, Android). Çdo tekst
   i ri i pamjes duhet edhe anglisht te `perkthimi/en.json`, pastaj `python3 teste/perkthimi-gjenero.py`; `python3 teste/perkthimi-nxirr.py
   krejt` duhet "0 pa përkthim"; `privatesia.html`/`kushtet.html` kanë binjakët anglisht `privacy.html`/`terms.html` (v358): ndryshoji bashkë (merr çdo varg me shkronja; ai që s'është tekst i pamjes shkon te "injoro"). Android: `Text` nga `site.stoku.vendas.ui` (jo `androidx.compose.material3.Text`).
 
@@ -72,10 +72,10 @@ Përditësoje në të njëjtin PR me çdo ndryshim domethënës.
    të fundit. Mos i ndrysho skedarët ndërsa punon.
 8. Commit, push, PR (përshkrim shqip), merge me SHA-në e plotë, sinkronizo degën me main, prit deploy-in e Pages.
 
-Ndryshimet vetëm në `vendas/` ose `ora/` (Kotlin): pa version të web-it, vetëm shënim te SHENIME; APK-të i ndërton
+Ndryshimet vetëm në `vendas/` ose `ora/` (Kotlin): pa version të web-it, vetëm shënim te SHENIME; AAB-të i ndërton
 GitHub Actions (në push të degës për kontroll, në main për publikim).
-`vendas/` ka dy versione (v351): `github` (APK + përditësimi vetë, mos e fshi) dhe `play` (AAB për Google Play, përditësimi vetëm nga Play);
-udhëzuesi `vendas/PLAY.md`.
+Vetëm AAB për Google Play (pronari, 22.12.2026: "veq versioni aab na vyn ... Fshije total apk"): versioni `github` (APK) u fshi te `vendas/`
+dhe `ora/`; MOS e rikthe. MOS i riemërto `vendas-apk.yml` / `ora-apk.yml` (versionCode numërohet sipas skedarit). Udhëzuesi `vendas/PLAY.md`.
 Google Play automatikisht (27.11.2026): çdo push në `main` që prek `vendas/` ose `ora/` i ngarkon vetë AAB-të te Play (track `alpha` = Closed testing, që nga 04.12.2026,
 ose ndryshorja e repo-s `PLAY_TRACK`), pa çelës/sekret (Workload Identity, service account `stoku-play`). Mos shto çelës JSON as sekret
 `PLAY_SA_JSON`; mos e fshi lidhjen. Detajet dhe çka ndryshohet ku: `vendas/PLAY.md` → "Përditësimet e mëvonshme".

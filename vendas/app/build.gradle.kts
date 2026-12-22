@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Numri i ndërtimit në GitHub Actions = versioni (aplikacioni e krahason me Releases "vendas-vNN" për t'u përditësuar vetë)
+// Numri i ndërtimit në GitHub Actions = versionCode (rritet gjithmonë; Play s'pranon numër më të vogël)
 val numri = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 
 android {
@@ -12,17 +12,18 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "site.stoku.vendas"
+        applicationId = "app.stoku.android" // Google Play; kodi (namespace) mbetet site.stoku.vendas
         minSdk = 26
         targetSdk = 37
         versionCode = numri
-        versionName = "0.1.$numri"
+        // Pronari (10.12.2026): emri nis nga 1.0.0 (ndërtimi 407 në main), pastaj 1.0.1, 1.0.2...
+        versionName = "1.0." + maxOf(0, numri - 407)
         // v256: harta (MapLibre) ka biblioteka native të mëdha: vetëm për telefonat dhe PDA-të ARM (krejt pajisjet e vërteta)
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
-    // Çelësi i vjetër (publik) te tel/ (aty kanë mbetur vetëm çelësat); GitHub Actions e rinënshkruan me
-    // .github/apk/nenshkruaj.sh (vula e re e tel/)
+    // Çelësi i vjetër (publik) te tel/ (aty kanë mbetur vetëm çelësat); GitHub Actions e rinënshkruan AAB-në me
+    // .github/apk/aab.sh (vula e re e tel/)
     signingConfigs {
         create("stoku") {
             storeFile = file("../../tel/stoku-tel.jks")
@@ -34,8 +35,7 @@ android {
     buildTypes {
         release {
             // Play Console (25.11.2026: "DEX code optimization ... Obfuscation 1%"; pronari: "rregulloj 100% veq per appin play"): R8 i plotë
-            // (ngjeshja, optimizimi, riemërtimi) dhe heqja e burimeve të papërdorura VETËM te versioni play (proguard-play.pro). Versioni
-            // github (APK-ja e pronarit) mbetet si më parë: proguard-github.pro i fik krejt ndryshimet e R8-it. AAB-ja e mban vetë "mapping"-un.
+            // (ngjeshja, optimizimi, riemërtimi) dhe heqja e burimeve të papërdorura (proguard-play.pro). AAB-ja e mban vetë "mapping"-un.
             isMinifyEnabled = true
             isShrinkResources = true // Play Console: "Resource Shrinking"
             // Play Console (25.11.2026: "This App Bundle contains native code, and you've not uploaded debug symbols"): simbolet e
@@ -46,17 +46,11 @@ android {
         }
         debug { signingConfig = signingConfigs.getByName("stoku") }
     }
-    // Play Store (pronari 21.11.2026): dy versione nga i njëjti kod. "github" = si më parë (APK te Releases "vendas-vNN", përditësimi
-    // i vetvetishëm); "play" = AAB për Google Play: pa shkarkimin e APK-së dhe pa lejen REQUEST_INSTALL_PACKAGES, përditësimet vetëm nga
-    // Play (Play In-App Updates, PerditesimiPlay.kt). E njëjta paketë site.stoku.vendas.
+    // Vetëm Google Play (pronari 22.12.2026: "veq versioni aab na vyn per playstore jo tjeter. Fshije total apk"): versioni "github" (APK,
+    // paketa site.stoku.vendas, vetë-përditësimi) u fshi. "play" mbetet si i vetmi "flavor", që src/play dhe punët e CI-së të mos ndryshojnë.
     flavorDimensions += "shperndarja"
     productFlavors {
-        create("github") { dimension = "shperndarja"; isDefault = true; buildConfigField("boolean", "PLAY", "false"); proguardFiles("proguard-github.pro") }
-        // Pronari (24.11.2026): versioni i Play-it ka paketën "app.stoku.android" (aplikacion më vete në telefon); versioni github mbetet
-        // "site.stoku.vendas". Kodi (namespace, klasat) s'ndryshon; çdo vend që do paketën e merr nga packageName / ${applicationId}.
-        // Pronari (10.12.2026, pas pranimit në production): versioni i Play-it nis nga 1.0.0 (ndërtimi 407 në main), pastaj 1.0.1, 1.0.2...
-        // Vetëm emri (versionName) rinis; versionCode mbetet numri i ndërtimit dhe rritet gjithmonë (Play s'pranon numër më të vogël).
-        create("play") { dimension = "shperndarja"; applicationId = "app.stoku.android"; versionName = "1.0." + maxOf(0, numri - 407); buildConfigField("boolean", "PLAY", "true"); proguardFiles("proguard-play.pro") }
+        create("play") { dimension = "shperndarja"; isDefault = true; proguardFiles("proguard-play.pro") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -108,9 +102,9 @@ dependencies {
     implementation("org.maplibre.gl:android-sdk:11.8.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0") // Referer-i stoku.site për satelitin (çelësi i Esri-t është i kufizuar te faqja)
 
-    // Pronari (09.12.2026): leximi i fletës edhe me AI në telefon (Gemma 4, LiteRT-LM i Google-it), vetëm te versioni play
+    // Pronari (09.12.2026): leximi i fletës edhe me AI në telefon (Gemma 4, LiteRT-LM i Google-it)
     "playImplementation"("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
-    "playImplementation"("com.google.android.play:app-update:2.1.0") // përditësimet nga Google Play (vetëm versioni "play")
+    "playImplementation"("com.google.android.play:app-update:2.1.0") // përditësimet nga Google Play
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")

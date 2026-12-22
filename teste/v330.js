@@ -14,8 +14,8 @@ const ADM = 'USfaW6Lbm3dbxEF95aKMKadIaok1';
 
 (async () => {
   // ===== Kodi (Android) =====
-  const pu = lx(K + 'ui/PerditesimiUI.kt'), nj = lx(K + 'ui/NjoftimetUI.kt'), pb = lx(K + 'ui/Perberesit.kt');
-  ok(/if \(pikat\.isNotEmpty\(\)\) \{/.test(pu) && !/pikat\.isNotEmpty\(\) && !shkarkim/.test(pu) && /"ÇFARË KA TË RE"/.test(pu), '1. Android: "Çfarë ka të re" edhe gjatë shkarkimit');
+  const nj = lx(K + 'ui/NjoftimetUI.kt'), pb = lx(K + 'ui/Perberesit.kt');
+  // 1. faqja e përditësimit me APK u fshi (v370: vetëm Google Play)
   ok(/var gati by remember/.test(nj) && /if \(gati && oret\.isEmpty\(\)\) Row\(/.test(nj) && /if \(gati && oret\.isEmpty\(\)\) Column\(/.test(nj) && /Duke kontrolluar orën…/.test(nj) && /private var oretKujtesa/.test(nj),
     '2. Android: pa Galaxy/Apple e pa kod derisa vjen përgjigjja; kujtesa e orëve');
   ok(/stiliPlaceholder = tx\(14, 500\)/.test(nj) && /\(stiliPlaceholder \?: st\)\.copy\(color = n\.faint\)/.test(pb), '3. Android: "Kodi nga ora" me tekst normal');

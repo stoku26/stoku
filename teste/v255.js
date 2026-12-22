@@ -1,9 +1,9 @@
 // v255: aplikacioni i vjetër i telefonit (tel/, WebView me window.StokuAndroid) u fshi; mbetet vetëm aplikacioni Stoku (vendas/).
 //  A) skedarët: s'ka më android.js / android.json / tel-apk.yml / kodin e tel/; mbeten vetëm çelësat e nënshkrimit;
-//  B) telefoni (Chrome Android): "Shkarko aplikacionin Android" hap android.html; edhe me një window.StokuAndroid të rremë
+//  B) telefoni (Chrome Android): "Shkarko nga Google Play" (v370) hap Google Play; edhe me një window.StokuAndroid të rremë
 //     asnjë kod s'e thërret urën e vjetër dhe butoni s'bëhet "Kontrollo për përditësim";
 //  C) iPhone / kompjuteri: butoni s'del;
-//  D) android.html: lidhja shkon te APK-ja më e re "vendas-vNN" (jo "tel-vNN"), "Versioni 0.1.NN".
+//  D) android.html (lidhjet e vjetra): butoni te Google Play (v370: pa APK).
 const { chromium } = require('./pw.js');
 const fs = require('fs'), path = require('path');
 const RR = path.join(__dirname, '..');
@@ -56,10 +56,10 @@ async function faqe(b, ua, ura, url) {
     const { p, ctx } = await faqe(b, ANDROID, ura);
     const em = ura ? 'B (me StokuAndroid të rremë)' : 'B';
     const btn = await p.evaluate(() => ({ hidden: document.getElementById('njAndroidBtn').hidden, tekst: document.getElementById('njAndroidTekst').textContent }));
-    ok(!btn.hidden && btn.tekst === 'Shkarko aplikacionin Android', em + ': butoni "Shkarko aplikacionin Android"', btn);
+    ok(!btn.hidden && btn.tekst === 'Shkarko nga Google Play', em + ': butoni "Shkarko nga Google Play"', btn);
     await p.click('#btnOpsione'); await p.waitForTimeout(400);
     await p.click('#njAndroidBtn'); await p.waitForTimeout(200);
-    ok((await p.evaluate(() => window.__hapur)).join() === 'android.html', em + ': hap android.html', await p.evaluate(() => window.__hapur));
+    ok((await p.evaluate(() => window.__hapur)).join() === 'https://play.google.com/store/apps/details?id=app.stoku.android', em + ': hap Google Play (v370)', await p.evaluate(() => window.__hapur));
     // Njoftimet (Web Push) s'kalojnë më nga ura
     await p.evaluate(async () => { try { const e = window.__stokuCloud && window.__stokuCloud.ekipa; if (e && e.aktivizoPush) await e.aktivizoPush(true); } catch (x) { /* ok */ } });
     ok((await p.evaluate(() => window.__ura)).length === 0, em + ': asnjë thirrje e urës së vjetër', await p.evaluate(() => window.__ura));
@@ -75,18 +75,12 @@ async function faqe(b, ua, ura, url) {
   // ---------- D) android.html ----------
   {
     const ctx = await b.newContext({ userAgent: ANDROID, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-    await ctx.route(u => !u.href.startsWith(B) && !u.href.startsWith('https://api.github.com/'), r => r.abort());
-    await ctx.route('https://api.github.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([
-      { tag_name: 'tel-v99', assets: [{ name: 'stoku-tel-99.apk', browser_download_url: 'https://example.invalid/stoku-tel-99.apk' }] },
-      { tag_name: 'vendas-v48', assets: [{ name: 'stoku-48.apk', browser_download_url: 'https://example.invalid/stoku-48.apk' }] },
-      { tag_name: 'vendas-v46', assets: [{ name: 'stoku-46.apk', browser_download_url: 'https://example.invalid/stoku-46.apk' }] },
-      { tag_name: 'ora-v12', assets: [{ name: 'stoku-ora-12.apk', browser_download_url: 'https://example.invalid/stoku-ora-12.apk' }] }
-    ]) }));
+    await ctx.route(u => !u.href.startsWith(B), r => r.abort());
     const p = await ctx.newPage(); const gab = []; p.on('pageerror', e => gab.push(e.message));
     await p.goto(B + '/android.html'); await p.waitForTimeout(1200);
-    const d = await p.evaluate(() => ({ href: document.getElementById('shkarko').href, info: document.getElementById('info').textContent, tekst: document.body.textContent }));
-    ok(d.href === 'https://example.invalid/stoku-48.apk', 'D: lidhja te APK-ja më e re e aplikacionit Stoku (vendas-v48)', d.href);
-    ok(d.info === 'Versioni 0.1.48', 'D: "Versioni 0.1.48"', d.info);
+    const d = await p.evaluate(() => ({ href: document.getElementById('shkarko').href, tekst: document.body.textContent }));
+    ok(d.href === 'https://play.google.com/store/apps/details?id=app.stoku.android', 'D: lidhja te Google Play (v370: pa APK)', d.href);
+    ok(!/panjohura/.test(d.tekst), 'D: pa udhëzimet e APK-së');
     ok(/çinstaloje/.test(d.tekst), 'D: këshilla për ta çinstaluar aplikacionin e vjetër');
     ok(!gab.length, 'D: pa gabime JavaScript', gab);
     await ctx.close();

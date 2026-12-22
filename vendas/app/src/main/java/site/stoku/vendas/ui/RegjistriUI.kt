@@ -228,7 +228,11 @@ fun ProduktetFaqja(pritje: Boolean, mbrapa: () -> Unit) {
 private fun PaDerguarNeCloud() {
     val n by Regjistri.paDerguar.collectAsState()
     val gabimi by Regjistri.gabimi.collectAsState()
-    if (n <= 0 && gabimi.isEmpty()) return
+    // Pronari (22.12.2026): "e qet shum shpejt mrenda 1 sekondi edhe heket": gjatë ruajtjes së zakonshme (nën 1 s) s'del asgjë.
+    // Del menjëherë kur dërgimi dështoi (ka arsye), ose kur po zgjat mbi 8 sekonda.
+    var poVonon by remember { mutableStateOf(false) }
+    LaunchedEffect(n > 0) { poVonon = false; if (n > 0) { kotlinx.coroutines.delay(8000); poVonon = true } }
+    if (gabimi.isEmpty() && (n <= 0 || !poVonon)) return
     Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 14.dp)) {
         if (n > 0) Text(if (n == 1) "1 produkt i kontrolluar s'ka arritur ende në cloud." else "$n produkte të kontrolluara s'kanë arritur ende në cloud.",
             style = tx(14, 600, N.exp))

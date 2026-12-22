@@ -21,6 +21,12 @@
   'use strict';
 
   var LISTA = [
+    { v: 370, versioni: '1.78.3', data: '2026-12-22', titulli: 'Aktiviteti me emrin e produktit', pikat: [
+      'Te Aktiviteti i grupit del emri i produktit (p.sh. "Ti shtove Kos 500g"), jo më vetëm numri i afateve.'
+    ] },
+    { v: 370, versioni: '1.78.3', data: '2026-12-22', titulli: 'Stoku nga Google Play', platforma: 'tel', pikat: [
+      'Në telefon Android, butoni te Cilësimet të çon direkt te Stoku në Google Play.'
+    ] },
     { v: 369, versioni: '1.78.2', data: '2026-12-03', titulli: 'Dritarja e njoftimeve', platforma: 'tel', pikat: [
       'Dritarja e njoftimeve: anglishtja u ndreq dhe produktet që kanë skaduar dalin të parat, para atyre që skadojnë sot.'
     ] },

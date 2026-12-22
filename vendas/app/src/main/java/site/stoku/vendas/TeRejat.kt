@@ -2,7 +2,7 @@ package site.stoku.vendas
 
 /**
  * "Çfarë ka të re" te aplikacioni Stoku për Android (si teRejat.js te web-i, por vetëm për aplikacionin).
- * Hyrja 80 u fshi, web v323 u rikthye (pronari): del te faqja e përditësimit (nga trupi i Release-it) dhe te Cilësimet afër
+ * Hyrja 80 u fshi, web v323 u rikthye (pronari): del te Cilësimet afër
  * Privatësisë; s'del më vetë pas përditësimit.
  * Hyrja e re shtohet NË KRYE me `nr` më të madh se e para; përdoruesi i sheh një herë hyrjet që s'i ka parë.
  */
@@ -10,6 +10,10 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(132, "2026-12-22", "Aktiviteti me emrin e produktit", listOf(
+            "Te Aktiviteti i grupit del emri i produktit (p.sh. \"Ti shtove Kos 500g\"), jo më vetëm numri i afateve.",
+            "Mesazhi i kuq \"s'ka arritur ende në cloud\" s'del më për një çast kur ruajtja shkon mirë."
+        )),
         Hyrja(131, "2026-12-09", "AI në telefon", listOf(
             "Cilësimet → Leximi me AI: mund të shkarkosh modelin Gemma 4 (E4B 3.7 GB ose E2B 2.6 GB) që e lexon fletën direkt në telefon, edhe pa internet. Asnjë s'shkarkohet vetë.",
             "Pas fotos së fletës, nëse ke shkarkuar një model, Stoku të pyet: AI në cloud apo modeli në telefon."

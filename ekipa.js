@@ -1972,6 +1972,17 @@
     var a = ng.lloji === 'anetar-i-ri' && typeof ng.anetariUid === 'string' && ng.anetariUid && ng.anetariUid !== ng.uid ? ng.anetariUid : ng.uid;
     return typeof a === 'string' ? a : '';
   }
+  // v370 (pronari): "Ti shtove Kos 500g", jo "Ti shtove 1 afat të ri". Emrat merren nga fotografia e ngjarjes (`artikujt`, v284):
+  // deri në 3 emra, pastaj "e N të tjera"; i njëjti produkt me disa data: "Kos 500g (2 afate)". '' = ngjarje e vjetër pa emra.
+  function produktetEShtuara(ng) {
+    var l = artikujtENgjarjes(ng).map(function (x) { return x.emri || x.barkodi; });
+    if (!l.length) return '';
+    var n = Math.max(numerOse0(ng.n), l.length);
+    var emrat = l.filter(function (x, i) { return l.indexOf(x) === i; }), paret = emrat.slice(0, 3);
+    var mbetur = n - l.filter(function (x) { return paret.indexOf(x) >= 0; }).length;
+    if (emrat.length === 1 && n > 1 && !mbetur) return emrat[0] + ' (' + n + ' afate)';
+    return paret.join(', ') + (mbetur > 0 ? ' e ' + mbetur + (mbetur === 1 ? ' tjetër' : ' të tjera') : '');
+  }
   function tekstiNgjarjes(ng, uidIm) {
     var kush = ng.uid === uidIm ? 'Ti' : (ng.emri || 'Dikush');
     var A = AF();
@@ -1991,7 +2002,7 @@
         return { lloji: 'lajmeruar', kush: kush, cfare: (ng.uid === uidIm ? 'e lajmërove' : 'e lajmëroi') + ' furnizuesin' + (ng.furnizuesi ? ' ' + ng.furnizuesi : ''),
           detaje: ng.n ? ng.n + (ng.n === 1 ? ' produkt afër skadimit' : ' produkte afër skadimit') : '' };
       case 'afate-te-reja':
-        return { lloji: 'afate-te-reja', kush: kush, cfare: (ng.uid === uidIm ? 'shtove ' : 'shtoi ') + (ng.n || 1) + ((ng.n || 1) === 1 ? ' afat të ri' : ' afate të reja'),
+        return { lloji: 'afate-te-reja', kush: kush, cfare: (ng.uid === uidIm ? 'shtove ' : 'shtoi ') + (produktetEShtuara(ng) || (ng.n || 1) + ((ng.n || 1) === 1 ? ' afat të ri' : ' afate të reja')),
           detaje: ng.ngaFoto ? 'nga fleta e fotografuar' : '' };
       case 'rikthyer':
         return { lloji: 'rikthyer', kush: kush, cfare: (ng.uid === uidIm ? 'e ktheve' : 'e ktheu') + ' në raft: ' + (ng.produkti || ng.barkodi || 'produkt'), detaje: '' };

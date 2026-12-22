@@ -129,8 +129,6 @@ class MainActivity : ComponentActivity() {
                     if (rrezimi.isNotEmpty() || !StokuApp.moduletNisur) EkraniIRrezimit(rrezimi) {
                         StokuApp.vendosPref("rrezimi_i_fundit", ""); rrezimi = ""; StokuApp.nisModulet()
                     } else Rrenja(tema) { Opsionet.vendosTemen(it) }
-                    // Hyrja 33: versioni i ri si faqe e plotë, mbi gjithçka (edhe mbi hyrjen në llogari)
-                    site.stoku.vendas.ui.PerditesimiFaqja()
                 }
             }
             }
@@ -142,8 +140,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         Dita.rifresko() // u kthye në aplikacion një ditë tjetër
         Pajisjet.rifresko() // Hyrja 81: "Aktive" te lista e pajisjeve
-        Perditesimi.vazhdoNesePritej(this)
-        Perditesimi.kontrollo(this, false) // Hyrja 33: sa herë hyn në aplikacion (jo më shpesh se 2 min; me ETag, pa e harxhuar kufirin e GitHub-it)
+        Perditesimi.kontrollo(this, false) // sa herë hyn në aplikacion: a ka version të ri te Google Play
         if (!StokuApp.moduletNisur) return
         Sinkronizimi.neRikthim()
         Merchandiseri.kontrolloGps(false) // si web-i: vendndodhja kur hapet Stoku (jo më shpesh se 2 min)

@@ -1,26 +1,19 @@
 # Stoku në Google Play: udhëzuesi
 
-Aplikacioni ndërtohet në dy versione nga i njëjti kod (`vendas/app/build.gradle.kts`, `productFlavors`):
+Aplikacioni (telefoni dhe ora) del VETËM në Google Play, si AAB (`stoku-play-NN.aab`), paketa **`app.stoku.android`**, nis në **anglisht**.
+Përditësimi vetëm nga Play (PerditesimiPlay.kt, "Play In-App Updates"). Versioni "github" (APK te Releases, `site.stoku.vendas` /
+`site.stoku.ora`, vetë-përditësimi) u fshi krejt më 22.12.2026 (pronari: "veq versioni aab na vyn per playstore jo tjeter. Fshije total
+apk"). `play` ka mbetur si i vetmi `productFlavor`, që dosjet `src/play` dhe punët e CI-së të mos ndryshojnë.
 
-| Versioni | Ku shkon | Përditësimi |
-|---|---|---|
-| **github** | APK te GitHub Releases (`vendas-vNN`), si deri tani | vetë aplikacioni (Perditesimi.kt), nga Releases |
-| **play** | AAB për Google Play (`stoku-play-NN.aab`), paketa **`app.stoku.android`**, nis në **anglisht** | VETËM nga Google Play (PerditesimiPlay.kt, "Play In-App Updates") |
-
-Versioni **play** s'e ka shkarkimin e APK-së nga GitHub dhe as lejen `REQUEST_INSTALL_PACKAGES` (rregullat e Play-it e ndalojnë
-përditësimin jashtë Play-it). Kur ka version të ri në Play, aplikacioni e hap vetë faqen e përditësimit të Play-it.
-Versioni **github** mbetet i pandryshuar (paketa `site.stoku.vendas`, nis në shqip) dhe s'fshihet.
-
-**Paketa (pronari, 24.11.2026):** versioni play ka `applicationId = "app.stoku.android"` (vetëm te `productFlavors` → `play`); kodi
+**Paketa (pronari, 24.11.2026):** versioni play ka `applicationId = "app.stoku.android"` (te `defaultConfig`); kodi
 (namespace `site.stoku.vendas`, klasat) s'ndryshon dhe çdo vend që do paketën e merr nga `packageName` / `${applicationId}`
-(FileProvider `app.stoku.android.skedaret`, ikonat e jashtme, lidhja e Play-it). Në telefon është aplikacion më vete nga versioni github
-(mund të jenë të dy të instaluar). Pasi të publikohet në Play, paketa s'mund të ndryshohet më kurrë.
+(FileProvider `app.stoku.android.skedaret`, ikonat e jashtme, lidhja e Play-it). Pasi të publikohet në Play, paketa s'mund të ndryshohet më kurrë.
 **Gjuha:** versioni play nis në anglisht (kur s'ka zgjedhje të ruajtur); shqipja te Settings → Language (Cilësimet → Gjuha, faqe më vete që nga 28.11.2026).
 Testi `PlayTest` (vetëm play, CI "Versioni Play") e kontrollon paketën, anglishten dhe që asnjë ekran s'ka tekst shqip.
 
 ## Ku e gjen skedarin .aab
-Çdo ndryshim në `main` krijon Release-in `vendas-vNN` me dy skedarë: `stoku-NN.apk` (github) dhe **`stoku-play-NN.aab`** (Play).
-Edhe te GitHub → Actions → "Stoku APK" → run-i → Artifacts → `stoku-play-aab`.
+Çdo ndryshim në `main` krijon Release-in `vendas-vNN` me skedarin **`stoku-play-NN.aab`**.
+Edhe te GitHub → Actions → "Stoku Play (telefoni)" → run-i → Artifacts → `stoku-play-aab`.
 
 Nënshkrimi i AAB-së: me "çelësin e ngarkimit" (upload key), që është çelësi i ri i `tel/` (`tel/celesi-i-ri.p12.enc`, i enkriptuar me
 sekretin `APK_FJALEKALIMI`; `.github/apk/aab.sh`). Gjurmët e tij (publike):
@@ -37,7 +30,7 @@ sekretin `APK_FJALEKALIMI`; `.github/apk/aab.sh`). Gjurmët e tij (publike):
 3. **Play App Signing**: lëre si e propozon Google ("Google generates and manages the app signing key"). Ngarko
    `stoku-play-NN.aab`; Google e pranon çelësin e ngarkimit më lart.
 4. **Firebase: s'duhet asgjë.** Aplikacioni lidhet me Firebase me REST (si web-i), pa e dërguar paketën as SHA-1, prandaj një
-   kufizim i çelësit sipas aplikacioneve Android do ta bllokonte edhe versionin github që punon. Paketa e re `app.stoku.android`
+   kufizim i çelësit sipas aplikacioneve Android është i rrezikshëm. Paketa e re `app.stoku.android`
    punon njësoj (hyrja, të dhënat, njoftimet). S'ka nevojë për *Add app* te Firebase as për google-services.json.
 5. **Përmbajtja e aplikacionit** (*Policy → App content*): krejt përgjigjet janë te pjesa "Përgjigjet për App content" më poshtë.
 6. **Faqja te Play Store** (*Grow → Store listing*): tekstet më poshtë dhe figurat te `vendas/play/`:
@@ -91,11 +84,9 @@ Google Play (hapat "Hyrja te Google" dhe "Google Play" te punët `release` të `
   pool-it `github`). Release-t në GitHub vazhdojnë njësoj.
 - **Për ta dërguar te Closed testing / Production:** ndryshorja `PLAY_TRACK` = `alpha` (ose emri i track-ut të krijuar) / `production`.
 
-## Versioni github dhe ai i Play-it në të njëjtin telefon
-Kanë paketa të ndryshme (`site.stoku.vendas` dhe `app.stoku.android`), prandaj për telefonin janë dy aplikacione të ndara: mund të
-jenë të dy të instaluar njëkohësisht. Te versioni nga Play hyhet sërish me llogarinë; malli, afatet, grupi dhe pamja janë te llogaria
-(cloud) dhe dalin njësoj. Cilësimet e vetë telefonit (p.sh. ora e njoftimit, gjuha) zgjidhen sërish. Kush kalon krejt te Play, mund ta
-çinstalojë versionin github pasi të hyjë te versioni i Play-it.
+## Telefonat që kanë ende APK-në e vjetër
+APK-ja e vjetër (`site.stoku.vendas`) është aplikacion më vete dhe s'merr më versione të reja. Instalohet Stoku nga Google Play, hyhet me
+të njëjtën llogari (malli, afatet dhe grupi vijnë nga cloud), pastaj çinstalohet e vjetra. Vizitori (pa llogari) duhet të krijojë llogari para kësaj.
 
 ## Përgjigjet për App content (Play Console → Policy → App content)
 - **Privacy policy:** `https://stoku.site/privacy.html` (shqip: `privatesia.html`)
@@ -197,15 +188,14 @@ Llogarinë mund ta fshish vetë në çdo kohë te Cilësimet → Llogaria.
 Interneti, kamera (skanimi dhe foto e fletës), vendndodhja (vetëm kur aplikacioni është i hapur, për marketet), njoftimet, dridhja.
 
 ## Ora (Galaxy Watch / Wear OS) te i njëjti aplikacion
-Pronari (26.11.2026): ora "100% identik" me versionin github, bashkë me telefonin te Play Store.
-- `ora/` ka dy versione: **github** (APK te Release-i `ora-vNN`, paketa `site.stoku.ora`, përditësimi vetë) dhe **play** (AAB
-  `stoku-ora-play-NN.aab` te i njëjti Release, paketa **`app.stoku.android`** si telefoni, përditësimi vetëm nga Play,
-  versionCode 1 000 000 + NN që të mos përplaset me telefonin). Kodi tjetër është i njëjtë; vetë-përditësimi është te `ora/app/src/github/`.
+Pronari (26.11.2026): ora bashkë me telefonin te Play Store.
+- `ora/` del vetëm si AAB (`stoku-ora-play-NN.aab`), paketa **`app.stoku.android`** si telefoni, përditësimi vetëm nga Play,
+  versionCode 1 000 000 + NN që të mos përplaset me telefonin.
 - AAB-ja e orës nënshkruhet me të njëjtin "upload key" si telefoni (`.github/apk/aab.sh`, gjurma SHA-1 CE:78:DC:…:F6:87).
 - Play Console, një herë: *Test and release → Advanced settings → Form factors → **Add form factor → Wear OS*** (pranoje).
   Pastaj te *Testing* zgjidh lart **Wear OS** (në vend të "Phones, Tablets…") → *Create new release* → ngarko `stoku-ora-play-NN.aab`.
 - *Store listing → Wear OS*: pamjet e orës (katrore, të paktën 384 x 384, pa kornizë) janë te `vendas/play/pamjet-ora/` (454 x 454,
-  nga `ora/app/src/test/.../PamjetOraTest.kt`, CI "Stoku Ora APK" → puna "pamjet"). Ose nga ora: dy butonat anash njëkohësisht.
+  nga `ora/app/src/test/.../PamjetOraTest.kt`, CI "Stoku Play (ora)" → puna "pamjet"). Ose nga ora: dy butonat anash njëkohësisht.
 - *App access* (udhëzimi për rishikuesin), shto:
   ```
   Watch app: open Stoku on the watch, a 6-digit code appears. On the phone app (signed in with the test account): Settings → Watch → Link watch, and enter the code.

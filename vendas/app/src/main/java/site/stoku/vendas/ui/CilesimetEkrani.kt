@@ -107,7 +107,7 @@ fun CilesimetEkrani(tema: String, ndryshoTemen: (String) -> Unit) {
         "lista", "furnPritje", "furnizuesit", "pritje", "produktet" -> Llogaria.leja("stoku")
         "perdoruesit", "perdoruesi", "perdoruesiAfatet" -> site.stoku.vendas.Admini.eshteAdmin()
         "llogaria" -> p != null || Llogaria.eshteVizitor()
-        "ai" -> site.stoku.vendas.BuildConfig.PLAY
+        "ai" -> true
         else -> true
     }
     LaunchedEffect(lejuar, faqja) { if (!lejuar) faqja = "" }
@@ -162,7 +162,7 @@ private fun Menyja(tema: String, hap: (String) -> Unit, hapTeRejat: () -> Unit) 
         RreshtiMenyse(Ik.Hena, "vjollce", "Pamja", TEMAT.first { it.first == tema }.second, false) { hap("pamja") },
         RreshtiMenyse(Ik.Gjuha, "blu", "Gjuha", if (Gjuha.en) "English" else "Shqip", false) { hap("gjuha") },
         RreshtiMenyse(Ik.Skano, "blu", "Skenimi", if (pda) "PDA i ndezur" else "PDA i fikur", false) { hap("skenimi") },
-        if (site.stoku.vendas.BuildConfig.PLAY) RreshtiMenyse(Ik.AI, "vjollce", "Leximi me AI", statusiIModeleve(ctx), false) { hap("ai") } else null,
+        RreshtiMenyse(Ik.AI, "vjollce", "Leximi me AI", statusiIModeleve(ctx), false) { hap("ai") },
         RreshtiMenyse(Ik.Zile, "vjollce", "Njoftimet", stNj, false) { hap("njoftimet") },
         if (Llogaria.leja("ora")) RreshtiMenyse(Ik.Ora, "blu", "Ora e dorës", "Galaxy Watch, Apple Watch", false) { hap("ora") } else null,
         if (Llogaria.leja("marketet") || Llogaria.eshteAdmin()) RreshtiMenyse(Ik.Vendi, "gjelber", "Marketet", statusiIMarketeve(), false) { hap("marketet") } else null,
@@ -219,7 +219,7 @@ private fun Menyja(tema: String, hap: (String) -> Unit, hapTeRejat: () -> Unit) 
                 Icon(Ik.Telefon, null, Modifier.size(16.dp), tint = n.muted)
                 Spacer(Modifier.width(7.dp))
                 // Pronari (28.11.2026): versioni Play kontrollon te Google Play (in-app update; ose hap faqen e Stoku-t te Play Store)
-                Text(if (site.stoku.vendas.BuildConfig.PLAY) "Kontrollo te Google Play" else "Kontrollo për përditësim", style = tx(13, 600, n.ink2))
+                Text("Kontrollo te Google Play", style = tx(13, 600, n.ink2))
             }
             // .ops-fundi
             Text(buildAnnotatedString {

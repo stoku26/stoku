@@ -1,7 +1,6 @@
-# Fshin Releases e vjetra (APK-të e vjetra), duke mbajtur VETËM të fundit të telefonit (vendas-vNN) dhe të fundit
-# të orës (ora-vNN). Aplikacionet dhe android.html marrin gjithmonë vetëm publikimin e fundit, kështu që përditësimet
-# s'preken. NIS VETËM ME DORË (Actions → "Fshi Releases e vjetra" → Run workflow); s'nis kurrë vetë.
-# Etiketat (tags) mbeten; fshihen vetëm publikimet me APK-të e tyre. S'kthehet mbrapa.
+# Fshin Releases e vjetra (AAB-të e vjetra), duke mbajtur VETËM të fundit të telefonit (vendas-vNN) dhe të fundit
+# të orës (ora-vNN). Përditësimet vijnë nga Google Play, prandaj s'preken. NIS VETËM ME DORË (Actions → "Fshi Releases e vjetra" → Run workflow); s'nis kurrë vetë.
+# Etiketat (tags) mbeten; fshihen vetëm publikimet me skedarët e tyre. S'kthehet mbrapa.
 name: Fshi Releases e vjetra
 
 on:
