@@ -56,6 +56,12 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Android, NË PRITJE (22.12.2026): ndryshime të mbledhura, ende pa publikuar**. Pronari: "rregulloje po mos e qo niher, bojna edje
+   ndryshime tjera edhe e dergojm masanej". Rrinë vetëm te dega `claude/qysh-funksionon-ilbmdw`: MOS i bashko në main (push-i në main e
+   ngarkon vetë te Play) pa thënë pronari. Para publikimit: hyrje te TeRejat.kt + en.json + fikstura, dhe `changesNotSentForReview` te
+   vendas-apk.yml nëse duhet.
+   - Produktet e reja (administratori): teksti i kuq "1 produkt i kontrolluar s'ka arritur ende në cloud" dilte e zhdukej brenda 1 s në çdo
+     ruajtje (dërgimi normal). Tani (`PaDerguarNeCloud`, ui/RegjistriUI.kt) del vetëm kur dërgimi dështoi ose zgjat mbi 8 s.
 0000000. **Ora: Play e refuzoi 1.0.0 (15.12.2026) për "Wear App Quality Guidelines": "Wear font size" dhe "Play listing description"**.
    - Font size (WO-V1/WO-V14: tekst ≥ 12 sp për tekstin kryesor, ndjek madhësinë e shkronjave të sistemit pa u prerë): krejt `11.sp` →
      `12.sp`; `Lidhja` dhe `Konfirmim` s'rrëshqitnin (Column në mes): tani `EkraniNeQender` (BoxWithConstraints + verticalScroll +
