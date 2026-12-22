@@ -342,6 +342,8 @@ private fun KameraPamja(shtoNjeCope: ((String) -> Boolean)?, shpejt: ((String) -
                 DritaKamere.kamera = k
                 kameraELidhur = k
                 DritaKamere.kaDrite = k.cameraInfo.hasFlashUnit()
+                // Drita fiket vetë kur aplikacioni kalon prapa: butoni ndjek gjendjen e vërtetë (më parë mbetej "ndezur" dhe duheshin dy prekje)
+                k.cameraInfo.torchState.observe(pronari) { t -> if (DritaKamere.kamera === k) DritaKamere.ndezur = t == androidx.camera.core.TorchState.ON }
                 k.cameraInfo.zoomState.observe(pronari) { z -> if (DritaKamere.kamera === k && DritaKamere.nivelet.size < 2) DritaKamere.pergatitZoomin(z.minZoomRatio, z.maxZoomRatio) }
                 // Pronari: fokusi (dhe drita e figurës) gjithmonë brenda kutisë së barkodit, jo jashtë saj
                 pamja.removeCallbacks(fokusoKutine); pamja.postDelayed(fokusoKutine, 300)
@@ -361,7 +363,7 @@ private fun KameraPamja(shtoNjeCope: ((String) -> Boolean)?, shpejt: ((String) -
             pamja.removeCallbacks(ndalNumerimin)
             pamja.removeCallbacks(fokusoKutine)
             votimi.rinis()
-            try { kameraELidhur?.cameraInfo?.zoomState?.removeObservers(pronari) } catch (e: Exception) { }
+            try { kameraELidhur?.cameraInfo?.zoomState?.removeObservers(pronari); kameraELidhur?.cameraInfo?.torchState?.removeObservers(pronari) } catch (e: Exception) { }
             try { ofruesi?.unbindAll() } catch (e: Exception) { }
             DritaKamere.pastro()
             skaneri.close(); ekzekutuesi.shutdown()

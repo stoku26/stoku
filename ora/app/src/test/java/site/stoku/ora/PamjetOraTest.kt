@@ -106,7 +106,7 @@ class PamjetOraTest {
     }
     @Test fun zhbej() { meShirit(Shiriti("U hoq", "Bravo Green Apple 1.5L") {}); foto("zhbej") }
     @Test @Config(fontScale = 1.3f) fun zhbejShkronjaTeMedha() = zhbej()
-    @Test fun uDergua() { meShirit(Shiriti("U dërgua", "Kërkesa iu dërgua: Agim")); foto("u-dergua") }
+    @Test fun uDergua() { meShirit(Shiriti("U dërgua", Gjuha.t("Kërkesa iu dërgua: Agim"))); foto("u-dergua") }
     @Test fun gabimi() { meShirit(Shiriti("Heqja s'u ruajt. Provo prapë.", "Kos 500g", gabim = true)); foto("gabimi") }
 
     /** Si ListaEkrani → Pamja.Lista (pa server): të skaduarat, sot, këtë javë, 8 deri 30 ditë, mbi 30 ditë, butonat poshtë */

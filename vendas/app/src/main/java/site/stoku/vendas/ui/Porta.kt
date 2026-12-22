@@ -66,6 +66,11 @@ private fun PortaBrenda() {
     val fFj = remember { FocusRequester() }
     val fFj2 = remember { FocusRequester() }
 
+    // "Mbrapa" nga "Krijo llogari", "Ke harruar fjalëkalimin?" ose pyetja e vizitorit kthen te hyrja (më parë e mbyllte aplikacionin)
+    androidx.activity.compose.BackHandler(enabled = !duke && (krijo || rivendosja || pyetVizitorin)) {
+        if (pyetVizitorin) pyetVizitorin = false else { krijo = false; rivendosja = false; gabim = "" }
+    }
+
     fun dergo() {
         if (duke) return
         val e = emri.trim()
@@ -111,7 +116,11 @@ private fun PortaBrenda() {
                     if (njoftimi.isNotEmpty()) { Text(njoftimi, style = tx(13, 600, n.ok), textAlign = TextAlign.Center); Spacer(Modifier.height(12.dp)) }
                     if (mesazhi.isNotEmpty()) { Text(mesazhi, style = tx(13, 600, n.exp), textAlign = TextAlign.Center); Spacer(Modifier.height(12.dp)) }
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (krijo) Text("Krijo llogari", style = tx(18, 700, n.ink), modifier = Modifier.padding(bottom = 2.dp))
+                        if (krijo) Column(Modifier.padding(bottom = 2.dp)) {
+                            Text("Krijo llogari", style = tx(18, 700, n.ink))
+                            // Hyrja 133 (nga një testues): rregullat duken para se të shkruhet, jo vetëm si gabim pas prekjes së butonit
+                            Text("Emri: të paktën 3 shkronja ose numra, pa hapësira. Fjalëkalimi: të paktën 6 shenja.", style = txR(13f, 400, n.muted), modifier = Modifier.padding(top = 4.dp))
+                        }
                         Fusha(emri, { emri = it.trim() }, Modifier.fillMaxWidth(), "Emri i përdoruesit", ikona = Ik.Personi, lartesia = 54.dp,
                             sfondi = Color(0xEB1A1E24), veprimi = ImeAction.Next, kurVeprim = { fFj.requestFocus() })
                         Fusha(fj, { fj = it }, Modifier.fillMaxWidth(), "Fjalëkalimi", ikona = Ik.Celesi, lartesia = 54.dp, sfondi = Color(0xEB1A1E24),

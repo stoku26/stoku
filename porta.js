@@ -255,7 +255,8 @@
     '#porta .pk-dy { display: flex; gap: 10px; margin-top: 12px; }',
     '#porta .pk-dy .pk-btn { flex: 1; min-width: 0; height: 50px; padding: 0 8px; font-size: 15px; }',
     '#porta.porta-tel .pk-dy .pk-btn.pk-dyte { background: transparent !important; box-shadow: 0 0 0 1px #2f3540 !important; color: #f2f4f7; }',
-    '#porta.porta-tel .pk-krijo-titull { margin: 0 0 14px; font-size: 18px; text-align: left; }',
+    '#porta.porta-tel .pk-krijo-titull { margin: 0 0 4px; font-size: 18px; text-align: left; }',
+    '#porta.porta-tel .pk-rregullat { margin: 0 0 14px; font-size: 13px; line-height: 1.45; text-align: left; color: #a7b0bc; }',
     '#porta.porta-tel .pk-fund { margin: 20px 0 0; font-size: 12px; }',
     '#porta.porta-tel .pk-fund a { color: #a7b0bc; }',
     '.pk-fsheh { display: none !important; }'
@@ -283,7 +284,9 @@
       '<div class="pk-pritje" id="pkPritje"><div class="pk-rrotull"></div><div id="pkPritjeTekst">Duke u lidhur…</div></div>' +
       '<form id="pkForma" class="pk-fsheh" novalidate autocomplete="on">' +
         // v367: te telefoni "Krijo llogari" / "Kam llogari" janë poshtë, krah "Hyr si vizitor" (po ata butona, që të mos ndryshojë sjellja)
-        (TEL ? '<h2 class="pk-titull pk-krijo-titull pk-fsheh" id="pkKrijoTitull">Krijo llogari</h2>' : '<div class="pk-tabet" role="tablist">' + TABET + '</div>') +
+        // v373 (nga një testues): rregullat e emrit dhe të fjalëkalimit duken para se të shkruhet (te kompjuteri janë te #pkShenim)
+        (TEL ? '<h2 class="pk-titull pk-krijo-titull pk-fsheh" id="pkKrijoTitull">Krijo llogari</h2>' +
+          '<p class="pk-rregullat pk-fsheh" id="pkRregullat">Emri: të paktën 3 shkronja ose numra, pa hapësira. Fjalëkalimi: të paktën 6 shenja.</p>' : '<div class="pk-tabet" role="tablist">' + TABET + '</div>') +
         '<label><span>Emri i përdoruesit</span><div class="pk-fusha">' + '<span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>' + '<input id="pkEmri" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="next" placeholder="Emri i përdoruesit"></div></label>' +
         '<label><span>Fjalëkalimi</span><div class="pk-fusha">' + '<span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>' + '<input id="pkFjalekalimi" class="me-sy" name="password" type="password" autocomplete="current-password" maxlength="100" enterkeyhint="go" placeholder="Fjalëkalimi"><button type="button" class="pk-sy" id="pkSy" aria-label="Shfaq fjalëkalimin" title="Shfaq fjalëkalimin">' + SY + '</button></div></label>' +
         '<label id="pkPerseritLbl" class="pk-fsheh"><span>Përsërit fjalëkalimin</span><div class="pk-fusha">' + '<span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>' + '<input id="pkPerserit" class="me-sy" name="password2" type="password" autocomplete="new-password" maxlength="100" enterkeyhint="go" placeholder="' + (TEL ? 'Përsërit fjalëkalimin' : 'Shkruaje edhe një herë') + '"></div></label>' +
@@ -433,7 +436,7 @@
     }
     if (TEL) { // v367: tek njëri nga dy butonat poshtë: "Krijo llogari" te Hyr, "Kam llogari" te Krijo
       $('pkTabKrijo').classList.toggle('pk-fsheh', krijo); $('pkTabHyr').classList.toggle('pk-fsheh', !krijo);
-      $('pkKrijoTitull').classList.toggle('pk-fsheh', !krijo);
+      $('pkKrijoTitull').classList.toggle('pk-fsheh', !krijo); $('pkRregullat').classList.toggle('pk-fsheh', !krijo);
     }
     $('pkPerseritLbl').classList.toggle('pk-fsheh', !krijo);
     // v241: afatet sipas marketeve (me GPS) vetëm për llogaritë e reja që e zgjedhin këtu; administratori e ndryshon më vonë

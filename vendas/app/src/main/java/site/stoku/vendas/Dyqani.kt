@@ -474,9 +474,12 @@ object Dyqani {
         }
     }
 
-    fun fshijAfatin(id: String) {
-        shenoFshirjen("afatet", id)
-        ndrysho(300) { g -> g.copy(afatet = g.afatet.filter { it["id"] != id }) }
+    fun fshijAfatin(id: String) = fshijAfatet(setOf(id))
+    /** Fshirja e shumë afateve të zgjedhura: një ndryshim i vetëm (më parë një për secilin: qindra kopjime dhe ruajtje njëra pas tjetrës) */
+    fun fshijAfatet(ids: Set<String>) {
+        if (ids.isEmpty()) return
+        ids.forEach { shenoFshirjen("afatet", it) }
+        ndrysho(300) { g -> g.copy(afatet = g.afatet.filter { it["id"] !in ids }) }
     }
 
     private fun Obj.kopje2(n: Map<String, Any?>): MObj { val m = LinkedHashMap(this); m.putAll(n); return m }

@@ -25,7 +25,7 @@ object EmratEMi {
     private fun rreshti(m: HashSet<String>, o: Obj?) { if (o != null) { shto(m, o["emri"]); shto(m, o["furnizuesi"]) } }
 
     fun ka(s: String): Boolean = try {
-        if (Llogaria.eshteVizitor()) false else s in emratEDyqanit() || s in emratEKolegeve() || s in emratERegjistrit()
+        if (Llogaria.eshteVizitor()) false else s in emratEDyqanit() || neKoleget(s) || s in emratERegjistrit()
     } catch (e: Exception) { false }
 
     // Dyqani dhe kolegët: rindërtohen vetëm kur ndryshojnë (gjendja është e pandryshueshme: objekt tjetër = ndryshim) dhe kur del një tekst i ri
@@ -34,11 +34,11 @@ object EmratEMi {
         if (dyqani.burimi !== g) dyqani = Lista(g, HashSet<String>().also { m -> g.produktet.values.forEach { rreshti(m, it) }; g.afatet.forEach { rreshti(m, it) }; g.marketet.forEach { rreshti(m, it) } })
         return dyqani.emrat
     }
-    private fun emratEKolegeve(): Set<String> {
+    private fun neKoleget(s: String): Boolean {
         val p = Grupi.permbledhjet.value; val a = Grupi.anetaret.value
         if (kolegetAfatet.burimi !== p) kolegetAfatet = Lista(p, HashSet<String>().also { m -> p?.values?.forEach { k -> shto(m, k["emri"]); (k["afatet"] as? List<*>)?.forEach { rreshti(m, it.siObj()) } } })
         if (koleget.burimi !== a) koleget = Lista(a, HashSet<String>().also { m -> a.forEach { shto(m, it["emri"]) } })
-        return if (koleget.emrat.isEmpty()) kolegetAfatet.emrat else kolegetAfatet.emrat + koleget.emrat
+        return s in kolegetAfatet.emrat || s in koleget.emrat
     }
     // Regjistri ka mijëra emra: ndërtohet në sfond; kur mbaron, përkthimet e ruajtura harrohen (Gjuha.rifreskoEmrat)
     private fun emratERegjistrit(): Set<String> {
