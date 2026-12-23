@@ -434,7 +434,8 @@
 .sbp #opsLlBrenda > .ll-pajisjet-pc { grid-row: span 2; margin-top: 0; }
 /* Ato që presin kontrollin lart në një rresht (një e vetme = krejt gjerësia), listat e mëdha poshtë */
 .sbp .opsione-faqe[data-faqe="stoku"] > .ops-rresht { order: 1; } .sbp #opsFurnPritjeSeksion, .sbp #opsKujPritjeSeksion { order: 2; } .sbp #opsFurnSeksion, .sbp #opsKujSeksion { order: 3; }
-.sbp #opsFurnPritjeSeksion[hidden] ~ #opsKujPritjeSeksion, .sbp #opsFurnPritjeSeksion:has(~ #opsKujPritjeSeksion[hidden]) { grid-column: 1 / -1; }
+.sbp #opsFurnPritjeSeksion[hidden] ~ #opsKujPritjeSeksion { grid-column: 1 / -1; }
+.sbp #opsFurnPritjeSeksion:has(~ #opsKujPritjeSeksion[hidden]) { grid-column: 1 / -1; }
 .sbp #opsLlFushat .ops-fusha, .sbp #llFshiKarta .ops-fusha { grid-template-columns: 30px minmax(0, 1fr) auto; }
 .sbp #llFshiKarta .ops-fusha { grid-template-columns: minmax(0, 1fr) auto; }
 .sbp #opsLlFushat .ops-fusha > .ops-titull { grid-column: 2 / -1; } .sbp #opsLlFushat .ops-fusha > .inp { grid-column: 1 / 3; }
