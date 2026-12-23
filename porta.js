@@ -236,8 +236,6 @@
     '#porta.porta-tel .pk-mes { margin: auto 0; padding: 28px 0 64px; }',
     '#porta.porta-tel .pk-logo { margin: 0 0 12px; }',
     '#porta.porta-tel .pk-logo .stk-logo { width: 269px; height: 72.2px; color: #f2f4f7; transform: translateX(13px); overflow: visible; }',
-    // v368 (pronari, foto: barkodi para logos "jo ncenter"): barkodi (2 → 99.2) zhvendoset -5.165 që qendra e tij = qendra e shkronjave
-    '#porta.porta-tel .pk-logo .lg-bk { transform: translateX(-5.165px); }',
     '#porta.porta-tel .pk-nen { margin: 0 0 52px; font-size: 15px; color: #a7b0bc; }',
     '#porta.porta-tel .pk-tabet, #porta.porta-tel .pk-ose, #porta.porta-tel #pkShenim, #porta.porta-tel #pkVizitorShenim { display: none; }',
     '#porta.porta-tel #pkForma label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }',
@@ -826,10 +824,7 @@
     if (gjendja.eHapur) { if (!m.dataset.ngjyra) m.dataset.ngjyra = m.getAttribute('content'); m.setAttribute('content', '#000000'); }
     else if (m.dataset.ngjyra) m.setAttribute('content', m.dataset.ngjyra);
   }
-  // v325: kur del hyrja, logoja e kokës do të bëjë sërish skanimin (një herë) pas hyrjes së radhës (v349: shënimi te sessionStorage)
-  function harroSkaniminEKokes() { try { sessionStorage.removeItem('stoku:logo:skanuar'); localStorage.removeItem('stoku:logo:skanuar'); } catch (e) { /* ok */ } }
   function hap(mesazh) {
-    harroSkaniminEKokes();
     gjendja.eHapur = true;
     porta.style.display = '';
     porta.classList.remove('po-zhduket');
@@ -915,7 +910,6 @@
     var lajmero = function () { if (!gjendja.eHapur) window.dispatchEvent(new Event('stoku-porta-hapur')); };
     if (document.readyState === 'complete') setTimeout(lajmero, 0); else window.addEventListener('load', lajmero, { once: true });
   }
-  if (gjendja.eHapur && !(fundit && fundit.uid)) harroSkaniminEKokes(); // pa llogari në këtë pajisje: hyrja e re
   shfaqPritjen(fundit && fundit.emri ? 'Duke hyrë si ' + fundit.emri + '…' : 'Duke u lidhur…');
   // Pa internet (sipas shfletuesit) në një pajisje të kyçur më parë: s'ka pse të pritet — Firebase e ka
   // hyrjen të ruajtur lokalisht dhe do ta konfirmojë vetë; ndërkohë punohet me të dhënat lokale.

@@ -3618,9 +3618,8 @@
       var r = el('div', 'op-r'); r.appendChild(el('span', 'op-st ' + x[0], x[1])); r.appendChild(el('b', null, x[2])); r.appendChild(el('span', 'op-n', String(x[3]))); r.appendChild(el('span', 'op-d ' + x[0], x[4])); t.appendChild(r);
     });
     tr.appendChild(t); c.appendChild(an); c.appendChild(tr);
-    if (an.firstChild) an.firstChild.__skanim = 1; // logot.js: pa barkodin e skanimit
   })();
-  if ($('opsLogo') && window.StokuLogot) { $('opsLogo').innerHTML = window.StokuLogot.svgLogo('stk-logo--ops'); $('opsLogo').firstChild.__skanim = 1; }
+  if ($('opsLogo') && window.StokuLogot) $('opsLogo').innerHTML = window.StokuLogot.svgLogo('stk-logo--ops');
   function zgjidhSkeden(f) {
     if ((f === 'perdoruesit' && !eshteAdminiIStokut()) || (f === 'stoku' && !leja('stoku')) || (f === 'harta' && !lejaHarta())) f = 'pamja';
     opsFaqja = f;

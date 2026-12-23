@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 375, versioni: '1.80.3', data: '2026-12-23', titulli: 'Logoja pa lëvizje', pikat: [
+      'Logoja është gjithmonë vetëm "stoku.", pa u ndryshuar nga barkodi.'
+    ] },
     { v: 374, versioni: '1.80.2', data: '2026-12-22', titulli: 'Ballina më e pastër', platforma: 'pc', pikat: [
       'Ballina është pa butonat e afateve: të njëjtat veprime janë te Afatet.',
       'Butonat "Shkëput" te pajisjet dhe tekstet e zbehta lexohen mirë në çdo temë.',
