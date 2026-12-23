@@ -124,10 +124,16 @@
         }
       },
       async hyr(emriPerdoruesit, fjalekalimi) {
+        // v377: me email → serveri e kthen emrin e llogarisë vetëm kur fjalëkalimi është i saktë (emaili.js, /email/hyr)
+        if (String(emriPerdoruesit).indexOf('@') !== -1) {
+          var em = window.StokuEmaili ? await window.StokuEmaili.hyr(emriPerdoruesit, fjalekalimi) : { ok: false, kodi: 'auth/internal-error' };
+          if (!em.ok) return em;
+          emriPerdoruesit = em.emri;
+        }
         try {
           var kred = await signInWithEmailAndPassword(auth, emailIBrendshem(emriPerdoruesit), fjalekalimi);
           regjistroPerdoruesin(emriPerdoruesit, kred.user.uid);
-          return { ok: true, uid: kred.user.uid };
+          return { ok: true, uid: kred.user.uid, emri: emriPerdoruesit };
         } catch (e) {
           return { ok: false, kodi: e && e.code, arsye: String((e && e.message) || e) };
         }

@@ -9,7 +9,7 @@ ALB = re.compile(r"[A-Za-zËÇëç]{2}")
 # v373: fjalitë që nisin me ". " (". Ftesa del këtu.") ose me "fjalë: " hidheshin bashkë me selektorët e CSS-it dhe çelësat; tani numërohen
 # Jo tekst: klasat e CSS-it, shtigjet, çelësat
 JO = re.compile(r"^\s*([a-z][a-z0-9]*(-{1,2}[a-z0-9]+)+(\s+[a-z][a-z0-9-]*)*|/[\w/.-]*|[a-z]+[A-Z]\w*|[a-z0-9_]*_[a-z0-9_]*)\s*$")
-WEB = ['index.html', 'pc.html', 'app-tel.js', 'app-pc.js', 'ekipa.js', 'porta.js', 'afatet.js', 'njoftimet.js', 'pajisjet.js', 'eksportet.js',
+WEB = ['index.html', 'pc.html', 'app-tel.js', 'app-pc.js', 'ekipa.js', 'porta.js', 'emaili.js', 'afatet.js', 'njoftimet.js', 'pajisjet.js', 'eksportet.js',
        'harta.js', 'marketet.js', 'temat.js', 'lejet.js', 'skedaret.js', 'firebase-tel.js', 'firebase-pc.js', 'ruajtja.js',
        # v355: njoftimet push që vijnë nga serveri (Android-i i përkthen me fjalorin kur gjuha është anglisht)
        'worker/stoku-push.js']

@@ -153,6 +153,8 @@ private fun Menyja(tema: String, hap: (String) -> Unit, hapTeRejat: () -> Unit) 
     var dil by remember { mutableStateOf(false) }
     var gabimi by remember { mutableStateOf(StokuApp.prefsOse("gabimi_i_fundit", "")) }
     var shihGabimin by remember { mutableStateOf(false) }
+    val gjE by site.stoku.vendas.Emaili.gjendja.collectAsState()
+    val pikeE = p != null && site.stoku.vendas.Emaili.paKonfirmuar(gjE) // Hyrja 136: pika e kuqe derisa të konfirmohet emaili
     val nP = remember(kujtesa) { KujtesaUI.numriPerKontroll() }
     val stPd = remember(ll, lj) { statusiIPerdoruesve() }
     val stNj = remember(njVersioni) { statusiINjoftimeve(ctx) }
@@ -193,12 +195,13 @@ private fun Menyja(tema: String, hap: (String) -> Unit, hapTeRejat: () -> Unit) 
                         Text("Dil", style = tx(14, 700, n.exp))
                     }
                 }
+                if (pikeE) PikaEKuqe(Modifier.padding(end = 10.dp))
                 Text("›", style = tx(20, 400, n.faint2))
             }
             TitulliGrupit("Aplikacioni")
-            GrupiOps { rreshtat.forEachIndexed { i, r -> RreshtKategorie(r.ik, r.ngj, r.titulli, r.statusi, r.pritje, i > 0, r.hap) } }
+            GrupiOps { rreshtat.forEachIndexed { i, r -> RreshtKategorie(r.ik, r.ngj, r.titulli, r.statusi, r.pritje, i > 0, onClick = r.hap) } }
             TitulliGrupit("Llogaria")
-            GrupiOps { RreshtKategorie(Ik.Re, "gjelber", "Llogaria", p?.emri ?: if (Llogaria.eshteVizitor()) "Vizitor · provë" else "Jo i kyçur") { hap("llogaria") } }
+            GrupiOps { RreshtKategorie(Ik.Re, "gjelber", "Llogaria", p?.emri ?: if (Llogaria.eshteVizitor()) "Vizitor · provë" else "Jo i kyçur", pike = pikeE) { hap("llogaria") } }
             TitulliGrupit("Rreth Stoku")
             GrupiOps {
                 RreshtKategorie(Ik.TeRejat, "roze", "Çfarë ka të re", "Ndryshimet e fundit në Stoku", onClick = hapTeRejat)
@@ -591,6 +594,7 @@ private fun LlogariaFaqja(mbrapa: () -> Unit) {
         }
         KopjaEFshirave()
         TitulliGrupit("Të dhënat e hyrjes")
+        RreshtiIEmailit() // Hyrja 136
         NdryshimiILlogarise()
         TitulliGrupit("Pajisjet ku je i kyçur") // Hyrja 81
         PajisjetEMia()

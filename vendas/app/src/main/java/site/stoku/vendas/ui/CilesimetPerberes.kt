@@ -101,7 +101,7 @@ fun IkonaEKategorise(ikona: ImageVector, ngj: String, madhesia: Dp = 36.dp, rrez
 
 /** .kategori-rresht: ikona, titulli, statusi dhe "›" */
 @Composable
-fun RreshtKategorie(ikona: ImageVector, ngj: String, titulli: String, statusi: String, pritje: Boolean = false, vije: Boolean = false, onClick: () -> Unit) {
+fun RreshtKategorie(ikona: ImageVector, ngj: String, titulli: String, statusi: String, pritje: Boolean = false, vije: Boolean = false, pike: Boolean = false, onClick: () -> Unit) {
     val n = N
     Column {
         if (vije) VijaGrupit()
@@ -114,6 +114,7 @@ fun RreshtKategorie(ikona: ImageVector, ngj: String, titulli: String, statusi: S
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
             }
             Spacer(Modifier.width(8.dp))
+            if (pike) { PikaEKuqe(); Spacer(Modifier.width(10.dp)) }
             Text("›", style = tx(20, 400, n.faint2))
         }
     }

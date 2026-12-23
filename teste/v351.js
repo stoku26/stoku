@@ -13,7 +13,7 @@ const prit = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() -
   const ll = lx(K + 'Llogaria.kt'), ce = lx(K + 'ui/CilesimetEkrani.kt'), ek = lx('ekipa.js'), w = lx('worker/stoku-push.js');
   ok(/suspend fun fshiLlogarineTime\(fjalekalimi: String\)/.test(ll) && /"fshireNga" to "vete"/.test(ll) && /Lejet\.eshteAdmin\(u\)\) return "admin"/.test(ll) && /FshirjaELlogarise\(\)/.test(ce) && /!Llogaria\.eshteAdmin\(\)/.test(ce), '0. Android: Fshi llogarinë (jo administratori)');
   ok(/fshijLlogarineTime: async function/.test(ek) && /fshireNga: 'vete'/.test(ek) && /fshiLlogarineTime\(fjalekalimi\)/.test(lx('firebase-tel.js')) && /fshiLlogarineTime\(fjalekalimi\)/.test(lx('firebase-pc.js')), '0. web: ekipa.js + firebase-tel/pc');
-  ok(/kush !== ADMIN_UID && kush !== u/.test(w) && /VERSIONI_WORKER = 176/.test(w), '0. Worker 176: /admin/fshi edhe për veten');
+  ok(/kush !== ADMIN_UID && kush !== u/.test(w) && /VERSIONI_WORKER = 17[6-9]/.test(w), '0. Worker 176: /admin/fshi edhe për veten');
   const rr = require('./emu/rregullat.js').rregullat();
   ok(/fshireNga == 'vete'/.test(rr) && /allow delete: if request\.auth != null && \(eshteAdmin\(\) \|\| request\.auth\.uid == uid\); \/\/ v351/.test(rr), '0. rregullat v351');
 

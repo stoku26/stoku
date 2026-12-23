@@ -39,8 +39,8 @@ import java.util.Date
 import java.util.Locale
 
 /*
- * "Ke harruar fjalëkalimin?" (porta.js, Worker 163+): 1) emri → kërkesa te administratori; 2) kodi 6-shifror që ta jep
- * administratori; 3) fjalëkalimi i ri dy herë → hyrja direkt.
+ * "Ke harruar fjalëkalimin?" (porta.js, Worker 177+): 1) emri ose emaili → kodi 6-shifror me email, në gjuhën e aplikacionit;
+ * 2) kodi; 3) fjalëkalimi i ri dy herë → hyrja direkt.
  */
 private const val SERVERI = "https://stoku-push.mendurb.workers.dev"
 
@@ -62,10 +62,12 @@ private fun oraNga(ms: Any?): String = (ms as? Number)?.let { SimpleDateFormat("
 
 private fun tekstiRiv(j: Obj): String = when (j["arsye"]) {
     "s-ekziston" -> "S'ka llogari me këtë emër. Kontrollo emrin e përdoruesit."
+    "pa-email" -> "Kjo llogari s'ka email. Nëse je ende i kyçur në një pajisje tjetër, shto emailin atje te Cilësimet, Llogaria. Përndryshe lajmëroje administratorin."
+    "email", "prit", "shume-emaila", "dergimi" -> site.stoku.vendas.Emaili.teksti(j["arsye"].toString(), j)
     "emri" -> "Emri i përdoruesit: të paktën 3 shkronja ose numra (a–z, 0–9, _ . -), pa hapësira."
     "kodi" -> "Kodi s'është i saktë." + ((j["mbetur"] as? Number)?.toInt()?.takeIf { it > 0 }?.let { if (it == 1) " Të ka mbetur 1 provë." else " Të kanë mbetur $it prova." } ?: "")
     "shume-prova" -> "Kodi u bllokua pas 5 provave të gabuara. Kërko kod të ri " + (if (j["skadon"] != null) "pas orës " + oraNga(j["skadon"]) else "pas 30 minutash") + "."
-    "skadoi" -> "Kodi ka skaduar (vlen 30 minuta). Dërgo kërkesë të re te administratori."
+    "skadoi" -> "Kodi ka skaduar (vlen 30 minuta). Kërko kod të ri."
     "i-dobet" -> "Fjalëkalimi duhet të ketë të paktën 6 shenja."
     "pa-sherbim" -> "Rikthimi i fjalëkalimit s'është aktivizuar ende te serveri. Lajmëroje administratorin."
     "rrjeti" -> "S'ka lidhje me serverin. Kontrollo internetin dhe provo përsëri."
@@ -77,23 +79,27 @@ fun Rivendosja(emriFillimi: String, mbrapa: (String?) -> Unit) {
     val n = N
     val scope = rememberFusha()
     var hapi by remember { mutableStateOf("emri") }
-    var teksti by remember { mutableStateOf("Shkruaj emrin e përdoruesit. Kërkesa shkon te administratori, që të jep një kod 6-shifror.") }
+    var teksti by remember { mutableStateOf("Shkruaj emrin e përdoruesit ose emailin. Të vjen një kod me email dhe e vendos fjalëkalimin e ri.") }
     var emri by remember { mutableStateOf(emriFillimi) }
     var kodi by remember { mutableStateOf("") }
     var fj1 by remember { mutableStateOf("") }
     var fj2 by remember { mutableStateOf("") }
     var gabim by remember { mutableStateOf("") }
+    var dergimi by remember { mutableStateOf("") } // "ag•••@gmail.com"
     var duke by remember { mutableStateOf(false) }
 
     fun kerkoKodin() {
         duke = true
         scope.launch {
-            val j = thirrServerin("kerko", mapOf("emri" to emri.trim().lowercase()))
+            val j = thirrServerin("kerko", mapOf("emri" to emri.trim().lowercase(), "gjuha" to (if (Gjuha.en) "en" else "sq"), "v" to 2))
             duke = false
-            if (j["ok"] != true) { gabim = tekstiRiv(j); return@launch }
-            hapi = "kodi"; gabim = ""
-            teksti = (if (j["ekziston"] == true) "Kodi është dërguar tashmë te administratori." else "Kërkesa u dërgua te administratori.") +
-                " Kur ta marrësh kodin 6-shifror prej tij, shkruaje këtu" + (if (j["skadon"] != null) " (vlen deri në " + oraNga(j["skadon"]) + ")." else ".")
+            if (j["ok"] != true) {
+                if (j["arsye"] == "prit" && hapi == "emri") { hapi = "kodi"; gabim = ""; teksti = "Kodi sapo të është dërguar me email. Shkruaje këtu." } else gabim = tekstiRiv(j)
+                return@launch
+            }
+            hapi = "kodi"; gabim = ""; dergimi = j["email"] as? String ?: ""
+            teksti = if (emri.contains('@')) "Nëse ka llogari me këtë email, kodi 6-shifror u dërgua aty. Shkruaje këtu. Shiko edhe te Spam."
+                else "Shkruaje kodin 6-shifror që të erdhi me email" + (if (j["skadon"] != null) " (vlen deri në " + oraNga(j["skadon"]) + ")." else ".") + " Shiko edhe te Spam."
         }
     }
 
@@ -103,19 +109,20 @@ fun Rivendosja(emriFillimi: String, mbrapa: (String?) -> Unit) {
         when (hapi) {
             "emri" -> {
                 val e = emri.trim()
-                if (!Regex("^[a-zA-Z0-9_.-]{3,40}$").matches(e)) { gabim = if (e.isEmpty()) "Shkruaj emrin e përdoruesit." else tekstiRiv(mapOf("arsye" to "emri")); return }
+                if (!site.stoku.vendas.Emaili.iVlefshem(e) && !Regex("^[a-zA-Z0-9_.-]{3,40}$").matches(e)) { gabim = if (e.isEmpty()) "Shkruaj emrin e përdoruesit ose emailin." else tekstiRiv(mapOf("arsye" to (if (e.contains('@')) "email" else "emri"))); return }
                 kerkoKodin()
             }
             "kodi" -> {
-                if (!Regex("^\\d{6}$").matches(kodi.trim())) { gabim = "Shkruaj kodin 6-shifror që ta dha administratori."; return }
+                if (!Regex("^\\d{6}$").matches(kodi.trim())) { gabim = "Shkruaj kodin 6-shifror që të erdhi me email."; return }
                 duke = true
                 scope.launch {
                     val j = thirrServerin("verifiko", mapOf("emri" to emri.trim().lowercase(), "kodi" to kodi.trim()))
                     duke = false
                     if (j["ok"] != true) {
-                        if (j["arsye"] == "skadoi") { hapi = "emri"; teksti = "Shkruaj emrin e përdoruesit dhe dërgo kërkesë të re." }
+                        if (j["arsye"] == "skadoi") { hapi = "emri"; teksti = "Shkruaj emrin e përdoruesit ose emailin dhe kërko kod të ri." }
                         gabim = tekstiRiv(j); return@launch
                     }
+                    (j["emri"] as? String)?.let { emri = it }
                     hapi = "fjalekalimi"; teksti = "Kodi është i saktë. Shkruaje fjalëkalimin e ri dy herë."
                 }
             }
@@ -130,11 +137,11 @@ fun Rivendosja(emriFillimi: String, mbrapa: (String?) -> Unit) {
                         duke = false
                         if (g == null) return@launch // hyrja e njofton vetë aplikacionin
                         if (r["ok"] == true) { mbrapa("Fjalëkalimi u ndryshua. Hyr me fjalëkalimin e ri."); return@launch }
-                        hapi = "emri"; teksti = "Shkruaj emrin e përdoruesit dhe dërgo kërkesë të re."; gabim = tekstiRiv(mapOf("arsye" to "skadoi"))
+                        hapi = "emri"; teksti = "Shkruaj emrin e përdoruesit ose emailin dhe kërko kod të ri."; gabim = tekstiRiv(mapOf("arsye" to "skadoi"))
                         return@launch
                     }
                     duke = false
-                    if (r["arsye"] == "kodi" || r["arsye"] == "shume-prova") { hapi = "kodi"; teksti = "Shkruaje sërish kodin që ta dha administratori." }
+                    if (r["arsye"] == "kodi" || r["arsye"] == "shume-prova") { hapi = "kodi"; teksti = "Shkruaje sërish kodin që të erdhi me email." }
                     gabim = tekstiRiv(r)
                 }
             }
@@ -146,11 +153,11 @@ fun Rivendosja(emriFillimi: String, mbrapa: (String?) -> Unit) {
         Text(teksti, style = tx(14, 400, n.ink2), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         when (hapi) {
             "emri" -> {
-                Text("Emri i përdoruesit", style = tx(13, 600, n.ink3))
-                Fusha(emri, { emri = it.trim() }, Modifier.fillMaxWidth(), "Emri i përdoruesit", veprimi = ImeAction.Send, kurVeprim = { dergo() })
+                Text("Emri i përdoruesit ose emaili", style = tx(13, 600, n.ink3))
+                Fusha(emri, { emri = it.trim() }, Modifier.fillMaxWidth(), "Emri i përdoruesit ose emaili", veprimi = ImeAction.Send, kurVeprim = { dergo() })
             }
             "kodi" -> {
-                Text("Llogaria: " + emri.trim().lowercase(), style = tx(14, 600, n.ink))
+                Text(dergimi.ifEmpty { emri.trim().lowercase() }, style = tx(14, 600, n.ink), perkthe = false)
                 Text("Kodi 6-shifror", style = tx(13, 600, n.ink3))
                 Fusha(kodi, { kodi = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), "••••••", tastiera = KeyboardType.NumberPassword,
                     stili = txNum(22f, pesha = 500), veprimi = ImeAction.Next, kurVeprim = { dergo() })
@@ -167,10 +174,10 @@ fun Rivendosja(emriFillimi: String, mbrapa: (String?) -> Unit) {
             contentAlignment = Alignment.Center) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (duke) { CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.5.dp); Spacer(Modifier.size(10.dp)) }
-                Text(if (duke) "Një moment…" else when (hapi) { "emri" -> "Dërgo kërkesën"; "kodi" -> "Vazhdo"; else -> "Ndrysho fjalëkalimin" }, style = tx(16, 600, Color.White))
+                Text(if (duke) "Një moment…" else when (hapi) { "emri" -> "Dërgo kodin"; "kodi" -> "Vazhdo"; else -> "Ndrysho fjalëkalimin" }, style = tx(16, 600, Color.White))
             }
         }
-        if (hapi == "kodi") Lidhje("Dërgo sërish kërkesën", { if (!duke) kerkoKodin() }, Modifier.align(Alignment.CenterHorizontally), madhesia = 14)
+        if (hapi == "kodi") Lidhje("Dërgo kod të ri", { if (!duke) kerkoKodin() }, Modifier.align(Alignment.CenterHorizontally), madhesia = 14)
         Lidhje("Kthehu te hyrja", { if (!duke) mbrapa(null) }, Modifier.align(Alignment.CenterHorizontally), madhesia = 14)
     }
 }

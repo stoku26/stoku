@@ -114,7 +114,15 @@
           return { ok: true, uid: k.user.uid };
         } catch (e) { return gabim(e); }
       },
-      async hyr(u, p) { try { var k = await signInWithEmailAndPassword(auth, emailIBrendshem(u), p); regjistroPerdoruesin(u, k.user.uid); return { ok: true, uid: k.user.uid }; } catch (e) { return gabim(e); } },
+      async hyr(u, p) {
+        // v377: me email → serveri e kthen emrin e llogarisë vetëm kur fjalëkalimi është i saktë (emaili.js, /email/hyr)
+        if (String(u).indexOf('@') !== -1) {
+          var em = window.StokuEmaili ? await window.StokuEmaili.hyr(u, p) : { ok: false, kodi: 'auth/internal-error' };
+          if (!em.ok) return em;
+          u = em.emri;
+        }
+        try { var k = await signInWithEmailAndPassword(auth, emailIBrendshem(u), p); regjistroPerdoruesin(u, k.user.uid); return { ok: true, uid: k.user.uid, emri: u }; } catch (e) { return gabim(e); }
+      },
       async dil() {
         if (pajisjet) { try { await pajisjet.fshiVeten(); } catch (e) { /* ok */ } } // v319: hiqet nga lista e pajisjeve
         if (ekipa) ekipa.ndalPranine();

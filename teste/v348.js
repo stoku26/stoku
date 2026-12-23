@@ -21,7 +21,7 @@ const MESAZHI = "Për të vazhduar, duhet t'i lexoni dhe t'i pranoni Kushtet e p
   const d = await p.evaluate(() => ['pkKushtetLbl', 'pkMerchLbl'].map(id => { const t = document.querySelector('#' + id + ' .pk-tick'), s = getComputedStyle(t);
     return { w: t.getBoundingClientRect().width, h: t.getBoundingClientRect().height, r: s.borderRadius, bg: s.backgroundColor }; }));
   ok(d.every(x => x.w === 20 && x.h === 20 && x.r === '4px' && x.bg === 'rgba(0, 0, 0, 0)'), '4. web: të dyja kutitë 20 px, kënde 4 px, pa sfond', d);
-  await p.fill('#pkEmri', 'besnik'); await p.fill('#pkFjalekalimi', 'sakte123'); await p.fill('#pkPerserit', 'sakte123');
+  await p.fill('#pkEmri', 'besnik'); await p.fill('#pkEmail', 'besnik@x.com'); await p.fill('#pkFjalekalimi', 'sakte123'); await p.fill('#pkPerserit', 'sakte123');
   await p.click('#pkDergo'); await p.waitForTimeout(300);
   ok((await p.textContent('#pkGabim')) === MESAZHI, '5. web: mesazhi i ri', await p.textContent('#pkGabim'));
   ok(!gab.length, '6. pa gabime JS', gab);

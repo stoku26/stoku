@@ -411,6 +411,7 @@
 
   // ---------- Toast ----------
   var toastKohe = null;
+  if (window.StokuEmaili) window.StokuEmaili.toast = function (m) { toast(m); }; // v377
   function toast(mesazh, ms) {
     var t = $('toast');
     t.textContent = mesazh;
@@ -2043,15 +2044,14 @@
   // ---------- Njoftimet (Cilësimet → Njoftimet): leja, push-i i Grupit, prova, ora ----------
   function ekipaCloud() { var c = window.__stokuCloud; return (c && c.ekipa) || null; }
   // v366: llojet e njoftimeve (si Njoftimet.LLOJET te Android-i). Zgjedhja te localStorage "stoku:njoftimet:fikur"; ekipa.js e
-  // shkruan te pajisja e push-it ("fikur") dhe Worker-i s'ia dërgon ato lloje. Ditor dhe fjalëkalimi s'fiken.
+  // shkruan te pajisja e push-it ("fikur") dhe Worker-i s'ia dërgon ato lloje. Ditor s'fiket.
   var LLOJET_NJ = [
     ['ditor', 'Afatet e ditës', 'I detyrueshëm: njoftimi ditor për produktet që skadojnë dhe ato të skaduara.', true],
     ['kerkesa', 'Kërkesat për heqje nga rafti', 'Kur një koleg të kërkon (ty ose grupit) të heqësh një produkt nga rafti, dhe kur e heq ai që e kërkove.'],
     ['heqje', 'Heqjet nga rafti', 'Kur një koleg e heq nga rafti një produkt tëndin, e pranon ose e refuzon heqjen.'],
     ['afate', 'Afatet nga kolegët', 'Kur një koleg të dërgon një afat, e pranon atë që i dërgove, ose afati të kthehet.'],
     ['admini', 'Nga administratori', 'Lajmërimet e administratorit dhe ndryshimet që ai bën te afatet e tua.'],
-    ['grupi', 'Ftesat dhe kërkesat e grupit', "Ftesat në grup, kërkesat për t'u bashkuar dhe kur bëhesh admin i grupit."],
-    ['fjalekalimi', 'Kodi i fjalëkalimit', 'Gjithmonë i ndezur: kodi për rivendosjen e fjalëkalimit.', true]
+    ['grupi', 'Ftesat dhe kërkesat e grupit', "Ftesat në grup, kërkesat për t'u bashkuar dhe kur bëhesh admin i grupit."]
   ];
   function llojetFikur() { try { var v = JSON.parse(localStorage.getItem('stoku:njoftimet:fikur') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function vizatoLlojetENjoftimeve() {

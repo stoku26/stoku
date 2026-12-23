@@ -56,6 +56,24 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Email: hyrja, konfirmimi dhe fjalëkalimi i harruar (v377 = 1.81.0, 23.12.2026, web + Worker 177 + Android Hyrja 136)**. Pronari: "komplet e migrojm ne email heke
+   iden me kodin mi ardh administratorit, perdoruesit me verifiku emailin perveq userit googletest ... perdoruesit e ri me mujt mu kyq me email ose me username".
+   - Identiteti mbetet emri (`emri@stoku-app.local`; asnjë llogari ekzistuese s'ndryshon). Emaili vetëm te serveri, pa rregulla të reja Firestore: `llogariaEmail/{uid}`
+     {email, verifikuar}, `emailet/{sha256}` {uid} (vetëm i verifikuari: një email = një llogari), `kodetEmail/{uid}`, `rivendosjet/{emri}`, `emailKufiri/{uid}` (8 në ditë, 45 s).
+   - Worker 177: `/email/gjendja|vendos|verifiko` (token), `/email/hyr` (emri kthehet VETËM me fjalëkalimin e saktë), `/email/admin` (administratori ia shton emailin dikujt që
+     s'ka), `/fjalekalimi/*` me emër ose email. Emaili i panjohur merr të njëjtën përgjigje. `njoftoAdminin` u hoq: MOS e rikthe kodin te administratori.
+   - `PA_EMAIL = ['googletest']` (llogaria e Google Play): s'pyetet, s'merr email, administratori s'njoftohet.
+   - Regjistrimi e kërkon emailin; llogaria punon edhe pa e konfirmuar (Cilësimet → Llogaria: "Ende pa u konfirmuar"; dritarja një herë në 24 orë, "Më vonë"). Resetimi e konfirmon.
+   - Dizajni i emailit (shqip/anglisht): `ndertoEmailin` te Worker-i; gjuha = ajo e aplikacionit. Butoni: `https://stoku.site/#/rivendos/{emri}/{kodi}` (porta.js, kodi hiqet nga adresa).
+   - Resend: domeni stoku.site (eu-west-1) i verifikuar, DNS te Cloudflare (resend._domainkey, send MX+TXT, rsend CNAME); nga `noreply@stoku.site`; çelësi vetëm-dërgim për
+     stoku.site = sekreti `RESEND_API_KEY` te stoku-push (KURRË në repo). Falas: 100 në ditë, 3000 në muaj, bashkë me domenin tjetër të pronarit.
+   - Web: `emaili.js` (i ri). Android: `Emaili.kt`, `ui/EmailiUI.kt`. Testet: `wp/fjalekalimi-prova.mjs`, `rivendos-test.js`, `v377.js`, RrjedhaTelTest.
+   - Pika e kuqe (`.em-pike`, `html.em-pa`; Android `PikaEKuqe`) te tabi Cilësimet, karta e profilit, rreshti Llogaria dhe karta e emailit derisa të konfirmohet; jo te googletest.
+   - PUBLIKUAR 23.12.2026 (pronari: "dergoje ne krejta me web e me krejt edhe playstore e krejta"): Worker 177 (binding i ri `KUFIRI_IP`, ratelimit 20/min për IP), webi v377, telefoni
+     Hyrja 135 + 136 në Production. Pronari duhet ta shënojë Email address te Play Console → Data safety (vendas/PLAY.md).
+   - Provuar live me dy llogari të përkohshme (delivered+…@resend.dev, të fshira pas provës): kode të ndryshme, kodi i njërit s'vlen për tjetrin, një herë, fjalëkalimi i vjetër s'vlen më.
+   - Android: `Dialog` + `verticalScroll` + `Fusha` = vizatim pa ndalur (AppNotIdle, 60 s te testet): për dritare me fusha teksti përdor `Flete`.
+
 0000000. **Pamja e prishur e Cilësimeve pas v375 (v376 = 1.80.4, 23.12.2026)**. Pronari (foto): "qka ke bo more". Shkaku: `css/stoku-pc.css` ndryshoi, por `?v=55` mbeti i njëjtë:
    HTML-ja e re doli me CSS-në e vjetër nga cache-i (shirit gri me X në mes). Testet s'e kapën se hapin faqen pa cache. Tash `teste/v376.js` krahason me `origin/main`: çdo skedar
    me `?v=` që ndryshon pa ia rritur numrin = GABIM. Nise PARA çdo merge.
@@ -72,7 +90,7 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    `stoku:logo:skanuar` te logot.js e porta.js, `LogoSkanim.kt` te Android-i. MOS e rikthe. Ora e kishte tashmë pa lëvizje. Testet v325, v349, v350 u fshinë
    (provonin vetëm skanimin); i ri: `teste/v375.js`. Shkronjat te hyrja mbeten në mes (translateX 13 px / offset 13 dp).
    PUBLIKIMI (23.12.2026, pronari: "dergoje ne krejta perveq ne production mos e dergo as te telefonit as te ores se hala e vjetra osht ne review"): webi v375 live;
-   pjesa Android (Hyrja 135: Logo.kt, pa LogoSkanim.kt) mbeti VETËM te dega `claude/qysh-funksionon-ilbmdw`, jashtë main-it, që Play të mos marrë version të ri. Shkon në main
+   pjesa Android (Hyrja 135: Logo.kt, pa LogoSkanim.kt) mbeti jashtë main-it deri te v377 (u publikua bashkë me emailin). Shkon në main
    (= Production) kur ta thotë pronari. Deri atëherë çdo PR web: pa skedarë `vendas/` e `ora/`, përndryshe niset dërgimi te Play.
 
 0000000. **Fotot e pronarit: anglishtja, "Disconnect", Ballina e PC-së pa butona, APK-të e vjetra (v374 = 1.80.2, 22.12.2026, web + Android Hyrja 134 + ora)**.
@@ -4311,6 +4329,7 @@ Meqë s'ka akses te Firebase-i i vërtetë as te pajisje fizike, çdo veçori te
 
 ## Gjëra që përdoruesi i ka refuzuar/anuluar shprehimisht (mos i propozo/rikthe pa pyetur)
 
+- **Kodi i fjalëkalimit te administratori** (v377, 23.12.2026): kodi shkon vetëm me email te vetë personi.
 - **Animacioni i logos nga barkodi në "stoku."** (v375, 23.12.2026): logoja vetëm e shkruar, pa lëvizje, kudo.
 - **Rinovimi automatik i domenit stoku.site te Hostinger (28.11.2026)**: domeni është "non_renewing", skadon 25.09.2027. Pronari:
   "Kshillen 1 jo mos e bon e boj vet kur te afrohet koha. Edhe maje men mos e permen mo". MOS e ndiz rinovimin dhe MOS e përmend më

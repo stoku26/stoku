@@ -41,7 +41,7 @@ const duket = (p, s) => p.evaluate(s => { const e = document.querySelector(s); i
     const [faqja] = await Promise.all([ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null), p.click('#pkKushtetLidhja')]);
     ok(faqja && /\/kushtet\.html$/.test(faqja.url()) && !(await p.isChecked('#pkKushtet')), em + ': lidhja e hap kushtet.html, kutia mbetet e pashënuar', faqja && faqja.url());
     if (faqja) await faqja.close();
-    await p.fill('#pkEmri', 'besnik'); await p.fill('#pkFjalekalimi', 'sakte123'); await p.fill('#pkPerserit', 'sakte123');
+    await p.fill('#pkEmri', 'besnik'); await p.fill('#pkEmail', 'besnik@x.com'); await p.fill('#pkFjalekalimi', 'sakte123'); await p.fill('#pkPerserit', 'sakte123');
     await p.click('#pkDergo'); await p.waitForTimeout(300);
     const g1 = await p.textContent('#pkGabim'), t1 = await p.evaluate(() => window.__thirrje.length);
     ok(g1 === "Për të vazhduar, duhet t'i lexoni dhe t'i pranoni Kushtet e përdorimit." && t1 === 0, em + ': pa kutinë s\'krijohet llogaria', [g1, t1]);

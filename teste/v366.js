@@ -60,7 +60,7 @@ const AFT = [
   await p.evaluate(() => document.getElementById('btnOpsione').click()); await p.waitForTimeout(400);
   await p.evaluate(() => document.getElementById('tabNjoftimet').click()); await p.waitForTimeout(400);
   const ll = await p.evaluate(() => [...document.querySelectorAll('#njLlojet input[type=checkbox]')].map(i => i.id.replace('njLl_', '') + (i.checked ? '+' : '-') + (i.disabled ? 'D' : '')));
-  ok(ll.join() === 'ditor+D,kerkesa+,heqje+,afate+,admini+,grupi+,fjalekalimi+D', '3. 7 llojet; ditor dhe fjalëkalimi s\'fiken', ll);
+  ok(ll.join() === 'ditor+D,kerkesa+,heqje+,afate+,admini+,grupi+', '3. 6 llojet (v377: pa kodin e fjalëkalimit); ditor s\'fiket', ll);
   await p.evaluate(() => document.getElementById('njLl_heqje').click()); await p.waitForTimeout(200);
   ok(await p.evaluate(() => localStorage.getItem('stoku:njoftimet:fikur')) === '["heqje"]', '3. fikja ruhet ("heqje")', await p.evaluate(() => localStorage.getItem('stoku:njoftimet:fikur')));
   await p.screenshot({ path: __dirname + '/v366-njoftimet.png' });

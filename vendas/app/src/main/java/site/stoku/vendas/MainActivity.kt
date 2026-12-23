@@ -99,8 +99,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         site.stoku.vendas.ui.Gjuha.nis(this) // web v355: gjuha e zgjedhur (edhe pas recreate())
-        // web v349: hapje e re (jo rrotullim i ekranit): logoja e kokës bën sërish skanimin një herë
-        if (savedInstanceState == null) site.stoku.vendas.ui.SkanimiILogos.harro()
         lexoTabin(intent)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.auto(0, 0), navigationBarStyle = SystemBarStyle.auto(0, 0))
         setContent {
@@ -175,6 +173,10 @@ internal fun Rrenja(tema: String, ndryshoTemen: (String) -> Unit) {
         !gati -> { DukeULidhur(); return }
         p == null && !vizitor -> { Porta(); Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { ToastPamja(poshte = 40.dp) }; return }
     }
+    // Hyrja 136: emaili i llogarisë (mungon ose s'është konfirmuar → dritarja)
+    LaunchedEffect(p?.uid) { val u = p?.uid; if (u != null && !StokuApp.neProve) { kotlinx.coroutines.delay(2500); try { Emaili.kontrollo(u) } catch (e: Exception) { } } }
+    if (p != null) site.stoku.vendas.ui.DritarjaEEmailit()
+    val gjEm by Emaili.gjendja.collectAsState()
     val lejet by Llogaria.lejet.collectAsState()
     val merch by Llogaria.merchandiserIRegjistrimit.collectAsState()
     remember(lejet, merch) { 0 } // rivizatohet kur ndryshojnë lejet
@@ -259,7 +261,8 @@ internal fun Rrenja(tema: String, ndryshoTemen: (String) -> Unit) {
                         // Ballina: vetëm vendi bosh në mes; butoni i rrumbullakët vizatohet mbi shirit (BallinaButoni)
                         if (k == BALLINA) { Box(Modifier.weight(1f).fillMaxSize()); return@forEach }
                         val nr = when (k) { "afatet" -> nAf.skaduar + nAf.afer + nAf.paDate; "grupi" -> nGr; else -> 0 }
-                        val shenja = nr.takeIf { it > 0 }?.let { if (it > 99) "99+" else it.toString() }
+                        val pike = k == "cilesimet" && p != null && Emaili.paKonfirmuar(gjEm) // Hyrja 136
+                        val shenja = nr.takeIf { it > 0 }?.let { if (it > 99) "99+" else it.toString() } ?: if (pike) "" else null
                         Tabi(t, ik, tabi == k, shenja, Modifier.weight(1f)) {
                             if (k == "malli" && tabi == "malli") folderi = null
                             tabi = k
@@ -290,7 +293,8 @@ private fun Tabi(t: String, ik: ImageVector, aktiv: Boolean, shenja: String?, mo
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
         Box {
             Icon(ik, t, Modifier.size(26.dp), tint = ngjyra)
-            if (shenja != null) Shenja(shenja, Modifier.align(Alignment.TopEnd).offset(x = 12.dp, y = (-6).dp))
+            if (shenja == "") site.stoku.vendas.ui.PikaEKuqe(Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-3).dp))
+            else if (shenja != null) Shenja(shenja, Modifier.align(Alignment.TopEnd).offset(x = 12.dp, y = (-6).dp))
         }
         Text(t, style = tx(11, if (aktiv) 600 else 500, ngjyra), modifier = Modifier.padding(top = 4.dp))
     }

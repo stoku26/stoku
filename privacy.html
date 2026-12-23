@@ -53,7 +53,7 @@
 
   <h2>What is stored</h2>
   <ul>
-    <li><b>Account:</b> the username, when it was created and when you last signed in. Stoku doesn't ask for an email, a phone number or your real name. The password is stored by Firebase Authentication (Google) in encrypted form; Stoku never sees it.</li>
+    <li><b>Account:</b> the username, when it was created and when you last signed in. Your email is used only to sign in, to confirm the address and to recover your password; only the Stoku administrator can see it, not your colleagues, and it's never used for advertising. Stoku doesn't ask for a phone number or your real name. The password is stored by Firebase Authentication (Google) in encrypted form; Stoku never sees it.</li>
     <li><b>Store data:</b> folders, products (barcode, name, quantity, supplier), expiry dates and the photos of sheets you send from the phone to the computer.</li>
     <li><b>Markets</b> (only for merchandisers, when you choose "I work as a merchandiser" while creating the account): this choice, the name of each market and the location of the market (not yours), taken when you add the market while you are inside it. The market becomes a shared Stoku point (the market name, its location and your username as the one who added it): all merchandisers see it, as a shared list of markets, so that Stoku recognizes the market by itself when they arrive there. The Stoku administrator sees the points on the map and can add a market by hand, rename it or delete it.</li>
     <li><b>Excel and PDF files</b> you send from the phone to the computer: they are deleted automatically after 7 days.</li>
@@ -63,7 +63,7 @@
     <li><b>Notifications:</b> the technical address of the device for notifications (without personal data), the time you choose for the daily notification and a copy of the expiry dates for that notification. If you connect a smartwatch, a connection code for it.</li>
     <li><b>Devices where you are signed in:</b> the type of browser and system (e.g. "Chrome on Android") or the phone name in the Android app, when you signed in and when it was last used, so that you can see them in Settings → Account and disconnect them. The device is removed from the list when you sign out or disconnect it.</li>
     <li><b>Permissions</b> of the account (what it can use), if the administrator sets them.</li>
-    <li><b>Forgotten password:</b> the 6-digit code is stored only in encrypted form and is valid for 30 minutes.</li>
+    <li><b>Forgotten password:</b> the 6-digit code is stored only in encrypted form and is valid for 30 minutes. Codes are emailed through the service Resend, which receives only your email address and the text of the email.</li>
   </ul>
 
   <h2>Reading sheets with AI</h2>

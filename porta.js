@@ -285,7 +285,9 @@
         // v373 (nga një testues): rregullat e emrit dhe të fjalëkalimit duken para se të shkruhet (te kompjuteri janë te #pkShenim)
         (TEL ? '<h2 class="pk-titull pk-krijo-titull pk-fsheh" id="pkKrijoTitull">Krijo llogari</h2>' +
           '<p class="pk-rregullat pk-fsheh" id="pkRregullat">Emri: të paktën 3 shkronja ose numra, pa hapësira. Fjalëkalimi: të paktën 6 shenja.</p>' : '<div class="pk-tabet" role="tablist">' + TABET + '</div>') +
-        '<label><span>Emri i përdoruesit</span><div class="pk-fusha">' + '<span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>' + '<input id="pkEmri" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="next" placeholder="Emri i përdoruesit"></div></label>' +
+        '<label><span id="pkEmriEtiketa">Emri i përdoruesit ose emaili</span><div class="pk-fusha">' + '<span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>' + '<input id="pkEmri" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="next" placeholder="Emri i përdoruesit ose emaili"></div></label>' +
+        // v377: emaili vetëm te "Krijo llogari"; konfirmohet me kod pas hyrjes (emaili.js)
+        '<label id="pkEmailLbl" class="pk-fsheh"><span>Emaili</span><div class="pk-fusha"><span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M3.5 7.5 12 13l8.5-5.5"></path></svg></span><input id="pkEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="next" placeholder="Emaili"></div></label>' +
         '<label><span>Fjalëkalimi</span><div class="pk-fusha">' + '<span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>' + '<input id="pkFjalekalimi" class="me-sy" name="password" type="password" autocomplete="current-password" maxlength="100" enterkeyhint="go" placeholder="Fjalëkalimi"><button type="button" class="pk-sy" id="pkSy" aria-label="Shfaq fjalëkalimin" title="Shfaq fjalëkalimin">' + SY + '</button></div></label>' +
         '<label id="pkPerseritLbl" class="pk-fsheh"><span>Përsërit fjalëkalimin</span><div class="pk-fusha">' + '<span class="pk-ik" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>' + '<input id="pkPerserit" class="me-sy" name="password2" type="password" autocomplete="new-password" maxlength="100" enterkeyhint="go" placeholder="' + (TEL ? 'Përsërit fjalëkalimin' : 'Shkruaje edhe një herë') + '"></div></label>' +
         // v347 (e para, mbi "Punoj si merchandiser"; pronari: "kur krijon llogari bone ni kerkes me tick qe mi pranu kushtet ... te detyrushme"): pa këtë s'krijohet llogaria
@@ -312,15 +314,15 @@
         '<h2 class="pk-titull">Fjalëkalimi i harruar</h2>' +
         '<p class="pk-teksti" id="pkRivTeksti"></p>' +
         '<form id="pkRivForma" novalidate autocomplete="on">' +
-          '<label id="pkRivEmriLbl"><span>Emri i përdoruesit</span><input id="pkRivEmri" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="send" placeholder="Emri i përdoruesit"></label>' +
+          '<label id="pkRivEmriLbl"><span>Emri i përdoruesit ose emaili</span><input id="pkRivEmri" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="send" placeholder="Emri i përdoruesit ose emaili"></label>' +
           '<p class="pk-llogaria pk-fsheh" id="pkRivLlogaria"></p>' +
           '<label id="pkRivKodiLbl" class="pk-fsheh"><span>Kodi 6-shifror</span><input id="pkRivKodi" class="pk-kodi" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" enterkeyhint="next" placeholder="••••••"></label>' +
           '<label id="pkRivFj1Lbl" class="pk-fsheh"><span>Fjalëkalimi i ri</span><div class="pk-fusha"><input id="pkRivFj1" class="me-sy" name="new-password" type="password" autocomplete="new-password" maxlength="100" enterkeyhint="next" placeholder="Të paktën 6 shenja"><button type="button" class="pk-sy" id="pkRivSy" aria-label="Shfaq fjalëkalimin" title="Shfaq fjalëkalimin">' + SY + '</button></div></label>' +
           '<label id="pkRivFj2Lbl" class="pk-fsheh"><span>Përsërite fjalëkalimin e ri</span><input id="pkRivFj2" class="me-sy" type="password" autocomplete="new-password" maxlength="100" enterkeyhint="go" placeholder="Shkruaje edhe një herë"></label>' +
           '<div class="pk-gabim" id="pkRivGabim" role="alert"></div>' +
-          '<button type="submit" class="pk-btn" id="pkRivDergo">Dërgo kërkesën</button>' +
+          '<button type="submit" class="pk-btn" id="pkRivDergo">Dërgo kodin</button>' +
         '</form>' +
-        '<button type="button" class="pk-lidhje pk-mbrapa pk-fsheh" id="pkRivSerish">Dërgo sërish kërkesën</button>' +
+        '<button type="button" class="pk-lidhje pk-mbrapa pk-fsheh" id="pkRivSerish">Dërgo kod të ri</button>' +
         '<button type="button" class="pk-lidhje pk-mbrapa" id="pkRivMbrapa">Kthehu te hyrja</button>' +
       '</div>' +
       '</div>' + // .pk-mes
@@ -437,6 +439,8 @@
       $('pkKrijoTitull').classList.toggle('pk-fsheh', !krijo); $('pkRregullat').classList.toggle('pk-fsheh', !krijo);
     }
     $('pkPerseritLbl').classList.toggle('pk-fsheh', !krijo);
+    $('pkEmailLbl').classList.toggle('pk-fsheh', !krijo); // v377
+    $('pkEmriEtiketa').textContent = $('pkEmri').placeholder = krijo ? 'Emri i përdoruesit' : 'Emri i përdoruesit ose emaili';
     // v241: afatet sipas marketeve (me GPS) vetëm për llogaritë e reja që e zgjedhin këtu; administratori e ndryshon më vonë
     $('pkMerchLbl').classList.toggle('pk-fsheh', !krijo);
     if (!krijo) $('pkMerch').checked = false;
@@ -550,8 +554,8 @@
   }
 
   // ---------- Fjalëkalimi i harruar (Worker 163) ----------
-  // Llogaritë s'kanë email të vërtetë, prandaj kodi 6-shifror i vjen administratorit (zilja + push). Ai ia jep personit,
-  // që e shkruan këtu, vendos fjalëkalimin e ri dy herë dhe hyn direkt.
+  // v377: kodi 6-shifror vjen me email (Worker 177, Resend), në gjuhën e aplikacionit. Personi e shkruan këtu (ose e hap butonin në
+  // email: "#/rivendos/{emri}/{kodi}"), vendos fjalëkalimin e ri dy herë dhe hyn direkt. Administratorit s'i vjen më asgjë.
   var riv = { hapi: 'emri', emri: '', kodi: '' };
   function oraNga(ms) { var d = window.StokuAfatet && window.StokuAfatet.dataKs ? window.StokuAfatet.dataKs(ms) : new Date(ms); // v282: ora e Kosovës
     return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
@@ -564,7 +568,7 @@
     $('pkRivFj1Lbl').classList.toggle('pk-fsheh', hapi !== 'fjalekalimi');
     $('pkRivFj2Lbl').classList.toggle('pk-fsheh', hapi !== 'fjalekalimi');
     $('pkRivSerish').classList.toggle('pk-fsheh', hapi !== 'kodi');
-    $('pkRivDergo').textContent = { emri: 'Dërgo kërkesën', kodi: 'Vazhdo', fjalekalimi: 'Ndrysho fjalëkalimin dhe hyr' }[hapi];
+    $('pkRivDergo').textContent = { emri: 'Dërgo kodin', kodi: 'Vazhdo', fjalekalimi: 'Ndrysho fjalëkalimin dhe hyr' }[hapi];
     $('pkRivTeksti').textContent = teksti;
     $('pkRivGabim').textContent = gabim || '';
     var f = { emri: 'pkRivEmri', kodi: 'pkRivKodi', fjalekalimi: 'pkRivFj1' }[hapi];
@@ -577,11 +581,12 @@
     $('pkRiv').classList.remove('pk-fsheh');
     $('pkRivEmri').value = $('pkEmri').value.trim();
     $('pkRivKodi').value = ''; $('pkRivFj1').value = ''; $('pkRivFj2').value = '';
-    vendosHapin('emri', 'Shkruaj emrin e përdoruesit. Administratorit i vjen një kod 6-shifror: kërkoja atij, pastaj e vendos vetë fjalëkalimin e ri.');
+    vendosHapin('emri', 'Shkruaj emrin e përdoruesit ose emailin. Të vjen një kod me email dhe e vendos fjalëkalimin e ri.');
   }
   function mbyllRivendosjen(mesazh) {
     gjendja.rivendosje = false;
     $('pkRiv').classList.add('pk-fsheh');
+    if (gjendja.ngaLidhja) { gjendja.ngaLidhja = false; if (window.__stokuCloud && window.__stokuCloud.authGati) { gjendja.mesazhiLidhjes = false; $('pkGabim').textContent = mesazh || ''; kontrollo(); return; } }
     shfaqFormen(mesazh);
   }
   function zene(po) {
@@ -604,10 +609,15 @@
   function tekstiRiv(j) {
     switch (j.arsye) {
       case 's-ekziston': return 'S\'ka llogari me këtë emër. Kontrollo emrin e përdoruesit.';
+      case 'pa-email': return 'Kjo llogari s\'ka email. Nëse je ende i kyçur në një pajisje tjetër, shto emailin atje te Cilësimet, Llogaria. Përndryshe lajmëroje administratorin.';
+      case 'email': return 'Emaili s\'është i saktë. Shembull: emri@gmail.com';
+      case 'prit': return 'Prit ' + (j.prit || 45) + ' sekonda para se të kërkosh kod tjetër.';
+      case 'shume-emaila': return 'U dërguan shumë kode sot. Provo përsëri nesër.';
+      case 'dergimi': return 'Emaili s\'u dërgua. Provo përsëri pas pak.';
       case 'emri': return 'Emri i përdoruesit: të paktën 3 shkronja ose numra (a–z, 0–9, _ . -), pa hapësira.';
       case 'kodi': return 'Kodi s\'është i saktë.' + (j.mbetur ? ' Të ' + (j.mbetur === 1 ? 'ka mbetur 1 provë.' : 'kanë mbetur ' + j.mbetur + ' prova.') : '');
       case 'shume-prova': return 'Kodi u bllokua pas 5 provave të gabuara. Kërko kod të ri ' + (j.skadon ? 'pas orës ' + oraNga(j.skadon) : 'pas 30 minutash') + '.';
-      case 'skadoi': return 'Kodi ka skaduar (vlen 30 minuta). Dërgo kërkesë të re te administratori.';
+      case 'skadoi': return 'Kodi ka skaduar (vlen 30 minuta). Kërko kod të ri.';
       case 'i-dobet': return 'Fjalëkalimi duhet të ketë të paktën 6 shenja.';
       case 'pa-sherbim': return 'Rikthimi i fjalëkalimit s\'është aktivizuar ende te serveri. Lajmëroje administratorin.';
       case 'rrjeti': return 'S\'ka lidhje me serverin. Kontrollo internetin dhe provo përsëri.';
@@ -616,11 +626,13 @@
   }
   async function kerkoKodin() {
     zene(true);
-    var j = await thirrServerin('kerko', { emri: riv.emri });
+    var j = await thirrServerin('kerko', { emri: riv.emri, gjuha: EN ? 'en' : 'sq', v: 2 });
     zene(false);
-    if (!j.ok) { $('pkRivGabim').textContent = tekstiRiv(j); return; }
-    vendosHapin('kodi', (j.ekziston ? 'Kodi është dërguar tashmë te administratori.' : 'Kërkesa u dërgua te administratori.') +
-      ' Kur ta marrësh kodin 6-shifror prej tij, shkruaje këtu' + (j.skadon ? ' (vlen deri në ' + oraNga(j.skadon) + ').' : '.'));
+    // "prit": kodi sapo është dërguar (p.sh. u kthye mbrapa dhe e kërkoi sërish): shkruhet ai që ka ardhur
+    if (!j.ok) { if (j.arsye === 'prit' && riv.hapi === 'emri') vendosHapin('kodi', 'Kodi sapo të është dërguar me email. Shkruaje këtu.'); else $('pkRivGabim').textContent = tekstiRiv(j); return; }
+    vendosHapin('kodi', 'Shkruaje kodin 6-shifror që të erdhi me email' + (j.skadon ? ' (vlen deri në ' + oraNga(j.skadon) + ').' : '.') + ' Shiko edhe te Spam.');
+    if (j.email) $('pkRivLlogaria').textContent = j.email;
+    else if (riv.emri.indexOf('@') !== -1) $('pkRivTeksti').textContent = 'Nëse ka llogari me këtë email, kodi 6-shifror u dërgua aty. Shkruaje këtu. Shiko edhe te Spam.';
   }
   // Pas ndryshimit: hyrja direkt me fjalëkalimin e ri (pjesa tjetër te "stoku-auth-ndryshoi", si te hyrja e zakonshme)
   async function hyrMeTeRiun(fj, uNdryshua) {
@@ -631,17 +643,19 @@
     zene(false);
     $('pkRivFj1').value = ''; $('pkRivFj2').value = '';
     if (rez && rez.ok) {
+      gjendja.ngaLidhja = false;
       ruajEmrin(riv.emri);
       ruajKredencialet(riv.emri, fj);
       gjendja.rivendosje = false;
       $('pkRiv').classList.add('pk-fsheh');
       $('pkEmri').value = riv.emri;
       shfaqPritjen('Fjalëkalimi u ndryshua. Duke hapur…');
+      if (ngaEmaili) setTimeout(kontrollo, 50); // e njëjta llogari mund të ketë qenë tashmë e kyçur këtu (pa ngjarje të re)
       return;
     }
     $('pkEmri').value = riv.emri;
     if (uNdryshua) { mbyllRivendosjen('Fjalëkalimi u ndryshua. Hyr me fjalëkalimin e ri.'); return; }
-    vendosHapin('emri', 'Shkruaj emrin e përdoruesit dhe dërgo kërkesë të re.', tekstiRiv({ arsye: 'skadoi' }));
+    vendosHapin('emri', 'Shkruaj emrin e përdoruesit ose emailin dhe kërko kod të ri.', tekstiRiv({ arsye: 'skadoi' }));
   }
   $('pkHarrova').addEventListener('click', hapRivendosjen);
   $('pkRivMbrapa').addEventListener('click', function () { if (!gjendja.dukePunuar) mbyllRivendosjen(); });
@@ -662,24 +676,25 @@
     g.textContent = '';
     if (riv.hapi === 'emri') {
       var emri = $('pkRivEmri').value.trim();
-      if (!/^[a-zA-Z0-9_.-]{3,40}$/.test(emri)) { g.textContent = emri ? tekstiRiv({ arsye: 'emri' }) : 'Shkruaj emrin e përdoruesit.'; $('pkRivEmri').focus(); return; }
+      if (!eEmaili(emri) && !/^[a-zA-Z0-9_.-]{3,40}$/.test(emri)) { g.textContent = emri ? tekstiRiv({ arsye: emri.indexOf('@') !== -1 ? 'email' : 'emri' }) : 'Shkruaj emrin e përdoruesit ose emailin.'; $('pkRivEmri').focus(); return; }
       riv.emri = emri.toLowerCase();
       kerkoKodin();
       return;
     }
     if (riv.hapi === 'kodi') {
       var kodi = $('pkRivKodi').value.trim();
-      if (!/^\d{6}$/.test(kodi)) { g.textContent = 'Shkruaj kodin 6-shifror që ta dha administratori.'; $('pkRivKodi').focus(); return; }
+      if (!/^\d{6}$/.test(kodi)) { g.textContent = 'Shkruaj kodin 6-shifror që të erdhi me email.'; $('pkRivKodi').focus(); return; }
       zene(true);
       var j = await thirrServerin('verifiko', { emri: riv.emri, kodi: kodi });
       zene(false);
       if (!j.ok) {
-        if (j.arsye === 'skadoi') { vendosHapin('emri', 'Shkruaj emrin e përdoruesit dhe dërgo kërkesë të re.', tekstiRiv(j)); return; }
+        if (j.arsye === 'skadoi') { vendosHapin('emri', 'Shkruaj emrin e përdoruesit ose emailin dhe kërko kod të ri.', tekstiRiv(j)); return; }
         g.textContent = tekstiRiv(j);
         $('pkRivKodi').select();
         return;
       }
       riv.kodi = kodi;
+      if (j.emri) riv.emri = j.emri;
       vendosHapin('fjalekalimi', 'Kodi është i saktë. Shkruaje fjalëkalimin e ri dy herë.');
       return;
     }
@@ -688,15 +703,18 @@
     if ($('pkRivFj2').value !== fj) { g.textContent = 'Fjalëkalimet nuk përputhen.'; $('pkRivFj2').focus(); return; }
     zene(true);
     var r = await thirrServerin('ndrysho', { emri: riv.emri, kodi: riv.kodi, fjalekalimi: fj });
-    if (r.ok) { await hyrMeTeRiun(fj, true); return; }
+    if (r.ok) { if (r.emri) riv.emri = r.emri; await hyrMeTeRiun(fj, true); return; }
     // "skadoi" pas një prove që ndoshta u krye (p.sh. interneti ra para përgjigjes): provohet hyrja me fjalëkalimin e ri
     if (r.arsye === 'skadoi') { await hyrMeTeRiun(fj, false); return; }
     zene(false);
-    if (r.arsye === 'kodi' || r.arsye === 'shume-prova') { vendosHapin('kodi', 'Shkruaje sërish kodin që ta dha administratori.', tekstiRiv(r)); return; }
+    if (r.arsye === 'kodi' || r.arsye === 'shume-prova') { vendosHapin('kodi', 'Shkruaje sërish kodin që të erdhi me email.', tekstiRiv(r)); return; }
     g.textContent = tekstiRiv(r);
   });
 
-  $('pkEmri').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('pkFjalekalimi').focus(); } });
+  // v377: emaili në vend të emrit (hyrja, resetimi); regjistrimi kërkon të dy
+  function eEmaili(x) { return !!(window.StokuEmaili && window.StokuEmaili.iVlefshem(x)); }
+  $('pkEmri').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $(gjendja.modaliteti === 'krijo' ? 'pkEmail' : 'pkFjalekalimi').focus(); } });
+  $('pkEmail').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('pkFjalekalimi').focus(); } });
   $('pkForma').addEventListener('submit', async function (ev) {
     ev.preventDefault();
     if (gjendja.dukePunuar) return;
@@ -704,8 +722,11 @@
     var emri = $('pkEmri').value.trim();
     var fjalekalimi = $('pkFjalekalimi').value;
     var gabim = $('pkGabim');
-    if (!emri) { gabim.textContent = 'Shkruaj emrin e përdoruesit.'; $('pkEmri').focus(); return; }
-    if (!/^[a-zA-Z0-9_.-]{3,40}$/.test(emri)) { gabim.textContent = 'Emri i përdoruesit: të paktën 3 shkronja ose numra (a–z, 0–9, _ . -), pa hapësira.'; $('pkEmri').focus(); return; }
+    if (!emri) { gabim.textContent = krijo ? 'Shkruaj emrin e përdoruesit.' : 'Shkruaj emrin e përdoruesit ose emailin.'; $('pkEmri').focus(); return; }
+    if (!krijo && emri.indexOf('@') !== -1 && !eEmaili(emri)) { gabim.textContent = tekstiRiv({ arsye: 'email' }); $('pkEmri').focus(); return; }
+    if ((krijo || !eEmaili(emri)) && !/^[a-zA-Z0-9_.-]{3,40}$/.test(emri)) { gabim.textContent = 'Emri i përdoruesit: të paktën 3 shkronja ose numra (a–z, 0–9, _ . -), pa hapësira.'; $('pkEmri').focus(); return; }
+    var email = $('pkEmail').value.trim();
+    if (krijo && !eEmaili(email)) { gabim.textContent = email ? tekstiRiv({ arsye: 'email' }) : 'Shkruaj emailin.'; $('pkEmail').focus(); return; }
     if (!fjalekalimi) { gabim.textContent = 'Shkruaj fjalëkalimin.'; $('pkFjalekalimi').focus(); return; }
     if (fjalekalimi.length < 6) { gabim.textContent = 'Fjalëkalimi duhet të ketë të paktën 6 shenja.'; $('pkFjalekalimi').focus(); return; }
     if (krijo && $('pkPerserit').value !== fjalekalimi) { gabim.textContent = 'Fjalëkalimet nuk përputhen.'; $('pkPerserit').focus(); return; }
@@ -738,9 +759,11 @@
       $('pkFjalekalimi').select();
       return;
     }
+    if (krijo && window.StokuEmaili) window.StokuEmaili.pasRegjistrimit(email); // kodi i konfirmimit dërgohet sapo të hapet Stoku
+    if (rez.emri) emri = rez.emri; // hyri me email: ruhet emri i llogarisë
     ruajEmrin(emri);
     ruajKredencialet(emri, fjalekalimi); // Chrome: "Ruaje fjalëkalimin?" → hyrja vetë edhe pas fshirjes së të dhënave
-    $('pkFjalekalimi').value = ''; $('pkPerserit').value = '';
+    $('pkFjalekalimi').value = ''; $('pkPerserit').value = ''; $('pkEmail').value = '';
     shfaqPritjen(krijo ? 'Llogaria u krijua. Duke hapur…' : 'Duke hapur…');
     // Pjesa tjetër ndodh te "stoku-auth-ndryshoi" (Firebase e njofton hyrjen)
   });
@@ -784,7 +807,7 @@
     var rez;
     try { rez = await cloud.hyr(kred.id, kred.password); } catch (e) { rez = { ok: false }; }
     gjendja.dukePunuar = false;
-    if (rez && rez.ok) { ruajEmrin(kred.id); shkruaj(KEY_DIL, null); return; } // pjesa tjetër te "stoku-auth-ndryshoi"
+    if (rez && rez.ok) { ruajEmrin(rez.emri || kred.id); shkruaj(KEY_DIL, null); return; } // pjesa tjetër te "stoku-auth-ndryshoi"
     $('pkEmri').value = kred.id;
     $('pkFjalekalimi').value = '';
     shfaqFormen(tekstiGabimit(rez && rez.kodi));
@@ -840,6 +863,7 @@
     if (!cloud || !cloud.authGati) return; // ende duke u lidhur
     gjendja.gati = true;
     clearTimeout(gjendja.kohezuesi);
+    if (gjendja.ngaLidhja) return; // v377: butoni në email hapi "Fjalëkalimi i ri"; vazhdohet pasi të mbarojë ose të mbyllet
     var u = cloud.perdoruesiAktual && cloud.perdoruesiAktual();
     if (!u && eVizitor()) { if (gjendja.eHapur && !gjendja.dukePunuar) mbyll(); return; } // prova pa llogari: porta s'del
     if (!u) {
@@ -897,9 +921,13 @@
     location.reload();
   });
 
+  // v377: butoni "Ndrysho fjalëkalimin" në email: https://stoku.site/#/rivendos/{emri}/{kodi}. Kodi hiqet menjëherë nga adresa.
+  var lidhja = /^#\/rivendos\/([a-z0-9_.-]{3,40})\/(\d{6})$/.exec(location.hash), ngaEmaili = !!lidhja && !SHFLETUES_I_VJETER;
+  if (lidhja) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { location.hash = ''; } }
+
   // Pritja fillestare
   var fundit = hyrjaEFundit();
-  if (ngaVizitori || (fundit && fundit.uid && lexo(KEY_PRONARI) === fundit.uid && !SHFLETUES_I_VJETER)) {
+  if (!ngaEmaili && (ngaVizitori || (fundit && fundit.uid && lexo(KEY_PRONARI) === fundit.uid && !SHFLETUES_I_VJETER))) {
     // Kjo pajisje është e kyçur me këtë llogari: dyqani hapet menjëherë, pa ekranin "Duke hyrë si…" (në Android
     // dilte pas ekranit të hapjes së sistemit, si dy ekrane njëri pas tjetrit). Firebase e konfirmon hyrjen në sfond:
     // pa përdorues → porta hapet (kontrollo → hap); llogari tjetër → të dhënat hiqen dhe faqja rinis (si më parë).
@@ -910,12 +938,19 @@
     var lajmero = function () { if (!gjendja.eHapur) window.dispatchEvent(new Event('stoku-porta-hapur')); };
     if (document.readyState === 'complete') setTimeout(lajmero, 0); else window.addEventListener('load', lajmero, { once: true });
   }
-  shfaqPritjen(fundit && fundit.emri ? 'Duke hyrë si ' + fundit.emri + '…' : 'Duke u lidhur…');
+  if (ngaEmaili) {
+    gjendja.ngaLidhja = true;
+    hapRivendosjen();
+    $('pkPritje').classList.add('pk-fsheh');
+    riv.emri = lidhja[1]; $('pkRivEmri').value = lidhja[1];
+    vendosHapin('kodi', 'Kodi nga emaili është plotësuar. Shtyp "Vazhdo".');
+    $('pkRivKodi').value = lidhja[2];
+  } else shfaqPritjen(fundit && fundit.emri ? 'Duke hyrë si ' + fundit.emri + '…' : 'Duke u lidhur…');
   // Pa internet (sipas shfletuesit) në një pajisje të kyçur më parë: s'ka pse të pritet — Firebase e ka
   // hyrjen të ruajtur lokalisht dhe do ta konfirmojë vetë; ndërkohë punohet me të dhënat lokale.
   var paInternet = typeof navigator !== 'undefined' && navigator.onLine === false;
   gjendja.kohezuesi = setTimeout(function () {
-    if (gjendja.gati) return;
+    if (gjendja.gati || gjendja.ngaLidhja) return;
     if (eVizitor()) { mbyll(); return; } // prova pa llogari s'pret serverin
     // Firebase s'u përgjigj (pa internet dhe pa kopje të ruajtur të tij)
     var f = hyrjaEFundit();

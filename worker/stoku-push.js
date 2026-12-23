@@ -20,7 +20,8 @@
  *     heqja e kolegut që pret miratimin, pranimi/refuzimi, ndryshimet e administratorit, njoftimi për krejt grupin.
  *
  * Fjalëkalimi i harruar (v163), pa hyrje (llogaritë s'kanë email të vërtetë, prandaj Firebase s'dërgon dot link):
- *   POST /fjalekalimi/kerko    { emri }                     → kodi 6-shifror për administratorin (zilja + push), 30 min
+ *   POST /email/gjendja|vendos|verifiko (me token), /email/hyr { email, fjalekalimi }, /email/admin (administratori)   (v177)
+ *   POST /fjalekalimi/kerko    { emri | email, gjuha }      → kodi 6-shifror me email (Resend, RESEND_API_KEY), 30 min
  *   POST /fjalekalimi/verifiko { emri, kodi }               → a është kodi i saktë (5 prova për kod)
  *   POST /fjalekalimi/ndrysho  { emri, kodi, fjalekalimi }  → fjalëkalimi i ri (Firebase Auth); kodi fshihet
  *   Të drejtat vijnë nga FCM_SA (llogaria e shërbimit të Firebase-it); kodi ruhet vetëm si hash te rivendosjet/{emri}.
@@ -53,7 +54,7 @@ const FS = 'https://firestore.googleapis.com/v1/projects/' + PROJEKTI + '/databa
 const ORIGJINAT = ['https://stoku.site', 'https://www.stoku.site', 'https://stoku26.github.io', 'http://127.0.0.1:8765', 'http://localhost:8765'];
 const MESAZH_MAKS_MS = 3 * 60 * 1000;
 const PUSH_MAKS = 36;
-const VERSIONI_WORKER = 176; // rritet kur ndryshon kodi; aplikacioni e krahason për të thënë "ngjite kodin e ri"
+const VERSIONI_WORKER = 177; // rritet kur ndryshon kodi; aplikacioni e krahason për të thënë "ngjite kodin e ri"
 
 
 const W = {
@@ -80,6 +81,7 @@ const W = {
     if (rrugaF === '/orari' && req.method === 'POST') return meKap(trajtoOrarin(req, env, pergjigju));
     if (rrugaF.indexOf('/ora/') === 0) return meKap(trajtoOren(req, env, rrugaF, pergjigju));
     if (rrugaF.indexOf('/fjalekalimi/') === 0) return meKap(trajtoFjalekalimin(req, env, rrugaF, pergjigju));
+    if (rrugaF.indexOf('/email/') === 0) return meKap(trajtoEmailin(req, env, rrugaF, pergjigju)); // v177
     if (rrugaF === '/admin/fshi') return meKap(trajtoFshirjenEAdminit(req, env, pergjigju)); // v174
     if (req.method !== 'POST') {
       // Kontrolli i shëndetit: a janë çelësat, KV-ja, versioni i kodit dhe kur punoi Cron-i së fundi (njoftimi ditor)
@@ -88,7 +90,7 @@ const W = {
       if (env.FOTO) { try { cronGabim = await env.FOTO.get('orari-cron-gabim', 'json'); } catch (e) { /* ok */ } }
       // "?kv=1": provë a pranon KV-ja shkrime (limiti falas: 1000 shkrime në ditë). Më së shumti një herë në 10 min.
       if (env.FOTO && new URL(req.url).searchParams.get('kv') === '1') kv = await provoShkrimin(env);
-      return pergjigju({ ok: true, sherbimi: 'stoku-push', versioni: VERSIONI_WORKER, celesat: !!(env.VAPID_PUBLIC && env.VAPID_PRIVATE), fcm: !!env.FCM_SA, fjalekalimi: !!env.FCM_SA, fotot: !!env.FOTO, cron: c.koha || null, cronShprehja: c.shprehja || null, cronGabim, kv, tani: Date.now() });
+      return pergjigju({ ok: true, sherbimi: 'stoku-push', versioni: VERSIONI_WORKER, celesat: !!(env.VAPID_PUBLIC && env.VAPID_PRIVATE), fcm: !!env.FCM_SA, fjalekalimi: !!env.FCM_SA, email: !!env.RESEND_API_KEY, fotot: !!env.FOTO, cron: c.koha || null, cronShprehja: c.shprehja || null, cronGabim, kv, tani: Date.now() });
     }
     if (!env.VAPID_PUBLIC || !env.VAPID_PRIVATE) return pergjigju({ ok: false, arsye: 'mungojne-celesat' }, 500);
 
@@ -1005,13 +1007,18 @@ async function trajtoFshirjenEAdminit(req, env, pergjigju) {
   const kk = Object.keys(indK).filter(id => indK[id] && (indK[id].uid === u || indK[id].per === u));
   for (const id of kk) { delete indK[id]; n.kolegu++; }
   if (kk.length) await env.FOTO.put('afat-kolegu', JSON.stringify(indK));
+  // v177: emaili i llogarisë (lirohet për një llogari tjetër)
+  if (env.FCM_SA) { try { n.email = await fshiEmailin(await tokeniAdmin(env), u); } catch (e) { console.error('email-fshi', String(e && e.message || e)); } }
   return pergjigju(Object.assign({ ok: true }, n));
 }
 
-// ---------------- Fjalëkalimi i harruar (v163) ----------------
-// Llogaritë janë "emri@stoku-app.local" (pa email të vërtetë), prandaj Firebase s'mund të dërgojë link rikthimi. Personi
-// kërkon kodin te porta; kodi 6-shifror i vjen administratorit (zilja + push), i cili ia jep personit.
-// Kodi ruhet vetëm si SHA-256 (me uid-në) te rivendosjet/{emri}, që aplikacioni s'e lexon dot (pa rregull = i mbyllur).
+// ---------------- Emaili i llogarisë dhe fjalëkalimi i harruar (v177; v163 kodi i vinte administratorit, u hoq) ----------------
+// Llogaria mbetet "emri@stoku-app.local" te Firebase Auth (emri i përdoruesit është identiteti dhe s'ndryshon). Emaili i vërtetë ruhet
+// veç, vetëm nga serveri (pa rregull te Firestore = aplikacioni s'e lexon dot):
+//   llogariaEmail/{uid}  { email, verifikuar, koha }
+//   emailet/{sha256}     { uid, koha }   vetëm emaili i verifikuar: një email = një llogari
+//   kodetEmail/{uid}     kodi i verifikimit (hash); rivendosjet/{emri} = kodi i fjalëkalimit (hash)
+//   emailKufiri/{uid}    { dita, n, koha }  sa emaila u dërguan sot
 const IDT = 'https://identitytoolkit.googleapis.com/v1/projects/' + PROJEKTI;
 const DOMENI_I_EMAILIT = '@stoku-app.local';
 // v302 (Worker 170): administratori njihet nga uid-ja e llogarisë (s'ndryshon kurrë), jo nga emri i përdoruesit
@@ -1035,75 +1042,258 @@ async function vendosDoc(rruga, obj, token, kushti) {
   if (!r.ok) { const e = new Error('firestore-' + r.status); e.status = r.status; throw e; }
   try { return (await r.json()).updateTime || ''; } catch (e) { return ''; }
 }
-// Njoftim te zilja e administratorit; me `push`, edhe te pajisjet e tij (Stoku i mbyllur)
-async function njoftoAdminin(env, at, teksti, push) {
-  const admini = { uid: ADMIN_UID };
-  const id = 'fj' + idERe(), koha = Date.now();
-  let grupi = '';
-  try { const p = await lexoDoc('perdoruesit/' + admini.uid, at); grupi = p && /^[A-Za-z0-9_-]{2,64}$/.test(String(p.grupi || '')) ? String(p.grupi) : ''; } catch (e) { /* ok */ }
-  await vendosDoc('perdoruesit/' + admini.uid + '/njoftimet/' + id, { lloji: 'fjalekalimi', tekst: teksti, emri: 'Stoku', uid: '', grupi, koha, lexuar: false }, at);
-  if (!push || !grupi) return;
-  let pajisjet = [];
-  try { pajisjet = (await listoPajisjet(at, 'grupet/' + grupi + '/push')).filter(a => a.uid === admini.uid); } catch (e) { return; }
-  const pare = new Set();
-  pajisjet = pajisjet.filter(a => !pare.has(a.endpoint) && pare.add(a.endpoint)).slice(0, 10);
-  const meVapid = !!(env.VAPID_PUBLIC && env.VAPID_PRIVATE);
-  const vapid = meVapid ? await pergatitVapid(env) : { env };
-  const ng = { lloji: 'njoftim', nl: 'fjalekalimi', titulli: 'Stoku · Fjalëkalimi', teksti, tag: 'ek-nj-' + id, koha, pamja: 'njoftimet' };
-  await Promise.all(pajisjet.map(async a => {
-    if (!a.fcm && !meVapid) return;
-    try {
-      const st = await dergoPush(a, Object.assign({}, ng, { url: a.platforma === 'pc' ? './pc.html#/ekipa/njoftimet' : './index.html#ekipa-njoftimet' }), vapid);
-      if (st === 404 || st === 410) await fshiDoc('grupet/' + grupi + '/push/' + a.id, at);
-    } catch (e) { /* një pajisje e prishur s'i ndal të tjerat */ }
-  }));
+// Këto llogari s'kanë email dhe s'u kërkohet kurrë (llogaria e provës për Google Play)
+const PA_EMAIL = ['googletest'];
+const EMAIL_NGA = 'Stoku <noreply@stoku.site>';
+const EMAIL_PRITJA = 45000; // ndërmjet dy emailave për një llogari
+const EMAIL_DITOR = 8;      // emaila në ditë për një llogari
+const CELESI_WEB = 'AIzaSyCttsCATjbQQ8LaspIb1BnFrsnzusKy6IY'; // publik, i njëjti si te firebase-tel.js
+const pastroEmailin = e => { const x = String(e || '').trim().toLowerCase(); return x.length <= 120 && /^[^\s@<>"',;:()[\]\\]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/.test(x) && !x.endsWith(DOMENI_I_EMAILIT) ? x : ''; };
+const kodIRi = () => { const m = 4294000000, a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= m); return String(a[0] % 1000000).padStart(6, '0'); };
+// "agim@gmail.com" → "ag•••@gmail.com"
+const maskoEmailin = e => { const p = String(e).split('@'); return p[0].slice(0, p[0].length > 3 ? 2 : 1) + '•••@' + p[1]; };
+const celesiEmailit = e => sha256Hex('email:' + e);
+async function llogariaSipasUid(at, uid) {
+  const r = await thirrAuth(at, 'lookup', { localId: [uid] });
+  if (!r.ok) throw new Error('auth-' + r.status);
+  const u = ((await r.json()).users || [])[0];
+  return u && u.localId ? { uid: u.localId, emri: String(u.email || '').replace(DOMENI_I_EMAILIT, ''), ndalur: !!u.disabled } : null;
 }
+// Llogaritë me këtë email: e verifikuara (e vetmja), përndryshe ato që e kanë shkruar pa e verifikuar ende
+async function llogariteMeEmail(at, email) {
+  const v = await lexoDoc('emailet/' + await celesiEmailit(email), at);
+  if (v && v.uid) return { verifikuar: true, uid: [v.uid] };
+  const r = await fetch(FS + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'llogariaEmail' }], where: { fieldFilter: { field: { fieldPath: 'email' }, op: 'EQUAL', value: { stringValue: email } } }, limit: 5 } }) });
+  if (!r.ok) throw new Error('firestore-' + r.status);
+  return { verifikuar: false, uid: (await r.json()).filter(x => x.document).map(x => x.document.name.split('/').pop()) };
+}
+async function fshiEmailin(at, uid) {
+  const l = await lexoDoc('llogariaEmail/' + uid, at);
+  if (l && l.email) {
+    const c = 'emailet/' + await celesiEmailit(l.email), v = await lexoDoc(c, at);
+    if (v && v.uid === uid) await fshiDoc(c, at);
+  }
+  for (const k of ['llogariaEmail/', 'kodetEmail/', 'emailKufiri/']) await fshiDoc(k + uid, at);
+  return l ? 1 : 0;
+}
+// Kufiri i emailave për një llogari → null (lejohet, u numërua) ose { arsye, prit }
+async function kufiriEmailave(at, uid) {
+  const tani = Date.now(), dita = new Date(tani).toISOString().slice(0, 10), rr = 'emailKufiri/' + uid, k = await lexoDoc(rr, at);
+  const n = k && k.dita === dita ? Number(k.n) || 0 : 0, prit = k ? Number(k.koha) + EMAIL_PRITJA - tani : 0;
+  if (prit > 0) return { arsye: 'prit', prit: Math.ceil(prit / 1000) };
+  if (n >= EMAIL_DITOR) return { arsye: 'shume-emaila' };
+  try { await vendosDoc(rr, { dita, n: n + 1, koha: tani }, at, k ? k._versioni : ''); }
+  catch (e) { if (e.status === 400 || e.status === 409 || e.status === 412) return { arsye: 'prit', prit: 5 }; throw e; }
+  return null;
+}
+// Sa kërkesa lejohen nga një adresë interneti (binding "KUFIRI_IP", rate limit i Cloudflare-it); pa binding s'ka kufi
+async function meKufiri(req, env, lloji) {
+  if (!env.KUFIRI_IP) return true;
+  try { return (await env.KUFIRI_IP.limit({ key: lloji + ':' + (req.headers.get('CF-Connecting-IP') || '?') })).success; } catch (e) { return true; }
+}
+const TEKSTET_E_EMAILIT = {
+  sq: {
+    fjalekalimi: { titulli: 'Fjalëkalimi i ri', tema: k => k + ' është kodi yt për fjalëkalimin e ri', teksti: e => 'Kemi marrë një kërkesë për ta ndryshuar fjalëkalimin e llogarisë "' + e + '". Shkruaje këtë kod te Stoku:',
+      butoni: 'Ndrysho fjalëkalimin', fundi: 'Nëse s\'e ke kërkuar ti, mos bëj asgjë: fjalëkalimi yt mbetet i njëjti.' },
+    verifiko: { titulli: 'Konfirmo emailin', tema: k => k + ' është kodi yt për ta konfirmuar emailin', teksti: e => 'Ky email u shtua te llogaria "' + e + '" në Stoku. Shkruaje këtë kod te Stoku për ta konfirmuar:',
+      fundi: 'Nëse s\'e njeh këtë llogari, mos bëj asgjë: emaili yt s\'përdoret pa këtë kod.' },
+    vlen: 'Kodi vlen 30 minuta.', kurre: 'Mos ia jep kodin askujt.', automatik: 'Ky email dërgohet automatikisht. Mos i kthe përgjigje.' },
+  en: {
+    fjalekalimi: { titulli: 'New password', tema: k => k + ' is your code for a new password', teksti: e => 'We received a request to change the password for the account "' + e + '". Enter this code in Stoku:',
+      butoni: 'Change password', fundi: 'If you didn\'t request this, you can ignore this email: your password stays the same.' },
+    verifiko: { titulli: 'Confirm your email', tema: k => k + ' is your code to confirm your email', teksti: e => 'This email was added to the account "' + e + '" in Stoku. Enter this code in Stoku to confirm it:',
+      fundi: 'If you don\'t recognize this account, you can ignore this email: your address won\'t be used without this code.' },
+    vlen: 'The code is valid for 30 minutes.', kurre: 'Never share this code with anyone.', automatik: 'This is an automated email. Please don\'t reply.' }
+};
+// Emaili: ngjyrat dhe logoja si te hyrja e Stoku-t; tabela + stile brenda (Gmail, Outlook, Apple Mail)
+export function ndertoEmailin(lloji, gjuha, emri, kodi) {
+  const L = TEKSTET_E_EMAILIT[gjuha === 'en' ? 'en' : 'sq'], T = L[lloji], en = gjuha === 'en';
+  const h = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lidhja = T.butoni ? 'https://stoku.site/#/rivendos/' + encodeURIComponent(emri) + '/' + kodi : '';
+  const F = "font-family:Onest,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
+  const html = '<!doctype html><html lang="' + (en ? 'en' : 'sq') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' + h(T.titulli) + '</title></head>' +
+    '<body style="margin:0;padding:0;background:#f1f1f6;">' +
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' + h(T.tema(kodi)) + '. ' + h(L.vlen) + '</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f1f6;"><tr><td align="center" style="padding:32px 14px;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;overflow:hidden;">' +
+    '<tr><td align="center" bgcolor="#0b0d10" style="background:#0b0d10;padding:30px 24px 28px;' + F + 'font-size:38px;line-height:1;font-weight:800;letter-spacing:-1.6px;color:#ffffff;">stoku<span style="color:#4ade80;">.</span></td></tr>' +
+    '<tr><td style="padding:32px 30px 0;' + F + 'color:#14161b;">' +
+    '<h1 style="margin:0 0 12px;font-size:23px;line-height:1.25;font-weight:700;letter-spacing:-.4px;color:#14161b;">' + h(T.titulli) + '</h1>' +
+    '<p style="margin:0 0 22px;font-size:15px;line-height:1.55;color:#4b4f58;">' + h(T.teksti(emri)) + '</p>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#f3f0ff" style="background:#f3f0ff;border-radius:14px;padding:22px 10px 22px 19px;font-family:\'JetBrains Mono\',Menlo,Consolas,monospace;font-size:36px;line-height:1;font-weight:700;letter-spacing:9px;color:#4a2fd6;">' + kodi + '</td></tr></table>' +
+    '<p style="margin:14px 0 0;font-size:13.5px;line-height:1.5;color:#6b6f78;text-align:center;">' + h(L.vlen) + ' ' + h(L.kurre) + '</p>' +
+    (lidhja ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;"><tr><td align="center" bgcolor="#5b3cf5" style="background:#5b3cf5;border-radius:14px;"><a href="' + h(lidhja) + '" target="_blank" style="display:block;padding:16px 20px;' + F + 'font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;">' + h(T.butoni) + '</a></td></tr></table>' : '') +
+    '<p style="margin:24px 0 0;padding:18px 0 28px;border-top:1px solid #ececf1;font-size:13.5px;line-height:1.55;color:#6b6f78;">' + h(T.fundi) + '</p></td></tr></table>' +
+    '<p style="margin:18px 0 0;' + F + 'font-size:12px;line-height:1.6;color:#6f737c;">' + h(L.automatik) + '<br><a href="https://stoku.site/' + (en ? 'privacy' : 'privatesia') + '.html" style="color:#6f737c;">stoku.site</a></p>' +
+    '</td></tr></table></body></html>';
+  const text = T.titulli + '\n\n' + T.teksti(emri) + '\n\n' + kodi + '\n\n' + L.vlen + ' ' + L.kurre + (lidhja ? '\n\n' + T.butoni + ': ' + lidhja : '') + '\n\n' + T.fundi + '\n\n' + L.automatik + '\nstoku.site\n';
+  return { subject: T.tema(kodi), html, text };
+}
+// → true kur Resend e pranoi. Kodi s'del kurrë në log.
+async function dergoEmailin(env, email, lloji, gjuha, emri, kodi) {
+  if (!env.RESEND_API_KEY) return false;
+  const e = ndertoEmailin(lloji, gjuha, emri, kodi);
+  try {
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: EMAIL_NGA, to: [email], subject: e.subject, html: e.html, text: e.text }) });
+    if (!r.ok) console.error('stoku-push: resend', r.status);
+    return r.ok;
+  } catch (x) { console.error('stoku-push: resend, pa lidhje'); return false; }
+}
+// Kontrolli i një kodi të ruajtur si hash te `rruga`: prova numërohet PARA krahasimit, me kusht (v165), që provat paralele të mos e kalojnë kufirin.
+// → { r } kur kodi është i saktë, përndryshe { gabim: [trupi, statusi] }
+async function kontrolloKodin(at, rruga, kodi) {
+  if (!/^\d{6}$/.test(kodi)) return { gabim: [{ ok: false, arsye: 'kodi' }, 400] };
+  const r = await lexoDoc(rruga, at);
+  if (!r || !r.uid || !r.hash || Number(r.skadon) <= Date.now()) return { gabim: [{ ok: false, arsye: 'skadoi' }, 410] };
+  const provat = Number(r.provat || 0);
+  if (provat >= RIV_PROVA) return { gabim: [{ ok: false, arsye: 'shume-prova', skadon: Number(r.skadon) }, 429] };
+  let versioni = '';
+  try { versioni = await vendosDoc(rruga, Object.assign({}, r, { provat: provat + 1 }), at, r._versioni); }
+  catch (e) { if (e.status === 400 || e.status === 409 || e.status === 412) return { gabim: [{ ok: false, arsye: 'zene' }, 429] }; throw e; }
+  if (await sha256Hex(r.uid + ':' + kodi) !== r.hash) {
+    const mbetur = RIV_PROVA - provat - 1;
+    return { gabim: [{ ok: false, arsye: mbetur > 0 ? 'kodi' : 'shume-prova', mbetur, skadon: Number(r.skadon) }, mbetur > 0 ? 400 : 429] };
+  }
+  // Kodi i saktë s'e harxhon provën (verifikimi, pastaj ndryshimi); me kusht, që të mos fshijë prova të tjera të gabuara
+  if (versioni) { try { await vendosDoc(rruga, Object.assign({}, r, { provat }), at, versioni); } catch (e) { /* ok */ } }
+  return { r };
+}
+// Kod i ri me email. Provat e gabuara të kodit të mëparshëm (ende aktiv) mbahen: 5 prova në 30 minuta, sado kode të kërkohen.
+// → null (u dërgua) ose { trupi, statusi }
+async function dergoKodin(env, at, rruga, llog, email, lloji, gjuha) {
+  const tani = Date.now(), ekz = await lexoDoc(rruga, at), aktiv = ekz && ekz.uid === llog.uid && Number(ekz.skadon) > tani;
+  if (aktiv && Number(ekz.provat || 0) >= RIV_PROVA) return { gabim: [{ ok: false, arsye: 'shume-prova', skadon: Number(ekz.skadon) }, 429] };
+  if (!env.RESEND_API_KEY) return { gabim: [{ ok: false, arsye: 'pa-sherbim' }, 503] };
+  const k = await kufiriEmailave(at, llog.uid);
+  if (k) return { gabim: [Object.assign({ ok: false }, k), 429] };
+  const kodi = kodIRi(), skadon = tani + RIV_KOHA;
+  if (!await dergoEmailin(env, email, lloji, gjuha, llog.emri, kodi)) return { gabim: [{ ok: false, arsye: 'dergimi' }, 502] };
+  await vendosDoc(rruga, { uid: llog.uid, emri: llog.emri, email, hash: await sha256Hex(llog.uid + ':' + kodi), skadon, provat: aktiv ? Number(ekz.provat || 0) : 0, koha: tani }, at);
+  return { skadon };
+}
+// Emaili u provua (kodi arriti aty): bëhet i verifikuar. → false kur ndërkohë e ka marrë një llogari tjetër
+async function shenoTeVerifikuar(at, uid, email) {
+  const c = 'emailet/' + await celesiEmailit(email), v = await lexoDoc(c, at);
+  if (v && v.uid && v.uid !== uid) return false;
+  if (!v) {
+    const r = await fetch(FS + '/' + c + '?currentDocument.exists=false', { method: 'PATCH', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { uid: vleraPer(uid), koha: vleraPer(Date.now()) } }) });
+    if (r.status === 400 || r.status === 409 || r.status === 412) return false;
+    if (!r.ok) throw new Error('firestore-' + r.status);
+  }
+  const para = await lexoDoc('llogariaEmail/' + uid, at);
+  await vendosDoc('llogariaEmail/' + uid, { email, verifikuar: true, koha: Date.now() }, at);
+  if (para && para.email && para.email !== email) { // emaili i vjetër lirohet
+    const cv = 'emailet/' + await celesiEmailit(para.email), vv = await lexoDoc(cv, at);
+    if (vv && vv.uid === uid) await fshiDoc(cv, at);
+  }
+  return true;
+}
+async function trajtoEmailin(req, env, rruga, pergjigju) {
+  if (req.method !== 'POST') return pergjigju({ ok: false, arsye: 'metoda' }, 405);
+  if (!env.FCM_SA) return pergjigju({ ok: false, arsye: 'pa-sherbim' }, 503);
+  let t = {};
+  try { t = await req.json() || {}; } catch (e) { /* bosh */ }
+  if (rruga === '/email/hyr') {
+    // Hyrja me email: emri i përdoruesit kthehet VETËM me fjalëkalimin e saktë (përndryshe emaili s'tregon asgjë)
+    if (!await meKufiri(req, env, 'hyr')) return pergjigju({ ok: false, arsye: 'shume-prova' }, 429);
+    const email = pastroEmailin(t.email), fj = typeof t.fjalekalimi === 'string' ? t.fjalekalimi : '';
+    if (!email || fj.length < 6 || fj.length > 100) return pergjigju({ ok: false, arsye: 'gabim' }, 401);
+    const at = await tokeniAdmin(env);
+    for (const uid of (await llogariteMeEmail(at, email)).uid) {
+      const l = await llogariaSipasUid(at, uid);
+      if (!l || l.ndalur || !l.emri) continue;
+      const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + CELESI_WEB, { method: 'POST', headers: { 'Content-Type': 'application/json', Referer: 'https://stoku.site/' }, body: JSON.stringify({ email: l.emri + DOMENI_I_EMAILIT, password: fj, returnSecureToken: false }) });
+      if (r.ok) return pergjigju({ ok: true, emri: l.emri });
+      let m = ''; try { m = await r.text(); } catch (e) { /* ok */ }
+      if (/TOO_MANY_ATTEMPTS/.test(m)) return pergjigju({ ok: false, arsye: 'shume-prova' }, 429);
+      if (r.status >= 500) throw new Error('auth-hyr-' + r.status);
+    }
+    return pergjigju({ ok: false, arsye: 'gabim' }, 401);
+  }
+  const uid = await verifikoTokenin((req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''));
+  if (!uid) return pergjigju({ ok: false, arsye: 'pa-hyrje' }, 401);
+  const at = await tokeniAdmin(env);
+  if (rruga === '/email/admin') {
+    // Administratori ia shton emailin një llogarie që s'ka (p.sh. e ka harruar fjalëkalimin). Mbetet i paverifikuar derisa të arrijë kodi aty.
+    if (uid !== ADMIN_UID) return pergjigju({ ok: false, arsye: 'leje' }, 403);
+    const u = String(t.uid || '');
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(u)) return pergjigju({ ok: false, arsye: 'uid' }, 400);
+    const para = await lexoDoc('llogariaEmail/' + u, at);
+    if (t.email === undefined) return pergjigju({ ok: true, email: para ? para.email : '', verifikuar: !!(para && para.verifikuar) });
+    const email = pastroEmailin(t.email);
+    if (!email) return pergjigju({ ok: false, arsye: 'email' }, 400);
+    if (para && para.verifikuar) return pergjigju({ ok: false, arsye: 'ka-email' }, 409); // emailin e verifikuar e ndryshon vetëm vetë personi
+    const l = await llogariaSipasUid(at, u);
+    if (!l || PA_EMAIL.includes(l.emri)) return pergjigju({ ok: false, arsye: 's-ekziston' }, 404);
+    if ((await llogariteMeEmail(at, email)).verifikuar) return pergjigju({ ok: false, arsye: 'zene' }, 409);
+    await vendosDoc('llogariaEmail/' + u, { email, verifikuar: false, koha: Date.now() }, at);
+    return pergjigju({ ok: true, email, verifikuar: false });
+  }
+  const llog = await llogariaSipasUid(at, uid);
+  if (!llog || llog.ndalur) return pergjigju({ ok: false, arsye: 'pa-hyrje' }, 401);
+  const im = await lexoDoc('llogariaEmail/' + uid, at);
+  if (rruga === '/email/gjendja') return pergjigju({ ok: true, email: im ? im.email : '', verifikuar: !!(im && im.verifikuar), duhet: !PA_EMAIL.includes(llog.emri) && !!env.RESEND_API_KEY });
+  if (PA_EMAIL.includes(llog.emri)) return pergjigju({ ok: false, arsye: 'leje' }, 403);
+  if (rruga === '/email/vendos') {
+    const email = pastroEmailin(t.email);
+    if (!email) return pergjigju({ ok: false, arsye: 'email' }, 400);
+    if (im && im.verifikuar && im.email === email) return pergjigju({ ok: true, email, verifikuar: true });
+    const kush = await llogariteMeEmail(at, email);
+    if (kush.verifikuar && kush.uid[0] !== uid) return pergjigju({ ok: false, arsye: 'zene' }, 409);
+    // Emaili i parë (ose i paverifikuar) ruhet menjëherë; ai i verifikuari ndërrohet vetëm pasi të konfirmohet i riu
+    if (!im || (!im.verifikuar && im.email !== email)) await vendosDoc('llogariaEmail/' + uid, { email, verifikuar: false, koha: Date.now() }, at);
+    const d = await dergoKodin(env, at, 'kodetEmail/' + uid, llog, email, 'verifiko', t.gjuha);
+    return d.gabim ? pergjigju(Object.assign({ email }, d.gabim[0]), d.gabim[1]) : pergjigju({ ok: true, email, verifikuar: false, skadon: d.skadon });
+  }
+  if (rruga === '/email/verifiko') {
+    const k = await kontrolloKodin(at, 'kodetEmail/' + uid, String(t.kodi || '').trim());
+    if (k.gabim) return pergjigju(...k.gabim);
+    if (!await shenoTeVerifikuar(at, uid, k.r.email)) return pergjigju({ ok: false, arsye: 'zene' }, 409);
+    await fshiDoc('kodetEmail/' + uid, at);
+    return pergjigju({ ok: true, email: k.r.email, verifikuar: true });
+  }
+  return pergjigju({ ok: false, arsye: 'rruga' }, 404);
+}
+// Fjalëkalimi i harruar: `emri` = emri i përdoruesit ose emaili. Kodi shkon VETËM te emaili i llogarisë; administratori s'merr asgjë.
 async function trajtoFjalekalimin(req, env, rruga, pergjigju) {
   if (req.method !== 'POST') return pergjigju({ ok: false, arsye: 'metoda' }, 405);
   if (!env.FCM_SA) return pergjigju({ ok: false, arsye: 'pa-sherbim' }, 503);
   let t = {};
-  try { t = await req.json(); } catch (e) { /* bosh */ }
-  const emri = String(t.emri || '').trim().toLowerCase();
-  if (!/^[a-z0-9_.-]{3,40}$/.test(emri)) return pergjigju({ ok: false, arsye: 'emri' }, 400);
-  const at = await tokeniAdmin(env), doc = 'rivendosjet/' + emri, tani = Date.now();
-  if (rruga === '/fjalekalimi/kerko') {
-    const llog = await llogariaSipasEmrit(at, emri);
-    if (!llog || llog.ndalur || await lexoDoc('ekipa_fshire/' + llog.uid, at)) return pergjigju({ ok: false, arsye: 's-ekziston' }, 404);
-    // Një kërkesë aktive për llogari: s'dërgohet kod i ri (as njoftim i ri) derisa të skadojë ky. Edhe pas 5 provave të
-    // gabuara pritet skadimi, që kodi të mos gjendet duke kërkuar kode të reja pa fund.
-    const ekz = await lexoDoc(doc, at);
-    if (ekz && ekz.uid === llog.uid && Number(ekz.skadon) > tani) {
-      if (Number(ekz.provat || 0) >= RIV_PROVA) return pergjigju({ ok: false, arsye: 'shume-prova', skadon: Number(ekz.skadon) }, 429);
-      return pergjigju({ ok: true, ekziston: true, skadon: Number(ekz.skadon) });
+  try { t = await req.json() || {}; } catch (e) { /* bosh */ }
+  const hyrja = String(t.emri || '').trim().toLowerCase(), meEmail = hyrja.includes('@');
+  if (meEmail ? !pastroEmailin(hyrja) : !/^[a-z0-9_.-]{3,40}$/.test(hyrja)) return pergjigju({ ok: false, arsye: meEmail ? 'email' : 'emri' }, 400);
+  if (rruga !== '/fjalekalimi/kerko' && rruga !== '/fjalekalimi/verifiko' && rruga !== '/fjalekalimi/ndrysho') return pergjigju({ ok: false, arsye: 'rruga' }, 404);
+  if (!await meKufiri(req, env, 'fj')) return pergjigju({ ok: false, arsye: 'shume-emaila' }, 429);
+  const kerko = rruga === '/fjalekalimi/kerko', at = await tokeniAdmin(env);
+  let llog = null, email = '';
+  if (meEmail) {
+    const k = await llogariteMeEmail(at, hyrja);
+    if (k.uid.length === 1) { llog = await llogariaSipasUid(at, k.uid[0]); email = hyrja; }
+  } else {
+    llog = await llogariaSipasEmrit(at, hyrja);
+    if (llog) llog.emri = hyrja;
+  }
+  if (llog && (llog.ndalur || !llog.emri || await lexoDoc('ekipa_fshire/' + llog.uid, at))) llog = null;
+  // Me email: e njëjta përgjigje edhe kur s'ka llogari me të (askush s'mëson kush është i regjistruar)
+  if (!llog) return meEmail ? (kerko ? pergjigju({ ok: true, skadon: Date.now() + RIV_KOHA }) : pergjigju({ ok: false, arsye: 'kodi' }, 400)) : pergjigju({ ok: false, arsye: 's-ekziston' }, 404);
+  const doc = 'rivendosjet/' + llog.emri;
+  if (kerko) {
+    if (!meEmail) {
+      const l = PA_EMAIL.includes(llog.emri) ? null : await lexoDoc('llogariaEmail/' + llog.uid, at);
+      email = l && l.email ? l.email : '';
+      // `v: 2` = aplikacioni që e njeh emailin; i vjetri e kupton vetëm "pa-sherbim"
+      if (!email) return pergjigju({ ok: false, arsye: Number(t.v) >= 2 ? 'pa-email' : 'pa-sherbim' }, 409);
     }
-    const kodi = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
-    const skadon = tani + RIV_KOHA;
-    await vendosDoc(doc, { uid: llog.uid, emri, hash: await sha256Hex(llog.uid + ':' + kodi), skadon, provat: 0, koha: tani }, at);
-    // Pa njoftimin s'e merr askush kodin: kodi hiqet, që prova e radhës të dërgojë kod të ri (jo "ekziston" për 30 min)
-    try { await njoftoAdminin(env, at, '"' + emri + '" e ka harruar fjalëkalimin. Kodi: ' + kodi + ' (vlen 30 minuta).', true); }
-    catch (e) { await fshiDoc(doc, at); throw e; }
-    return pergjigju({ ok: true, skadon });
+    const d = await dergoKodin(env, at, doc, llog, email, 'fjalekalimi', t.gjuha);
+    if (d.gabim) return meEmail && /^(shume-emaila|prit)$/.test(d.gabim[0].arsye) ? pergjigju({ ok: true, skadon: Date.now() + RIV_KOHA }) : pergjigju(...d.gabim);
+    return pergjigju(Object.assign({ ok: true, skadon: d.skadon }, meEmail ? {} : { email: maskoEmailin(email) }));
   }
-  if (rruga !== '/fjalekalimi/verifiko' && rruga !== '/fjalekalimi/ndrysho') return pergjigju({ ok: false, arsye: 'rruga' }, 404);
-  const kodi = String(t.kodi || '').trim();
-  if (!/^\d{6}$/.test(kodi)) return pergjigju({ ok: false, arsye: 'kodi' }, 400);
-  const r = await lexoDoc(doc, at);
-  if (!r || !r.uid || Number(r.skadon) <= tani) return pergjigju({ ok: false, arsye: 'skadoi' }, 410);
-  const provat = Number(r.provat || 0);
-  if (provat >= RIV_PROVA) return pergjigju({ ok: false, arsye: 'shume-prova' }, 429);
-  // v165: prova numërohet PARA krahasimit, me kusht që dokumenti të mos jetë ndryshuar ndërkohë. Para v165 shumë kërkesa
-  // njëkohësisht e lexonin të njëjtin numër provash dhe secila e krahasonte kodin: kufiri i 5 provave anashkalohej
-  // (kodi 6-shifror mund të gjendej me mijëra prova paralele). Tani vetëm njëra prej tyre e kalon shkrimin.
-  let versioni = '';
-  try { versioni = await vendosDoc(doc, Object.assign({}, r, { provat: provat + 1 }), at, r._versioni); }
-  catch (e) { if (e.status === 400 || e.status === 409 || e.status === 412) return pergjigju({ ok: false, arsye: 'zene' }, 429); throw e; }
-  if (await sha256Hex(r.uid + ':' + kodi) !== r.hash) {
-    const mbetur = RIV_PROVA - provat - 1;
-    return pergjigju({ ok: false, arsye: mbetur > 0 ? 'kodi' : 'shume-prova', mbetur }, mbetur > 0 ? 400 : 429);
-  }
-  // Kodi i saktë s'e harxhon provën (verifikimi, pastaj ndryshimi); me kusht, që të mos fshijë prova të tjera të gabuara
-  if (versioni) { try { await vendosDoc(doc, Object.assign({}, r, { provat }), at, versioni); } catch (e) { /* ok */ } }
-  if (rruga === '/fjalekalimi/verifiko') return pergjigju({ ok: true });
+  const k = await kontrolloKodin(at, doc, String(t.kodi || '').trim());
+  if (k.gabim) return pergjigju(...k.gabim);
+  const r = k.r;
+  if (rruga === '/fjalekalimi/verifiko') return pergjigju({ ok: true, emri: llog.emri });
   const fj = typeof t.fjalekalimi === 'string' ? t.fjalekalimi : '';
   if (fj.length < 6 || fj.length > 100) return pergjigju({ ok: false, arsye: 'i-dobet' }, 400);
   const rr = await thirrAuth(at, 'update', { localId: r.uid, password: fj });
@@ -1115,8 +1305,9 @@ async function trajtoFjalekalimin(req, env, rruga, pergjigju) {
     throw new Error('auth-update-' + rr.status + ' ' + m.slice(0, 120));
   }
   await fshiDoc(doc, at);
-  try { await njoftoAdminin(env, at, '"' + emri + '" e vendosi fjalëkalimin e ri me kodin.', false); } catch (e) { /* ok */ }
-  return pergjigju({ ok: true });
+  // Kodi arriti te ky email: edhe emaili është i konfirmuar (nëse llogaria e ka ende këtë email)
+  try { const l = await lexoDoc('llogariaEmail/' + r.uid, at); if (r.email && l && l.email === r.email && !l.verifikuar) await shenoTeVerifikuar(at, r.uid, r.email); } catch (e) { /* ok */ }
+  return pergjigju({ ok: true, emri: llog.emri });
 }
 
 // ---------------- Web Push: VAPID (RFC 8292) + enkriptimi aes128gcm (RFC 8291) ----------------

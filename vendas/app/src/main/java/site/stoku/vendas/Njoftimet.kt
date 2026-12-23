@@ -53,7 +53,7 @@ object Njoftimet {
     /**
      * Pronari (28.11.2026): "qdo lloj njoftimi qe duhet me ta qu stoku me mujt ti me selektu se qka po do met njoftu e qka jo".
      * Llojet (Cilësimet → Njoftimet → "Llojet e njoftimeve"); zgjedhja ruhet në këtë telefon (pref "njoftimi_<k>", parazgjedhur: po).
-     * Njoftimi ditor dhe kodi i fjalëkalimit s'fiken (i pari është i detyrueshëm, i dyti duhet për rivendosjen).
+     * Njoftimi ditor s'fiket. Hyrja 136: kodi i fjalëkalimit vjen me email, jo më si njoftim te administratori.
      */
     data class Lloji(val k: String, val titulli: String, val pershkrimi: String, val iDetyrueshem: Boolean = false)
     val LLOJET = listOf(
@@ -63,7 +63,6 @@ object Njoftimet {
         Lloji("afate", "Afatet nga kolegët", "Kur një koleg të dërgon një afat, e pranon atë që i dërgove, ose afati të kthehet."),
         Lloji("admini", "Nga administratori", "Lajmërimet e administratorit dhe ndryshimet që ai bën te afatet e tua."),
         Lloji("grupi", "Ftesat dhe kërkesat e grupit", "Ftesat në grup, kërkesat për t'u bashkuar dhe kur bëhesh admin i grupit."),
-        Lloji("fjalekalimi", "Kodi i fjalëkalimit", "Gjithmonë i ndezur: kodi për rivendosjen e fjalëkalimit.", true),
     )
     fun lejohetLloji(k: String?): Boolean {
         val l = LLOJET.firstOrNull { it.k == k } ?: return true // lloj i panjohur: del
