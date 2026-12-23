@@ -23,7 +23,7 @@ ok(fjali.length > 200 && !keq.length, 'fjalitë e përbëra në anglisht: ' + fj
 const NJESOJ = new Set(['Excel', 'Stoku', 'Galaxy Watch, Apple Watch', 'Aa', 'SQ', 'EN', 'English', 'Galaxy Watch', 'Apple Watch', 'Galaxy Wearable', 'stoku.site',
   'Safari', 'Watch', '(Add to Home Screen) →', 'Ctrl K', 'PDF', 'Ctrl F', 'Excel (.xlsx)']);
 const pare = new Set(), pa = [], shiko = (f, t) => { if (!/[A-Za-zëç]{2}/.test(t) || pare.has(t)) return; pare.add(t); if (T.t(t) === t && !NJESOJ.has(t.trim())) pa.push([f, t]); };
-['app-tel.js', 'app-pc.js', 'porta.js', 'ekipa.js', 'marketet.js', 'afatet.js'].forEach(f => {
+['app-tel.js', 'app-pc.js', 'porta.js', 'emaili.js', 'ekipa.js', 'marketet.js', 'afatet.js'].forEach(f => {
   const js = fs.readFileSync(path.join(RR, f), 'utf8'), re = /(createTextNode\(|(?:el|blEl|ekEl|adEl)\('[a-z0-9]+', (?:null|'[^']*'), |textContent = )('(?:[^'\\\n]|\\.)*')(\)|;| \?| :)/g; let m;
   while ((m = re.exec(js))) shiko(f, vm.runInNewContext(m[2]));
 });

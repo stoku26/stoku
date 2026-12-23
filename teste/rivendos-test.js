@@ -1,4 +1,4 @@
-// v220: "Ke harruar fjalëkalimin?" te porta: kërkesa → kodi 6-shifror (nga administratori) → fjalëkalimi i ri dy herë → hyrja
+// v220, v377: "Ke harruar fjalëkalimin?" te porta: emri ose emaili → kodi 6-shifror me email → fjalëkalimi i ri dy herë → hyrja
 const { chromium } = require('./pw.js');
 const PORTI = process.env.PORTI || '8765';
 const S = __dirname + '/';
@@ -13,7 +13,7 @@ const MOCK = () => {
       sessionStorage.setItem('mockUser', 'u_' + emri); setTimeout(() => window.dispatchEvent(new Event('stoku-auth-ndryshoi')), 30); return { ok: true }; },
     regjistrohu: async () => ({ ok: false }) };
 };
-// Worker-i i rremë (163): kodi 123456
+// Worker-i i rremë (177): kodi 123456
 function serveri() {
   const st = { aktiv: false, prova: 0, kerkesat: [], menyra: 'ri', skadoi: false };
   st.trajto = async route => {
@@ -27,15 +27,17 @@ function serveri() {
     if (st.menyra === 'vjeter') return pergj(401, { ok: false, arsye: 'pa-hyrje' });
     const skadon = Date.now() + 30 * 60000;
     if (rr === '/fjalekalimi/kerko') {
+      if (b.emri === 'paemail') return pergj(409, { ok: false, arsye: 'pa-email' });
+      if (b.emri.includes('@')) return pergj(200, { ok: true, skadon });
       if (b.emri !== 'agim') return pergj(404, { ok: false, arsye: 's-ekziston' });
-      if (st.aktiv) return pergj(200, { ok: true, ekziston: true, skadon });
-      st.aktiv = true; st.prova = 0; return pergj(200, { ok: true, skadon });
+      if (st.aktiv) return pergj(429, { ok: false, arsye: 'prit', prit: 40 });
+      st.aktiv = true; st.prova = 0; return pergj(200, { ok: true, skadon, email: 'ag•••@gmail.com' });
     }
     if (st.skadoi) return pergj(410, { ok: false, arsye: 'skadoi' });
     if (b.kodi !== '123456') { st.prova++; return pergj(400, { ok: false, arsye: 'kodi', mbetur: 5 - st.prova }); }
-    if (rr === '/fjalekalimi/verifiko') return pergj(200, { ok: true });
+    if (rr === '/fjalekalimi/verifiko') return pergj(200, { ok: true, emri: 'agim' });
     if (String(b.fjalekalimi || '').length < 6) return pergj(400, { ok: false, arsye: 'i-dobet' });
-    st.aktiv = false; st.fjalekalimi = b.fjalekalimi; return pergj(200, { ok: true });
+    st.aktiv = false; st.fjalekalimi = b.fjalekalimi; return pergj(200, { ok: true, emri: 'agim' });
   };
   return st;
 }
@@ -71,20 +73,24 @@ const dergo = async p => { await p.click('#pkRivDergo'); await p.waitForTimeout(
     ok(await duket(p, '#pkRiv') && !(await duket(p, '#pkForma')) && (await p.inputValue('#pkRivEmri')) === 'Agim', '1c. hapet "Fjalëkalimi i harruar", me emrin e shkruar', await p.inputValue('#pkRivEmri'));
     await p.screenshot({ path: S + 'riv-1-emri.png' });
     await p.fill('#pkRivEmri', ''); await dergo(p);
-    ok((await teksti(p, '#pkRivGabim')) === 'Shkruaj emrin e përdoruesit.' && st.kerkesat.length === 0, '1d. pa emër: s\'dërgohet', await teksti(p, '#pkRivGabim'));
+    ok((await teksti(p, '#pkRivGabim')) === 'Shkruaj emrin e përdoruesit ose emailin.' && st.kerkesat.length === 0, '1d. pa emër: s\'dërgohet', await teksti(p, '#pkRivGabim'));
     await p.fill('#pkRivEmri', 'nukka'); await dergo(p);
     ok(/S'ka llogari me këtë emër/.test(await teksti(p, '#pkRivGabim')) && await duket(p, '#pkRivEmri'), '1e. llogari që s\'ekziston', await teksti(p, '#pkRivGabim'));
+    await p.fill('#pkRivEmri', 'paemail'); await dergo(p);
+    ok(/s'ka email/.test(await teksti(p, '#pkRivGabim')), '1e2. llogari pa email: çka të bëjë', await teksti(p, '#pkRivGabim'));
+    await p.fill('#pkRivEmri', 'a@b'); await dergo(p);
+    ok(/Emaili s'është i saktë/.test(await teksti(p, '#pkRivGabim')), '1e3. email i pavlefshëm');
     await p.fill('#pkRivEmri', 'Agim'); await dergo(p);
     const t1 = await teksti(p, '#pkRivTeksti');
-    ok(/Kërkesa u dërgua te administratori/.test(t1) && /vlen deri në \d\d:\d\d/.test(t1) && await duket(p, '#pkRivKodi') && (await teksti(p, '#pkRivLlogaria')) === 'Llogaria: agim', '1f. kërkesa u dërgua; hapi i kodit', t1);
-    ok(JSON.stringify(st.kerkesat[st.kerkesat.length - 1]) === JSON.stringify(['/fjalekalimi/kerko', { emri: 'agim' }]), '1g. serverit i shkon emri me shkronja të vogla', st.kerkesat[st.kerkesat.length - 1]);
+    ok(/që të erdhi me email/.test(t1) && /vlen deri në \d\d:\d\d/.test(t1) && await duket(p, '#pkRivKodi') && (await teksti(p, '#pkRivLlogaria')) === 'ag•••@gmail.com', '1f. kodi u dërgua me email; hapi i kodit', t1);
+    ok(JSON.stringify(st.kerkesat[st.kerkesat.length - 1]) === JSON.stringify(['/fjalekalimi/kerko', { emri: 'agim', gjuha: 'sq', v: 2 }]), '1g. serverit i shkon emri me shkronja të vogla', st.kerkesat[st.kerkesat.length - 1]);
     await p.screenshot({ path: S + 'riv-2-kodi.png' });
     await p.fill('#pkRivKodi', 'ab12'); await dergo(p);
     ok((await p.inputValue('#pkRivKodi')) === '12' && /Shkruaj kodin 6-shifror/.test(await teksti(p, '#pkRivGabim')), '1h. vetëm shifra; kod i shkurtër s\'dërgohet', await p.inputValue('#pkRivKodi'));
     await p.fill('#pkRivKodi', '000000'); await dergo(p);
     ok((await teksti(p, '#pkRivGabim')) === 'Kodi s\'është i saktë. Të kanë mbetur 4 prova.', '1i. kod i gabuar: sa prova kanë mbetur', await teksti(p, '#pkRivGabim'));
     await p.click('#pkRivSerish'); await p.waitForTimeout(450);
-    ok(/Kodi është dërguar tashmë te administratori/.test(await teksti(p, '#pkRivTeksti')), '1j. "Dërgo sërish": kodi është dërguar tashmë', await teksti(p, '#pkRivTeksti'));
+    ok(/^Prit 40 sekonda/.test(await teksti(p, '#pkRivGabim')), '1j. "Dërgo kod të ri": prit pak', await teksti(p, '#pkRivGabim'));
     // Firebase lajmëron "pa përdorues" ndërkohë: rivendosja mbetet e hapur
     await p.evaluate(() => window.dispatchEvent(new Event('stoku-auth-ndryshoi'))); await p.waitForTimeout(200);
     ok(await duket(p, '#pkRiv') && !(await duket(p, '#pkForma')), '1k. ngjarja e Firebase-it s\'e mbyll rivendosjen');
@@ -134,6 +140,24 @@ const dergo = async p => { await p.click('#pkRivDergo'); await p.waitForTimeout(
     await t.p.click('#pkHarrova'); await t.p.fill('#pkRivEmri', 'agim'); await t.p.click('#pkRivDergo'); await t.p.waitForTimeout(450);
     await t.p.screenshot({ path: S + 'riv-2-kodi-dark.png' });
     await t.ctx.close();
+  }
+  // ===== 4. Butoni në email (#/rivendos/{emri}/{kodi}), anglisht, edhe kur kjo pajisje është e kyçur =====
+  for (const pc of [false, true]) {
+    const st = serveri(), { p, ctx } = await faqe(b, pc, st), em = pc ? '4. PC: ' : '4. tel: ';
+    await p.evaluate(() => { sessionStorage.setItem('mockUser', 'u_blerta'); localStorage.setItem('stoku:gjuha', 'en'); });
+    await p.goto('http://127.0.0.1:' + PORTI + '/' + (pc ? 'pc.html' : 'index.html') + '?x=1#/rivendos/agim/123456'); await p.waitForTimeout(1500);
+    ok(await duket(p, '#pkRivKodi') && (await p.inputValue('#pkRivKodi')) === '123456' && !/123456/.test(p.url()), em + 'kodi i plotësuar, i hequr nga adresa', p.url());
+    await dergo(p); await p.fill('#pkRivFj1', 'iRi12345'); await p.fill('#pkRivFj2', 'iRi12345'); await p.click('#pkRivDergo'); await p.waitForTimeout(2500);
+    ok(st.fjalekalimi === 'iRi12345' && !(await duket(p, '#porta')) && (await p.evaluate(() => localStorage.getItem('stoku:pronari-uid'))) === 'u_agim', em + 'fjalëkalimi u ndryshua dhe hyri me llogarinë e emailit');
+    await ctx.close();
+  }
+  {
+    const st = serveri(), { p, ctx } = await faqe(b, false, st);
+    await p.evaluate(() => { localStorage.setItem('stoku:gjuha', 'en'); }); await p.reload(); await p.waitForTimeout(1500);
+    await p.click('#pkHarrova'); await p.fill('#pkRivEmri', 'Dikush@Gmail.com'); await dergo(p);
+    const k = st.kerkesat[st.kerkesat.length - 1][1];
+    ok(k.gjuha === 'en' && k.emri === 'dikush@gmail.com' && /If there's an account with this email/.test(await teksti(p, '#pkRivTeksti')), '5. me email, aplikacioni anglisht: serverit i shkon gjuha "en"', [k, await teksti(p, '#pkRivTeksti')]);
+    await ctx.close();
   }
   await b.close();
   console.log(g ? '\n✖ ' + g + ' GABIME' : '\n✔ Krejt në rregull');

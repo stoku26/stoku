@@ -52,6 +52,7 @@ private fun PortaBrenda() {
     var fj by remember { mutableStateOf("") }
     var fj2 by remember { mutableStateOf("") }
     var shfaq by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") } // Hyrja 136: te "Krijo llogari"
     var merch by remember { mutableStateOf(false) }
     var kushtet by remember { mutableStateOf(false) } // Hyrja 105 (web v347): pranimi i Kushteve të përdorimit, i detyrueshëm
     var gabim by remember { mutableStateOf("") }
@@ -61,6 +62,7 @@ private fun PortaBrenda() {
     val mesazhi by Llogaria.mesazhiIHyrjes.collectAsState() // p.sh. "Kjo llogari u fshi nga administratori."
     var pyetVizitorin by remember { mutableStateOf(false) }
     var mbajEmrin by remember { mutableStateOf(Llogaria.mbajEmrin()) } // të dhënat e një llogarie hiqen për provën: pyetet më parë
+    val fEm = remember { FocusRequester() }
     val fFj = remember { FocusRequester() }
     val fFj2 = remember { FocusRequester() }
 
@@ -73,8 +75,11 @@ private fun PortaBrenda() {
         if (duke) return
         val e = emri.trim()
         gabim = when {
-            e.isEmpty() -> "Shkruaj emrin e përdoruesit."
+            e.isEmpty() -> if (krijo) "Shkruaj emrin e përdoruesit." else "Shkruaj emrin e përdoruesit ose emailin."
+            !krijo && e.contains('@') -> if (!site.stoku.vendas.Emaili.iVlefshem(e)) site.stoku.vendas.Emaili.teksti("email") else if (fj.isEmpty()) "Shkruaj fjalëkalimin." else if (fj.length < 6) "Fjalëkalimi duhet të ketë të paktën 6 shenja." else ""
             !Regex("^[a-zA-Z0-9_.-]{3,40}$").matches(e) -> "Emri i përdoruesit: të paktën 3 shkronja ose numra (a–z, 0–9, _ . -), pa hapësira."
+            krijo && email.isEmpty() -> "Shkruaj emailin."
+            krijo && !site.stoku.vendas.Emaili.iVlefshem(email) -> site.stoku.vendas.Emaili.teksti("email")
             fj.isEmpty() -> "Shkruaj fjalëkalimin."
             fj.length < 6 -> "Fjalëkalimi duhet të ketë të paktën 6 shenja."
             krijo && fj2 != fj -> "Fjalëkalimet nuk përputhen."
@@ -84,9 +89,10 @@ private fun PortaBrenda() {
         if (gabim.isNotEmpty()) return
         duke = true
         scope.launch {
+            if (krijo) site.stoku.vendas.Emaili.pasRegjistrimit(email) // para hyrjes: Rrenja e lexon sapo hapet
             val r = if (krijo) Llogaria.regjistrohu(e, fj, merch, kushtet) else Llogaria.hyr(e, fj)
             duke = false
-            if (r != null) gabim = r else { fj = ""; fj2 = "" }
+            if (r != null) { gabim = r; if (krijo) site.stoku.vendas.Emaili.pasRegjistrimit("") } else { fj = ""; fj2 = "" }
         }
     }
 
@@ -119,8 +125,10 @@ private fun PortaBrenda() {
                             // Hyrja 133 (nga një testues): rregullat duken para se të shkruhet, jo vetëm si gabim pas prekjes së butonit
                             Text("Emri: të paktën 3 shkronja ose numra, pa hapësira. Fjalëkalimi: të paktën 6 shenja.", style = txR(13f, 400, n.muted), modifier = Modifier.padding(top = 4.dp))
                         }
-                        Fusha(emri, { emri = it.trim() }, Modifier.fillMaxWidth(), "Emri i përdoruesit", ikona = Ik.Personi, lartesia = 54.dp,
-                            sfondi = Color(0xEB1A1E24), veprimi = ImeAction.Next, kurVeprim = { fFj.requestFocus() })
+                        Fusha(emri, { emri = it.trim() }, Modifier.fillMaxWidth(), if (krijo) "Emri i përdoruesit" else "Emri i përdoruesit ose emaili", ikona = Ik.Personi, lartesia = 54.dp,
+                            sfondi = Color(0xEB1A1E24), veprimi = ImeAction.Next, kurVeprim = { if (krijo) fEm.requestFocus() else fFj.requestFocus() })
+                        if (krijo) Fusha(email, { email = it.trim().take(120) }, Modifier.fillMaxWidth(), "Emaili", ikona = Ik.Emaili, tastiera = androidx.compose.ui.text.input.KeyboardType.Email, lartesia = 54.dp,
+                            sfondi = Color(0xEB1A1E24), fokusi = fEm, veprimi = ImeAction.Next, kurVeprim = { fFj.requestFocus() })
                         Fusha(fj, { fj = it }, Modifier.fillMaxWidth(), "Fjalëkalimi", ikona = Ik.Celesi, lartesia = 54.dp, sfondi = Color(0xEB1A1E24),
                             fjalekalim = !shfaq, fokusi = fFj,
                             veprimi = if (krijo) ImeAction.Next else ImeAction.Go, kurVeprim = { if (krijo) fFj2.requestFocus() else dergo() },

@@ -591,6 +591,7 @@ private fun LlogariaFaqja(mbrapa: () -> Unit) {
         }
         KopjaEFshirave()
         TitulliGrupit("Të dhënat e hyrjes")
+        RreshtiIEmailit() // Hyrja 136
         NdryshimiILlogarise()
         TitulliGrupit("Pajisjet ku je i kyçur") // Hyrja 81
         PajisjetEMia()

@@ -173,6 +173,9 @@ internal fun Rrenja(tema: String, ndryshoTemen: (String) -> Unit) {
         !gati -> { DukeULidhur(); return }
         p == null && !vizitor -> { Porta(); Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { ToastPamja(poshte = 40.dp) }; return }
     }
+    // Hyrja 136: emaili i llogarisë (mungon ose s'është konfirmuar → dritarja)
+    LaunchedEffect(p?.uid) { val u = p?.uid; if (u != null && !StokuApp.neProve) { kotlinx.coroutines.delay(2500); try { Emaili.kontrollo(u) } catch (e: Exception) { } } }
+    if (p != null) site.stoku.vendas.ui.DritarjaEEmailit()
     val lejet by Llogaria.lejet.collectAsState()
     val merch by Llogaria.merchandiserIRegjistrimit.collectAsState()
     remember(lejet, merch) { 0 } // rivizatohet kur ndryshojnë lejet

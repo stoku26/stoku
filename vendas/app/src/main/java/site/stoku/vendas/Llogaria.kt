@@ -299,7 +299,12 @@ object Llogaria {
     }
 
     /** → null (u hy) ose teksti i gabimit */
-    suspend fun hyr(emri: String, fjalekalimi: String): String? = try {
+    suspend fun hyr(emri: String, fjalekalimi: String): String? {
+        if (!emri.contains('@')) return hyrMeEmer(emri, fjalekalimi)
+        val (e, gabim) = Emaili.emriNga(emri, fjalekalimi) // Hyrja 136: hyrja me email
+        return if (e == null) gabim else hyrMeEmer(e, fjalekalimi)
+    }
+    private suspend fun hyrMeEmer(emri: String, fjalekalimi: String): String? = try {
         auth.signInWithEmailAndPassword(emailIBrendshem(emri), fjalekalimi).await()
         mesazhiIHyrjes.value = ""
         ruajEmrinEFundit(emri.trim().lowercase())
@@ -355,7 +360,7 @@ object Llogaria {
         null
     } catch (e: Exception) { tekstiGabimit(e) }
 
-    fun dil() { ndalDegjuesit(); Pajisjet.harro(); StokuApp.prefs(ctx).edit().remove("ora_rt").apply(); auth.signOut() }
+    fun dil() { ndalDegjuesit(); Emaili.harro(); Pajisjet.harro(); StokuApp.prefs(ctx).edit().remove("ora_rt").apply(); auth.signOut() }
 
     // ---------------- Ndryshimi i emrit dhe i fjalëkalimit (si firebase-tel.js) ----------------
     /**

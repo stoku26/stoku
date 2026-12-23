@@ -222,6 +222,7 @@
 
   // ================= Toast (me "Zhbëj") =================
   var toastKohe = null, toastVeprimi = null;
+  if (window.StokuEmaili) window.StokuEmaili.toast = function (m) { toast(m); }; // v377
   function toast(mesazh, opsionet) {
     opsionet = opsionet || {};
     $('toastTekst').textContent = mesazh;
@@ -4036,6 +4037,8 @@
       if (po) pdRuaj(a, pdKrejt(a, false), a.emri + ' s\'ka më asnjë leje.');
     });
     vk.appendChild(bl); vk.appendChild(bn);
+    // v377: llogaria pa email që e ka harruar fjalëkalimin: administratori ia shton emailin, kodin e merr vetëm personi
+    if (window.StokuEmaili) { var be = el('button', 'btn dyte', 'Emaili'); be.type = 'button'; be.id = 'pdEmaili'; be.addEventListener('click', function () { window.StokuEmaili.hapAdmin(a.uid); }); vk.appendChild(be); }
     var baf = el('button', 'btn dyte', 'Afatet e ' + a.emri); baf.type = 'button'; baf.id = 'pdAfatetBtn'; // v241
     baf.addEventListener('click', function () { pdHapAfatet(a); });
     vk.appendChild(baf);

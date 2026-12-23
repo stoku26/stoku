@@ -21,6 +21,11 @@
   'use strict';
 
   var LISTA = [
+    { v: 377, versioni: '1.81.0', data: '2026-12-23', titulli: 'Hyrja me email', pikat: [
+      'Shto emailin tënd te Cilësimet, Llogaria, dhe konfirmoje me kodin që të vjen.',
+      'Hyn me emrin e përdoruesit ose me email.',
+      'Nëse e harron fjalëkalimin, kodi për ta ndryshuar të vjen me email.'
+    ] },
     { v: 376, versioni: '1.80.4', data: '2026-12-23', titulli: 'Rregullim', platforma: 'pc', pikat: [
       'Dritarja e Cilësimeve hapet si duhet edhe kur kompjuteri e kishte ruajtur pamjen e vjetër.'
     ] },

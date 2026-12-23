@@ -1,174 +1,124 @@
-// v163: fjalëkalimi i harruar (/fjalekalimi/kerko, /verifiko, /ndrysho): kodi 6-shifror te administratori (zilja + push),
-// i ruajtur vetëm si hash, 30 min, 5 prova, një kërkesë aktive për llogari, ndryshimi me Firebase Auth (llogaria e shërbimit)
-import worker from './worker.mjs';
+// v177 (web v377): emaili i llogarisë (/email/*) dhe fjalëkalimi i harruar me email (/fjalekalimi/*): kodi vetëm te emaili i llogarisë,
+// administratori s'merr asgjë, googletest i përjashtuar, hyrja me email, një email = një llogari, 5 prova, kufiri i emailave.
+import worker, { ndertoEmailin } from './worker.mjs';
 import crypto from 'node:crypto';
 let g = 0;
 const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK  ' : 'GABIM ') + m + (x !== undefined ? '  → ' + JSON.stringify(x) : '')); };
-const b64u = b => Buffer.from(b).toString('base64url');
-const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
-const SA = JSON.stringify({ client_email: 'sa@stoku-appi.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }), project_id: 'stoku-appi' });
-const v = crypto.createECDH('prime256v1'); v.generateKeys();
-const ua = crypto.createECDH('prime256v1'); ua.generateKeys(); const auth = crypto.randomBytes(16);
-const env = { VAPID_PUBLIC: b64u(v.getPublicKey()), VAPID_PRIVATE: b64u(v.getPrivateKey()), VAPID_SUBJECT: 'mailto:t@stoku.site', FCM_SA: SA, FOTO: { async get() { return null; }, async put() {}, async delete() {} } };
-const S = s => ({ stringValue: s }), I = n => ({ integerValue: String(n) });
-
-// Firebase Auth (Identity Toolkit) i rremë
-const llogarite = { 'agim@stoku-app.local': { localId: 'uA' }, 'mendurberisha@stoku-app.local': { localId: 'USfaW6Lbm3dbxEF95aKMKadIaok1' },
-  'fshire@stoku-app.local': { localId: 'uF' }, 'ndalur@stoku-app.local': { localId: 'uN', disabled: true } };
-const ndryshimet = [];
-// Firestore i rremë (në memorie): rruga → fields
-const FSB = 'https://firestore.googleapis.com/v1/projects/stoku-appi/databases/(default)/documents/';
-const db = new Map();
-const ver = new Map(); let verN = 0; // updateTime i rremë për çdo dokument (shkrimet me kusht)
-db.set('ekipa_fshire/uF', { emri: S('fshire') });
-db.set('perdoruesit/USfaW6Lbm3dbxEF95aKMKadIaok1', { emri: S('mendurberisha'), grupi: S('gM') });
-db.set('grupet/gM/push/m1', { uid: S('USfaW6Lbm3dbxEF95aKMKadIaok1'), fcm: S('fcmTokenIAdministratorit_123456'), platforma: S('tel'), koha: I(1) });
-db.set('grupet/gM/push/m2', { uid: S('USfaW6Lbm3dbxEF95aKMKadIaok1'), endpoint: S('https://push.test/pc-admini'), p256dh: S(b64u(ua.getPublicKey())), auth: S(b64u(auth)), platforma: S('pc'), koha: I(2) });
-db.set('grupet/gM/push/k1', { uid: S('uK'), endpoint: S('https://push.test/kolegu'), p256dh: S(b64u(ua.getPublicKey())), auth: S(b64u(auth)), platforma: S('tel'), koha: I(3) });
-let fcm = [], webpush = [], oauth = [], pa = null;
+const b64u = b => Buffer.from(b).toString('base64url'), ADMIN = 'USfaW6Lbm3dbxEF95aKMKadIaok1';
+const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const jwk = Object.assign(publicKey.export({ format: 'jwk' }), { kid: 'k1', alg: 'RS256' });
+const SA = JSON.stringify({ client_email: 'sa@x', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }), project_id: 'stoku-appi' });
+const bileta = u => { const n = Math.floor(Date.now() / 1000), h = b64u(JSON.stringify({ alg: 'RS256', kid: 'k1' })), p = b64u(JSON.stringify({ iss: 'https://securetoken.google.com/stoku-appi', aud: 'stoku-appi', sub: u, iat: n - 10, exp: n + 3600 })); return h + '.' + p + '.' + b64u(crypto.sign('RSA-SHA256', Buffer.from(h + '.' + p), privateKey)); };
+const kv = { async get() { return null; }, async put() {}, async delete() {} };
+const env = { VAPID_PUBLIC: 'x', VAPID_PRIVATE: 'y', FCM_SA: SA, FOTO: kv, RESEND_API_KEY: 're_prove' };
+const LL = { uA: ['agim', 'sekret1'], uB: ['blerta', 'sekret2'], uG: ['googletest', 'google1'], uN: ['ndalur', 'sekret3'], uF: ['fshire', 'sekret4'], [ADMIN]: ['duli96', 'admin11'] };
+const db = new Map(), ver = new Map(); let verN = 0, emailat = [], push = 0, resendi = 200;
+const I = n => ({ integerValue: String(n) });
+db.set('ekipa_fshire/uF', {});
+const FSB = 'https://firestore.googleapis.com/v1/projects/stoku-appi/databases/(default)/documents';
+const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200 });
 globalThis.fetch = async (url, opt = {}) => {
-  url = String(url);
-  const m = opt.method || 'GET';
-  if (url === 'https://oauth2.googleapis.com/token') { oauth.push(decodeURIComponent(String(opt.body)).match(/assertion=([^&]+)/)[1].split('.')[1]); return new Response(JSON.stringify({ access_token: 'AT', expires_in: 3600 })); }
-  if (url.startsWith('https://identitytoolkit.googleapis.com/v1/projects/stoku-appi/accounts:')) {
-    if ((opt.headers || {}).Authorization !== 'Bearer AT') return new Response('{}', { status: 401 });
-    const b = JSON.parse(opt.body);
-    if (url.endsWith(':lookup')) { const u = llogarite[b.email[0]]; return new Response(JSON.stringify(u ? { users: [u] } : {})); }
-    if (url.endsWith(':update')) {
-      if (b.password === 'dobet1') return new Response(JSON.stringify({ error: { message: 'WEAK_PASSWORD : Password should be at least 6 characters' } }), { status: 400 });
-      ndryshimet.push(b); return new Response(JSON.stringify({ localId: b.localId }));
-    }
+  url = String(url); const m = opt.method || 'GET', b = typeof opt.body === 'string' && opt.body[0] === '{' ? JSON.parse(opt.body) : null;
+  if (url.includes('securetoken@system')) return J({ keys: [jwk] });
+  if (url === 'https://oauth2.googleapis.com/token') return J({ access_token: 'AT', expires_in: 3600 });
+  if (url === 'https://api.resend.com/emails') { if (opt.headers.Authorization !== 'Bearer re_prove') return J({}, 401); if (resendi === 200) emailat.push(b); return J({ id: 'e' }, resendi); }
+  if (url.includes(':signInWithPassword')) { const u = Object.values(LL).find(x => x[0] + '@stoku-app.local' === b.email); return u && u[1] === b.password ? J({ localId: 'x' }) : J({ error: { message: 'INVALID_LOGIN_CREDENTIALS' } }, 400); }
+  if (url.includes('/accounts:')) {
+    if (url.endsWith(':lookup')) { const uid = b.localId ? b.localId[0] : Object.keys(LL).find(k => LL[k][0] + '@stoku-app.local' === b.email[0]); return J(LL[uid] ? { users: [{ localId: uid, email: LL[uid][0] + '@stoku-app.local', disabled: uid === 'uN' }] } : {}); }
+    if (b.password === 'dobet1') return J({ error: { message: 'WEAK_PASSWORD' } }, 400);
+    LL[b.localId][1] = b.password; return J({});
   }
+  if (url === FSB + ':runQuery') { const e = b.structuredQuery.where.fieldFilter.value.stringValue; return J([...db].filter(([k, v]) => k.startsWith('llogariaEmail/') && v.email.stringValue === e).map(([k, v]) => ({ document: { name: 'x/' + k, fields: v } })).concat([{ readTime: 't' }])); }
   if (url.startsWith(FSB)) {
-    const rr = decodeURIComponent(url.slice(FSB.length).split('?')[0]);
-    if (m === 'GET' && rr.split('/').length % 2 === 1) { // koleksion
-      const docs = [...db.keys()].filter(k => k.startsWith(rr + '/') && k.slice(rr.length + 1).indexOf('/') === -1).map(k => ({ name: 'x/' + k, fields: db.get(k) }));
-      return new Response(JSON.stringify({ documents: docs }));
-    }
-    if (m === 'GET') { await new Promise(z => setTimeout(z, 2)); return db.has(rr) ? new Response(JSON.stringify({ fields: db.get(rr), createTime: new Date().toISOString(), updateTime: ver.get(rr) || 't0' })) : new Response('{}', { status: 404 }); }
-    if (m === 'PATCH') {
-      await new Promise(z => setTimeout(z, 2));
-      const kushti = new URL(url).searchParams.get('currentDocument.updateTime');
-      if (kushti !== null && (ver.get(rr) || 't0') !== kushti) return new Response(JSON.stringify({ error: { status: 'FAILED_PRECONDITION' } }), { status: 400 });
-      db.set(rr, JSON.parse(opt.body).fields); ver.set(rr, 't' + (++verN)); return new Response(JSON.stringify({ updateTime: ver.get(rr) }));
-    }
-    if (m === 'DELETE') { db.delete(rr); return new Response('{}'); }
+    const U = new URL(url), rr = decodeURIComponent(url.slice(FSB.length + 1).split('?')[0]); await new Promise(z => setTimeout(z, 1));
+    if (m === 'GET') return db.has(rr) ? J({ fields: db.get(rr), updateTime: ver.get(rr) || 't0' }) : J({}, 404);
+    if (m === 'DELETE') { db.delete(rr); return J({}); }
+    const k = U.searchParams.get('currentDocument.updateTime');
+    if ((k !== null && (ver.get(rr) || 't0') !== k) || (U.searchParams.get('currentDocument.exists') === 'false' && db.has(rr))) return J({}, 400);
+    db.set(rr, b.fields); ver.set(rr, 't' + (++verN)); return J({ updateTime: ver.get(rr) });
   }
-  if (url.startsWith('https://fcm.googleapis.com/')) { fcm.push(JSON.parse(opt.body).message); return new Response('{}'); }
-  if (url.startsWith('https://push.test/')) { webpush.push(url.split('/').pop()); return new Response('', { status: 201 }); }
-  return new Response('?', { status: 500 });
+  if (/fcm\.googleapis|push\.test/.test(url)) { push++; return J({}); }
+  return J({}, 500);
 };
-const thirr = async (rruga, trup, e = env, metoda = 'POST') => {
-  const r = await worker.fetch(new Request('https://w.test' + rruga, { method: metoda, headers: { Origin: 'https://stoku.site', 'Content-Type': 'application/json' }, body: metoda === 'POST' ? JSON.stringify(trup) : undefined }), e, {});
-  let j = null; try { j = await r.json(); } catch (x) { /* bosh */ }
-  return [r.status, j, r.headers.get('Access-Control-Allow-Origin')];
+const thirr = async (rruga, trup, uid, e = env, metoda = 'POST') => {
+  const h = { Origin: 'https://stoku.site', 'Content-Type': 'application/json' }; if (uid) h.Authorization = 'Bearer ' + bileta(uid);
+  const r = await worker.fetch(new Request('https://w.test' + rruga, { method: metoda, headers: h, body: metoda === 'POST' ? JSON.stringify(trup) : undefined }), e, {});
+  return [r.status, await r.json().catch(() => null)];
 };
-const njoftimet = () => [...db.keys()].filter(k => k.startsWith('perdoruesit/USfaW6Lbm3dbxEF95aKMKadIaok1/njoftimet/')).map(k => ({ k, tekst: db.get(k).tekst.stringValue, lloji: db.get(k).lloji.stringValue, lexuar: db.get(k).lexuar.booleanValue }));
-const kodiNga = t => (t.match(/Kodi: (\d{6})/) || [])[1];
-
-// 0. shëndeti + CORS
-let r0 = await worker.fetch(new Request('https://w.test/', { headers: { Origin: 'https://stoku.site' } }), env, {});
-let j0 = await r0.json();
-ok(j0.versioni >= 163 && j0.fjalekalimi === true, '0. versioni 163+ (tani ' + j0.versioni + '), fjalekalimi: true', [j0.versioni, j0.fjalekalimi]);
-r0 = await worker.fetch(new Request('https://w.test/fjalekalimi/kerko', { method: 'OPTIONS', headers: { Origin: 'https://stoku.site' } }), env, {});
-ok(r0.status === 204 && r0.headers.get('Access-Control-Allow-Origin') === 'https://stoku.site', '0b. OPTIONS (preflight) me CORS', r0.status);
-let [st, j, cors] = await thirr('/fjalekalimi/kerko', {}, env, 'GET');
-ok(st === 405, '0c. GET → 405', st);
-[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'agim' }, Object.assign({}, env, { FCM_SA: undefined }));
-ok(st === 503 && j.arsye === 'pa-sherbim', '0d. pa FCM_SA → pa-sherbim', [st, j]);
-
-// 1. emra të gabuar / llogari që s'ekzistojnë
-[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'a b' });
-ok(st === 400 && j.arsye === 'emri', '1. emër i pavlefshëm → 400', [st, j]);
-[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'nukka' });
-ok(st === 404 && j.arsye === 's-ekziston', '1b. llogari që s\'ekziston', [st, j]);
-[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'fshire' });
-ok(st === 404 && j.arsye === 's-ekziston', '1c. llogari e fshirë nga administratori', [st, j]);
-[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'ndalur' });
-ok(st === 404 && j.arsye === 's-ekziston', '1d. llogari e çaktivizuar', [st, j]);
-ok(njoftimet().length === 0 && fcm.length === 0 && webpush.length === 0, '1e. asnjë njoftim për këto');
-
-// 2. kërkesa e vërtetë (me shkronja të mëdha)
-[st, j, cors] = await thirr('/fjalekalimi/kerko', { emri: '  Agim ' });
-ok(st === 200 && j.ok && j.skadon > Date.now() + 29 * 60000 && cors === 'https://stoku.site', '2. kërkesa pranohet (30 min), me CORS', [st, j]);
-const doc = db.get('rivendosjet/agim');
-let nj = njoftimet(), kodi = nj[0] && kodiNga(nj[0].tekst);
-ok(nj.length === 1 && nj[0].lloji === 'fjalekalimi' && !nj[0].lexuar && /^\d{6}$/.test(kodi || '') && /"agim"/.test(nj[0].tekst), '2b. administratorit i vjen njoftimi me kodin 6-shifror', nj);
-ok(nj[0] && nj[0].tekst === '"agim" e ka harruar fjalëkalimin. Kodi: ' + kodi + ' (vlen 30 minuta).' && fcm[0] && fcm[0].data.teksti === nj[0].tekst && !/njoh/.test(nj[0].tekst), '2b2. teksti pa "Jepja vetëm pasi ta njohësh personin" (v221)', nj[0] && nj[0].tekst);
-ok(doc && doc.uid.stringValue === 'uA' && doc.hash.stringValue.length === 64 && !JSON.stringify(doc).includes(kodi), '2c. kodi ruhet vetëm si hash', Object.keys(doc || {}));
-ok(fcm.length === 1 && fcm[0].token === 'fcmTokenIAdministratorit_123456' && fcm[0].data.teksti.includes(kodi) && fcm[0].data.titulli === 'Stoku · Fjalëkalimi', '2d. push te telefoni Android i administratorit', fcm.map(x => x.token));
-ok(webpush.length === 1 && webpush[0] === 'pc-admini', '2e. push te kompjuteri i administratorit, jo te kolegët', webpush);
-const scope = JSON.parse(Buffer.from(oauth[0], 'base64url').toString()).scope;
-ok(scope === 'https://www.googleapis.com/auth/cloud-platform', '2f. tokeni i administrimit (cloud-platform)', scope);
-
-// 3. kërkesa sërish: s'del kod i ri, as njoftim i ri
-fcm = []; webpush = [];
-[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'agim' });
-ok(st === 200 && j.ekziston === true && njoftimet().length === 1 && fcm.length === 0 && webpush.length === 0, '3. kërkesa e dytë: "ekziston", pa njoftim të ri', [st, j]);
-
-// 4. kodet e gabuara: 5 prova
-const tjeter = kodi === '000000' ? '111111' : '000000';
-[st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: '12a' });
-ok(st === 400 && j.arsye === 'kodi', '4. kod jo 6-shifror → 400 (pa provë)', [st, j]);
-let mbetur = [];
-for (let i = 0; i < 4; i++) { [st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: tjeter }); mbetur.push(j.mbetur); }
-ok(st === 400 && j.arsye === 'kodi' && mbetur.join() === '4,3,2,1', '4b. kod i gabuar: mbeten 4, 3, 2, 1', mbetur);
-[st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: tjeter });
-ok(st === 429 && j.arsye === 'shume-prova' && j.mbetur === 0, '4c. prova e 5-të → shumë prova', [st, j]);
-[st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi });
-ok(st === 429 && j.arsye === 'shume-prova', '4d. pas 5 provave as kodi i saktë s\'pranohet', [st, j]);
-[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'agim' });
-ok(st === 429 && j.arsye === 'shume-prova' && njoftimet().length === 1, '4e. kod i ri vetëm pasi të skadojë ky (s\'gjendet dot duke kërkuar pa fund)', [st, j]);
-
-// 5. pasi skadon: kod i ri
-const d = db.get('rivendosjet/agim'); d.skadon = I(Date.now() - 1000); db.set('rivendosjet/agim', d);
-[st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi });
-ok(st === 410 && j.arsye === 'skadoi', '5. kodi i skaduar → skadoi', [st, j]);
-fcm = []; webpush = [];
-[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'agim' });
-nj = njoftimet();
-const kodi2 = kodiNga(nj.map(x => x.tekst).find(t => kodiNga(t) && t !== nj[0].tekst) || '');
-ok(st === 200 && !j.ekziston && nj.length === 2 && /^\d{6}$/.test(kodi2 || '') && fcm.length === 1, '5b. pas skadimit: kod i ri dhe njoftim i ri', [st, j, nj.length]);
-[st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: kodi2 });
-ok(st === 200 && j.ok, '5c. kodi i saktë pranohet', [st, j]);
-[st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: kodi2 });
-ok(st === 200 && j.ok, '5d. verifikimi s\'e harxhon kodin', [st, j]);
-
-// 6. fjalëkalimi i ri
-[st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'agim', kodi: kodi2, fjalekalimi: '123' });
-ok(st === 400 && j.arsye === 'i-dobet' && ndryshimet.length === 0, '6. më pak se 6 shenja → i-dobet', [st, j]);
-[st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'agim', kodi: kodi2, fjalekalimi: 'dobet1' });
-ok(st === 400 && j.arsye === 'i-dobet' && ndryshimet.length === 0, '6b. Firebase: WEAK_PASSWORD → i-dobet', [st, j]);
-[st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'agim', kodi: tjeter, fjalekalimi: 'sekretIRi9' });
-ok(st === 400 && j.arsye === 'kodi' && ndryshimet.length === 0, '6c. kod i gabuar te ndryshimi → s\'ndryshon', [st, j]);
-fcm = []; webpush = [];
-[st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'agim', kodi: kodi2, fjalekalimi: 'sekretIRi9' });
-ok(st === 200 && j.ok && ndryshimet.length === 1 && ndryshimet[0].localId === 'uA' && ndryshimet[0].password === 'sekretIRi9', '6d. fjalëkalimi ndryshohet te Firebase Auth', [st, j, ndryshimet]);
-ok(!db.has('rivendosjet/agim'), '6e. kodi fshihet pas përdorimit');
-nj = njoftimet();
-ok(nj.length === 3 && nj.some(x => /"agim" e vendosi fjalëkalimin e ri/.test(x.tekst)) && fcm.length === 0 && webpush.length === 0, '6f. administratori e sheh që u përdor (te zilja, pa push)', nj.map(x => x.tekst));
-[st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'agim', kodi: kodi2, fjalekalimi: 'tjeter123' });
-ok(st === 410 && j.arsye === 'skadoi' && ndryshimet.length === 1, '6g. i njëjti kod s\'vlen dy herë', [st, j]);
-// 6h. njoftimi te administratori dështon: kodi s'mbetet (prova e radhës dërgon kod të ri, jo "ekziston")
-const fsVjeter = globalThis.fetch;
-globalThis.fetch = async (url, opt = {}) => (String(url).includes('/perdoruesit/USfaW6Lbm3dbxEF95aKMKadIaok1/njoftimet/') ? new Response('{}', { status: 503 }) : fsVjeter(url, opt));
-[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'agim' });
-ok(st === 500 && !db.has('rivendosjet/agim'), '6h. njoftimi dështoi → 500, kodi hiqet', [st, db.has('rivendosjet/agim')]);
-globalThis.fetch = fsVjeter;
-[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'agim' });
-ok(st === 200 && !j.ekziston, '6i. prova e radhës: kod i ri (jo "ekziston")', [st, j]);
-// 8. v165: shumë prova njëkohësisht s'e kalojnë kufirin e 5 provave (para v165: secila e krahasonte kodin)
-const dR = db.get('rivendosjet/agim'); dR.skadon = I(Date.now() - 1000); db.set('rivendosjet/agim', dR);
-await thirr('/fjalekalimi/kerko', { emri: 'agim' });
-const kodi3 = kodiNga(njoftimet().map(x => x.tekst).filter(kodiNga).pop());
-const gabimet = Array.from({ length: 60 }, (_, i) => String((Number(kodi3) + 1 + i) % 1000000).padStart(6, '0'));
-const pergj = await Promise.all(gabimet.concat([kodi3]).map(k => thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: k })));
-const krahasuar = pergj.slice(0, 60).filter(([s2, j2]) => j2 && (j2.arsye === 'kodi' || (j2.arsye === 'shume-prova' && j2.mbetur === 0))).length;
-ok(krahasuar <= 5, '8. 60 prova njëkohësisht: krahasohen më së shumti 5 (' + krahasuar + ')', pergj.map(x => x[1] && x[1].arsye).join(','));
-ok(Number(db.get('rivendosjet/agim').provat.integerValue) <= 5, '8b. numri i provave s\'kalon 5', db.get('rivendosjet/agim').provat);
-const dR2 = db.get('rivendosjet/agim'); dR2.provat = I(0); db.set('rivendosjet/agim', dR2);
-[st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: kodi3 });
-ok(st === 200 && j.ok && db.get('rivendosjet/agim').provat.integerValue === '0', '8c. kodi i saktë s\'e harxhon provën', [st, j, db.get('rivendosjet/agim').provat]);
-[st, j] = await thirr('/fjalekalimi/tjeter', { emri: 'agim', kodi: kodi2 });
-ok(st === 404 && j.arsye === 'rruga', '7. rrugë e panjohur → 404', [st, j]);
-console.log(g ? '\n✖ ' + g + ' GABIME' : '\n✔ Krejt në rregull');
+const kodi = () => (emailat[emailat.length - 1].text.match(/\n(\d{6})\n/) || [])[1];
+const lire = uid => db.delete('emailKufiri/' + uid); // sikur të kishte kaluar koha
+const gabim = k => k === '000000' ? '111111' : '000000';
+let st, j;
+// 0
+[st, j] = await thirr('/', null, null, env, 'GET'); ok(j.versioni >= 177 && j.email === true, '0. versioni 177+, email: true');
+[st, j] = await thirr('/email/gjendja', {}); ok(st === 401, '0b. pa hyrje → 401');
+// 1. gjendja
+[st, j] = await thirr('/email/gjendja', {}, 'uA'); ok(j.ok && j.email === '' && !j.verifikuar && j.duhet === true, '1. pa email: duhet', j);
+[st, j] = await thirr('/email/gjendja', {}, 'uG'); ok(j.ok && j.duhet === false, '1b. googletest: s\'i kërkohet', j);
+[st, j] = await thirr('/email/vendos', { email: 'g@x.com' }, 'uG'); ok(st === 403 && !emailat.length, '1c. googletest s\'vendos email', j);
+// 2. shtimi dhe verifikimi
+for (const e of ['', 'abc', 'a@b', 'a b@x.com', 'agim@stoku-app.local', '<a>@x.com']) { [st, j] = await thirr('/email/vendos', { email: e }, 'uA'); ok(st === 400 && j.arsye === 'email', '2. email i pavlefshëm: ' + JSON.stringify(e)); }
+[st, j] = await thirr('/email/vendos', { email: ' Agim@Gmail.com ', gjuha: 'sq' }, 'uA');
+ok(j.ok && j.email === 'agim@gmail.com' && emailat.length === 1 && emailat[0].to[0] === 'agim@gmail.com' && emailat[0].from === 'Stoku <noreply@stoku.site>' && /Konfirmo emailin/.test(emailat[0].html) && emailat[0].subject.startsWith(kodi()), '2b. kodi me email, shqip', [j, emailat[0].subject]);
+ok(!JSON.stringify([...db]).includes(kodi()), '2c. kodi ruhet vetëm si hash');
+[st, j] = await thirr('/email/vendos', { email: 'agim@gmail.com' }, 'uA'); ok(st === 429 && j.arsye === 'prit' && j.prit > 0, '2d. menjëherë sërish: prit', j);
+[st, j] = await thirr('/email/verifiko', { kodi: gabim(kodi()) }, 'uA'); ok(st === 400 && j.mbetur === 4, '2e. kod i gabuar', j);
+// hyrja me email para verifikimit
+[st, j] = await thirr('/email/hyr', { email: 'AGIM@gmail.com', fjalekalimi: 'sekret1' }); ok(j.ok && j.emri === 'agim', '3. hyrja me email (ende i paverifikuar)', j);
+[st, j] = await thirr('/email/hyr', { email: 'agim@gmail.com', fjalekalimi: 'gabim12' }); const g1 = JSON.stringify([st, j]);
+[st, j] = await thirr('/email/hyr', { email: 'nukka@gmail.com', fjalekalimi: 'gabim12' }); ok(st === 401 && g1 === JSON.stringify([st, j]) && !/agim/.test(g1), '3b. fjalëkalim i gabuar = email që s\'ekziston (pa treguar emrin)', j);
+[st, j] = await thirr('/email/verifiko', { kodi: kodi() }, 'uA'); ok(j.ok && j.verifikuar, '4. verifikimi', j);
+[st, j] = await thirr('/email/gjendja', {}, 'uA'); ok(j.verifikuar === true && j.email === 'agim@gmail.com', '4b. gjendja: i verifikuar', j);
+[st, j] = await thirr('/email/vendos', { email: 'agim@gmail.com' }, 'uB'); ok(st === 409 && j.arsye === 'zene', '4c. një email = një llogari', j);
+[st, j] = await thirr('/email/verifiko', { kodi: '123456' }, 'uA'); ok(st === 410, '4d. kodi s\'vlen dy herë', j);
+// 5. ndërrimi: i vjetri vlen derisa të konfirmohet i riu
+lire('uA'); [st, j] = await thirr('/email/vendos', { email: 'agim2@gmail.com', gjuha: 'en' }, 'uA'); const kN = kodi();
+ok(j.ok && /Confirm your email/.test(emailat[emailat.length - 1].html), '5. emaili në anglisht');
+[st, j] = await thirr('/email/gjendja', {}, 'uA'); ok(j.email === 'agim@gmail.com' && j.verifikuar, '5b. i vjetri mbetet', j);
+await thirr('/email/verifiko', { kodi: kN }, 'uA'); [st, j] = await thirr('/email/gjendja', {}, 'uA'); ok(j.email === 'agim2@gmail.com' && [...db.keys()].filter(k => k.startsWith('emailet/')).length === 1, '5c. i riu u konfirmua, i vjetri u lirua', j);
+// 6. fjalëkalimi i harruar
+const kerko = (emri, x) => thirr('/fjalekalimi/kerko', Object.assign({ emri, v: 2 }, x));
+[st, j] = await kerko('a b'); ok(st === 400 && j.arsye === 'emri', '6. emër i pavlefshëm');
+for (const e of ['nukka', 'fshire', 'ndalur']) { [st, j] = await kerko(e); ok(st === 404 && j.arsye === 's-ekziston', '6b. s\'ekziston: ' + e); }
+let n = emailat.length;
+[st, j] = await kerko('blerta'); ok(st === 409 && j.arsye === 'pa-email', '6c. llogari pa email', j);
+[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'blerta' }); ok(j.arsye === 'pa-sherbim', '6d. aplikacioni i vjetër: mesazh që e kupton', j);
+[st, j] = await kerko('googletest'); ok(j.arsye === 'pa-email' && emailat.length === n, '6e. googletest: asnjë email', j);
+[st, j] = await kerko('nukka@gmail.com'); ok(j.ok && !j.email && emailat.length === n, '6f. email i panjohur: përgjigje e njëjtë, pa email', j);
+lire('uA'); [st, j] = await kerko(' Agim ', { gjuha: 'sq' });
+let e = emailat[emailat.length - 1], k = kodi();
+ok(j.ok && j.email === 'ag•••@gmail.com' && e.to[0] === 'agim2@gmail.com' && /Fjalëkalimi i ri/.test(e.html) && e.html.includes('https://stoku.site/#/rivendos/agim/' + k), '6g. kodi me email, shqip, me buton', [j, e.subject]);
+ok(![...db.keys()].some(x => x.includes('njoftimet')) && push === 0, '6h. administratori s\'merr as njoftim as push');
+[st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: k }); ok(j.ok && j.emri === 'agim', '6i. kodi i saktë', j);
+[st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'agim', kodi: k, fjalekalimi: '123' }); ok(j.arsye === 'i-dobet', '6j. i shkurtër');
+[st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'agim', kodi: k, fjalekalimi: 'dobet1' }); ok(j.arsye === 'i-dobet', '6k. Firebase: i dobët');
+[st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'agim', kodi: k, fjalekalimi: 'iRi12345' }); ok(j.ok && LL.uA[1] === 'iRi12345' && !db.has('rivendosjet/agim'), '6l. fjalëkalimi u ndryshua, kodi u fshi', j);
+[st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'agim', kodi: k, fjalekalimi: 'tjeter12' }); ok(st === 410 && LL.uA[1] === 'iRi12345', '6m. i njëjti kod s\'vlen dy herë');
+lire('uA'); [st, j] = await kerko('agim2@gmail.com', { gjuha: 'en' }); e = emailat[emailat.length - 1]; k = kodi();
+ok(j.ok && !j.email && /New password/.test(e.html) && /is your code for a new password/.test(e.subject), '7. me email, anglisht', [j, e.subject]);
+[st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'agim2@gmail.com', kodi: k, fjalekalimi: 'eTreta99' }); ok(j.ok && j.emri === 'agim' && LL.uA[1] === 'eTreta99', '7b. ndryshimi me email kthen emrin për hyrje', j);
+// 8. provat: 5 gjithsej, edhe me kod të ri dhe njëkohësisht
+lire('uA'); await kerko('agim'); k = kodi();
+for (let i = 0; i < 3; i++) await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: gabim(k) });
+lire('uA'); [st, j] = await kerko('agim'); k = kodi(); ok(j.ok && db.get('rivendosjet/agim').provat.integerValue === '3', '8. kodi i ri i mban provat e gabuara');
+const pr = await Promise.all(Array.from({ length: 40 }, () => thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: gabim(k) })));
+ok(pr.filter(x => x[1].mbetur !== undefined).length <= 2, '8b. prova paralele: s\'e kalojnë kufirin');
+while (Number(db.get('rivendosjet/agim').provat.integerValue) < 5) await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: gabim(k) });
+[st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'agim', kodi: k }); ok(st === 429, '8c. pas 5 provave as i sakti s\'vlen', j);
+lire('uA'); [st, j] = await kerko('agim'); ok(st === 429 && j.arsye === 'shume-prova' && j.skadon, '8d. kod i ri vetëm pasi të skadojë', j);
+db.delete('rivendosjet/agim');
+// 9. kufiri ditor, Resend i rënë
+db.set('emailKufiri/uA', { dita: { stringValue: new Date().toISOString().slice(0, 10) }, n: I(8), koha: I(0) });
+[st, j] = await kerko('agim'); ok(st === 429 && j.arsye === 'shume-emaila', '9. kufiri ditor', j);
+lire('uA'); resendi = 500; [st, j] = await kerko('agim'); ok(st === 502 && j.arsye === 'dergimi' && !db.has('rivendosjet/agim'), '9b. Resend s\'punon: mesazh, pa kod të mbetur', j); resendi = 200;
+[st, j] = await thirr('/fjalekalimi/kerko', { emri: 'agim', v: 2 }, null, Object.assign({}, env, { KUFIRI_IP: { async limit() { return { success: false }; } } })); ok(st === 429, '9c. kufiri sipas adresës së internetit');
+// 10. administratori e shton emailin për dikë; ai e konfirmon vetë me resetim
+[st, j] = await thirr('/email/admin', { uid: 'uB', email: 'b@x.com' }, 'uA'); ok(st === 403, '10. vetëm administratori');
+[st, j] = await thirr('/email/admin', { uid: 'uB', email: 'Blerta@x.com' }, ADMIN); ok(j.ok && !j.verifikuar, '10b. administratori e shton', j);
+[st, j] = await thirr('/email/admin', { uid: 'uA', email: 'tjeter@x.com' }, ADMIN); ok(st === 409 && j.arsye === 'ka-email', '10c. emailin e verifikuar s\'e ndërron dot', j);
+[st, j] = await kerko('blerta'); await thirr('/fjalekalimi/ndrysho', { emri: 'blerta', kodi: kodi(), fjalekalimi: 'blerta99' }); [st, j] = await thirr('/email/gjendja', {}, 'uB'); ok(LL.uB[1] === 'blerta99' && j.verifikuar, '10d. resetimi e konfirmon emailin', j);
+// 11. fshirja e llogarisë
+[st, j] = await thirr('/admin/fshi', { uid: 'uA' }, 'uA'); ok(j.ok && j.email === 1 && ![...db.keys()].some(x => /uA/.test(x)) && ![...db].some(([a, v]) => a.startsWith('emailet/') && v.uid.stringValue === 'uA'), '11. fshirja e llogarisë heq edhe emailin', j);
+// 12. pamja e emailit
+const em = ndertoEmailin('fjalekalimi', 'en', 'a<b', '123456'); ok(em.html.includes('a&lt;b') && !em.html.includes('a<b') && !/—/.test(em.html + ndertoEmailin('verifiko', 'sq', 'x', '1').html), '12. emri i pastruar, pa vizë të gjatë');
+console.log(g ? '\n✖ ' + g + ' GABIME' : '\n✔ Krejt në rregull'); process.exit(g ? 1 : 0);

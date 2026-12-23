@@ -428,7 +428,7 @@
 /* Kartat krah për krah */
 .sbp .ops-dlg .opsione-faqe[data-faqe="pamja"].aktiv, .sbp .ops-dlg .opsione-faqe[data-faqe="stoku"].aktiv, .sbp #opsLlBrenda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .sbp .ops-dlg .opsione-faqe[data-faqe="pamja"].aktiv { align-items: stretch; }
-.sbp .ops-dlg .opsione-faqe > .ops-faqe-krye, .sbp #opsNgjyrat, .sbp .opsione-faqe[data-faqe="stoku"] > .ops-rresht, .sbp #opsLlBrenda > .ops-profil, .sbp #opsKopja { grid-column: 1 / -1; }
+.sbp .ops-dlg .opsione-faqe > .ops-faqe-krye, .sbp #opsNgjyrat, .sbp .opsione-faqe[data-faqe="stoku"] > .ops-rresht, .sbp #opsLlBrenda > .ops-profil, .sbp #opsKopja, .sbp #opsLlEmaili { grid-column: 1 / -1; }
 .sbp .ops-dlg .opsione-faqe[data-faqe="pamja"] > *, .sbp .ops-dlg .opsione-faqe[data-faqe="stoku"] > *, .sbp #opsLlBrenda > * { margin-bottom: 0; }
 .sbp .ops-dlg .opsione-faqe[data-faqe="pamja"] > .ops-faqe-krye, .sbp .ops-dlg .opsione-faqe[data-faqe="stoku"] > .ops-faqe-krye { margin-bottom: 4px; }
 .sbp #opsLlBrenda > .ll-pajisjet-pc { grid-row: span 2; margin-top: 0; }
