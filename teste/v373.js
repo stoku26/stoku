@@ -66,9 +66,7 @@ const duket = p => p.evaluate(() => { const d = document.getElementById('dlgOpsi
     // ---------- Kompjuteri ----------
     ({ p, ctx } = await faqe(b, emri, true));
     await p.click('#btnOpsione'); await p.waitForTimeout(300); await p.click('#opsSkeda [data-faqe="stoku"]'); await p.waitForTimeout(300);
-    const pj = await p.$$eval('#opsMesLista .ops-pj', l => l.map(e => e.getAttribute('data-pjesa')));
-    ok(pj.includes('produktet-reja') === admin && pj.includes('furnizuesit-rinj') === admin && pj.includes('produktet') && pj.includes('furnizuesit'), 'PC ' + T + ': pjesët te Malli', pj);
-    await require('./pw.js').opsKrejt(p); await p.waitForTimeout(150);
+    ok(await p.isVisible('#opsKujSeksion') && await p.isVisible('#opsFurnSeksion'), 'PC ' + T + ': Malli: Furnizuesit dhe Produktet krah për krah (v375)');
     const tx = await p.evaluate(() => document.getElementById('dlgOpsione').textContent);
     ok(/Biskota plazma/.test(tx) === admin && /Devoli/.test(tx) === admin && await p.isVisible('#opsKujPritjeSeksion') === admin && await p.isVisible('#opsFurnPritjeSeksion') === admin && /Coca-Cola/.test(tx), 'PC ' + T + ': emrat në pritje ' + (admin ? 'dalin' : 's\'dalin askund'));
     ok(/për kontroll/.test(await p.textContent('#opsStokuNen')) === admin, 'PC ' + T + ': statusi i kategorisë "Malli"', await p.textContent('#opsStokuNen'));

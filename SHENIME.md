@@ -56,6 +56,13 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **PC: Cilësimet si "Dritare e madhe" (v375 = 1.80.3, 23.12.2026, vetëm pc.html)**. Pronari (foto e idesë 9): "settings me e hek qato qe e kemi zgjedh edhe
+   me bo qeto". Ideja 8 (faqja e plotë me tri kolona, v372) U HOQ. Tash: dritare pothuaj sa ekrani (sfondi i errësuar), majtas titulli, profili dhe menyja, X lart
+   djathtas, kartat krah për krah; Pamja pa përshkrime dhe pa parapamjen "Kështu duket Stoku"; ngjyrat = rrathë në një rresht (`#opsNgjyrat`, vetëm CSS mbi temat.js).
+   - U hoqën `PJESET`, `rifreskoMesin`, `#opsMesLista`, `data-p`, `.ops-jo`, `#opsProve`, `#opsLogo`. `#opsMes` mbetet vetëm te Përdoruesit dhe Marketet (lista + detajet/harta).
+   - Malli: lart ato që presin kontrollin, poshtë Furnizuesit | Produktet; listat rrëshqasin brenda kartës. "Dil nga llogaria" te karta e profilit.
+   - Testi `teste/v372.js` u rishkrua. PA U PUBLIKUAR (shih hyrjen e logos poshtë).
+
 0000000. **Logoja vetëm "stoku.", pa barkod dhe pa lëvizje (v375 = 1.80.3, 23.12.2026, web + Android Hyrja 135)**. Pronari: "logoja e stokut qe po ndryshohet prej
    barkodit ne logo mos e le mu bo fshije bone veq stoku me shkru". U hoq krejt skanimi barkod → logo (v324, v325, v349, v350, v368): `SK_CSS`/`BARKODI`/
    `stoku:logo:skanuar` te logot.js e porta.js, `LogoSkanim.kt` te Android-i. MOS e rikthe. Ora e kishte tashmë pa lëvizje. Testet v325, v349, v350 u fshinë

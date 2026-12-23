@@ -16,6 +16,6 @@ pw.chromium.launch = async function () {
   b.newPage = async function () { const p = await faqe.apply(null, arguments); if (!pw.meNjoftime) await p.context().addInitScript(SHENJA); if (!pw.meBallina) await p.context().addInitScript(PA_BALLINA); return p; };
   return b;
 };
-// v372: Cilësimet e PC-së tregojnë një pjesë në një kohë (lista në mes). Testet e furnizuesve/produkteve i duan të gjitha pjesët njëherësh.
-pw.opsKrejt = p => p.addStyleTag({ content: 'html.sbp body #dlgOpsione .ops-jo:not([hidden]) { display: block !important; }' });
+// v375: krejt pjesët e Cilësimeve shihen njëherësh; opsKrejt (v372) mbetet bosh për testet që e thërrasin
+pw.opsKrejt = async () => {};
 module.exports = pw;

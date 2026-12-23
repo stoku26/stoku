@@ -30,9 +30,8 @@ async function faqet(p, pc, pune) {
     await klik(p, '#btnOpsione');
     for (const f of await p.$$eval('#opsSkeda [data-faqe]', l => l.filter(e => e.offsetParent).map(e => e.dataset.faqe))) {
       await klik(p, '#opsSkeda [data-faqe="' + f + '"]', 250);
-      const pj = await p.$$eval('#opsMesLista:not([hidden]) .ops-pj', l => l.map(e => e.getAttribute('data-pjesa')));
-      for (const x of pj.length ? pj : ['']) { if (x) await klik(p, '[data-pjesa="' + x + '"]', 120); await pune('cilësimet/' + f + '/' + x);
-        if (await p.evaluate(() => !((document.querySelector('.ops-djathtas') || {}).innerText || '').trim())) (p.__bosh = p.__bosh || []).push(f + '/' + x); }
+      await pune('cilësimet/' + f);
+      if (await p.evaluate(() => !((document.querySelector('.ops-djathtas') || {}).innerText || '').trim())) (p.__bosh = p.__bosh || []).push(f);
     }
     await p.keyboard.press('Escape'); await p.waitForTimeout(150);
     return;

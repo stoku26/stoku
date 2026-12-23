@@ -463,7 +463,6 @@
     if ($('llStatusi')) $('llStatusi').textContent = tx;
     if ($('opsLlStatusi')) $('opsLlStatusi').textContent = tx;
     if ($('opsNavSub')) $('opsNavSub').textContent = tekst;
-    if (opsFaqja === 'llogaria' && $('dlgOpsione').classList.contains('hapur')) rifreskoMesin();
   }
 
   // Zbaton lokalisht një gjendje nga cloud-i, gjithmonë e bashkuar me atë që ka tani ky kompjuter
@@ -3066,7 +3065,7 @@
     pc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>'
   };
   function pajisjetCloud() { return window.__stokuCloud && window.__stokuCloud.pajisjet; }
-  function vizatoPajisjet() { vizatoListenEPajisjeve(); if (opsFaqja === 'llogaria') rifreskoMesin(); }
+  function vizatoPajisjet() { vizatoListenEPajisjeve(); }
   function vizatoListenEPajisjeve() {
     var el = $('llPajisjet');
     if (!el) return;
@@ -3250,8 +3249,7 @@
     rifreskoOpsionet();
     rifreskoLlogarine();
     if (!$('dlgOpsione').classList.contains('hapur')) {
-      opsPjesa = {}; rifreskoMesin();
-      history.pushState({ ops: 1 }, '', location.href); // faqe e plotë: butoni "Mbrapa" i shfletuesit kthen te Stoku
+      history.pushState({ ops: 1 }, '', location.href); // butoni "Mbrapa" i shfletuesit e mbyll dritaren
     }
     hapDialog('dlgOpsione');
   }
@@ -3266,7 +3264,7 @@
       f.nePritje && f.nga && f.nga.length ? 'nga ' + f.nga.map(function (x) { return EN(x); }).join(', ') : ''].filter(Boolean).join(' · ') || 'Pa produkte';
   }
   // vetemKerkimi: shkronjë e re te kërkimi; ruajtja e furnizuesve (kalim mbi të gjitha afatet e produktet) s'bëhet për çdo shkronjë
-  function rifreskoFurnizuesit(vetemKerkimi) { vizatoFurnizuesit(vetemKerkimi); rifreskoMesin(); }
+  function rifreskoFurnizuesit(vetemKerkimi) { vizatoFurnizuesit(vetemKerkimi); }
   function vizatoFurnizuesit(vetemKerkimi) {
     var admin = eshteAdminiIStokut();
     if (!admin) furnNeEditim = null;
@@ -3414,7 +3412,7 @@
     // lista vizatohet sërish: pozicioni i scroll-it mbetet aty ku ishte
     var ku = ['opsKujLista', 'opsKujPritjeLista'].map(function (id) { return $(id); }).concat([document.querySelector('.ops-djathtas')]);
     var y = ku.map(function (e) { return e ? e.scrollTop : 0; });
-    vizatoKujtesen(); rifreskoMesin();
+    vizatoKujtesen();
     ku.forEach(function (e, i) { if (e) e.scrollTop = y[i]; });
   }
   function butoniMeShume(shfaqur, gjithsej, kurKlikohet) {
@@ -3539,91 +3537,21 @@
     furnNeEditim = null; kujNeEditim = null; rifreskoFurnizuesit(); rifreskoKujtesen();
   });
   // ---------- v372 (pronari zgjodhi idenë 8 "Tri kolona"): Cilësimet janë faqe e plotë: kategoria → lista në mes → detajet ----------
-  // Pjesët e një kategorie: elementet me data-p brenda faqes së saj. Shfaqet vetëm e zgjedhura (të tjerat kanë klasën "ops-jo").
-  // nen = vlera e tanishme (del nën emër); numri = sa ka; fsheh = pjesa s'del fare. Përdoruesit dhe Marketet kanë listat e veta.
-  var IK_PJ = {
-    tema: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>', dendesia: '<path d="M4 6h16M4 12h16M4 18h16"/>', shkronjat: '<path d="M3 19L8.5 5 14 19M5 14h7M18 19v-7M15 12h6"/>',
-    gjuha: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>', renditja: '<path d="M7 4v16M7 20l-3-3M7 20l3-3M14 6h7M14 12h5M14 18h3"/>',
-    furn: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>', prod: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.500l8 4.5 8-4.5M12 12v9"/>',
-    njeri: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', pajisje: '<path d="M3 5h12v9H3zM6 18h6M17 9h4v11h-4z"/>', fshi: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', hyr: '<path d="M14 4h6v16h-6M10 8l4 4-4 4M14 12H3"/>'
-  };
-  function tekstiI(id) { return $(id) ? $(id).textContent.trim() : ''; }
-  function emriAktivit(id) { var b = document.querySelector('#' + id + ' button.aktiv .ops-zgj-emri'); return b ? b.textContent : ''; }
-  function emriNgjyrave() { var ST = window.StokuTemat; return ST ? ST.emri(temaEfektive()) : ''; }
-  function meLlogari() { return !!perdoruesi(); }
-  function paLlogari() { return !perdoruesi(); }
-  var PJESET = {
-    pamja: [
-      { p: 'tema', t: 'Tema dhe ngjyrat', ik: 'tema', ngj: 'vjollce', nen: function () { return [emriAktivit('opsTema'), emriNgjyrave()].filter(Boolean).join(' · '); } },
-      { p: 'dendesia', t: 'Dendësia e tabelës', ik: 'dendesia', ngj: 'blu', nen: function () { return emriAktivit('opsDendesia'); } },
-      { p: 'shkronjat', t: 'Madhësia e shkronjave', ik: 'shkronjat', ngj: 'portokalli', nen: function () { return emriAktivit('opsMadhesia'); } },
-      { p: 'gjuha', t: 'Gjuha', ik: 'gjuha', ngj: 'gjelber', nen: function () { return emriAktivit('opsGjuha'); } }],
-    stoku: [
-      { p: 'produktet-reja', t: 'Produktet e reja', ik: 'prod', ngj: 'portokalli', pret: true, nen: function () { return 'Presin kontrollin'; }, numri: function () { return tekstiI('opsKujPritjeNumri'); }, fsheh: function () { return $('opsKujPritjeSeksion').hidden; } },
-      { p: 'furnizuesit-rinj', t: 'Furnizuesit e rinj', ik: 'furn', ngj: 'vjollce', pret: true, nen: function () { return 'Presin kontrollin'; }, numri: function () { return tekstiI('opsFurnPritjeNumri'); }, fsheh: function () { return $('opsFurnPritjeSeksion').hidden; } },
-      { p: 'produktet', t: 'Produktet', ik: 'prod', ngj: 'blu', nen: function () { return 'Emri dhe furnizuesi për çdo barkod'; }, numri: function () { return tekstiI('opsKujNumri'); } },
-      { p: 'furnizuesit', t: 'Furnizuesit', ik: 'furn', ngj: 'portokalli', nen: function () { return 'Emrat e furnizuesve'; }, numri: function () { return tekstiI('opsFurnNumri'); } },
-      { p: 'renditja', t: 'Renditja fillestare', ik: 'renditja', ngj: 'gri', nen: function () { var x = $('opsRendi'); return x.selectedIndex >= 0 ? x.options[x.selectedIndex].textContent : ''; } }],
-    llogaria: [
-      { p: 'hyrja', t: 'Hyrja', ik: 'hyr', ngj: 'gjelber', nen: function () { return tekstiI('opsLlJashteTitull'); }, fsheh: meLlogari },
-      { p: 'profili', t: 'Llogaria ime', ik: 'njeri', ngj: 'gjelber', nen: function () { return tekstiI('opsNavSub'); }, fsheh: paLlogari },
-      { p: 'pajisjet', t: 'Pajisjet ku je i kyçur', ik: 'pajisje', ngj: 'blu', nen: function () { return 'Shiko dhe shkëput'; }, numri: function () { return __pajL.length ? String(__pajL.length) : ''; }, fsheh: paLlogari },
-      { p: 'fshi', t: 'Fshi llogarinë', ik: 'fshi', ngj: 'kuqe', nen: function () { return 'Kjo s\'kthehet mbrapa'; }, fsheh: function () { return paLlogari() || eshteAdminiIStokut(); } /* v374: administratori s'e fshin dot veten; rreshti hapte faqe bosh */ }]
-  };
-  var opsFaqja = 'pamja', opsPjesa = {}; // pjesa e zgjedhur për çdo kategori (vetëm sa janë hapur Cilësimet)
+  var opsFaqja = 'pamja';
   function opsFaqjaEl(f) { return document.querySelector('.opsione-faqe[data-faqe="' + f + '"]'); }
-  // Lista në mes + cila pjesë shihet. Thirret sa herë ndryshon diçka që del te lista (numrat, vlerat, llogaria).
-  function rifreskoMesin() {
-    var l = PJESET && PJESET[opsFaqja], c = $('opsMesLista'); if (!l || !c) return;
-    var pj = l.filter(function (x) { return !(x.fsheh && x.fsheh()); });
-    if (!pj.some(function (x) { return x.p === opsPjesa[opsFaqja]; })) opsPjesa[opsFaqja] = pj.length ? pj[0].p : '';
-    var z = opsPjesa[opsFaqja], fokus = document.activeElement && c.contains(document.activeElement) ? document.activeElement.getAttribute('data-pjesa') : '';
-    c.textContent = '';
-    pj.forEach(function (x) {
-      var b = el('button', 'ops-pj' + (x.p === z ? ' aktiv' : '')); b.type = 'button'; b.setAttribute('data-pjesa', x.p); b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', x.p === z ? 'true' : 'false'); b.tabIndex = x.p === z ? 0 : -1;
-      var ik = el('span', 'ops-ik ngj-' + x.ngj); ik.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IK_PJ[x.ik] + '</svg>';
-      b.appendChild(ik);
-      var t = el('span', 'ops-pj-tekst'); t.appendChild(el('b', null, x.t)); t.appendChild(el('small', x.pret ? 'ops-nen-pritje' : '', x.nen())); b.appendChild(t);
-      var n = x.numri ? x.numri() : ''; if (n) b.appendChild(el('span', 'ops-numri' + (x.pret ? ' ops-numri--pritje' : ''), n));
-      b.addEventListener('click', function () { zgjidhPjesen(x.p); });
-      c.appendChild(b);
-      if (fokus === x.p) b.focus();
-    });
-    Array.prototype.forEach.call(opsFaqjaEl(opsFaqja).querySelectorAll('[data-p]'), function (e) { e.classList.toggle('ops-jo', e.getAttribute('data-p') !== z); });
-  }
-  function zgjidhPjesen(p) {
-    opsPjesa[opsFaqja] = p; rifreskoMesin();
-    document.querySelector('.ops-djathtas').scrollTop = 0;
-  }
-  // Shigjetat lart/poshtë lëvizin nëpër listën e mesit (edhe te përdoruesit)
+  // Shigjetat lart/poshtë lëvizin nëpër listën e përdoruesve
   $('opsMes').addEventListener('keydown', function (ev) {
     if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
-    var b = ev.target.closest('.ops-pj, .pd-rresht'); if (!b) return;
-    var l = Array.prototype.slice.call($('opsMes').querySelectorAll('.ops-pj, .pd-rresht')).filter(function (x) { return x.offsetParent; });
+    var b = ev.target.closest('.pd-rresht'); if (!b) return;
+    var l = Array.prototype.slice.call($('opsMes').querySelectorAll('.pd-rresht')).filter(function (x) { return x.offsetParent; });
     var t = l[l.indexOf(b) + (ev.key === 'ArrowDown' ? 1 : -1)];
     if (!t) return;
     ev.preventDefault(); ev.stopPropagation();
-    var k = t.getAttribute('data-pjesa') || t.getAttribute('data-uid'), a = t.hasAttribute('data-uid') ? 'data-uid' : 'data-pjesa';
-    t.click(); var r = $('opsMes').querySelector('[' + a + '="' + k + '"]'); if (r) { r.focus(); r.scrollIntoView({ block: 'nearest' }); }
+    t.click(); var r = $('opsMes').querySelector('.pd-rresht.aktiv'); if (r) { r.focus(); r.scrollIntoView({ block: 'nearest' }); }
   });
-  // Parapamja te Pamja: një Stoku i vogël me ngjyrat, dendësinë dhe shkronjat e vërteta (variablat e faqes), me të dhëna shembull
-  (function () {
-    var c = $('opsProve'); if (!c) return;
-    var an = el('div', 'op-an'); an.innerHTML = window.StokuLogot ? window.StokuLogot.svgLogo('stk-logo--prove') : '';
-    ['Ballina', 'Malli', 'Afatet', 'Grupi'].forEach(function (x) { an.appendChild(el('span', x === 'Afatet' ? 'aktiv' : '', x)); });
-    var tr = el('div', 'op-tr'), kr = el('div', 'op-kr'); kr.appendChild(el('b', null, 'Afatet e produkteve')); kr.appendChild(el('span', null, 'Shto afat')); tr.appendChild(kr);
-    var t = el('div', 'op-tab');
-    [['exp', 'Ka skaduar', 'Kos 500g', 3, 'Skadoi dje'], ['near', 'Afër skadimit', 'Coca Cola 0.5L', 12, '7 ditë'], ['near', 'Afër skadimit', 'Djathë 400g', 5, '18 ditë'], ['ok', 'Në rregull', 'Miell 1kg', 20, '64 ditë'], ['ok', 'Në rregull', 'Vaj 1L', 8, '90 ditë']].forEach(function (x) {
-      var r = el('div', 'op-r'); r.appendChild(el('span', 'op-st ' + x[0], x[1])); r.appendChild(el('b', null, x[2])); r.appendChild(el('span', 'op-n', String(x[3]))); r.appendChild(el('span', 'op-d ' + x[0], x[4])); t.appendChild(r);
-    });
-    tr.appendChild(t); c.appendChild(an); c.appendChild(tr);
-  })();
-  if ($('opsLogo') && window.StokuLogot) $('opsLogo').innerHTML = window.StokuLogot.svgLogo('stk-logo--ops');
   function zgjidhSkeden(f) {
     if ((f === 'perdoruesit' && !eshteAdminiIStokut()) || (f === 'stoku' && !leja('stoku')) || (f === 'harta' && !lejaHarta())) f = 'pamja';
     opsFaqja = f;
-    var pjesaPara = opsPjesa[f]; // rifreskimet më poshtë mund ta ndërrojnë përkohësisht (p.sh. lista e produkteve të reja s'është vizatuar ende)
     if (f === 'perdoruesit') { pd.uid = null; $('pdKerkoInp') && ($('pdKerkoInp').value = ''); pdShenoTeParet(); }
     if (f === 'stoku') {
       furnNeEditim = null; $('opsFurnKerko').value = ''; rifreskoFurnizuesit(); kujNeEditim = null; $('opsKujKerko').value = ''; kujSaShfaqen = pritjeSaShfaqen = KUJ_MAKS; rifreskoKujtesen();
@@ -3632,12 +3560,11 @@
     Array.prototype.forEach.call(document.querySelectorAll('.opsione-faqe'), function (x) { x.classList.toggle('aktiv', x.dataset.faqe === f); });
     var krye = opsFaqjaEl(f).querySelector('.ops-faqe-krye');
     $('opsMesTitulli').textContent = f === 'perdoruesit' ? 'Përdoruesit' : krye.querySelector('h2').textContent;
-    $('opsMes').hidden = f === 'shkurtoret'; $('dlgOpsione').setAttribute('data-faqja', f);
-    $('opsMesLista').hidden = !PJESET[f]; $('pdLista').hidden = f !== 'perdoruesit'; $('htMes').hidden = f !== 'harta';
-    opsPjesa[f] = pjesaPara; rifreskoMesin();
+    $('opsMes').hidden = f !== 'perdoruesit' && f !== 'harta'; $('dlgOpsione').setAttribute('data-faqja', f);
+    $('pdLista').hidden = f !== 'perdoruesit'; $('htMes').hidden = f !== 'harta';
     if (f === 'perdoruesit') pdVizato();
     if (f === 'harta') htHapFaqen(false);
-    $('opsMesNen').textContent = krye.querySelector('p').textContent;
+    $('opsMesNen').textContent = krye.querySelector('p') ? krye.querySelector('p').textContent : '';
     document.querySelector('.ops-djathtas').scrollTop = 0; $('opsMes').scrollTop = 0;
   }
   Array.prototype.forEach.call(document.querySelectorAll('#opsSkeda button[data-faqe]'), function (b) {
@@ -3658,7 +3585,7 @@
     function seg(id, v) { Array.prototype.forEach.call(document.querySelectorAll('#' + id + ' button'), function (b) { b.classList.toggle('aktiv', b.dataset.v === v); }); }
     seg('opsTema', ops.tema); seg('opsDendesia', ops.dendesia); seg('opsMadhesia', ops.madhesia);
     $('opsRendi').value = ops.rendi;
-    rifreskoMesin();
+   
   }
   [['opsTema', 'tema'], ['opsDendesia', 'dendesia'], ['opsMadhesia', 'madhesia']].forEach(function (x) {
     Array.prototype.forEach.call(document.querySelectorAll('#' + x[0] + ' button'), function (b) {
@@ -3676,7 +3603,7 @@
   $('opsRendi').addEventListener('change', function () {
     ops.rendi = $('opsRendi').value; ruajOps();
     var r = ops.rendi.split(':'); tab.rendiK = r[0]; tab.rendiD = parseInt(r[1], 10);
-    rivizato(); rifreskoMesin();
+    rivizato();
   });
   $('btnOpsione').addEventListener('click', function () { hapOpsionet(); });
   Array.prototype.forEach.call(document.querySelectorAll('#sbpTema button'), function (b) {
