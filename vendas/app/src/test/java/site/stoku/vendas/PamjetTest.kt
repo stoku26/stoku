@@ -629,4 +629,8 @@ class PamjetTest {
         r.setContent { StokuTema("light") { androidx.compose.foundation.layout.Column { site.stoku.vendas.ui.RreshtiIEmailit() }; site.stoku.vendas.ui.DritarjaEEmailit() } }
         fotoEkrani("light-63-emaili"); Emaili.harro()
     }
+    @Test fun emailiPika() {
+        mbush(); Emaili.gjendja.value = Emaili.Gjendja("", false, true)
+        r.setContent { StokuTema("light") { Rrenja("light") {} } }; kliko("Cilësimet"); foto("light-64-pika"); Emaili.harro()
+    }
 }

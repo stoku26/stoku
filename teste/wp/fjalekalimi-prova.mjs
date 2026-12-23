@@ -117,6 +117,20 @@ lire('uA'); resendi = 500; [st, j] = await kerko('agim'); ok(st === 502 && j.ars
 [st, j] = await thirr('/email/admin', { uid: 'uB', email: 'Blerta@x.com' }, ADMIN); ok(j.ok && !j.verifikuar, '10b. administratori e shton', j);
 [st, j] = await thirr('/email/admin', { uid: 'uA', email: 'tjeter@x.com' }, ADMIN); ok(st === 409 && j.arsye === 'ka-email', '10c. emailin e verifikuar s\'e ndërron dot', j);
 [st, j] = await kerko('blerta'); await thirr('/fjalekalimi/ndrysho', { emri: 'blerta', kodi: kodi(), fjalekalimi: 'blerta99' }); [st, j] = await thirr('/email/gjendja', {}, 'uB'); ok(LL.uB[1] === 'blerta99' && j.verifikuar, '10d. resetimi e konfirmon emailin', j);
+// 10e. SIGURIA (pronari: "mos me i shku kodi njejt krejtve"): 600 llogari kërkojnë kodin; secila merr të vetin, i njërit s'vlen për tjetrin
+{
+  for (let i = 0; i < 600; i++) { LL['p' + i] = ['prove' + i, 'fjalekalim' + i]; db.set('llogariaEmail/p' + i, { email: { stringValue: 'p' + i + '@x.com' }, verifikuar: { booleanValue: true } }); db.set('rivendosjet/tjera' + i, {}); db.delete('rivendosjet/tjera' + i); }
+  const para = emailat.length; await Promise.all(Array.from({ length: 600 }, (_, i) => kerko('prove' + i)));
+  const te = emailat.slice(para), kod = new Map(te.map(x => [x.to[0], x.text.match(/\n(\d{6})\n/)[1]])), v = [...kod.values()], num = {}; v.forEach(x => { num[x] = (num[x] || 0) + 1; });
+  ok(te.length === 600 && kod.size === 600 && new Set(v).size >= 595 && Math.max(...Object.values(num)) <= 2, '10e. 600 llogari: kode të ndryshme (dy njësoj vetëm rastësisht)', { teNdryshme: new Set(v).size });
+  const shif = Array(10).fill(0); v.join('').split('').forEach(x => shif[x]++); ok(Math.min(...shif) > 270 && Math.max(...shif) < 450, '10f. shifrat e shpërndara njëtrajtësisht', shif);
+  ok(te.every(x => x.to.length === 1 && x.text.includes('"prove' + x.to[0].slice(1).split('@')[0] + '"') && !x.cc && !x.bcc), '10g. çdo email shkon vetëm te pronari i llogarisë');
+  let hyri = 0; for (let i = 0; i < 100; i++) { const tj = kod.get('p' + ((i + 1) % 600) + '@x.com'); if (tj === kod.get('p' + i + '@x.com')) continue; const [, r1] = await thirr('/fjalekalimi/ndrysho', { emri: 'prove' + i, kodi: tj, fjalekalimi: 'hakeri99' }); if (r1.ok) hyri++; }
+  ok(hyri === 0 && !Object.values(LL).some(x => x[1] === 'hakeri99'), '10h. kodi i njërit s\'ia ndryshon fjalëkalimin tjetrit (100 prova)');
+  const k1 = kod.get('p200@x.com'); lire('p200'); await kerko('prove200'); const k2 = kodi(); [st, j] = await thirr('/fjalekalimi/verifiko', { emri: 'prove200', kodi: k1 });
+  ok(k1 !== k2 && !j.ok, '10i. çdo kërkesë jep kod të ri; i vjetri s\'vlen më', [k1 !== k2, j.arsye]);
+  const d2 = db.get('rivendosjet/prove200'); d2.skadon = I(Date.now() - 1); [st, j] = await thirr('/fjalekalimi/ndrysho', { emri: 'prove200', kodi: k2, fjalekalimi: 'hakeri99' }); ok(st === 410, '10j. pas 30 minutash kodi s\'vlen');
+}
 // 11. fshirja e llogarisë
 [st, j] = await thirr('/admin/fshi', { uid: 'uA' }, 'uA'); ok(j.ok && j.email === 1 && ![...db.keys()].some(x => /uA/.test(x)) && ![...db].some(([a, v]) => a.startsWith('emailet/') && v.uid.stringValue === 'uA'), '11. fshirja e llogarisë heq edhe emailin', j);
 // 12. pamja e emailit

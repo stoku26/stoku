@@ -102,7 +102,10 @@ fun RreshtiIEmailit() {
     KartaOps {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Emaili", style = txF(14.5f, 700, n.ink))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Emaili", style = txF(14.5f, 700, n.ink))
+                    if (!g.verifikuar) PikaEKuqe(Modifier.padding(start = 7.dp))
+                }
                 if (g.email.isNotEmpty()) Text(g.email, style = tx(13, 400, n.muted), perkthe = false)
                 Text(if (g.verifikuar) "I konfirmuar" else if (g.email.isNotEmpty()) "Ende pa u konfirmuar" else "Pa email: nëse e harron fjalëkalimin, s'mund ta kthesh",
                     style = tx(13, 600, if (g.verifikuar) n.ok else n.near))
@@ -112,4 +115,10 @@ fun RreshtiIEmailit() {
                 { Emaili.dritarja.value = Emaili.Dritarja(false, if (g.verifikuar) "" else g.email, !g.verifikuar && g.email.isNotEmpty()) }, lartesia = 46.dp)
         }
     }
+}
+
+/** Pika e kuqe: diçka pret (emaili pa u konfirmuar) */
+@Composable
+fun PikaEKuqe(modifier: Modifier = Modifier) {
+    Box(modifier.size(10.dp).background(androidx.compose.ui.graphics.Color(0xFFE5342B), androidx.compose.foundation.shape.CircleShape))
 }

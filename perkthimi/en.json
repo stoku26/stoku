@@ -5706,6 +5706,8 @@
   "[data-emaili] .em-rr .btn { width: auto; white-space: nowrap; }",
   "] as? Number)?.toInt() ?: 45} sekonda para se të kërkosh kod tjetër.",
   "duhet",
-  "verifikuar"
+  "verifikuar",
+  "[data-emaili] .em-t b .em-pike { position: static; display: inline-block; margin-left: 7px; vertical-align: 1px; }",
+  "html.em-pa .em-pike { display: block; }"
  ]
 }

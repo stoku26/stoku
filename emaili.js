@@ -69,6 +69,14 @@
     '#emDlg [hidden] { display: none; }',
     '#emDlg p span:last-child { display: block; } #emDlg p span:first-child { display: inline; }',
     '[data-emaili] .em-rr .btn { width: auto; white-space: nowrap; }',
+    // Pika e kuqe (pronari: "mos me ju hek pika e kuqe deri sa ta verifikojn"): Cilësimet → Llogaria → rreshti i emailit
+    '.em-pike { display: none; position: absolute; z-index: 2; box-sizing: content-box; width: 10px; height: 10px; border-radius: 50%; background: #e5342b; pointer-events: none; }',
+    'html.em-pa .em-pike { display: block; }',
+    '.em-me-pike { position: relative; } .em-me-pike > .em-pike { right: 38px; top: 50%; margin-top: -5px; }',
+    '#tabet .em-me-pike > .em-pike { right: 6px; top: -1px; margin: 0; box-shadow: 0 0 0 2px var(--sb-surface, #fff); }',
+    '.sbp .em-me-pike > .em-pike { right: 12px; }',
+    '#opsProfil.em-me-pike > .em-pike { right: auto; left: 58px; top: 15px; margin: 0; box-shadow: 0 0 0 2px var(--sb-surface, #fff); }',
+    '[data-emaili] .em-t b .em-pike { position: static; display: inline-block; margin-left: 7px; vertical-align: 1px; }',
     '[data-emaili] .em-rr { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; }',
     '[data-emaili] .em-t { flex: 1 1 170px; min-width: 0; }',
     '[data-emaili] .em-t b { display: block; font-size: 15px; font-weight: 700; color: var(--sb-ink); }',
@@ -176,7 +184,17 @@
   dlg.addEventListener('keydown', function (ev) { ev.stopPropagation(); });
 
   // ---------- Rreshti te Cilësimet → Llogaria ----------
+  function pikat() {
+    var pa = !!(perdoruesi() && gj && gj.duhet && !gj.verifikuar);
+    if (!document.querySelector('.em-me-pike')) ['#tabet #btnOpsione .tab-ikona', '#opsProfil', '#tabLlogaria', '.anesore-fund #btnOpsione', '#opsSkeda [data-faqe="llogaria"]'].forEach(function (s) {
+      var e = document.querySelector(s); if (!e) return;
+      e.classList.add('em-me-pike');
+      var p = e.appendChild(document.createElement('span')); p.className = 'em-pike'; p.setAttribute('aria-hidden', 'true');
+    });
+    document.documentElement.classList.toggle('em-pa', pa);
+  }
   function vizato() {
+    pikat();
     Array.prototype.forEach.call(document.querySelectorAll('[data-emaili]'), function (c) {
       var u = perdoruesi();
       c.hidden = !u || !gj || !gj.duhet;
@@ -184,7 +202,8 @@
       if (c.hidden) return;
       var rr = c.appendChild(document.createElement('div')); rr.className = 'em-rr';
       var t = rr.appendChild(document.createElement('div')); t.className = 'em-t';
-      t.appendChild(document.createElement('b')).textContent = 'Emaili';
+      var bt = t.appendChild(document.createElement('b')); bt.textContent = 'Emaili';
+      if (!gj.verifikuar) bt.appendChild(document.createElement('span')).className = 'em-pike';
       if (gj.email) { var a = t.appendChild(document.createElement('span')); a.setAttribute('data-pa-perkthim', ''); a.textContent = gj.email; }
       var s = t.appendChild(document.createElement('span'));
       s.className = gj.verifikuar ? 'po' : 'jo';
@@ -218,7 +237,7 @@
     j = await thirr('/email/gjendja', {}, true);
     dukeLexuar = null;
     var tani = perdoruesi();
-    if (!j.ok || !tani || tani.uid !== u.uid) return; // pa internet ose serveri i vjetër: asgjë
+    if (!j.ok || j.duhet === undefined || !tani || tani.uid !== u.uid) return; // pa internet ose serveri i vjetër: asgjë
     gjUid = u.uid; vendosGjendjen(j);
     if (gj.verifikuar || !gj.duhet || uPyet === u.uid) return;
     var v = null; try { v = JSON.parse(lexo(KEY_VONE) || 'null'); } catch (e) { /* ok */ }

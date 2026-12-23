@@ -61,19 +61,23 @@ const PORTA = () => { // Firebase i rremë për hyrjen dhe regjistrimin
     { const F = krijoFirestore({ rregullat: 'reja' }), st = { k: [] }; F.S.docs.set('perdoruesit/' + ADM, { perdoruesi: 'duli96', emri: 'duli96', kycurSe: Date.now() }); F.S.docs.set('perdoruesit/uB', { perdoruesi: 'blerta', kycurSe: Date.now() });
       const [p, c] = await kont(pc, st, ADM, 'duli96', F, () => { try { localStorage.setItem('stoku:njoftimet:jo-tani', String(Date.now())); } catch (e) {} });
       await p.waitForFunction(() => document.getElementById('emDlg').classList.contains('hapur'), null, { timeout: 15000 }); ok(await T(p, '#emTitulli') === 'Shto emailin', em + '3. llogaria pa email: pyetet'); await foto(p, n + '4-shto');
-      await p.click('#emMbyll'); await p.reload(); await p.waitForTimeout(4500); ok(!await hapur(p), em + '3b. "Më vonë": s\'pyet sërish brenda 24 orëve');
-      await p.click('#btnOpsione'); await p.waitForTimeout(300); await p.click(pc ? '#opsSkeda [data-faqe="llogaria"]' : '#opsProfil'); await p.waitForTimeout(400);
+      const pikat = () => p.evaluate(() => [...document.querySelectorAll('.em-pike')].filter(e => getComputedStyle(e).display !== 'none' && !e.closest('[data-emaili]')).length);
+      ok(await pikat() === (pc ? 2 : 3), em + '3a. pikat e kuqe: Cilësimet dhe Llogaria', await pikat());
+      await p.click('#emMbyll'); await p.reload(); await p.waitForTimeout(4500); ok(await pikat() > 0, em + '3b2. pika mbetet pas "Më vonë" dhe pas rifreskimit');
+      ok(!await hapur(p), em + '3b. "Më vonë": s\'pyet sërish brenda 24 orëve');
+      await p.click('#btnOpsione'); await p.waitForTimeout(300); await foto(p, n + '4b-pika'); await p.click(pc ? '#opsSkeda [data-faqe="llogaria"]' : '#opsProfil'); await p.waitForTimeout(400);
       const r = '[data-emaili]'; ok(await p.isVisible(r) && /Pa email/.test(await T(p, r)), em + '3c. rreshti te Llogaria', await T(p, r)); await foto(p, n + '5-llogaria');
       await p.click(r + ' button'); await p.fill('#emEmail', 'zene@x.com'); await p.click('#emDergo'); await p.waitForTimeout(300); ok(/llogari tjetër/.test(await T(p, '#emGabim')), em + '3d. emaili i zënë');
       await p.fill('#emEmail', 'duli@x.com'); await p.click('#emDergo'); await p.waitForTimeout(300); await p.fill('#emKodi', '123456'); await p.click('#emDergo'); await p.waitForTimeout(400);
       ok(!await hapur(p) && /duli@x.com/.test(await T(p, r)) && /I konfirmuar/.test(await T(p, r)), em + '3e. rreshti: i konfirmuar', await T(p, r));
+      ok(await pikat() === 0 && await p.evaluate(() => ![...document.querySelectorAll('[data-emaili] .em-pike')].length), em + '3e2. pas konfirmimit pikat zhduken');
       if (pc) { await p.click('#opsSkeda [data-faqe="perdoruesit"]'); await p.waitForTimeout(500); await p.click('.pd-rresht[data-uid="uB"]').catch(() => {}); await p.click('#pdEmaili'); await p.waitForTimeout(300);
         ok(await T(p, '#emTitulli') === 'Emaili i llogarisë', '3f. administratori: "Emaili"'); await foto(p, 'pc-6-admin'); await p.fill('#emEmail', 'b@x.com'); await p.click('#emDergo'); await p.waitForTimeout(300); ok(st.k.some(x => x[0] === '/email/admin' && x[1].uid === 'uB' && x[1].email === 'b@x.com') && !await hapur(p), '3g. u ruajt'); }
       ok(!p.__gab.length, em + '3. pa gabime JS', p.__gab); await c.close(); }
     // 4. googletest: asgjë
     { const F = krijoFirestore({ rregullat: 'reja' }), st = { k: [], duhet: false }; F.S.docs.set('perdoruesit/uG', { perdoruesi: 'googletest', kycurSe: Date.now() });
       const [p, c] = await kont(pc, st, 'uG', 'googletest', F, () => { try { localStorage.setItem('stoku:njoftimet:jo-tani', String(Date.now())); } catch (e) {} }); await p.waitForTimeout(6000);
-      ok(st.k.some(x => x[0] === '/email/gjendja') && !await hapur(p) && await p.evaluate(() => document.querySelector('[data-emaili]').hidden), em + '4. googletest: pa dritare dhe pa rresht'); await c.close(); }
+      ok(st.k.some(x => x[0] === '/email/gjendja') && !await hapur(p) && await p.evaluate(() => document.querySelector('[data-emaili]').hidden && !document.documentElement.classList.contains('em-pa')), em + '4. googletest: pa dritare dhe pa rresht'); await c.close(); }
   }));
   await b.close(); console.log(g ? '\n' + g + ' GABIME' : '\nKREJT OK'); process.exit(g ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -68,6 +68,7 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    - Resend: domeni stoku.site (eu-west-1) i verifikuar, DNS te Cloudflare (resend._domainkey, send MX+TXT, rsend CNAME); nga `noreply@stoku.site`; çelësi vetëm-dërgim për
      stoku.site = sekreti `RESEND_API_KEY` te stoku-push (KURRË në repo). Falas: 100 në ditë, 3000 në muaj, bashkë me domenin tjetër të pronarit.
    - Web: `emaili.js` (i ri). Android: `Emaili.kt`, `ui/EmailiUI.kt`. Testet: `wp/fjalekalimi-prova.mjs`, `rivendos-test.js`, `v377.js`, RrjedhaTelTest.
+   - Pika e kuqe (`.em-pike`, `html.em-pa`; Android `PikaEKuqe`) te tabi Cilësimet, karta e profilit, rreshti Llogaria dhe karta e emailit derisa të konfirmohet; jo te googletest.
    - RADHA E PUBLIKIMIT: së pari Worker-i 177, menjëherë pas tij webi. Android vetëm me fjalën e pronarit; para tij Play Console → Data safety: Email address (vendas/PLAY.md).
 
 0000000. **Pamja e prishur e Cilësimeve pas v375 (v376 = 1.80.4, 23.12.2026)**. Pronari (foto): "qka ke bo more". Shkaku: `css/stoku-pc.css` ndryshoi, por `?v=55` mbeti i njëjtë:

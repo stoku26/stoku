@@ -19,6 +19,9 @@ object Emaili {
     private var pyetur = ""
     private val RX = Regex("^[^\\s@<>\"',;:()\\[\\]\\\\]+@[a-z0-9-]+(\\.[a-z0-9-]+)*\\.[a-z]{2,24}$", RegexOption.IGNORE_CASE)
 
+    /** Pika e kuqe te Cilësimet dhe Llogaria: emaili mungon ose s'është konfirmuar */
+    fun paKonfirmuar(g: Gjendja?) = g != null && g.duhet && !g.verifikuar
+
     fun iVlefshem(e: String) = e.length <= 120 && RX.matches(e) && !e.endsWith("@stoku-app.local", ignoreCase = true)
     private fun gjuha() = if (site.stoku.vendas.ui.Gjuha.en) "en" else "sq"
 
@@ -82,7 +85,7 @@ object Emaili {
             if (iVlefshem(iRi)) { pyetur = uid; gjendja.value = Gjendja(iRi, false, true); dritarja.value = Dritarja(true, iRi, true); return }
         }
         val r = Push.thirrEmailin("/email/gjendja", emptyMap<String, Any?>())
-        if (!r.ok || uid != uidGj || Llogaria.perdoruesi.value?.uid != uid) return
+        if (!r.ok || r.te["duhet"] !is Boolean || uid != uidGj || Llogaria.perdoruesi.value?.uid != uid) return
         vendos(r.te)
         val g = gjendja.value ?: return
         if (g.verifikuar || !g.duhet || pyetur == uid) return
