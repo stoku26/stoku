@@ -619,4 +619,14 @@ class PamjetTest {
         foto("light-40-vizitor-llogaria")
         Llogaria.vendosPerProve(Perdoruesi("u1", "besa"))
     }
+
+    /** Hyrja 136: hyrja, "Krijo llogari" me email, fjalëkalimi i harruar, dritarja dhe rreshti i emailit */
+    @Test fun emailiKrijo() { Llogaria.vendosPerProve(null); r.setContent { StokuTema("light") { Porta() } }; foto("light-60-hyr"); kliko("Krijo llogari"); foto("light-61-krijo"); Llogaria.vendosPerProve(Perdoruesi("u1", "besa")) }
+    @Test fun emailiHarruar() { Llogaria.vendosPerProve(null); r.setContent { StokuTema("light") { Porta() } }; kliko("Ke harruar fjalëkalimin?"); foto("light-62-harruar"); Llogaria.vendosPerProve(Perdoruesi("u1", "besa")) }
+    @Test fun emailiDritarja() {
+        Llogaria.vendosPerProve(Perdoruesi("u1", "besa"))
+        Emaili.gjendja.value = Emaili.Gjendja("", false, true); Emaili.dritarja.value = Emaili.Dritarja(true, "", false)
+        r.setContent { StokuTema("light") { androidx.compose.foundation.layout.Column { site.stoku.vendas.ui.RreshtiIEmailit() }; site.stoku.vendas.ui.DritarjaEEmailit() } }
+        fotoEkrani("light-63-emaili"); Emaili.harro()
+    }
 }

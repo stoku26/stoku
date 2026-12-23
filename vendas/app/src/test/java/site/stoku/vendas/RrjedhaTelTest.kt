@@ -148,6 +148,31 @@ class RrjedhaTelTest {
         assertEquals(1, sa("Krijo llogari"))
     }
 
+    /** Hyrja 136 (web v377): hyrja me emër ose email, regjistrimi kërkon emailin, resetimi me email (pa administratorin) */
+    @Test fun hyrjaMeEmail() {
+        Llogaria.vendosPerProve(null)
+        hap { Porta() }
+        assertEquals(1, sa("Emri i përdoruesit ose emaili"))
+        kliko("Krijo llogari")
+        assertEquals(1, sa("Emaili")); assertEquals(1, sa("Emri i përdoruesit"))
+        shtypMbrapa()
+        kliko("Ke harruar fjalëkalimin?")
+        assertEquals(1, sa("Shkruaj emrin e përdoruesit ose emailin. Të vjen një kod me email dhe e vendos fjalëkalimin e ri."))
+        assertEquals(1, sa("Dërgo kodin"))
+    }
+
+    /** Dritarja "Shto emailin" */
+    @Test fun dritarjaEEmailit() {
+        Llogaria.vendosPerProve(Perdoruesi("u1", "besa"))
+        Emaili.gjendja.value = Emaili.Gjendja("", false, true)
+        Emaili.dritarja.value = Emaili.Dritarja(false, "", false)
+        hap { site.stoku.vendas.ui.DritarjaEEmailit() }
+        assertEquals(1, sa("Shto emailin")); kliko("Dërgo kodin"); assertEquals(1, sa("Shkruaj emailin."))
+        kliko("Mbyll"); assertEquals(null, Emaili.dritarja.value)
+        assertEquals(true, Emaili.iVlefshem("Agim.B@gmail.com")); assertEquals(false, Emaili.iVlefshem("agim@gmail")); assertEquals(false, Emaili.iVlefshem("a@stoku-app.local"))
+        Emaili.harro()
+    }
+
     /** Kontrollo fletën me shumë rreshta: "Ruaj" me një rresht pa datë zbret vetë te ai rresht (lista krijon vetëm ata që duken) */
     @Test fun fletaZbretTeRreshtiIPaplote() {
         mbush()

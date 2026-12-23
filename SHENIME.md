@@ -56,6 +56,20 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Email: hyrja, konfirmimi dhe fjalëkalimi i harruar (v377 = 1.81.0, 23.12.2026, web + Worker 177 + Android Hyrja 136)**. Pronari: "komplet e migrojm ne email heke
+   iden me kodin mi ardh administratorit, perdoruesit me verifiku emailin perveq userit googletest ... perdoruesit e ri me mujt mu kyq me email ose me username".
+   - Identiteti mbetet emri (`emri@stoku-app.local`; asnjë llogari ekzistuese s'ndryshon). Emaili vetëm te serveri, pa rregulla të reja Firestore: `llogariaEmail/{uid}`
+     {email, verifikuar}, `emailet/{sha256}` {uid} (vetëm i verifikuari: një email = një llogari), `kodetEmail/{uid}`, `rivendosjet/{emri}`, `emailKufiri/{uid}` (8 në ditë, 45 s).
+   - Worker 177: `/email/gjendja|vendos|verifiko` (token), `/email/hyr` (emri kthehet VETËM me fjalëkalimin e saktë), `/email/admin` (administratori ia shton emailin dikujt që
+     s'ka), `/fjalekalimi/*` me emër ose email. Emaili i panjohur merr të njëjtën përgjigje. `njoftoAdminin` u hoq: MOS e rikthe kodin te administratori.
+   - `PA_EMAIL = ['googletest']` (llogaria e Google Play): s'pyetet, s'merr email, administratori s'njoftohet.
+   - Regjistrimi e kërkon emailin; llogaria punon edhe pa e konfirmuar (Cilësimet → Llogaria: "Ende pa u konfirmuar"; dritarja një herë në 24 orë, "Më vonë"). Resetimi e konfirmon.
+   - Dizajni i emailit (shqip/anglisht): `ndertoEmailin` te Worker-i; gjuha = ajo e aplikacionit. Butoni: `https://stoku.site/#/rivendos/{emri}/{kodi}` (porta.js, kodi hiqet nga adresa).
+   - Resend: domeni stoku.site (eu-west-1) i verifikuar, DNS te Cloudflare (resend._domainkey, send MX+TXT, rsend CNAME); nga `noreply@stoku.site`; çelësi vetëm-dërgim për
+     stoku.site = sekreti `RESEND_API_KEY` te stoku-push (KURRË në repo). Falas: 100 në ditë, 3000 në muaj, bashkë me domenin tjetër të pronarit.
+   - Web: `emaili.js` (i ri). Android: `Emaili.kt`, `ui/EmailiUI.kt`. Testet: `wp/fjalekalimi-prova.mjs`, `rivendos-test.js`, `v377.js`, RrjedhaTelTest.
+   - RADHA E PUBLIKIMIT: së pari Worker-i 177, menjëherë pas tij webi. Android vetëm me fjalën e pronarit; para tij Play Console → Data safety: Email address (vendas/PLAY.md).
+
 0000000. **Pamja e prishur e Cilësimeve pas v375 (v376 = 1.80.4, 23.12.2026)**. Pronari (foto): "qka ke bo more". Shkaku: `css/stoku-pc.css` ndryshoi, por `?v=55` mbeti i njëjtë:
    HTML-ja e re doli me CSS-në e vjetër nga cache-i (shirit gri me X në mes). Testet s'e kapën se hapin faqen pa cache. Tash `teste/v376.js` krahason me `origin/main`: çdo skedar
    me `?v=` që ndryshon pa ia rritur numrin = GABIM. Nise PARA çdo merge.
@@ -4311,6 +4325,7 @@ Meqë s'ka akses te Firebase-i i vërtetë as te pajisje fizike, çdo veçori te
 
 ## Gjëra që përdoruesi i ka refuzuar/anuluar shprehimisht (mos i propozo/rikthe pa pyetur)
 
+- **Kodi i fjalëkalimit te administratori** (v377, 23.12.2026): kodi shkon vetëm me email te vetë personi.
 - **Animacioni i logos nga barkodi në "stoku."** (v375, 23.12.2026): logoja vetëm e shkruar, pa lëvizje, kudo.
 - **Rinovimi automatik i domenit stoku.site te Hostinger (28.11.2026)**: domeni është "non_renewing", skadon 25.09.2027. Pronari:
   "Kshillen 1 jo mos e bon e boj vet kur te afrohet koha. Edhe maje men mos e permen mo". MOS e ndiz rinovimin dhe MOS e përmend më

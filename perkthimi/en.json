@@ -5701,6 +5701,11 @@
   "privacy",
   "privatesia",
   "stoku-push: resend",
-  "stoku-push: resend, pa lidhje"
+  "stoku-push: resend, pa lidhje",
+  "Prit ${(te[",
+  "[data-emaili] .em-rr .btn { width: auto; white-space: nowrap; }",
+  "] as? Number)?.toInt() ?: 45} sekonda para se të kërkosh kod tjetër.",
+  "duhet",
+  "verifikuar"
  ]
 }

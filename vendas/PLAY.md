@@ -186,6 +186,8 @@ Llogarinë mund ta fshish vetë në çdo kohë te Cilësimet → Llogaria.
 - Mbledh të dhëna: **Po**. Të enkriptuara gjatë dërgimit: **Po**. Krijimi i llogarisë: **Username and password**.
 - Përdoruesi mund të kërkojë fshirjen: **Po**, URL `https://stoku.site/privacy.html#fshirja` (në aplikacion: Settings → Account → Delete account).
 - Të dhënat (krejt për "App functionality", asnjë për reklama, asnjë s'shitet):
+  - *Personal info → Email address* (Hyrja 136; **shënoje PARA se të dalë ky version**): Collected po, Shared jo (Resend = ofrues shërbimi), i ruajtur (jo *ephemeral*), i detyrueshëm
+    për llogaritë e reja, qëllimi **Account management**. Kodet dërgohen nga `noreply@stoku.site`.
   - *Personal info → User IDs*: emri i përdoruesit (i detyrueshëm).
   - *Photos*: fotoja e profilit (opsionale) dhe foto e fletës që lexohet me AI (opsionale, s'ruhet).
   - *Location → Precise location*: vendndodhja e marketit kur e shton (vetëm merchandiserët, opsionale).
