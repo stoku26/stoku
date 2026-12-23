@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 376, versioni: '1.80.4', data: '2026-12-23', titulli: 'Rregullim', platforma: 'pc', pikat: [
+      'Dritarja e Cilësimeve hapet si duhet edhe kur kompjuteri e kishte ruajtur pamjen e vjetër.'
+    ] },
     { v: 375, versioni: '1.80.3', data: '2026-12-23', titulli: 'Logoja pa lëvizje', pikat: [
       'Logoja është gjithmonë vetëm "stoku.", pa u ndryshuar nga barkodi.'
     ] },

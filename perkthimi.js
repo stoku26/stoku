@@ -18,7 +18,7 @@
   try { gjuha = localStorage.getItem(KEY) === 'en' ? 'en' : 'sq'; } catch (e) { /* ok */ }
   // Fjalori (perkthimi-en.js, 150 KB) ngarkohet vetëm kur gjuha është anglisht: document.write e fut menjëherë pas këtij skedari,
   // para pjesës tjetër të faqes. Kur ndryshon perkthimi-en.js, rrite VERSIONI_FJALORIT këtu dhe te SHELL i sw.js.
-  var VERSIONI_FJALORIT = 375;
+  var VERSIONI_FJALORIT = 376;
   var FJ = {}, MOD = [], MODG = [], FRAG = null, MEMO = Object.create(null), gati = false;
   var EMRI = null; // v373: (teksti) → true kur është emër i shkruar nga përdoruesi
   function ngarko() {

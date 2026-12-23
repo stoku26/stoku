@@ -39,22 +39,24 @@ fun logoStoku(erret: Boolean, ink: Color = if (erret) Color(0xFFF5F5F7) else Col
     return b.build()
 }
 
-/** Hyrja 135 (web v375, pronari: "logoja ... prej barkodit ne logo ... fshije bone veq stoku me shkru"): gjithmonë vetëm "stoku.",
- *  pa barkod dhe pa lëvizje (LogoSkanim.kt u fshi; mos e rikthe). */
 @Composable
-private fun LogoStatike(pershkrimi: String, modifier: Modifier) {
+fun LogoEPlote(modifier: Modifier = Modifier) {
     val erret = N.erret
     val ink = N.ink
-    Image(remember(erret, ink) { logoStoku(erret, ink) }, contentDescription = pershkrimi, modifier = modifier)
+    // web v325: hyrja: barkodi → logo një herë sa herë del (LogoSkanim.kt)
+    // Hyrja 129 (pronari, foto: "barkodi kur hyn para se mu bo logo ... jo ncenter"): logoja te hyrja zhvendoset që SHKRONJAT të jenë
+    // në mes; barkodi (2 → 99.2, qendra 50.6) zhvendoset -5.165 që qendra e tij të bjerë te qendra e shkronjave (45.435), pra edhe ai në mes
+    LogoMeSkanim(ink, Color(if (erret) Logot.PIKA_ERRET else Logot.PIKA_CELET), "Stoku", modifier.aspectRatio(Logot.FJ_W / Logot.FJ_H), luaj = true, barkodiX = -5.165f)
 }
-
-@Composable
-fun LogoEPlote(modifier: Modifier = Modifier) = LogoStatike("Stoku", modifier.aspectRatio(Logot.FJ_W / Logot.FJ_H))
 
 /** Etiketa në krye të Stoku-t (stk-etiketa): vetëm logoja me shkronja, pa kuti dhe pa emrin e përdoruesit (Hyrja 76, si web-i v314).
  *  `emri` mbetet vetëm për lexuesin e ekranit. */
 @Composable
 fun EtiketaStoku(emri: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    LogoStatike(if (emri.isBlank()) "Stoku" else "Stoku, $emri",
-        modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = onClick).width(152.dp).height((152f * Logot.FJ_H / Logot.FJ_W).dp))
+    val n = N
+    // web v349: koka e bën skanimin NJË herë për çdo hapje të aplikacionit dhe pas çdo hyrjeje, pastaj vetëm logoja
+    val luaj = remember { !SkanimiILogos.kokaLuajti }
+    LogoMeSkanim(n.ink, Color(if (n.erret) Logot.PIKA_ERRET else Logot.PIKA_CELET), if (emri.isBlank()) "Stoku" else "Stoku, $emri",
+        modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = onClick).width(152.dp).height((152f * Logot.FJ_H / Logot.FJ_W).dp),
+        luaj = luaj, kurNis = { SkanimiILogos.kokaLuajti = true }, koka = true)
 }
