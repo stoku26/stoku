@@ -56,6 +56,10 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Pamja e prishur e Cilësimeve pas v375 (v376 = 1.80.4, 23.12.2026)**. Pronari (foto): "qka ke bo more". Shkaku: `css/stoku-pc.css` ndryshoi, por `?v=55` mbeti i njëjtë:
+   HTML-ja e re doli me CSS-në e vjetër nga cache-i (shirit gri me X në mes). Testet s'e kapën se hapin faqen pa cache. Tash `teste/v376.js` krahason me `origin/main`: çdo skedar
+   me `?v=` që ndryshon pa ia rritur numrin = GABIM. Nise PARA çdo merge.
+
 0000000. **PC: Cilësimet si "Dritare e madhe" (v375 = 1.80.3, 23.12.2026, vetëm pc.html)**. Pronari (foto e idesë 9): "settings me e hek qato qe e kemi zgjedh edhe
    me bo qeto". Ideja 8 (faqja e plotë me tri kolona, v372) U HOQ. Tash: dritare pothuaj sa ekrani (sfondi i errësuar), majtas titulli, profili dhe menyja, X lart
    djathtas, kartat krah për krah; Pamja pa përshkrime dhe pa parapamjen "Kështu duket Stoku"; ngjyrat = rrathë në një rresht (`#opsNgjyrat`, vetëm CSS mbi temat.js).
