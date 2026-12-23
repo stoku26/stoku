@@ -10,6 +10,9 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(135, "2026-12-23", "Logoja pa lëvizje", listOf(
+            "Logoja është gjithmonë vetëm \"stoku.\", pa u ndryshuar nga barkodi."
+        )),
         Hyrja(134, "2026-12-22", "Rregullime", listOf(
             "Fleta lexohet vetëm me AI në cloud, më i sakti; u hoqën modelet që shkarkoheshin në telefon dhe faqja e tyre te Cilësimet.",
             "Anglishtja u ndreq në shumë vende (p.sh. \"Added by\", \"11 days\").",
