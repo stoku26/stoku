@@ -199,7 +199,7 @@ private fun Menyja(tema: String, hap: (String) -> Unit, hapTeRejat: () -> Unit) 
                 Text("›", style = tx(20, 400, n.faint2))
             }
             TitulliGrupit("Aplikacioni")
-            GrupiOps { rreshtat.forEachIndexed { i, r -> RreshtKategorie(r.ik, r.ngj, r.titulli, r.statusi, r.pritje, i > 0, r.hap) } }
+            GrupiOps { rreshtat.forEachIndexed { i, r -> RreshtKategorie(r.ik, r.ngj, r.titulli, r.statusi, r.pritje, i > 0, onClick = r.hap) } }
             TitulliGrupit("Llogaria")
             GrupiOps { RreshtKategorie(Ik.Re, "gjelber", "Llogaria", p?.emri ?: if (Llogaria.eshteVizitor()) "Vizitor · provë" else "Jo i kyçur", pike = pikeE) { hap("llogaria") } }
             TitulliGrupit("Rreth Stoku")
