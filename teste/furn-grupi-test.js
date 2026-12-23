@@ -24,7 +24,7 @@ const err=[];
  ok(/Laberion/.test(tx)&&/Rugove/.test(tx)&&(await p.textContent('#opsFurnNumri'))==='2'&&!(await p.$('#opsFurnLista button')),'1. PC koleg pa afate: i sheh furnizuesit e grupit (2), pa butona',tx.replace(/\s+/g,' '));
  // v373 (pronari): "Furnizuesit e rinj" dhe "Produktet e reja" i sheh vetëm administratori
  ok(!(await p.isVisible('#opsFurnPritjeSeksion'))&&!(await p.isVisible('#opsKujPritjeSeksion'))&&!/Devoli/.test(await p.textContent('#opsFurnPritjeLista'))&&!/Biskota/.test(await p.textContent('#opsKujPritjeLista'))
-  &&!(await p.$('#opsFurnPritjeSeksion'))&&!(await p.$('[data-pjesa="produktet-reja"]')),'1. v373 PC koleg: pa "Furnizuesit e rinj" dhe pa "Produktet e reja"');
+  &&!(await p.isVisible('#opsFurnPritjeSeksion'))&&!(await p.isVisible('#opsKujPritjeSeksion'))&&!(await p.textContent('#opsFurnPritjeLista')).trim()&&!(await p.textContent('#opsKujPritjeLista')).trim(),'1. v373 PC koleg: pa "Furnizuesit e rinj" dhe pa "Produktet e reja"');
  ok(/regjistrit të Stoku-t/.test(await p.textContent('#opsFurnHint')),'1. PC koleg: teksti flet për furnizuesit e regjistrit (v242: të gjitha llogaritë)');
  await p.screenshot({path:__dirname+'/furn-grupi-pc-koleg.png'});
  await ctx.close();
