@@ -626,11 +626,13 @@ class PamjetTest {
     @Test fun emailiDritarja() {
         Llogaria.vendosPerProve(Perdoruesi("u1", "besa"))
         Emaili.gjendja.value = Emaili.Gjendja("", false, true); Emaili.dritarja.value = Emaili.Dritarja(true, "", false)
-        r.setContent { StokuTema("light") { androidx.compose.foundation.layout.Column { site.stoku.vendas.ui.RreshtiIEmailit() }; site.stoku.vendas.ui.DritarjaEEmailit() } }
-        fotoEkrani("light-63-emaili"); Emaili.harro()
+        try {
+            r.setContent { StokuTema("light") { androidx.compose.foundation.layout.Column { site.stoku.vendas.ui.RreshtiIEmailit() }; site.stoku.vendas.ui.DritarjaEEmailit() } }
+            fotoEkrani("light-63-emaili")
+        } finally { Emaili.harro() }
     }
     @Test fun emailiPika() {
         mbush(); Emaili.gjendja.value = Emaili.Gjendja("", false, true)
-        r.setContent { StokuTema("light") { Rrenja("light") {} } }; kliko("Cilësimet"); foto("light-64-pika"); Emaili.harro()
+        r.setContent { StokuTema("light") { Rrenja("light") {} } }; kliko("Cilësimet"); foto("light-64-pika"); kliko("Llogaria"); foto("light-65-pika-llogaria"); Emaili.harro()
     }
 }

@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -69,9 +66,9 @@ fun DritarjaEEmailit() {
         }
     }
     LaunchedEffect(d) { if (d.dergo) dergo() }
-    androidx.compose.ui.window.Dialog(onDismissRequest = { mbyll() }, properties = androidx.compose.ui.window.DialogProperties(dismissOnClickOutside = false)) {
-        Column(Modifier.clip(RoundedCornerShape(24.dp)).background(n.surface).verticalScroll(rememberScrollState()).padding(22.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Fletë nga poshtë si dritaret e tjera me fusha teksti (Dialog + verticalScroll + fushë = vizatim pa ndalur, AppNotIdle te testet)
+    Flete({ mbyll() }) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(52.dp).background(n.accentTint, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) { Icon(Ik.Emaili, null, Modifier.size(25.dp), tint = n.accentText) }
             Text(if (hapi == "kodi") "Konfirmo emailin" else if (gj?.verifikuar == true) "Ndrysho emailin" else "Shto emailin", style = tx(20, 700, n.ink, -0.02), textAlign = TextAlign.Center)
             if (hapi == "kodi") Column(horizontalAlignment = Alignment.CenterHorizontally) {
