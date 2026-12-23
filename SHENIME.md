@@ -61,13 +61,15 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    djathtas, kartat krah për krah; Pamja pa përshkrime dhe pa parapamjen "Kështu duket Stoku"; ngjyrat = rrathë në një rresht (`#opsNgjyrat`, vetëm CSS mbi temat.js).
    - U hoqën `PJESET`, `rifreskoMesin`, `#opsMesLista`, `data-p`, `.ops-jo`, `#opsProve`, `#opsLogo`. `#opsMes` mbetet vetëm te Përdoruesit dhe Marketet (lista + detajet/harta).
    - Malli: lart ato që presin kontrollin, poshtë Furnizuesit | Produktet; listat rrëshqasin brenda kartës. "Dil nga llogaria" te karta e profilit.
-   - Testi `teste/v372.js` u rishkrua. PA U PUBLIKUAR (shih hyrjen e logos poshtë).
+   - Testi `teste/v372.js` u rishkrua.
 
 0000000. **Logoja vetëm "stoku.", pa barkod dhe pa lëvizje (v375 = 1.80.3, 23.12.2026, web + Android Hyrja 135)**. Pronari: "logoja e stokut qe po ndryshohet prej
    barkodit ne logo mos e le mu bo fshije bone veq stoku me shkru". U hoq krejt skanimi barkod → logo (v324, v325, v349, v350, v368): `SK_CSS`/`BARKODI`/
    `stoku:logo:skanuar` te logot.js e porta.js, `LogoSkanim.kt` te Android-i. MOS e rikthe. Ora e kishte tashmë pa lëvizje. Testet v325, v349, v350 u fshinë
    (provonin vetëm skanimin); i ri: `teste/v375.js`. Shkronjat te hyrja mbeten në mes (translateX 13 px / offset 13 dp).
-   PA U PUBLIKUAR: pronari "mos e qo kerkun niher as playstore as web app ... tkallxoj kur e qon": mbetet te dega, merge vetëm kur ta thotë ai.
+   PUBLIKIMI (23.12.2026, pronari: "dergoje ne krejta perveq ne production mos e dergo as te telefonit as te ores se hala e vjetra osht ne review"): webi v375 live;
+   pjesa Android (Hyrja 135: Logo.kt, pa LogoSkanim.kt) mbeti VETËM te dega `claude/qysh-funksionon-ilbmdw`, jashtë main-it, që Play të mos marrë version të ri. Shkon në main
+   (= Production) kur ta thotë pronari. Deri atëherë çdo PR web: pa skedarë `vendas/` e `ora/`, përndryshe niset dërgimi te Play.
 
 0000000. **Fotot e pronarit: anglishtja, "Disconnect", Ballina e PC-së pa butona, APK-të e vjetra (v374 = 1.80.2, 22.12.2026, web + Android Hyrja 134 + ora)**.
    Pronari: "E added duli96 qka osht ky perkthim more", "butonat disconnect so ngjyra mir", "te ballina qeto butona spom doket normale ... heki se svyjn aty masi
