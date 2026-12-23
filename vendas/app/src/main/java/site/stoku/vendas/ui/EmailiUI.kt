@@ -65,7 +65,7 @@ fun DritarjaEEmailit() {
             val g = Emaili.konfirmo(kodi)
             duke = false
             if (g != null) { gabim = g; return@launch }
-            Emaili.dritarja.value = null; Toast.trego("Emaili u konfirmua. Tash mund të hysh edhe me email.", 4000)
+            Emaili.dritarja.value = null; Toast.trego("Emaili u konfirmua. Tani mund të hysh edhe me email.", 4000)
         }
     }
     LaunchedEffect(d) { if (d.dergo) dergo() }

@@ -169,7 +169,7 @@
     if (!j.ok) { $('emGabim').textContent = teksti(j); $('emKodi').select(); return; }
     vendosGjendjen(j);
     dlg.classList.remove('hapur'); shkruaj(KEY_VONE, null);
-    lajmero('Emaili u konfirmua. Tash mund të hysh edhe me email.');
+    lajmero('Emaili u konfirmua. Tani mund të hysh edhe me email.');
   });
   $('emKodi').addEventListener('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 6); if (v !== this.value) this.value = v; });
   $('emSerish').addEventListener('click', function () { if (!d.duke) dergoKodin(); });
