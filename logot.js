@@ -17,86 +17,16 @@
   };
   /* LOGOT-FUNDI */
 
-  // v324 (pronari zgjodhi GIF-in 02: "bone sa ma high quality ... edhe tjen nloop mos tdoket keq ne nisje edhe mbarim. Kudo qe osht
-  // qashtu e madhe logoja"): në vend të valës (v322), te logot e mëdha një barkod kthehet në "stoku." me një vijë skanimi të gjelbër,
-  // në loop pa kërcim (6 s): barkodi → vija (majtas → djathtas) → logoja mbetet ~3 s → vija → barkodi. E vizatuar si SVG (e mprehtë në
-  // çdo madhësi). Të dy shtresat priten (clipPath) nga një drejtkëndësh 150 i gjerë që lëviz me translateX: kur kalon nga një pjesë e
-  // loop-it te tjetra mbulon gjithmonë krejt logon ose asgjë, prandaj s'ka kërcim. Të njëjtat kohë si ValaELogos/SkanimiILogos (Android).
-  // Barkodi: shtylla deterministe (si GIF-i). "Zvogëlo lëvizjet": vetëm logoja, pa lëvizje.
-  // v325 (pronari: "nonstop po rrin tu u bo her barkod her logo. Bone kshtu ... me u shendrru prej barkodit ne logo pas 1 sekonde ...
-  // edhe me nejt logo ... vetem 1 her me u pa deri ne loginin tjeter"): pa loop. Barkodi 1 s → skanimi 1 s → logoja mbetet. Hyrja
-  // (#porta) e luan sa herë del; koka e luan NJË herë pas çdo hyrjeje (KEY_SKANUAR; e fshin porta.js kur hapet hyrja), pastaj vetëm logo,
-  // edhe kur aplikacioni mbyllet e hapet. Të njëjtat kohë si SkanimiILogos (Android).
-  // v349 (pronari: "pas 1.5 sekondave me u ndryshu nga barkodi ne logo ... Nese bohesh login niher ... edhe mo me met veq logo stoku deri
-  // sa te mbyllet e hapet prap"): barkodi 1.5 s → skanimi 1 s (2.5 s gjithsej). Hyrja: sa herë del. Koka: NJË herë për çdo hapje të
-  // Stoku-t (sessionStorage: mbetet gjatë rifreskimeve, fshihet kur mbyllet skeda/aplikacioni) dhe sërish pas çdo hyrjeje.
-  var SK_CSS =
-    '@keyframes stkSkL{0%{transform:translateX(-153px)}60%{transform:translateX(-153px);animation-timing-function:ease-in-out}100%{transform:translateX(-46px)}}' +
-    '@keyframes stkSkB{0%{transform:translateX(-3px)}60%{transform:translateX(-3px);animation-timing-function:ease-in-out}100%{transform:translateX(104px)}}' +
-    '@keyframes stkSkV{0%{transform:translateX(-3px);opacity:0}59.99%{transform:translateX(-3px);opacity:0}60%{transform:translateX(-3px);opacity:1;animation-timing-function:ease-in-out}' +
-    '99.99%{transform:translateX(104px);opacity:1}100%{transform:translateX(104px);opacity:0}}' +
-    '.stk-logo .sk-l{transform:translateX(-20px)}.stk-logo .sk-b{transform:translateX(104px)}.stk-logo .sk-v{opacity:0}' +
-    '.stk-logo--skanim .sk-l{animation:stkSkL 2.5s linear both}.stk-logo--skanim .sk-b{animation:stkSkB 2.5s linear both}' +
-    '.stk-logo--skanim .sk-v{animation:stkSkV 2.5s linear both}' +
-    // v350 (pronari: "logo nalt prej barkodit qe bohet logo bone me u shendrru per 1 sekond apet"): koka barkod 1 s → skanim 1 s (2 s);
-    // hyrja mbetet 1.5 s
-    '@keyframes stkSkLk{0%{transform:translateX(-153px)}50%{transform:translateX(-153px);animation-timing-function:ease-in-out}100%{transform:translateX(-46px)}}' +
-    '@keyframes stkSkBk{0%{transform:translateX(-3px)}50%{transform:translateX(-3px);animation-timing-function:ease-in-out}100%{transform:translateX(104px)}}' +
-    '@keyframes stkSkVk{0%{transform:translateX(-3px);opacity:0}49.99%{transform:translateX(-3px);opacity:0}50%{transform:translateX(-3px);opacity:1;animation-timing-function:ease-in-out}' +
-    '99.99%{transform:translateX(104px);opacity:1}100%{transform:translateX(104px);opacity:0}}' +
-    '.stk-logo--skanim.stk-logo--koka .sk-l{animation:stkSkLk 2s linear both}.stk-logo--skanim.stk-logo--koka .sk-b{animation:stkSkBk 2s linear both}' +
-    '.stk-logo--skanim.stk-logo--koka .sk-v{animation:stkSkVk 2s linear both}' +
-    '.stk-logo .sk-v rect{fill:#4ade80}' +
-    '@media (prefers-reduced-motion: reduce){.stk-logo--skanim .sk-l,.stk-logo--skanim .sk-b,.stk-logo--skanim .sk-v,.stk-logo--koka .sk-l,.stk-logo--koka .sk-b,.stk-logo--koka .sk-v{animation:none}}';
-  var KEY_SKANUAR = 'stoku:logo:skanuar';
-  function shtoStilinESkanimit() {
-    if (!root.document || root.document.getElementById('stkSkanimStil')) return;
-    var st = root.document.createElement('style'); st.id = 'stkSkanimStil'; st.textContent = SK_CSS;
-    (root.document.head || root.document.documentElement).appendChild(st);
-  }
-  // Shtyllat e barkodit (njësitë e logos 100.52 x 26.97), të njëjtat si te GIF-i dhe te Android-i
-  var BARKODI = (function () {
-    var s = 7, r = function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }, W = [0.9, 1.8, 2.7], x = 2, d = '';
-    while (x < 98) { var w = W[Math.floor(r() * 3)]; d += 'M' + x.toFixed(2) + ' 0h' + w + 'v26.97h-' + w + 'z'; x += w + W[Math.floor(r() * 3)]; }
-    return d;
-  })();
-  var skNr = 0;
-  function brendaSkanimit(t, p) {
-    var n = ++skNr, L = 'stkSkL' + n, B = 'stkSkB' + n;
-    return '<defs><clipPath id="' + L + '"><rect class="sk-l" x="0" y="-8" width="150" height="45"></rect></clipPath>' +
-      '<clipPath id="' + B + '"><rect class="sk-b" x="0" y="-8" width="150" height="45"></rect></clipPath></defs>' +
-      '<g clip-path="url(#' + B + ')"><path class="lg-t lg-bk" d="' + BARKODI + '"></path></g>' +
-      '<g clip-path="url(#' + L + ')"><path class="lg-t" d="' + t + '"></path><path class="lg-a" d="' + p + '"></path></g>' +
-      '<g class="sk-v"><rect x="-6" y="-4" width="6" height="35" opacity=".12"></rect><rect x="-.35" y="-4" width=".7" height="35"></rect></g>';
-  }
-  // v349: për hapje (sessionStorage), jo përgjithmonë; shënimi i vjetër te localStorage (v325) hiqet
-  try { localStorage.removeItem(KEY_SKANUAR); } catch (e) { /* ok */ }
-  function skanuar() { try { return sessionStorage.getItem(KEY_SKANUAR) === '1'; } catch (e) { return false; } }
-  var kokatNePritje = [];
-  function luajKoken(svg) { svg.classList.add('stk-logo--koka', 'stk-logo--skanim'); try { sessionStorage.setItem(KEY_SKANUAR, '1'); } catch (e) { /* ok */ } }
-  function skanim(svg) {
-    if (!svg || svg.__skanim) return;
-    svg.__skanim = 1;
-    var t = svg.querySelector('.lg-t'), p = svg.querySelector('.lg-a');
-    if (t && p && !svg.querySelector('.lg-bk')) svg.innerHTML = brendaSkanimit(t.getAttribute('d'), p.getAttribute('d'));
-    if (svg.closest && svg.closest('#porta')) { svg.classList.add('stk-logo--skanim'); return; } // hyrja: sa herë del
-    if (skanuar()) return; // koka: tashmë u pa pas kësaj hyrjeje → vetëm logoja
-    kokatNePritje.push(svg); // luhet kur mbyllet hyrja (porta.js: "stoku-porta-hapur" = dyqani u hap)
-  }
-  if (root.addEventListener) root.addEventListener('stoku-porta-hapur', function () {
-    var l = kokatNePritje; kokatNePritje = [];
-    if (!skanuar()) l.forEach(luajKoken);
-  });
-  function skanimKudo() { shtoStilinESkanimit(); Array.prototype.forEach.call(root.document.querySelectorAll('svg.stk-logo'), skanim); }
+  // v375 (pronari: "logoja ... prej barkodit ne logo ... fshije bone veq stoku me shkru"): logoja është gjithmonë vetëm "stoku.", pa
+  // barkod dhe pa lëvizje (skanimi i v324 deri v368 u hoq; mos e rikthe). Shënimet e vjetra të skanimit fshihen.
+  try { sessionStorage.removeItem('stoku:logo:skanuar'); } catch (e) { /* ok */ }
+  try { localStorage.removeItem('stoku:logo:skanuar'); } catch (e) { /* ok */ }
 
-  // Logoja brenda faqes: shkronjat me ngjyrën e tekstit (currentColor), pika nga css/stoku-logot.css; v324 me skanimin
+  // Logoja brenda faqes: shkronjat me ngjyrën e tekstit (currentColor), pika nga css/stoku-logot.css
   function svgLogo(klasa) {
     var F = DATA.fjala;
-    shtoStilinESkanimit();
-    // svgLogo përdoret te hyrja (porta.js, luhet sa herë del) dhe te faqja bosh e PC-së (vetëm logoja)
-    var luaj = /porta/.test(klasa || '');
-    return '<svg class="stk-logo' + (luaj ? ' stk-logo--skanim' : '') + (klasa ? ' ' + klasa : '') + '" viewBox="0 0 ' + F.w + ' ' + F.h + '" aria-hidden="true" focusable="false">' +
-      brendaSkanimit(F.t, F.p) + '</svg>';
+    return '<svg class="stk-logo' + (klasa ? ' ' + klasa : '') + '" viewBox="0 0 ' + F.w + ' ' + F.h + '" aria-hidden="true" focusable="false">' +
+      '<path class="lg-t" d="' + F.t + '"></path><path class="lg-a" d="' + F.p + '"></path></svg>';
   }
   // Vizatimi në canvas (PDF, fotoja e afateve). o: { erret, tekst (ngjyra e shkronjave) }. Kthen gjerësinë.
   function vizatoLogon(c, x, y, h, o) {
@@ -138,10 +68,7 @@
     var href = 'data:image/svg+xml,' + encodeURIComponent(svgIkona(erret, true));
     Array.prototype.forEach.call(document.querySelectorAll('link[rel="icon"]'), function (l) { l.setAttribute('href', href); l.setAttribute('type', 'image/svg+xml'); });
   }
-  if (root.document) {
-    if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', skanimKudo); else skanimKudo();
-  }
-  root.StokuLogot = { logoW: DATA.fjala.w, logoH: DATA.fjala.h, svgLogo: svgLogo, vizatoLogon: vizatoLogon, vizatoIkonen: vizatoIkonen, svgIkona: svgIkona, rifreskoFavicon: rifreskoFavicon, barkodi: BARKODI, KEY_SKANUAR: KEY_SKANUAR };
+  root.StokuLogot = { logoW: DATA.fjala.w, logoH: DATA.fjala.h, svgLogo: svgLogo, vizatoLogon: vizatoLogon, vizatoIkonen: vizatoIkonen, svgIkona: svgIkona, rifreskoFavicon: rifreskoFavicon };
   // Pastrimi i zgjedhjes së vjetër të logos (v313)
   try { localStorage.removeItem('stoku:logoja'); } catch (e) { /* ok */ }
   if (typeof document !== 'undefined') {
