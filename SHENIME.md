@@ -69,7 +69,10 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
      stoku.site = sekreti `RESEND_API_KEY` te stoku-push (KURRË në repo). Falas: 100 në ditë, 3000 në muaj, bashkë me domenin tjetër të pronarit.
    - Web: `emaili.js` (i ri). Android: `Emaili.kt`, `ui/EmailiUI.kt`. Testet: `wp/fjalekalimi-prova.mjs`, `rivendos-test.js`, `v377.js`, RrjedhaTelTest.
    - Pika e kuqe (`.em-pike`, `html.em-pa`; Android `PikaEKuqe`) te tabi Cilësimet, karta e profilit, rreshti Llogaria dhe karta e emailit derisa të konfirmohet; jo te googletest.
-   - RADHA E PUBLIKIMIT: së pari Worker-i 177, menjëherë pas tij webi. Android vetëm me fjalën e pronarit; para tij Play Console → Data safety: Email address (vendas/PLAY.md).
+   - PUBLIKUAR 23.12.2026 (pronari: "dergoje ne krejta me web e me krejt edhe playstore e krejta"): Worker 177 (binding i ri `KUFIRI_IP`, ratelimit 20/min për IP), webi v377, telefoni
+     Hyrja 135 + 136 në Production. Pronari duhet ta shënojë Email address te Play Console → Data safety (vendas/PLAY.md).
+   - Provuar live me dy llogari të përkohshme (delivered+…@resend.dev, të fshira pas provës): kode të ndryshme, kodi i njërit s'vlen për tjetrin, një herë, fjalëkalimi i vjetër s'vlen më.
+   - Android: `Dialog` + `verticalScroll` + `Fusha` = vizatim pa ndalur (AppNotIdle, 60 s te testet): për dritare me fusha teksti përdor `Flete`.
 
 0000000. **Pamja e prishur e Cilësimeve pas v375 (v376 = 1.80.4, 23.12.2026)**. Pronari (foto): "qka ke bo more". Shkaku: `css/stoku-pc.css` ndryshoi, por `?v=55` mbeti i njëjtë:
    HTML-ja e re doli me CSS-në e vjetër nga cache-i (shirit gri me X në mes). Testet s'e kapën se hapin faqen pa cache. Tash `teste/v376.js` krahason me `origin/main`: çdo skedar
@@ -87,7 +90,7 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    `stoku:logo:skanuar` te logot.js e porta.js, `LogoSkanim.kt` te Android-i. MOS e rikthe. Ora e kishte tashmë pa lëvizje. Testet v325, v349, v350 u fshinë
    (provonin vetëm skanimin); i ri: `teste/v375.js`. Shkronjat te hyrja mbeten në mes (translateX 13 px / offset 13 dp).
    PUBLIKIMI (23.12.2026, pronari: "dergoje ne krejta perveq ne production mos e dergo as te telefonit as te ores se hala e vjetra osht ne review"): webi v375 live;
-   pjesa Android (Hyrja 135: Logo.kt, pa LogoSkanim.kt) mbeti VETËM te dega `claude/qysh-funksionon-ilbmdw`, jashtë main-it, që Play të mos marrë version të ri. Shkon në main
+   pjesa Android (Hyrja 135: Logo.kt, pa LogoSkanim.kt) mbeti jashtë main-it deri te v377 (u publikua bashkë me emailin). Shkon në main
    (= Production) kur ta thotë pronari. Deri atëherë çdo PR web: pa skedarë `vendas/` e `ora/`, përndryshe niset dërgimi te Play.
 
 0000000. **Fotot e pronarit: anglishtja, "Disconnect", Ballina e PC-së pa butona, APK-të e vjetra (v374 = 1.80.2, 22.12.2026, web + Android Hyrja 134 + ora)**.
