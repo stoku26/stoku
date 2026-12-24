@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Stoku" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+    <!-- Google Play (24.12.2026, WO-V15): në hapje ikona e aplikacionit 48 x 48 dp në mes të ekranit të zi -->
+    <style name="StokuHapja" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@android:color/black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/hapja</item>
+        <item name="postSplashScreenTheme">@style/Stoku</item>
+    </style>
+</resources>

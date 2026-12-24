@@ -73,6 +73,7 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.core:core-splashscreen:1.2.0") // Play WO-V15: ikona 48 dp mbi të zezë në hapje (res/values/temat.xml)
     implementation("androidx.wear.compose:compose-material:1.4.0")
     implementation("androidx.wear.compose:compose-foundation:1.4.0")
     implementation("androidx.wear.tiles:tiles:1.5.0") // Play: "critical note" te 1.4.0
@@ -90,5 +91,6 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.32.2")
     testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.32.2")
+    debugImplementation("androidx.wear.tiles:tiles-renderer:1.5.0") // vetëm PllakaOraTest (burimet e saj duhen te R); s'hyn te versioni për Play
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

@@ -13,6 +13,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -115,6 +116,7 @@ class MainActivity : ComponentActivity() {
     // dhe kur mbyllej dilte i pari, ku e kishe lënë)
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); Rikthimi.teLista++ }
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen() // para super.onCreate: hapja me ikonën, pastaj tema "Stoku" (Play WO-V15)
         super.onCreate(savedInstanceState)
         Tema.ngarko(this)
         setContent {
@@ -175,7 +177,7 @@ fun Lidhja(kurLidhet: () -> Unit) {
     EkraniNeQender(26.dp) {
         Logo()
         Spacer(Modifier.height(6.dp))
-        Text("Lidhe me telefonin", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+        Text("Lidhe me telefonin", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White, textAlign = TextAlign.Center)
         Text(kodi.substring(0, 3) + " " + kodi.substring(3), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Verdhe, letterSpacing = 2.sp, textAlign = TextAlign.Center)
         Text("Kod i ri pas $mbeten s", fontSize = 12.sp, color = Color.White)
         Text(
