@@ -64,6 +64,9 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    - Teksti anglisht në orë thoshte "Link the watch", butoni te telefoni "Connect watch": u barazua (fjalori, prandaj web v378).
    - `vendas/PLAY.md`: "Compatible watches" te përshkrimi (Wear OS 3+), udhëzimi i ri i rishikuesit (më parë i thoshim "smartwatch app is optional and not needed for the
      review"). Të dyja i ngjit pronari te Play Console: Store listing dhe App access.
+   - 24.12.2026: pronari i dërgoi 7 ndryshimet, "Changes in review": Production 1.0.36, Alpha 1.0.10, ora Production 1.0.40, "Ora - Closed testing" 1.0.40, përshkrimi
+     shq/ang, Data safety me Email. Udhëzimi i rishikuesit lejon vetëm 500 shenja (teksti i shkurtër te PLAY.md); ruajtja e tij s'u pa e konfirmuar.
+     Sa është në kontroll: mos dërgo version të ri te Play pa e pyetur pronarin.
 0000000. **Email: hyrja, konfirmimi dhe fjalëkalimi i harruar (v377 = 1.81.0, 23.12.2026, web + Worker 177 + Android Hyrja 136)**. Pronari: "komplet e migrojm ne email heke
    iden me kodin mi ardh administratorit, perdoruesit me verifiku emailin perveq userit googletest ... perdoruesit e ri me mujt mu kyq me email ose me username".
    - Identiteti mbetet emri (`emri@stoku-app.local`; asnjë llogari ekzistuese s'ndryshon). Emaili vetëm te serveri, pa rregulla të reja Firestore: `llogariaEmail/{uid}`
