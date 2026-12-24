@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hapja e aplikacionit: ikona gjithmonë 48 x 48 dp në mes, sado e madhe të jetë hapësira që jep sistemi -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/ikona_hapjes"
+        android:height="@dimen/ikona_hapjes"
+        android:drawable="@drawable/ikona_hapjes"
+        android:gravity="center" />
+</layer-list>

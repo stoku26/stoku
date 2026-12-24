@@ -1,3 +1,7 @@
+• The Stoku icon is shown on a black background while the app opens.
+• The tile fits small round watches and large text sizes.
+• Clearer pairing instructions.
+
 • English wording fixed (for example "11 days").
 
 • After you remove a product from the shelf, the list opens right away with a small Undo strip. No more screen that stays open.

@@ -108,7 +108,9 @@ të njëjtën llogari (malli, afatet dhe grupi vijnë nga cloud), pastaj çinsta
     The test account is the admin of a group, so all sections are available (stock, expiry dates, group, activity, settings).
     Barcode scanning uses the camera, but barcodes can also be typed by hand.
     Location is optional and only used for the "Markets" section; markets can also be added without location.
-    The smartwatch app is optional and not needed for the review.
+    Wear OS app: 1) Open Stoku on the watch: a 6-digit code appears (it changes every 15 seconds; each code stays valid for 15 minutes).
+    2) On the phone, sign in with the test account and open Settings > Watch > type the code > Connect watch.
+    3) Within a few seconds the watch shows the expiry list of the test account. Tile and complication: add "Stoku" from the watch.
     ```
 - **Ads:** *No, my app does not contain ads*. Nëse shtohen reklama më vonë: ndryshoje në *Yes* para atij versioni dhe përditëso Data safety.
 - **Content rating:** Email `mendurb@gmail.com`, Category **All Other App Types**, prano IARC Terms.
@@ -142,13 +144,17 @@ Stoku is an app for keeping track of stock and expiry dates in stores and for me
 • Light and dark, with the colors you choose.
 • English and Albanian.
 
-Wear OS app (Stoku on your watch):
+Stoku on your watch (Wear OS app):
 • See the products that have expired and those that expire today or this week, right on your watch.
 • Tap a product to see the details and mark it "Removed from the shelf"; it syncs with the phone app and the team.
 • Search products, suppliers or barcodes from the watch.
 • Tile: how many products expire today, at a glance.
 • Complication: the number of products to remove, on your watch face.
 • Pair the watch from the phone (Settings → Watch → Connect watch) with a 6-digit code.
+
+Compatible watches:
+• Round watches with Wear OS 3 or later, for example Samsung Galaxy Watch4 and newer, Google Pixel Watch and newer.
+• The watch needs a Stoku account, the phone app for pairing, and an internet connection (Wi-Fi, mobile data or through the phone).
 
 You can delete your account yourself at any time in Settings → Account.
 
@@ -180,6 +186,10 @@ Aplikacioni për orë (Wear OS):
 • Komplikacioni (complication): numri i produkteve për t'u hequr, në fytyrën e orës.
 • Lidhe orën nga telefoni (Cilësimet → Ora e dorës → Lidh orën) me një kod 6-shifror.
 
+Orët e përshtatshme:
+• Orët e rrumbullakëta me Wear OS 3 e më të re, p.sh. Samsung Galaxy Watch4 e më të reja, Google Pixel Watch e më të reja.
+• Duhen llogaria Stoku, aplikacioni në telefon për lidhjen dhe interneti (Wi-Fi, të dhënat ose përmes telefonit).
+
 Llogarinë mund ta fshish vetë në çdo kohë te Cilësimet → Llogaria.
 
 ## Data safety (përgjigjet)
@@ -209,6 +219,6 @@ Pronari (26.11.2026): ora bashkë me telefonin te Play Store.
   nga `ora/app/src/test/.../PamjetOraTest.kt`, CI "Stoku Play (ora)" → puna "pamjet"). Ose nga ora: dy butonat anash njëkohësisht.
 - *App access* (udhëzimi për rishikuesin), shto:
   ```
-  Watch app: open Stoku on the watch, a 6-digit code appears. On the phone app (signed in with the test account): Settings → Watch → Link watch, and enter the code.
+  Watch app: open Stoku on the watch, a 6-digit code appears. On the phone app (signed in with the test account): Settings → Watch, enter the code and tap Connect watch.
   ```
 

@@ -13,6 +13,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -115,6 +116,7 @@ class MainActivity : ComponentActivity() {
     // dhe kur mbyllej dilte i pari, ku e kishe lënë)
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); Rikthimi.teLista++ }
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen() // para super.onCreate: hapja me ikonën, pastaj tema "Stoku" (Play WO-V15)
         super.onCreate(savedInstanceState)
         Tema.ngarko(this)
         setContent {

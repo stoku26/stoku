@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 378, versioni: '1.81.1', data: '2026-12-24', titulli: 'Rregullim në anglisht', pikat: [
+      'Udhëzimi për lidhjen e orës e ka të njëjtin emër si butoni.'
+    ] },
     { v: 377, versioni: '1.81.0', data: '2026-12-23', titulli: 'Hyrja me email', pikat: [
       'Shto emailin tënd te Cilësimet, Llogaria, dhe konfirmoje me kodin që të vjen.',
       'Hyn me emrin e përdoruesit ose me email.',

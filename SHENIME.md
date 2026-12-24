@@ -56,6 +56,14 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Ora: Play e refuzoi 1.0.27 (24.12.2026): "Missing app icon in splash screen" (WO-V15) dhe "functionality not working as described"** (web v378 = 1.81.1).
+   - Hapja: `core-splashscreen:1.2.0`, tema `StokuHapja` (res/values/temat.xml) → pas hapjes `Stoku`; `installSplashScreen()` PARA `super.onCreate`. Ikona 48 dp mbi të
+     zezë: `drawable/hapja.xml` (layer-list) + `ikona_hapjes.xml` (nga `teste/logot-gjenero.py`; vija e hollë rreth rrethit, se ikona e errët s'shihej mbi të zezën).
+     MOS e hiq: Google e kontrollon në çdo version. Testi `HapjaOraTest` (48 dp, në mes, 192/227 dp, Android 11 dhe 14).
+   - Pllaka (Tile): te ora 192 dp ose me shkronja të mëdha butoni dilte jashtë rrethit; tani e ngjeshur (`tile(l, lartesia, shkalla)`), testi `PllakaOraTest`.
+   - Teksti anglisht në orë thoshte "Link the watch", butoni te telefoni "Connect watch": u barazua (fjalori, prandaj web v378).
+   - `vendas/PLAY.md`: "Compatible watches" te përshkrimi (Wear OS 3+), udhëzimi i ri i rishikuesit (më parë i thoshim "smartwatch app is optional and not needed for the
+     review"). Të dyja i ngjit pronari te Play Console: Store listing dhe App access.
 0000000. **Email: hyrja, konfirmimi dhe fjalëkalimi i harruar (v377 = 1.81.0, 23.12.2026, web + Worker 177 + Android Hyrja 136)**. Pronari: "komplet e migrojm ne email heke
    iden me kodin mi ardh administratorit, perdoruesit me verifiku emailin perveq userit googletest ... perdoruesit e ri me mujt mu kyq me email ose me username".
    - Identiteti mbetet emri (`emri@stoku-app.local`; asnjë llogari ekzistuese s'ndryshon). Emaili vetëm te serveri, pa rregulla të reja Firestore: `llogariaEmail/{uid}`

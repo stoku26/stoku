@@ -10,7 +10,7 @@
  * kopjohen nga cache-i i versionit të mëparshëm, pa u shkarkuar sërish; vetëm faqet dhe skedarët e rinj
  * merren nga interneti.
  */
-var CACHE = 'stoku-v377';
+var CACHE = 'stoku-v378';
 
 // Njoftimet për afatet (kontrolli bëhet edhe kur aplikacioni është mbyllur — shih njoftimet.js)
 importScripts('./afatet.js?v=364', './njoftimet.js?v=315');
@@ -43,13 +43,13 @@ var SHELL = FAQET.concat([
   './porta.js?v=377',
   './emaili.js?v=377',
   './vjeter.js?v=1',
-  './perkthimi.js?v=377',
-  './perkthimi-en.js?v=377',
+  './perkthimi.js?v=378',
+  './perkthimi-en.js?v=378',
   './njoftimet.js?v=315',
   './temat.js?v=3',
   './logot.js?v=8',
-  './versioni.js?v=377',
-  './teRejat.js?v=377',
+  './versioni.js?v=378',
+  './teRejat.js?v=378',
   // v238: skriptat e faqeve (më parë brenda HTML-së; CSP pa 'unsafe-inline')
   './kornize.js?v=238',
   './es2020.js?v=238',

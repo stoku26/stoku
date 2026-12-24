@@ -36,7 +36,8 @@ class StokuTile : TileService() {
                 // gabimi i papritur kthehet te sistemi (më parë e rrëzonte aplikacionin dhe tile-i mbetej pa përgjigje)
                 try {
                     val lista = withTimeoutOrNull(12000) { Api.merrMeCache(this@StokuTile) } ?: Api.listaERuajtur(this@StokuTile)
-                    c.set(tile(lista))
+                    val p = requestParams.deviceConfiguration
+                    c.set(tile(lista, p.screenHeightDp, p.fontScale))
                 } catch (e: kotlinx.coroutines.CancellationException) { c.setCancelled() } catch (e: Exception) { c.setException(e) }
             }
             "stoku-tile"
@@ -64,7 +65,14 @@ class StokuTile : TileService() {
 
     private fun hapesire(h: Float) = LayoutElementBuilders.Spacer.Builder().setHeight(dp(h)).build()
 
-    private fun tile(l: Lista?): TileBuilders.Tile {
+    /**
+     * lartesia = ekrani në dp (orët e rrumbullakëta: 192 deri 240), shkalla = madhësia e shkronjave të sistemit. Play WO-V16/WO-V1: asgjë s'guxon
+     * të pritet nga skaji i rrumbullakët, prandaj te ora e vogël ose me shkronja të mëdha pllaka del e ngjeshur.
+     */
+    internal fun tile(l: Lista?, lartesia: Int, shkalla: Float): TileBuilders.Tile {
+        val f = if (shkalla > 0f) shkalla else 1f
+        val ngjeshur = lartesia < 215 || f > 1.05f
+        val pakVend = lartesia / f < 170f // ora e vogël me shkronja të mëdha: vetëm numri, të skaduarat dhe butoni
         val hap = ActionBuilders.LaunchAction.Builder()
             .setAndroidActivity(
                 ActionBuilders.AndroidActivity.Builder()
@@ -77,24 +85,24 @@ class StokuTile : TileService() {
 
         val kolona = LayoutElementBuilders.Column.Builder()
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-            .addContent(teksti("STOKU", 13f, BARDHE, true))
-            .addContent(hapesire(4f))
+        if (!pakVend) kolona.addContent(teksti("STOKU", if (ngjeshur) 12f else 13f, BARDHE, true)).addContent(hapesire(if (ngjeshur) 2f else 4f))
         if (l == null) {
             kolona.addContent(teksti(if (Api.lidhur(this)) "S'ka lidhje" else "Hape Stoku për ta lidhur me telefonin", 15f, GRI))
         } else {
-            kolona.addContent(teksti(l.sot.size.toString(), 52f, if (l.sot.isEmpty()) GJELBER else VERDHE, true))
-                .addContent(teksti(if (l.sot.size == 1) "skadon sot" else "skadojnë sot", 17f, BARDHE, true))
-            if (l.skaduara > 0) kolona.addContent(hapesire(2f)).addContent(teksti(if (l.skaduara == 1) "1 ka skaduar" else "${l.skaduara} kanë skaduar", 14f, KUQE, true))
-            if (l.javaN > 0) kolona.addContent(hapesire(2f)).addContent(teksti("+ ${l.javaN} këtë javë", 13f, GRI))
+            kolona.addContent(teksti(l.sot.size.toString(), if (ngjeshur) 34f else 52f, if (l.sot.isEmpty()) GJELBER else VERDHE, true))
+                .addContent(teksti(if (l.sot.size == 1) "skadon sot" else "skadojnë sot", if (ngjeshur) 14f else 17f, BARDHE, true))
+            if (l.skaduara > 0) kolona.addContent(hapesire(2f)).addContent(teksti(if (l.skaduara == 1) "1 ka skaduar" else "${l.skaduara} kanë skaduar", if (ngjeshur) 13f else 14f, KUQE, true))
+            val vjeter = l.dita.isNotBlank() && l.dita != java.time.LocalDate.now().toString()
+            if (l.javaN > 0 && !vjeter && !pakVend) kolona.addContent(hapesire(2f)).addContent(teksti("+ ${l.javaN} këtë javë", if (ngjeshur) 12f else 13f, GRI))
             // Pa internet: lista e ruajtur mund të jetë e një dite tjetër ("sot" s'është më sot)
-            if (l.dita.isNotBlank() && l.dita != java.time.LocalDate.now().toString())
+            if (vjeter)
                 kolona.addContent(hapesire(2f)).addContent(teksti("Pa lidhje · lista e " + dataShkurt(l.dita), 12f, GRI))
         }
-        kolona.addContent(hapesire(10f))
+        kolona.addContent(hapesire(if (ngjeshur) 6f else 10f))
             .addContent(
                 LayoutElementBuilders.Box.Builder()
-                    .setWidth(dp(120f))
-                    .setHeight(dp(36f))
+                    .setWidth(dp(if (ngjeshur) 100f else 120f))
+                    .setHeight(dp(if (ngjeshur) 32f else 36f))
                     .setModifiers(
                         ModifiersBuilders.Modifiers.Builder()
                             .setBackground(
@@ -106,7 +114,7 @@ class StokuTile : TileService() {
                             .setClickable(klikim)
                             .build()
                     )
-                    .addContent(teksti("Shiko listën", 14f, ZEZE, true))
+                    .addContent(teksti("Shiko listën", if (ngjeshur) 12f else 14f, ZEZE, true))
                     .build()
             )
 

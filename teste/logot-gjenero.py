@@ -10,7 +10,7 @@ Këto i shkruan VETËM ky skedar (mos i ndrysho me dorë):
   - index.html, pc.html: logoja e kokës midis <!-- LOGO-FILLIMI --> dhe <!-- LOGO-FUNDI -->
   - logo/*.svg; PNG-të pastaj: node teste/logot-png.js
   - vendas: ui/Logot.kt, drawable/ic_launcher_foreground.xml, ic_launcher_monochrome.xml, ic_njoftim.xml, values/colors.xml (ikona_sfondi)
-  - ora: drawable/ic_launcher_foreground.xml, ikona_sfondi.xml, ic_stoku.xml, tile_preview.xml, logo_stoku.xml
+  - ora: drawable/ic_launcher_foreground.xml, ikona_sfondi.xml, ic_stoku.xml, tile_preview.xml, logo_stoku.xml, ikona_hapjes.xml
 
 Varësitë (një herë, jashtë repo-s):
   python3 -m venv /tmp/vl && /tmp/vl/bin/pip install fonttools uharfbuzz skia-pathops
@@ -302,6 +302,15 @@ def kryesore():
     rreth = '    <path android:fillColor="%s" android:pathData="M54,0a54,54 0,1 1,0 108a54,54 0,1 1,0 -108z" />' % NG['bg'].upper()
     shkruaj('ora/app/src/main/res/drawable/tile_preview.xml',
             vektor('Pamja e Tile-it', 108, 108, 108, 108, rreth + '\n' + xp(NG['fg'].upper(), IKONA['t']) + '\n' + xp(NG['ac'].upper(), IKONA['p'])))
+
+    # Hapja e orës (Play, 24.12.2026, WO-V15 "Missing app icon in splash screen"): ikona e rrumbullakët 48 dp në mes të ekranit të zi. E njëjta
+    # ikonë si te lista e aplikacioneve; vija e hollë rreth e rrotull që rrethi i errët të shihet mbi të zezën.
+    shkruaj('ora/app/src/main/res/drawable/ikona_hapjes.xml',
+            vektor('Ikona 48 dp e hapjes së aplikacionit', 48, 48, 72, 72,
+                   '    <group android:translateX="-18" android:translateY="-18">\n'
+                   '        <path android:fillColor="%s" android:pathData="M54,18a36,36 0,1 1,0 72a36,36 0,1 1,0 -72z" />\n' % NG['bg'].upper() +
+                   '        <path android:strokeColor="#4A505A" android:strokeWidth="1.5" android:pathData="M54,18.75a35.25,35.25 0,1 1,0 70.5a35.25,35.25 0,1 1,0 -70.5z" />\n' +
+                   xp(NG['fg'].upper(), IKONA['t'], '        ') + '\n' + xp(NG['ac'].upper(), IKONA['p'], '        ') + '\n    </group>'))
 
 
 if __name__ == '__main__':

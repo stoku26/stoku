@@ -138,6 +138,21 @@ class PamjetOraTest {
         foto("1-lista")
     }
 
+    /** Ora e vogël (Play: "Wear OS small round", 192 dp; WO-V16): ekrani i kodit, që Google e sheh i pari, dhe lista */
+    @Test @Config(qualifiers = "w192dp-h192dp-round-xhdpi") fun lidhjaEVogel() {
+        Rikthimi.perpara = false // pa kërkesa te serveri
+        tema { Lidhja {} }
+        foto("lidhja-192")
+    }
+    @Test @Config(qualifiers = "w192dp-h192dp-round-xhdpi", fontScale = 1.3f) fun lidhjaEVogelShkronjaTeMedha() = lidhjaEVogel()
+    @Test @Config(qualifiers = "w192dp-h192dp-round-xhdpi") fun listaEVogel() { tema {
+        ListaKryesore(Lista(sot.toString(), sotL, java, java.size, skaduara.size, skaduara, true, "besa"), 4, false, null, rememberScalingLazyListState(), {}, {}, {})
+    }; foto("lista-192") }
+    @Test @Config(qualifiers = "w192dp-h192dp-round-xhdpi") fun detajiIVogel() {
+        tema { Detaji(skaduara[0], sot = false, skaduar = true, ekipa = true, kurHiqet = {}, kurKerkon = {}, mbrapa = {}) }; foto("detaji-192")
+    }
+    @Test @Config(qualifiers = "w192dp-h192dp-round-xhdpi") fun cilesimetEVogla() { tema { Cilesimet(emri = "besa", kurShkeputet = {}) }; foto("cilesimet-192") }
+
     @Test fun detaji() {
         tema { Detaji(skaduara[0], sot = false, skaduar = true, ekipa = true, kurHiqet = {}, kurKerkon = {}, mbrapa = {}) }
         foto("2-detaji")
