@@ -91,6 +91,6 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.32.2")
     testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.32.2")
-    testImplementation("androidx.wear.tiles:tiles-renderer:1.5.0") // PllakaOraTest: pllaka e vizatuar
+    debugImplementation("androidx.wear.tiles:tiles-renderer:1.5.0") // vetëm PllakaOraTest (burimet e saj duhen te R); s'hyn te versioni për Play
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
