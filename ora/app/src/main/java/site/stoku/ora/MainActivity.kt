@@ -177,7 +177,7 @@ fun Lidhja(kurLidhet: () -> Unit) {
     EkraniNeQender(26.dp) {
         Logo()
         Spacer(Modifier.height(6.dp))
-        Text("Lidhe me telefonin", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+        Text("Lidhe me telefonin", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White, textAlign = TextAlign.Center)
         Text(kodi.substring(0, 3) + " " + kodi.substring(3), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Verdhe, letterSpacing = 2.sp, textAlign = TextAlign.Center)
         Text("Kod i ri pas $mbeten s", fontSize = 12.sp, color = Color.White)
         Text(
