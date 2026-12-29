@@ -3002,6 +3002,7 @@
     var xl = $('afExcel') && $('afExcel').parentNode;
     if (xl) {
       xl.classList.toggle('leja-ndaluar', !leja('eksportExcel') && !leja('eksportPdf'));
+      document.querySelector('#afVogel [data-si="afExcel"]').classList.toggle('leja-ndaluar', !leja('eksportExcel') && !leja('eksportPdf'));
       xl.parentNode.classList.toggle('leja-ndaluar', !leja('afatetImporto') && !leja('eksportExcel') && !leja('eksportPdf'));
     }
     document.body.classList.toggle('leja-pa-stok', !leja('stoku'));
@@ -8535,8 +8536,44 @@
   $('afPrapa').addEventListener('click', function () { if (afZgjedhja) dilNgaZgjedhja(); else mbyllAfatetFaqe(); });
   $('afKerko').addEventListener('input', renderAfatet);
   Array.prototype.forEach.call(document.querySelectorAll('#afFiltrat button'), function (b) {
-    b.addEventListener('click', function () { afFiltri = b.getAttribute('data-f'); renderAfatet(); });
+    b.addEventListener('click', function () { afFiltri = b.getAttribute('data-f'); renderAfatet(); afKoka.teFillimi(); });
   });
+
+  // v379 (pronari, ideja 7): koka e Afateve kur lista ngjitet. Të mëdhenjtë zhduken në vend (.af-ik), të vegjlit dalin te titulli (.vogel).
+  // Të njëjtat masa si AfatetEkrani.kt (KokaEAfateve). Kur lista është aq e shkurtër sa s'arrihet pragu, asgjë s'ndryshon.
+  var afKoka = (function () {
+    var d = $('dlgAfatet'), t = $('afTrup'), v = $('afVeprime'), kk = $('afKerko').parentNode;
+    var pjeset = [[v.children[0], 8, 88], [v.children[1], 8, 88], [v.children[2], 20, 88]], vogel = false;
+    Array.prototype.forEach.call(document.querySelectorAll('#afVogel button'), function (b, i) {
+      var si = $(b.getAttribute('data-si'));
+      b.appendChild((si === $('afKerko') ? kk : si).querySelector('svg').cloneNode(true));
+      b.style.setProperty('--i', i);
+      b.addEventListener('click', function () { if (si !== $('afKerko')) { si.click(); return; } t.scrollTop = 0; perditeso(); si.focus({ preventScroll: true }); });
+    });
+    function zbeh(el, u) {
+      el.classList.toggle('af-ik', u > 0); el.classList.toggle('af-ikur', u >= 1);
+      if (u > 0) el.style.setProperty('--af-ik', u.toFixed(3)); else el.style.removeProperty('--af-ik');
+    }
+    function kufi(x) { return Math.max(0, Math.min(1, x)); }
+    function perditeso() {
+      if (!d.classList.contains('hapur')) return;
+      var h = v.offsetHeight, y = t.scrollTop - (h ? v.offsetTop : kk.offsetTop) + t.offsetTop + 12, nis = Math.max(0, h - 80), gj = h ? 65 : 45, prag = nis + gj + 3;
+      var fund = t.scrollHeight - t.clientHeight - t.scrollTop + y; // sa larg mund të shkojë lista
+      if (d.classList.contains('zgjedhje') || fund < prag + 20) y = 0;
+      vogel = y > prag || (vogel && y > prag - 24);
+      d.classList.toggle('vogel', vogel);
+      pjeset.forEach(function (p) { if (p[0]) zbeh(p[0], kufi((y - p[1]) / p[2])); });
+      zbeh(kk, kufi((y - nis) / gj));
+    }
+    var kerkuar = 0;
+    function planifiko() { if (!kerkuar) kerkuar = requestAnimationFrame(function () { kerkuar = 0; perditeso(); }); }
+    t.addEventListener('scroll', planifiko, { passive: true });
+    if (window.ResizeObserver) { var ro = new ResizeObserver(planifiko); ro.observe(t); ro.observe($('afLista')); }
+    if (window.MutationObserver) new MutationObserver(planifiko).observe(d, { attributes: true, attributeFilter: ['class'] });
+    return { // filtri i ri me kokën e vogël: lista nis nga i pari, koka mbetet e vogël
+      teFillimi: function () { if (vogel) t.scrollTop = kk.offsetTop - t.offsetTop + kk.offsetHeight + 10; perditeso(); }
+    };
+  })();
 
   // Sasia e shkruar si shumë ("60+30") zëvendësohet në fushë me rezultatin (90)
   function vendosRezultatinESasise(inp) {

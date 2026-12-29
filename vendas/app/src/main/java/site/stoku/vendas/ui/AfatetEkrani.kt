@@ -63,6 +63,7 @@ import kotlinx.coroutines.launch
 
 /** Afatet: lista me ngjyra sipas statusit, filtrat, kërkimi, "+ Shto" */
 @OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
     val n = N
@@ -141,27 +142,47 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
     if (muaji.isNotEmpty() && muajt.none { it.celes == muaji }) muajt.add(Afatet.Muaji(muaji, 0, Afatet.emriMuajit(muaji)))
     val paFurnizues = Llogaria.eshteMerchandiser()
 
+    // Hyrja 138: koka (ideja 7), shih KokaEAfateve.kt
+    val rreshqitja = androidx.compose.foundation.lazy.rememberLazyListState()
+    val koka = rememberKokaEAfateve(rreshqitja)
+    val fokusiKerkimit = remember { FocusRequester() }
+    val fusha = androidx.compose.runtime.rememberCoroutineScope()
+    val dendesia = androidx.compose.ui.platform.LocalDensity.current.density
+    var eksportoHapur by remember { mutableStateOf(false) }
+    val ai = Llogaria.leja("afatetAI")
+    val shto = Llogaria.leja("afatetShto")
+    val lejaImp = Llogaria.leja("afatetImporto")
+    val lejaEks = Llogaria.leja("eksportExcel")
+    val lejaPdf = Llogaria.leja("eksportPdf")
+    val kaEks = lejaEks || lejaPdf
+    val kaExcel = lejaImp || kaEks // menyja "Excel" s'ka kuptim pa asnjë nga këto
+    // v290 (pronari): "Shto" hap direkt skanimin; pas barkodit del "Afat i ri" me të. PDA, pa leje për kamerën ose pa
+    // lejen e telefonit për kamerën ende: dritarja direkt (aty butoni i skanimit e kërkon lejen), si më parë
+    fun shtoAfat() {
+        val kaKamere = !site.stoku.vendas.Opsionet.pda.value && Llogaria.leja("kamera") &&
+            androidx.core.content.ContextCompat.checkSelfPermission(kontekstiShto, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (kaKamere) skano { b -> skanuar = b; hapur = "" } else hapur = ""
+    }
+
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp)) {
+      Column(Modifier.fillMaxSize()) {
+        TitulliIAfateve(koka, listOfNotNull(
+            VeprimIVogel("Kërko", Ik.Kerko) { fusha.launch { rreshqitja.animateScrollToItem(0); try { fokusiKerkimit.requestFocus() } catch (e: IllegalStateException) { } } },
+            if (lejaImp) VeprimIVogel("Importo", Ik.Importo) { importi = true } else null,
+            if (kaEks) VeprimIVogel("Eksporto", Ik.Eksporto) { eksportoHapur = true } else null,
+            if (shto) VeprimIVogel("Shto afat", Ik.ShtoBarkod) { shtoAfat() } else null,
+            if (ai) VeprimIVogel("Fotografo fletën", Ik.Kamera, kryesor = true) { fotografo() } else null
+        ))
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), rreshqitja, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
             item {
-                // Hyrja 31: pa muajin dhe pa ikonën e cloud-it (pronari): sinkronizimi bëhet vetë pas çdo ndryshimi (Dyqani.kurNdryshon →
-                // Sinkronizimi.planifiko), statusi mbetet te Cilësimet → Llogaria. Rreshti mbetet 44 i lartë, që kartat të mos lëvizin.
-                Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Afatet", style = tx(26, 700, n.ink, -0.025), modifier = Modifier.weight(1f))
-                }
+              Column {
                 Hapesire(16.dp)
                 CipiIMarketit(Modifier.padding(bottom = 12.dp))
-                val ai = Llogaria.leja("afatetAI")
-                val shto = Llogaria.leja("afatetShto")
-                val lejaImp = Llogaria.leja("afatetImporto")
-                val lejaEks = Llogaria.leja("eksportExcel")
-                val lejaPdf = Llogaria.leja("eksportPdf")
-                val kaExcel = lejaImp || lejaEks || lejaPdf // menyja "Excel" s'ka kuptim pa asnjë nga këto
                 // Si .sb-actions te web-i: majtas "Fotografo fletën", djathtas "Shto" dhe poshtë tij "Importo" / "Eksporto"
                 if (ai || shto || kaExcel) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth().vendiIVeprimeve(koka, dendesia), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         // Karta kryesore: "Fotografo fletën" (afatet lexohen me AI) + galeria; pa këtë leje: "Afat i ri"
-                        if (ai || shto) Column(Modifier.weight(1.4f).heightIn(min = 140.dp).shadow(14.dp, RoundedCornerShape(22.dp), spotColor = n.accent, ambientColor = n.accent)
+                        if (ai || shto) Column(Modifier.weight(1.4f).perkulet(koka) { koka.zbehjaEButonave(8f) }.heightIn(min = 140.dp).shadow(14.dp, RoundedCornerShape(22.dp), spotColor = n.accent, ambientColor = n.accent)
                             .clip(RoundedCornerShape(22.dp)).background(n.accent).clickable { if (ai) fotografo() else hapur = "" }.padding(16.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                                 Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).border(1.5.dp, Color(0x80FFFFFF), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
@@ -177,39 +198,40 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                         }
                         // v277 (Hyrja 38, ideja 10 "B"): "Shto" me kornizë blu; poshtë "Importo" dhe "Eksporto" pranë njëri-tjetrit
                         if (shto || kaExcel) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            // v290 (pronari): "Shto" hap direkt skanimin; pas barkodit del "Afat i ri" me të. PDA, pa leje për kamerën ose pa
-                            // lejen e telefonit për kamerën ende: dritarja direkt (aty butoni i skanimit e kërkon lejen), si më parë
-                            if (shto) ButoniShto {
-                                val kaKamere = !site.stoku.vendas.Opsionet.pda.value && Llogaria.leja("kamera") &&
-                                    androidx.core.content.ContextCompat.checkSelfPermission(kontekstiShto, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                                if (kaKamere) skano { b -> skanuar = b; hapur = "" } else hapur = ""
-                            }
-                            val kaEks = lejaEks || lejaPdf
-                            if (kaExcel) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (shto) Box(Modifier.perkulet(koka) { koka.zbehjaEButonave(8f) }) { ButoniShto { shtoAfat() } }
+                            if (kaExcel) Row(Modifier.fillMaxWidth().perkulet(koka) { koka.zbehjaEButonave(20f) }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (lejaImp) ButoniKatror("Importo", Ik.Importo, Modifier.weight(1f)) { importi = true }
-                                if (kaEks) MenyjaEksportit(lejaEks, lejaPdf, Modifier.weight(1f), {
-                                    if (te.isEmpty()) Toast.trego("S'ka afate për eksport.") else excel = "krejt"
-                                }, { if (te.isEmpty()) Toast.trego("S'ka afate për eksport.") else pdf = true }) { if (te.none { Afatet.statusi(it) != "hequr" }) Toast.trego("S'ka afate për eksport.") else foto = true }
+                                if (kaEks) ButoniKatror("Eksporto", Ik.Eksporto, Modifier.weight(1f)) { eksportoHapur = true }
                             }
                         }
                     }
                     Hapesire(12.dp)
-                }
-                Fusha(kerkimi, { kerkimi = it }, Modifier.fillMaxWidth(), "Kërko emër, barkod ose furnizues", ikona = Ik.Kerko)
-                Hapesire(12.dp)
-                Row(Modifier.fillMaxWidth().rrotullimMeZbehje(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                } else androidx.compose.runtime.SideEffect { koka.paVeprime() }
+                Fusha(kerkimi, { kerkimi = it }, Modifier.fillMaxWidth().perkulet(koka) { koka.zbehjaEKerkimit() }, "Kërko emër, barkod ose furnizues", ikona = Ik.Kerko,
+                    fokusi = fokusiKerkimit)
+                Hapesire(6.dp)
+              }
+            }
+            // Filtrat ngjiten nën titull; muajt ngjiten bashkë me listën
+            stickyHeader(key = "filtrat") {
+                Row(Modifier.fillMaxWidth().background(n.bg).padding(top = 6.dp, bottom = 10.dp).rrotullimMeZbehje(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("aktive" to "Të gjitha", "skaduar" to "Të skaduara", "afer" to "Afër skadimit", "ok" to "Në rregull", "hequr" to "Të hequra").forEach { (f, t) ->
-                        Cip(t, numrat[f]?.takeIf { it > 0 }?.toString(), filtri == f) { filtri = f; zgjedhja = null }
+                        Cip(t, numrat[f]?.takeIf { it > 0 }?.toString(), filtri == f) {
+                            filtri = f; zgjedhja = null
+                            if (koka.vogel) fusha.launch { rreshqitja.scrollToItem(1) } // koka mbetet e vogël, lista nis nga i pari
+                        }
                     }
                 }
+            }
+            item(key = "muajt") {
+              Column {
                 if (muajt.size >= 2 || muaji.isNotEmpty()) {
-                    Hapesire(10.dp)
                     Row(Modifier.fillMaxWidth().rrotullimMeZbehje(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Cip("Të gjithë muajt", null, muaji.isEmpty()) { muaji = "" }
                         muajt.forEach { m -> Cip(m.emri, m.n.toString(), muaji == m.celes) { muaji = m.celes } }
                     }
                 }
-                Hapesire(14.dp)
+                Hapesire(if (muajt.size >= 2 || muaji.isNotEmpty()) 14.dp else 4.dp)
                 if (lista.isEmpty()) {
                     val (titulli, teksti) = when {
                         te.isEmpty() && idM != null -> "S'ka ende afate te ky market" to "Fotografo fletën ose shtoji me \"Shto\": ruhen te " + Merchandiseri.emri(idM) + "."
@@ -226,6 +248,7 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                         if (teksti.isNotEmpty()) Text(teksti, style = tx(14, 400, n.muted), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
+              }
             }
             if (kaM && idM == null) {
                 // v248: merchandiseri te "Të gjitha marketet": secili market me afatet e veta
@@ -243,6 +266,7 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                 KartaEAfatit(a, zgjedhja, paFurnizues, { hapur = a["id"] as String }, { zgjedhja = ndryshoZgjedhjen(zgjedhja, a["id"] as String) })
             }
         }
+      }
         // Shiriti i zgjedhjes (mbaj gishtin te një afat)
         zgjedhja?.let { z ->
             Row(Modifier.align(Alignment.BottomCenter).padding(16.dp).fillMaxWidth().shadow(10.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp))
@@ -272,6 +296,10 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
         val zgj = if (lloji == "zgjedhura") zgjedhja.orEmpty().let { z -> te.filter { a -> (a["id"] as? String)?.let { z.contains(it) } == true } } else null
         AfatetExcelFlete(zgj, { mu -> eFiltruara(mu) }, muaji, filtri, mbyll = { excel = null }) { sk -> skedari = sk }
     }
+    if (eksportoHapur) EksportoFlete(lejaEks, lejaPdf, { eksportoHapur = false },
+        { if (te.isEmpty()) Toast.trego("S'ka afate për eksport.") else excel = "krejt" },
+        { if (te.isEmpty()) Toast.trego("S'ka afate për eksport.") else pdf = true },
+        { if (te.none { Afatet.statusi(it) != "hequr" }) Toast.trego("S'ka afate për eksport.") else foto = true })
     if (foto) AfatetFotoFlete(te) { foto = false }
     if (pdf) AfatetPdfFlete(te, mbyll = { pdf = false }) { sk -> skedari = sk }
     if (importi) ImportiAfateveFlete(mbyll = { importi = false }) { filtri = "aktive"; muaji = ""; zgjedhja = null }
@@ -323,13 +351,6 @@ private fun ButoniKatror(teksti: String, ikona: androidx.compose.ui.graphics.vec
 
 /** "Eksporto" (si #afExcel te web-i). Hyrja 81 (pronari: "dritaret te afatet importo exporto sjan te njejta bone ... sikur importo"):
  *  hap një dritare nga poshtë si "Importo" (titull, tekst dhe opsionet si rreshta me ikonë), jo më menynë e vogël */
-@Composable
-private fun MenyjaEksportit(lejaEks: Boolean, lejaPdf: Boolean, modifier: Modifier, eksporto: () -> Unit, pdf: () -> Unit, foto: () -> Unit) {
-    var hapur by remember { mutableStateOf(false) }
-    Box(modifier) { ButoniKatror("Eksporto", Ik.Eksporto, Modifier.fillMaxWidth()) { hapur = true } }
-    if (hapur) EksportoFlete(lejaEks, lejaPdf, { hapur = false }, eksporto, pdf, foto)
-}
-
 @Composable
 private fun EksportoFlete(lejaEks: Boolean, lejaPdf: Boolean, mbyll: () -> Unit, eksporto: () -> Unit, pdf: () -> Unit, foto: () -> Unit) {
     val n = N

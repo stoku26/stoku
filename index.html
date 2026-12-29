@@ -11,7 +11,7 @@
 <style id="paKornize">html{display:none!important}</style>
 <script src="kornize.js?v=238"></script>
 <script src="vjeter.js?v=1"></script>
-<script src="perkthimi.js?v=378"></script>
+<script src="perkthimi.js?v=379"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Stoku</title>
 <link rel="manifest" href="manifest.webmanifest?v=90">
@@ -1256,7 +1256,7 @@
 <link rel="stylesheet" href="css/stoku-temat.css?v=3">
 <link rel="stylesheet" href="css/stoku-logot.css?v=2">
 <script src="logot.js?v=8"></script>
-<link rel="stylesheet" href="css/stoku.css?v=80">
+<link rel="stylesheet" href="css/stoku.css?v=379">
 </head>
 <body>
 <script src="es2020.js?v=238"></script>
@@ -1940,6 +1940,7 @@
     <div class="opsione-krye">
       <button id="afPrapa" class="btn-ikone" type="button" aria-label="Mbrapa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
       <h2 id="afTitulli">Afatet</h2>
+      <div class="af-vogel" id="afVogel" role="group" aria-label="Afatet"><button type="button" data-si="afKerko" aria-label="Kërko"></button><button type="button" data-si="afImporto" data-leja="afatetImporto" aria-label="Importo"></button><button type="button" data-si="afExcel" aria-label="Eksporto"></button><button type="button" data-si="afShto" data-leja="afatetShto" aria-label="Shto afat"></button><button type="button" class="af-vogel__k" data-si="afFotografo" data-leja="afatetAI" aria-label="Fotografo fletën"></button></div>
     </div>
     <div class="faqe-trup" id="afTrup">
       <button class="mk-chip" id="afMarketi" type="button" hidden aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span class="mk-chip__tekst"><span class="mk-chip__lbl">Je te</span><span class="mk-chip__emri" id="afMarketiEmri"></span></span><svg class="mk-chip__shigj" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
@@ -1967,13 +1968,13 @@
         <svg class="kerko-ikona" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path></svg>
         <input id="afKerko" type="search" autocomplete="off" spellcheck="false" placeholder="Kërko emër, barkod ose furnizues" aria-label="Kërko afatet">
       </div>
-      <div class="af-filtrat" id="afFiltrat">
+      <div class="af-ngjit"><div class="af-filtrat" id="afFiltrat">
         <button type="button" data-f="aktive" class="aktiv">Të gjitha<span class="sb-chip__count"></span></button>
         <button type="button" data-f="skaduar">Të skaduara<span class="sb-chip__count"></span></button>
         <button type="button" data-f="afer">Afër skadimit<span class="sb-chip__count"></span></button>
         <button type="button" data-f="ok">Në rregull<span class="sb-chip__count"></span></button>
         <button type="button" data-f="hequr">Të hequra<span class="sb-chip__count"></span></button>
-      </div>
+      </div></div>
       <div class="af-filtrat af-muajt" id="afMuajt" role="group" aria-label="Filtro sipas muajit të skadimit" hidden></div>
       <div id="afLista"></div>
     </div>
@@ -2427,9 +2428,9 @@
 <script src="ekipa.js?v=377"></script>
 <script src="njoftimet.js?v=315"></script>
 <script src="temat.js?v=3"></script>
-<script src="versioni.js?v=378"></script>
-<script src="teRejat.js?v=378"></script>
-<script src="app-tel.js?v=377"></script>
+<script src="versioni.js?v=379"></script>
+<script src="teRejat.js?v=379"></script>
+<script src="app-tel.js?v=379"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.js" integrity="sha384-ZQvvHKgw7Ktqkui5vapXokyfDpQcnXLZhR9hfFMh8rUQztTRNywKQdQ994308nhY" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js" integrity="sha384-vmcSy8TM1KhZWBIKMKTR8AxbrJQCuConAolGY+42odu9ZGIzw8L8xAT/u7ul4X2U" crossorigin="anonymous"></script>

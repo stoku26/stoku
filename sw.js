@@ -10,7 +10,7 @@
  * kopjohen nga cache-i i versionit të mëparshëm, pa u shkarkuar sërish; vetëm faqet dhe skedarët e rinj
  * merren nga interneti.
  */
-var CACHE = 'stoku-v378';
+var CACHE = 'stoku-v379';
 
 // Njoftimet për afatet (kontrolli bëhet edhe kur aplikacioni është mbyllur — shih njoftimet.js)
 importScripts('./afatet.js?v=364', './njoftimet.js?v=315');
@@ -43,19 +43,19 @@ var SHELL = FAQET.concat([
   './porta.js?v=377',
   './emaili.js?v=377',
   './vjeter.js?v=1',
-  './perkthimi.js?v=378',
-  './perkthimi-en.js?v=378',
+  './perkthimi.js?v=379',
+  './perkthimi-en.js?v=379',
   './njoftimet.js?v=315',
   './temat.js?v=3',
   './logot.js?v=8',
-  './versioni.js?v=378',
-  './teRejat.js?v=378',
+  './versioni.js?v=379',
+  './teRejat.js?v=379',
   // v238: skriptat e faqeve (më parë brenda HTML-së; CSP pa 'unsafe-inline')
   './kornize.js?v=238',
   './es2020.js?v=238',
   './fillimi-tel.js?v=362',
   './fillimi-pc.js?v=362',
-  './app-tel.js?v=377',
+  './app-tel.js?v=379',
   './app-pc.js?v=377',
   './firebase-tel.js?v=377',
   './firebase-pc.js?v=377',
@@ -63,7 +63,7 @@ var SHELL = FAQET.concat([
   './css/stoku-tokens.css?v=10',
   './css/stoku-logot.css?v=2',
   './css/stoku-temat.css?v=3',
-  './css/stoku.css?v=80',
+  './css/stoku.css?v=379',
   './css/stoku-pc.css?v=57',
   './fonts/onest.woff2',
   './fonts/jetbrains-mono.woff2',

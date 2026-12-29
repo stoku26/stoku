@@ -10,6 +10,9 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(138, "2026-12-29", "Afatet: butonat mbeten pranë", listOf(
+            "Te Afatet, kur e ngjit listën, butonat dalin të vegjël pranë titullit dhe filtrat mbeten sipër."
+        )),
         Hyrja(137, "2026-12-29", "Ekrani i plotë", listOf(
             "Shiriti sipër dhe butonat poshtë punojnë me mënyrën e re të Android 15 e më të ri."
         )),
