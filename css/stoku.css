@@ -735,7 +735,8 @@ html.sb:not([data-tema="dark"]) .sb-summary { box-shadow: 0 0 0 1px var(--sb-lin
 .sb #dlgAfatet.vogel:not(.zgjedhje) .af-vogel button { opacity: 1; visibility: visible; transform: none; transition: opacity .42s, transform .42s cubic-bezier(.2,.8,.3,1); transition-delay: calc(var(--i, 0) * 60ms); }
 .sb #dlgAfatet .af-ik { opacity: calc(1 - var(--af-ik)); transform: perspective(500px) rotateX(calc(var(--af-ik) * 62deg)); transform-origin: 50% 0; }
 .sb #dlgAfatet .af-ik.af-ikur { visibility: hidden; }
-.sb .af-ngjit { background: var(--sb-bg); padding: 6px 0 10px; margin-top: -6px; }
+.sb .af-ngjit { --al: max(20px, env(safe-area-inset-left)); --ad: max(20px, env(safe-area-inset-right)); /* v380: deri në skaj, që vijat e kartave (hije 1 px jashtë) të mos dalin anash */
+  background: var(--sb-bg); padding: 6px var(--ad) 10px var(--al); margin: -6px calc(-1 * var(--ad)) 0 calc(-1 * var(--al)); }
 .sb .af-ngjit .af-filtrat { margin-bottom: 0; }
 .sb #dlgAfatet:not(.zgjedhje) .af-ngjit { position: sticky; top: -12px; z-index: 2; } /* 12 px = padding-top i .faqe-trup */
 @media (prefers-reduced-motion: reduce) {

@@ -56,6 +56,9 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Afatet: kartat dilnin anash filtrave të ngjitur (30.12.2026, web v380 = 1.82.1; Android brenda Hyrjes 138, e padërguar)**.
+   - Pronari, foto nga telefoni (tema e errët): "Doket permas". Vija e kartës (hije 1 px jashtë saj) dilte majtas e djathtas `.af-ngjit`. Tani sfondi i tij shkon deri në skajet e
+     ekranit (Android: `drawBehind` 20 dp anash). Testi: `v379.js` pika 6b kontrollon që sfondi shkon deri në skaj.
 0000000. **Afatet: ideja 7 "Kthehen si letra" (29.12.2026, web v379 = 1.82.0, Android Hyrja 138: Android-i GATI por E PADËRGUAR te Play)**.
    - Pronari: "Kur e boj qet pjes slide te nalt komplet me butona me krejt shkon te nalt", "ju bjen ikonave shum me leviz", "ku shkrun afatet mundohu me lon", "Bone nr7 veq
      play ... mos e dergo veq e man gati kur thom une". Butonat e mëdhenj përkulen prapa dhe zhduken në vend, pastaj 5 të vegjël (Kërko, Importo, Eksporto, Shto, kamera) kthehen

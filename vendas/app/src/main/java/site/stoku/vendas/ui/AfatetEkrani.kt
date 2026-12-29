@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -213,7 +214,8 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
             }
             // Filtrat ngjiten nën titull; muajt ngjiten bashkë me listën
             stickyHeader(key = "filtrat") {
-                Row(Modifier.fillMaxWidth().background(n.bg).padding(top = 6.dp, bottom = 10.dp).rrotullimMeZbehje(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().drawBehind { val a = 20.dp.toPx(); drawRect(n.bg, androidx.compose.ui.geometry.Offset(-a, 0f), androidx.compose.ui.geometry.Size(size.width + 2 * a, size.height)) } // deri në skaj: kartat s'dalin anash
+                    .padding(top = 6.dp, bottom = 10.dp).rrotullimMeZbehje(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("aktive" to "Të gjitha", "skaduar" to "Të skaduara", "afer" to "Afër skadimit", "ok" to "Në rregull", "hequr" to "Të hequra").forEach { (f, t) ->
                         Cip(t, numrat[f]?.takeIf { it > 0 }?.toString(), filtri == f) {
                             filtri = f; zgjedhja = null
