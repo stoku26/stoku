@@ -1,5 +1,5 @@
-# Ndërton aplikacionin Stoku për orë (Wear OS, Galaxy Watch): AAB për Google Play; në main, pasi të kalojnë testet, ngarkohet vetë te Play.
-# Pronari (22.12.2026): "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti gjith i qon ne production": GJITHMONË track-u
+# Ndërton aplikacionin Stoku për orë (Wear OS, Galaxy Watch): AAB për Google Play. Te Play shkon VETËM me Run workflow (dergo = po), kur e thotë pronari.
+# Pronari (22.12.2026): "Mos qo mo ne internal testing ose closed alpha": kur dërgohet, GJITHMONË track-u
 # "wear:production". "Fshije total apk ... e qet veq aab kur na duhet": asnjë APK; AAB-ja del si Release vetëm kur Play s'e pranoi.
 # MOS e riemërto këtë skedar: numri i ndërtimit (versionCode) numërohet sipas tij.
 name: Stoku Play (ora)

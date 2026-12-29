@@ -1,6 +1,6 @@
 # Ndërton aplikacionin Stoku për Android (vendas/, pa WebView): provon logjikën (vendas/logjika, e njëjtë me web-in) dhe e ndërton
-# AAB-në për Google Play; në main, pasi të kalojnë të gjitha testet, ngarkohet vetë te Play (pa çelës, Workload Identity).
-# Pronari (22.12.2026): "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti gjith i qon ne production": GJITHMONË track-u
+# AAB-në për Google Play. Te Play shkon VETËM me Run workflow (dergo = po), kur e thotë pronari (pa çelës, Workload Identity).
+# Pronari (22.12.2026): "Mos qo mo ne internal testing ose closed alpha": kur dërgohet, GJITHMONË track-u
 # "production". "Fshije total apk ... e qet veq aab kur na duhet": asnjë APK; AAB-ja del si Release në GitHub vetëm kur Play s'e pranoi.
 # Udhëzimi: vendas/PLAY.md.
 # MOS e riemërto këtë skedar: numri i ndërtimit (versionCode) numërohet sipas tij; emër i ri = nga 1 dhe Play s'e pranon.
