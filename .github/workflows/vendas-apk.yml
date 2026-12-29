@@ -16,6 +16,12 @@ on:
       - '.github/apk/shenimet-play.py'
       - '.github/apk/play-fundit.sh'
   workflow_dispatch:
+    inputs:
+      dergo:
+        description: 'Dërgoje te Google Play, Production? Vetëm kur pronari thotë "dërgoje"'
+        type: choice
+        options: ['jo', 'po']
+        default: 'jo'
 
 permissions:
   contents: read
@@ -30,19 +36,18 @@ jobs:
       publiko: ${{ steps.ndryshimi.outputs.publiko }}
     steps:
       - uses: actions/checkout@v5
-      # Publikohet vetëm kur ka ndryshuar vetë aplikacioni: një version i web-it që prek vetëm fjalorin (assets/en.json) ose testet s'dërgon
-      # version të ri në Production (secili kalon kontrollin e Google-it). Për ta dërguar megjithatë: Actions → Run workflow (main).
-      - name: A ka ndryshuar aplikacioni
+      # Pronari (29.12.2026): "asniher prej sotit mos dergo ne play automatikisht pa te thon une". Asnjë push s'dërgon gjë te Play: vetëm
+      # nisja me dorë në main me dergo = po, pasi pronari ta thotë. Push-i vetëm ndërton dhe provon. MOS e kthe automatikisht.
+      - name: A dërgohet te Google Play
         id: ndryshimi
         env:
-          PARA: ${{ github.event.before }}
+          DERGO: ${{ github.event_name == 'workflow_dispatch' && inputs.dergo || 'jo' }}
         run: |
-          po() { echo "publiko=po" >> "$GITHUB_OUTPUT"; echo "Publikohet: $1"; exit 0; }
-          if [ "$GITHUB_EVENT_NAME" != push ]; then po "nisur me dorë"; fi
-          git fetch -q --depth=1 origin "$PARA" || po "s'dihet çka ndryshoi"
-          git diff --name-only "$PARA" "$GITHUB_SHA" -- vendas > ndryshimet.txt; cat ndryshimet.txt
-          if grep -vE '/src/test[A-Za-z]*/|/assets/en\.json$|\.md$' ndryshimet.txt | grep -q .; then po "ka ndryshime në kod"; fi
-          echo "publiko=jo" >> "$GITHUB_OUTPUT"; echo "S'publikohet: vetëm fjalori, testet ose dokumentet"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" = refs/heads/main ] && [ "$DERGO" = po ]; then
+            echo "publiko=po" >> "$GITHUB_OUTPUT"; echo "Dërgohet te Production"
+          else
+            echo "publiko=jo" >> "$GITHUB_OUTPUT"; echo "::notice title=play::S'dërgohet te Google Play: pret fjalën e pronarit"
+          fi
       # Pronari (29.12.2026: "aty shkrujke e njejta me versionin e kalum"): shënimet te Play kanë vetëm çka është e re pas versionit të fundit;
       # kodi i ndryshuar pa shënim të ri ndalet, në degë dhe në main
       - name: Shënimet e reja për Google Play
@@ -194,7 +199,7 @@ jobs:
 
   release:
     needs: [build, provat]
-    if: github.ref == 'refs/heads/main' && needs.build.outputs.publiko == 'po'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.dergo == 'po' && needs.build.outputs.publiko == 'po'
     runs-on: ubuntu-latest
     # Telefoni dhe ora janë i njëjti aplikacion te Play dhe Play mban vetëm një "edit" të hapur: publikohen njëri pas tjetrit (më parë
     # "This Edit has been deleted" kur shkonin bashkë)
@@ -208,7 +213,7 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: stoku-play-aab
-      # Google Play automatikisht (pronari 27.11.2026: "kur boj updates me i qit automatikisht"): AAB-ja ngarkohet vetë te Play Console.
+      # Google Play, vetëm me dergo = po (deri 29.12.2026 dërgohej automatikisht): AAB-ja ngarkohet vetë te Play Console.
       # Pa asnjë çelës/sekret: GitHub hyn te Google me Workload Identity (projekti stoku-appi, pool "github", provider "stoku", i lejuar
       # vetëm për repo-n stoku26/stoku) si service account-i stoku-play, që te Play Console ka lejet e release. Track-u: GJITHMONË
       # "production" (pronari, 22.12.2026), për krejt përdoruesit, pas kontrollit të Google-it. Rezervat: pa dërgim automatik për kontroll,

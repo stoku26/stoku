@@ -341,17 +341,12 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
     Dialog(onDismissRequest = { anuloLeximin() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // Pronari (28.11.2026, foto e "Kontrollo fletën"): shiriti i statusit dilte i zi dhe butonat "Anulo"/"Ruaj" gjysmë nën shiritin
         // e navigimit. Dritarja e dialogut s'i merrte gjithmonë hapësirat e sistemit (0 poshtë) dhe s'ishte e tejdukshme si aplikacioni:
-        // tani vizatohet nën shiritat (si MainActivity, enableEdgeToEdge), me ngjyrat e temës, dhe hapësirat merren edhe nga dritarja
+        // tani vizatohet nën shiritat (si MainActivity), me ngjyrat e temës, dhe hapësirat merren edhe nga dritarja
         // e aktivitetit (rezervë), që butonat të jenë gjithmonë mbi shiritin e navigimit.
         val dritarja = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
         val erret = n.erret
         SideEffect {
-            dritarja?.let { w ->
-                androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false)
-                @Suppress("DEPRECATION") run { w.statusBarColor = android.graphics.Color.TRANSPARENT; w.navigationBarColor = android.graphics.Color.TRANSPARENT }
-                if (android.os.Build.VERSION.SDK_INT >= 29) { w.isStatusBarContrastEnforced = false; w.isNavigationBarContrastEnforced = false }
-                androidx.core.view.WindowInsetsControllerCompat(w, w.decorView).apply { isAppearanceLightStatusBars = !erret; isAppearanceLightNavigationBars = !erret }
-            }
+            dritarja?.let { Shiritat.ekraniPlote(it, erret, kontrastiPoshte = false) } // ngjyrat e tejdukshme vijnë nga tema
         }
         val shiritat = remember(ctx) {
             val ri = (ctx as? android.app.Activity)?.window?.decorView?.let { androidx.core.view.ViewCompat.getRootWindowInsets(it) }
