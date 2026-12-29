@@ -56,6 +56,13 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Google Play vetëm kur e thotë pronari + shiritat pa komanda të vjetruara (29.12.2026, Android Hyrja 137, GATI por E PADËRGUAR, pa version web-i)**.
+   - Pronari: "asniher prej sotit mos dergo ne play automatikisht pa te thon une ... nese ndryshimi e prek edhe faqen stoku.site aty i dergon ska problem". Punët `release`
+     (telefoni dhe ora) nisin vetëm me Run workflow në `main` me `dergo=po`. Push-i s'dërgon kurrë. MOS e kthe automatikisht.
+   - Play Console te 1.0.36 (live) kishte 2 rekomandime (jo refuzim): "Edge-to-edge may not display" (këshillim i përgjithshëm) dhe "deprecated APIs"
+     (setStatusBarColor, setNavigationBarColor, SHORT_EDGES). Burimi: `enableEdgeToEdge()` i AndroidX-it (edhe 1.13.1 i ka) dhe FletaEkrani. Tani `ui/Shiritat.kt` + themes.xml,
+     libraritë s'u prekën. AAB-ja e degës u kontrollua: 0 thirrje të setStatusBarColor/setNavigationBarColor. `perkthimi-en.js` (webi) s'u ndryshua këtu që të mos duhet
+     version web-i: 2 fjalitë e Hyrjes 137 futen vetë me gjenerimin e radhës. Testi `ShiritatTest` (Android 9, 11, 14; e çelët/e errët). Rekomandimi hiqet, nëse hiqet, vetëm pasi versioni i ri të dalë te Play.
 0000000. **Ora: Play e refuzoi 1.0.27 (24.12.2026): "Missing app icon in splash screen" (WO-V15) dhe "functionality not working as described"** (web v378 = 1.81.1).
    - Hapja: `core-splashscreen:1.2.0`, tema `StokuHapja` (res/values/temat.xml) → pas hapjes `Stoku`; `installSplashScreen()` PARA `super.onCreate`. Ikona 48 dp mbi të
      zezë: `drawable/hapja.xml` (layer-list) + `ikona_hapjes.xml` (nga `teste/logot-gjenero.py`; vija e hollë rreth rrethit, se ikona e errët s'shihej mbi të zezën).

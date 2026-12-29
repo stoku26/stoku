@@ -236,15 +236,17 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
         when (val rez = LeximiAI.lexo(f, if (stok) "stok" else null)) {
             is LeximiAI.Rez.Gabim -> { statusi = LeximiAI.mesazhi(rez.kodi); gabim = true; shtoRresht() }
             is LeximiAI.Rez.Ok -> {
-                rez.rreshtat.forEach { r ->
+                val teRinj = rez.rreshtat.map { r ->
                     val b = r["barkodi"] as String
                     val iso = r["data"] as String
-                    rreshtat.add(Rreshti(b, (r["emri"] as String).ifEmpty { Dyqani.emriNgaBarkodi(b) }, if (iso.isNotEmpty()) Afatet.formatoPerFushe(iso) else "",
+                    Rreshti(b, (r["emri"] as String).ifEmpty { Dyqani.emriNgaBarkodi(b) }, if (iso.isNotEmpty()) Afatet.formatoPerFushe(iso) else "",
                         r["sasia"].let { if (it == "") "" else it.toString() },
                         if (paFurnizues) "" else (r["furnizuesi"] as String).ifEmpty { Dyqani.furnizuesiNgaBarkodi(b) },
                         if (stok) "" else (r["dataOrigjinale"] as? String).orEmpty(), !stok && r["dyshim"] == true, false,
-                        (r["x"] as? Number)?.toDouble(), (r["y"] as? Number)?.toDouble()))
+                        (r["x"] as? Number)?.toDouble(), (r["y"] as? Number)?.toDouble())
                 }
+                // Krejt përnjëherë dhe gjithmonë te fija kryesore: te testet LaunchedEffect vazhdon në fijen e leximit dhe lista ndryshonte ndërsa vizatohej
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { rreshtat.addAll(teRinj) }
                 val nr = rreshtat.size
                 val nDyshim = rreshtat.count { it.dyshim }
                 gabim = nr == 0
@@ -341,17 +343,12 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
     Dialog(onDismissRequest = { anuloLeximin() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // Pronari (28.11.2026, foto e "Kontrollo fletën"): shiriti i statusit dilte i zi dhe butonat "Anulo"/"Ruaj" gjysmë nën shiritin
         // e navigimit. Dritarja e dialogut s'i merrte gjithmonë hapësirat e sistemit (0 poshtë) dhe s'ishte e tejdukshme si aplikacioni:
-        // tani vizatohet nën shiritat (si MainActivity, enableEdgeToEdge), me ngjyrat e temës, dhe hapësirat merren edhe nga dritarja
+        // tani vizatohet nën shiritat (si MainActivity), me ngjyrat e temës, dhe hapësirat merren edhe nga dritarja
         // e aktivitetit (rezervë), që butonat të jenë gjithmonë mbi shiritin e navigimit.
         val dritarja = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
         val erret = n.erret
         SideEffect {
-            dritarja?.let { w ->
-                androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false)
-                @Suppress("DEPRECATION") run { w.statusBarColor = android.graphics.Color.TRANSPARENT; w.navigationBarColor = android.graphics.Color.TRANSPARENT }
-                if (android.os.Build.VERSION.SDK_INT >= 29) { w.isStatusBarContrastEnforced = false; w.isNavigationBarContrastEnforced = false }
-                androidx.core.view.WindowInsetsControllerCompat(w, w.decorView).apply { isAppearanceLightStatusBars = !erret; isAppearanceLightNavigationBars = !erret }
-            }
+            dritarja?.let { Shiritat.ekraniPlote(it, erret, kontrastiPoshte = false) } // ngjyrat e tejdukshme vijnë nga tema
         }
         val shiritat = remember(ctx) {
             val ri = (ctx as? android.app.Activity)?.window?.decorView?.let { androidx.core.view.ViewCompat.getRootWindowInsets(it) }

@@ -4,10 +4,8 @@ import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -100,7 +98,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         site.stoku.vendas.ui.Gjuha.nis(this) // web v355: gjuha e zgjedhur (edhe pas recreate())
         lexoTabin(intent)
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.auto(0, 0), navigationBarStyle = SystemBarStyle.auto(0, 0))
+        val nate = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        site.stoku.vendas.ui.Shiritat.ekraniPlote(window, erret = nate, kontrastiPoshte = true) // pa enableEdgeToEdge(): shih Shiritat.kt
+        site.stoku.vendas.ui.Shiritat.prapaKameres(window)
         setContent {
             val tema by Opsionet.tema.collectAsState() // v311: edhe nga llogaria
             val madhesia by Opsionet.madhesia.collectAsState()

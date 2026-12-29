@@ -75,13 +75,14 @@ Përditësoje në të njëjtin PR me çdo ndryshim domethënës.
 8. Commit, push, PR (përshkrim shqip), merge me SHA-në e plotë, sinkronizo degën me main, prit deploy-in e Pages.
 
 Ndryshimet vetëm në `vendas/` ose `ora/` (Kotlin): pa version të web-it, vetëm shënim te SHENIME; AAB-të i ndërton
-GitHub Actions (në push të degës për kontroll, në main për publikim).
+GitHub Actions (në push, vetëm për kontroll).
 Vetëm AAB për Google Play (pronari, 22.12.2026: "veq versioni aab na vyn ... Fshije total apk"): versioni `github` (APK) u fshi te `vendas/`
 dhe `ora/`; MOS e rikthe. MOS i riemërto `vendas-apk.yml` / `ora-apk.yml` (versionCode numërohet sipas skedarit). Udhëzuesi `vendas/PLAY.md`.
-Google Play automatikisht, GJITHMONË te Production (pronari, 22.12.2026: "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti gjith i
-qon ne production sa her qe ndryshojna diqka ne app ose ne app te ores"): çdo push në `main` që ndryshon kodin e `vendas/` ose `ora/` i kalon testet dhe
-i ngarkon vetë AAB-të te Play (telefoni `production`, ora `wear:production`), pa çelës/sekret (Workload Identity, service account `stoku-play`). KURRË te
-internal, alpha ose closed pa "ok" të qartë nga pronari për atë rast ("mos qo mo ne closed testing edhe internal testing pa te thon une ok"). Vetëm fjalori (`assets/en.json`), testet ose .md: s'del version i ri. AAB-ja te GitHub Releases vetëm kur Play s'e pranoi. Mos
+Google Play VETËM kur e thotë pronari (29.12.2026: "asniher prej sotit mos dergo ne play automatikisht pa te thon une"): push-i në `main` ndërton dhe provon, por
+s'dërgon gjë, as telefonin as orën. Ndryshimet mblidhen në `main`; kur pronari thotë "dërgoje": Run workflow i `vendas-apk.yml` / `ora-apk.yml` në `main` me
+`dergo=po` (vetëm atë që e tha), track `production` / `wear:production`, pa çelës/sekret (Workload Identity, service account `stoku-play`). Para dërgimit shiko që shënimet
+e mbledhura hyjnë në 500 shenja. Webi (stoku.site) publikohet si më parë, pa pyetur. KURRË te
+internal, alpha ose closed pa "ok" të qartë nga pronari për atë rast ("mos qo mo ne closed testing edhe internal testing pa te thon une ok"). AAB-ja te GitHub Releases vetëm kur Play s'e pranoi. Mos
 shto çelës JSON as sekret `PLAY_SA_JSON`; mos e fshi lidhjen. Çka ka te Play tani: workflow "Gjendja te Google Play". Detajet: `vendas/PLAY.md` →
 "Përditësimet e mëvonshme".
 

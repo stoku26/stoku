@@ -10,6 +10,9 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(137, "2026-12-29", "Ekrani i plotë", listOf(
+            "Shiriti sipër dhe butonat poshtë punojnë me mënyrën e re të Android 15 e më të ri."
+        )),
         Hyrja(136, "2026-12-23", "Hyrja me email", listOf(
             "Shto emailin tënd te Cilësimet, Llogaria, dhe konfirmoje me kodin që të vjen.",
             "Hyn me emrin e përdoruesit ose me email.",

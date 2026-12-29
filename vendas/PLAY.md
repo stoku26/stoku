@@ -54,16 +54,12 @@ sekretin `APK_FJALEKALIMI`; `.github/apk/aab.sh`). Gjurmët e tij (publike):
    - CI (`.github/apk/aab.sh`) e ndal AAB-në kur: ka lejen REQUEST_INSTALL_PACKAGES, kod të vetë-përditësimit (GitHub/APK), paketë tjetër
      nga `app.stoku.android`, ose libraritë arm64 pa faqe 16 KB (Google Play i refuzon që nga nëntori 2025).
 
-## Përditësimet e mëvonshme (automatikisht, direkt te Production)
-Pronari (22.12.2026): "Mos qo mo ne internal testing ose closed alpha. Prej ktij momenti gjith i qon ne production sa her qe ndryshojna diqka ne app ose
-ne app te ores." Pas çdo ndryshimi të kodit në `main`, GitHub Actions i kalon testet e ekraneve (puna `provat`), e ndërton `stoku-play-NN.aab` (dhe
-`stoku-ora-play-NN.aab` për orën) dhe i ngarkon vetë te Google Play, **Production** (telefoni) dhe **Wear OS Production** (ora): hapat "Hyrja te Google" dhe
-"Google Play" te punët `release` të `vendas-apk.yml` dhe `ora-apk.yml`. Numri i versionit (`versionCode`) rritet vetë me çdo ndërtim. Google e kontrollon çdo
-version para se të dalë (nga disa orë deri në disa ditë); pastaj del vetë, përveç kur te Play Console është ndezur *Managed publishing* (atëherë shtypet
-*Publish changes* te *Publishing overview*).
+## Përditësimet e mëvonshme (vetëm kur e thotë pronari, direkt te Production)
+Pronari (29.12.2026): "asniher prej sotit mos dergo ne play automatikisht pa te thon une. Bojna ndryshime mjaftushem tana e dergojm". Push-i në `main` e ndërton dhe e
+provon AAB-në, por s'e dërgon. Kur pronari thotë "dërgoje": Actions → "Stoku Play (telefoni)" ose "Stoku Play (ora)" → *Run workflow* → `main` → `dergo` = **po**.
+Atëherë, pas testeve, ngarkohet te **Production** (telefoni) ose **Wear OS Production** (ora). `versionCode` rritet vetë. Google e kontrollon para se të dalë; pastaj del
+vetë, përveç kur te Play Console është ndezur *Managed publishing* (atëherë shtypet *Publish changes* te *Publishing overview*).
 
-- **S'del version i ri** kur push-i prek vetëm fjalorin (`assets/en.json`), testet ose dokumentet (p.sh. një version vetëm i web-it). Për ta dërguar
-  megjithatë: Actions → "Stoku Play (telefoni)" ose "Stoku Play (ora)" → *Run workflow* → `main`.
 - **Çka ka te Play tani:** Actions → "Gjendja te Google Play" → *Run workflow* (vetëm lexim); e njëjta listë del edhe në fund të çdo publikimi.
 
 - **Pa çelës, pa sekret:** GitHub hyn te Google me *Workload Identity Federation* (27.11.2026): projekti `stoku-appi` (nr. 107114545225),
