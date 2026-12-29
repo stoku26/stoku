@@ -39,6 +39,15 @@ jobs:
           git diff --name-only "$PARA" "$GITHUB_SHA" -- vendas > ndryshimet.txt; cat ndryshimet.txt
           if grep -vE '/src/test[A-Za-z]*/|/assets/en\.json$|\.md$' ndryshimet.txt | grep -q .; then po "ka ndryshime në kod"; fi
           echo "publiko=jo" >> "$GITHUB_OUTPUT"; echo "S'publikohet: vetëm fjalori, testet ose dokumentet"
+      # Pronari (29.12.2026: "Release notes ... Maje men ne qdo update me i qu"): kodi i ndryshuar pa shënime të reja ndalet qysh në degë
+      - name: A ka shënime të reja për Google Play
+        if: github.ref != 'refs/heads/main'
+        run: |
+          git fetch -q --depth=1 origin main
+          git diff --name-only FETCH_HEAD "$GITHUB_SHA" -- vendas > krejt.txt
+          if grep -vE '/src/test[A-Za-z]*/|/assets/en\.json$|\.md$|play-te-rejat|build\.gradle\.kts$' krejt.txt | grep -q . && ! grep -qx 'vendas/app/src/main/java/site/stoku/vendas/TeRejat.kt' krejt.txt; then
+            echo "::error title=shenimet::Ndryshoi kodi, por jo vendas/app/src/main/java/site/stoku/vendas/TeRejat.kt: shkruaj çka ka të re."; exit 1
+          fi
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

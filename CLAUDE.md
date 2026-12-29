@@ -65,6 +65,8 @@ Përditësoje në të njëjtin PR me çdo ndryshim domethënës.
 3. Rrit `CACHE` te `sw.js` dhe `?v=` të çdo skedari të ndryshuar: `index.html`, `pc.html` dhe SHELL te `sw.js`.
 4. Te `versioni.js` rrit `v` dhe `emri` (versioni te Cilësimet) dhe shto hyrje te `teRejat.js` ("Çfarë ka të re", v323: del VETËM te
    Cilësimet, jo vetë në hyrje); për Android hyrje te `TeRejat.kt` (del te faqja e përditësimit dhe te Cilësimet).
+   Release notes te Google Play në ÇDO version, shqip + anglisht (pronari, 29.12.2026: "Maje men ne qdo update me i qu"): telefoni nga `TeRejat.kt`,
+   ora nga `ora/play-te-rejat.txt` + `ora/play-te-rejat-sq.txt` (paragraf i ri në krye te të dyja).
 5. Hyrje e re në krye të listës `0000000.` te `SHENIME.md`.
 6. `node teste/gjej-vizat.js index.html pc.html app-tel.js app-pc.js fillimi-tel.js fillimi-pc.js firebase-tel.js
    firebase-pc.js versioni.js porta.js afatet.js privatesia.html kushtet.html privacy.html terms.html 404.html android.html` duhet të japë "gjithsej 0".
