@@ -70,7 +70,8 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    - 29.12.2026: pronari i ndaloi me "Pause track" testimet (Closed dhe Internal). API-ja i tregon prapë "completed" (pauzën s'e tregon). Mos dërgo gjë aty.
    - **Shënimet e versionit (Release notes) në ÇDO version** (pronari 29.12.2026: "Maje men ne qdo update me i qu me u dok aty kur ka version te ri"): shkonin vetëm
      anglisht, kurse faqja te Play është en-US + sq, prandaj shqip s'dilnin. Tani `shenimet-play.py` i shkruan të dyja (`whatsnew-en-US`, `whatsnew-sq`): telefoni nga
-     TeRejat.kt, ora nga `ora/play-te-rejat.txt` + `ora/play-te-rejat-sq.txt` (paragrafi i parë). CI ndalet kur mungon njëra ose kur ndryshon kodi pa shënime të reja.
+     TeRejat.kt, ora nga `ora/play-te-rejat.txt` + `ora/play-te-rejat-sq.txt`. Pastaj (pronari: "aty shkrujke e njejta me versionin e kalum dmth nuk ishin ndrru"): më parë
+     dilnin gjithmonë 3 hyrjet e fundit; tani VETËM ato pas versionit të fundit që Play e pranoi (`play-fundit.sh`). Kod i ndryshuar pa hyrje të re = CI ndalet.
      Workflow-i "Gjendja te Google Play" i tregon shënimet e çdo versioni dhe gjuhët e faqes.
 0000000. **Email: hyrja, konfirmimi dhe fjalëkalimi i harruar (v377 = 1.81.0, 23.12.2026, web + Worker 177 + Android Hyrja 136)**. Pronari: "komplet e migrojm ne email heke
    iden me kodin mi ardh administratorit, perdoruesit me verifiku emailin perveq userit googletest ... perdoruesit e ri me mujt mu kyq me email ose me username".
