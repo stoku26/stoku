@@ -51,7 +51,7 @@ const rr = (p, sel) => p.evaluate(sel => {
     const koka = await p.evaluate(() => ({ sink: !!document.getElementById('afSinkStatus') || !!document.querySelector('.af-sink'),
       muaji: !!document.getElementById('afMuaji') || !!document.querySelector('.sb-muaji'),
       tekst: document.querySelector('#dlgAfatet .opsione-krye').innerText.replace(/\s+/g, ' ').trim(),
-      butona: Array.from(document.querySelectorAll('#dlgAfatet .opsione-krye button')).filter(x => x.offsetParent).length }));
+      butona: Array.from(document.querySelectorAll('#dlgAfatet .opsione-krye button')).filter(x => x.offsetParent && getComputedStyle(x).visibility !== 'hidden').length }));
     ok(!koka.sink && !koka.muaji && koka.butona === 0, '1. Afatet: pa ikonën e cloud-it dhe pa muajin lart', koka);
     ok(koka.tekst === 'Afatet' && !MUAJT.test(koka.tekst), '1. koka: vetëm "Afatet" (pa "Tetor 2026")', koka.tekst);
     const at = await rr(p, '#afTitulli'), fo = await rr(p, '#afFotografo'), kk = await rr(p, '#dlgAfatet .opsione-krye');
