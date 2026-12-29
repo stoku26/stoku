@@ -51,6 +51,7 @@ class KokaEAfateveTest {
         Llogaria.vendosPerProve(Perdoruesi("u1", "besa"))
         r.setContent { StokuTema(tema) { Rrenja(tema) {} } }
         r.waitForIdle(); r.onAllNodesWithText(Gjuha.t("Afatet"))[0].performClick(); r.waitForIdle()
+        r.onNodeWithText(Gjuha.t("Të gjitha")).performClick(); r.waitForIdle() // karta e Ballinës hap "Afër skadimit"
     }
     private fun lista() = r.onNode(hasScrollToIndexAction())
     private fun ngjit(dp: Float) { lista().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, dp * 2f) }; r.waitForIdle() } // xhdpi: 1 dp = 2 px
