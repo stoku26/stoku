@@ -63,7 +63,6 @@ import kotlinx.coroutines.launch
 
 /** Afatet: lista me ngjyra sipas statusit, filtrat, kërkimi, "+ Shto" */
 @OptIn(ExperimentalFoundationApi::class)
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
     val n = N
