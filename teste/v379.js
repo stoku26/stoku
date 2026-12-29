@@ -41,7 +41,7 @@ const afate = n => Array.from({ length: n }, (_, i) => ({ id: 'a' + i, emri: 'Pr
       ok(x.titulli && x.teksti === 'Afatet' && x.titulli[0] === t0[0] && x.titulli[2] < x.vr[0][0], '4. "Afatet" mbetet i shkruar, në vend', x.titulli);
       ok(x.vr.every(r => r[2] <= x.gjer && r[2] - r[0] >= 34), '5. të vegjlit brenda ekranit', x.vr);
       await shko(p, 900); x = await gj(p); ok(x.filtrat[1] >= x.trupi && x.filtrat[1] - x.trupi < 10, '6. filtrat ngjiten sipër', [x.filtrat, x.trupi]); await foto(p, 'w4');
-      const an = await p.evaluate(() => { const r = document.querySelector('.af-ngjit').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), document.getElementById('afTrup').scrollWidth <= innerWidth]; });
+      const an = await p.evaluate(() => { const r = document.querySelector('.af-ngjit').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), document.getElementById('afTrup').scrollWidth <= document.getElementById('afTrup').clientWidth]; });
       ok(an[0] <= 0 && an[1] >= 390 && an[2], '6b. sfondi i filtrave deri në skaj (kartat s\'dalin anash), pa rrëshqitje anash', an);
       await p.click('#afFiltrat [data-f="ok"]'); await p.waitForTimeout(700); x = await gj(p);
       const pare = await p.evaluate(() => { const k = document.querySelector('#afLista .af-karta').getBoundingClientRect(), f = document.getElementById('afFiltrat').getBoundingClientRect(); return Math.round(k.top - f.bottom); });
