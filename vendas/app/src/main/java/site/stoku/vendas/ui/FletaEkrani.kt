@@ -236,15 +236,17 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
         when (val rez = LeximiAI.lexo(f, if (stok) "stok" else null)) {
             is LeximiAI.Rez.Gabim -> { statusi = LeximiAI.mesazhi(rez.kodi); gabim = true; shtoRresht() }
             is LeximiAI.Rez.Ok -> {
-                rez.rreshtat.forEach { r ->
+                val teRinj = rez.rreshtat.map { r ->
                     val b = r["barkodi"] as String
                     val iso = r["data"] as String
-                    rreshtat.add(Rreshti(b, (r["emri"] as String).ifEmpty { Dyqani.emriNgaBarkodi(b) }, if (iso.isNotEmpty()) Afatet.formatoPerFushe(iso) else "",
+                    Rreshti(b, (r["emri"] as String).ifEmpty { Dyqani.emriNgaBarkodi(b) }, if (iso.isNotEmpty()) Afatet.formatoPerFushe(iso) else "",
                         r["sasia"].let { if (it == "") "" else it.toString() },
                         if (paFurnizues) "" else (r["furnizuesi"] as String).ifEmpty { Dyqani.furnizuesiNgaBarkodi(b) },
                         if (stok) "" else (r["dataOrigjinale"] as? String).orEmpty(), !stok && r["dyshim"] == true, false,
-                        (r["x"] as? Number)?.toDouble(), (r["y"] as? Number)?.toDouble()))
+                        (r["x"] as? Number)?.toDouble(), (r["y"] as? Number)?.toDouble())
                 }
+                // Krejt përnjëherë dhe gjithmonë te fija kryesore: te testet LaunchedEffect vazhdon në fijen e leximit dhe lista ndryshonte ndërsa vizatohej
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { rreshtat.addAll(teRinj) }
                 val nr = rreshtat.size
                 val nDyshim = rreshtat.count { it.dyshim }
                 gabim = nr == 0
