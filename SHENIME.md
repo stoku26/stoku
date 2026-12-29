@@ -56,6 +56,12 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Afatet: ideja 7 "Kthehen si letra" (29.12.2026, web v379 = 1.82.0, Android Hyrja 138: Android-i GATI por E PADËRGUAR te Play)**.
+   - Pronari: "Kur e boj qet pjes slide te nalt komplet me butona me krejt shkon te nalt", "ju bjen ikonave shum me leviz", "ku shkrun afatet mundohu me lon", "Bone nr7 veq
+     play ... mos e dergo veq e man gati kur thom une". Butonat e mëdhenj përkulen prapa dhe zhduken në vend, pastaj 5 të vegjël (Kërko, Importo, Eksporto, Shto, kamera) kthehen
+     një nga një pranë titullit; "Afatet" mbetet gjithmonë i shkruar, filtrat ngjiten nën titull, muajt ikin me listën. Ikonat s'udhëtojnë nëpër ekran (pronari s'e deshi).
+   - Web: `.af-vogel`, `.af-ngjit`, `.af-ik` (css/stoku.css), `afKoka` (app-tel.js). Android: `ui/KokaEAfateve.kt` + `stickyHeader` te AfatetEkrani. Të njëjtat masa: ndryshoji bashkë.
+     Lista e shkurtër (pragu s'arrihet) s'zhduk asgjë; "pa lëvizje" = vetëm zbehje; lejet si te butonat e mëdhenj; te webi gjatë zgjedhjes s'dalin. Testet: `v379.js`, `KokaEAfateveTest`. PC-ja s'preket.
 0000000. **Google Play vetëm kur e thotë pronari + shiritat pa komanda të vjetruara (29.12.2026, Android Hyrja 137, GATI por E PADËRGUAR, pa version web-i)**.
    - Pronari: "asniher prej sotit mos dergo ne play automatikisht pa te thon une ... nese ndryshimi e prek edhe faqen stoku.site aty i dergon ska problem". Punët `release`
      (telefoni dhe ora) nisin vetëm me Run workflow në `main` me `dergo=po`. Push-i s'dërgon kurrë. MOS e kthe automatikisht.

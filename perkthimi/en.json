@@ -454,6 +454,7 @@
   "Afatet s'u morën. Kontrollo internetin dhe provo sërish.": "The expiry dates couldn't be loaded. Check the internet and try again.",
   "Afatet sipas marketeve, me GPS. E zgjedh vetë kur hap llogarinë (\"Punoj si merchandiser\"); këtu ia ndez ose ia fik.": "Expiry dates by market, with GPS. They choose it themselves when creating the account (\"I work as a merchandiser\"); here you turn it on or off.",
   "Afatet: ": "Expiry dates: ",
+  "Afatet: butonat mbeten pranë": "Expiry dates: buttons stay close",
   "Afati": "Expiry date",
   "Afati fshihet nga të gjitha pajisjet. Nëse produkti thjesht u hoq nga rafti, përdor \"U hoq nga rafti\" (mbetet si histori).": "The expiry date is deleted from all devices. If the product was just removed from the shelf, use \"Removed from shelf\" (it stays as history).",
   "Afati i ri (te faqja e afateve)": "New expiry date (on the expiry dates page)",
@@ -2347,6 +2348,7 @@
   "Tastiera në ekran s'del më. Shkruaj me tastierën e PDA-së.": "The on-screen keyboard no longer appears. Type with the PDA keyboard.",
   "Te \"Afat i ri\": ia dërgon afatin një kolegu, që e pranon ose e refuzon.": "In \"New expiry date\": sends the expiry date to a colleague, who accepts or declines it.",
   "Te \"Produktet e reja\" administratori sheh sa produkte s'kanë arritur ende në cloud, arsyen dhe butonin \"Provo tani\".": "In \"New products\" the admin sees how many products haven't reached the cloud yet, the reason and a \"Try now\" button.",
+  "Te Afatet, kur e ngjit listën, butonat dalin të vegjël pranë titullit dhe filtrat mbeten sipër.": "On Expiry dates, when you scroll up the list, small buttons appear next to the title and the filters stay at the top.",
   "Te Aktiviteti i grupit del emri i produktit (p.sh. \"Ti shtove Kos 500g\"), jo më vetëm numri i afateve.": "Group activity now shows the product name (e.g. \"You added Kos 500g\") instead of just the number of expiry dates.",
   "Te Cilësimet →": "In Settings →",
   "Te Cilësimet → **Njoftimet** shtyp **Aktivizo njoftimet** dhe lejoji.": "In Settings → **Notifications** tap **Turn on notifications** and allow them.",
@@ -4391,6 +4393,10 @@
   ]
  ],
  "injoro": [
+  "--af-ik",
+  "filtrat",
+  "muajt",
+  "vogel",
   ". \"Rikthe\" ",
   ". ${pr ?: ",
   "ekziston: ",

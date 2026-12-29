@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 379, versioni: '1.82.0', data: '2026-12-29', titulli: 'Afatet: butonat mbeten pranë', platforma: 'tel', pikat: [
+      'Te Afatet, kur e ngjit listën, butonat dalin të vegjël pranë titullit dhe filtrat mbeten sipër.'
+    ] },
     { v: 378, versioni: '1.81.1', data: '2026-12-24', titulli: 'Rregullim në anglisht', pikat: [
       'Udhëzimi për lidhjen e orës e ka të njëjtin emër si butoni.'
     ] },
