@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 380, versioni: '1.82.1', data: '2026-12-30', titulli: 'Rregullim te Afatet', platforma: 'tel', pikat: [
+      'Kartat s\'dalin më anash filtrave kur e ngjit listën.'
+    ] },
     { v: 379, versioni: '1.82.0', data: '2026-12-29', titulli: 'Afatet: butonat mbeten pranë', platforma: 'tel', pikat: [
       'Te Afatet, kur e ngjit listën, butonat dalin të vegjël pranë titullit dhe filtrat mbeten sipër.'
     ] },
