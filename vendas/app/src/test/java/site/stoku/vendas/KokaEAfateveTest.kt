@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
@@ -79,7 +80,7 @@ class KokaEAfateveTest {
         // Filtrat mbeten nën titull edhe thellë në listë; filtri i ri e nis listën nga i pari
         lista().performScrollToIndex(20); r.waitForIdle(); foto("koka-5-thelle")
         assertTrue(r.onNodeWithText("Të skaduara").getUnclippedBoundsInRoot().top < 110.dp)
-        r.onNodeWithText("Në rregull").performClick(); r.waitForIdle(); foto("koka-6-filtri")
+        r.onNodeWithText("Në rregull").performScrollTo().performClick(); r.waitForIdle(); foto("koka-6-filtri")
         r.onNodeWithText("Produkti 11").assertIsDisplayed()
         r.onNodeWithContentDescription("Kërko").assertIsDisplayed()
         // Eksporto i vogël hap dritaren; lupa kthen te fusha e kërkimit
@@ -94,7 +95,7 @@ class KokaEAfateveTest {
 
     /** Lista e shkurtër: rrëshqet pak dhe s'zhduket asgjë */
     @Test fun listaEShkurter() {
-        hap(5); ngjit(2000f); foto("koka-7-shkurt")
+        hap(2); ngjit(2000f); foto("koka-7-shkurt")
         r.onAllNodesWithContentDescription("Kërko").assertCountEquals(0)
         r.onNodeWithContentDescription("Shto afat").assertExists()
     }
