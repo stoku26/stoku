@@ -12,6 +12,7 @@ on:
       - '.github/workflows/ora-apk.yml'
       - '.github/apk/aab.sh'
       - '.github/apk/shenimet-play.py'
+      - '.github/apk/play-fundit.sh'
   workflow_dispatch:
 
 # Ndërtimi lexon vetëm; leja për të shkruar (Release) i jepet vetëm hapit të publikimit, në main, pa kodin e projektit
@@ -21,6 +22,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # versioni i fundit te Play (play-fundit.sh)
     outputs:
       publiko: ${{ steps.ndryshimi.outputs.publiko }}
     steps:
@@ -38,15 +42,15 @@ jobs:
           git diff --name-only "$PARA" "$GITHUB_SHA" -- ora > ndryshimet.txt; cat ndryshimet.txt
           if grep -vE '/src/test[A-Za-z]*/|/assets/en\.json$|\.md$|/play-te-rejat(-sq)?\.txt$' ndryshimet.txt | grep -q .; then po "ka ndryshime në kod"; fi
           echo "publiko=jo" >> "$GITHUB_OUTPUT"; echo "S'publikohet: vetëm fjalori, testet ose dokumentet"
-      # Pronari (29.12.2026: "Release notes ... Maje men ne qdo update me i qu"): kodi i ndryshuar pa shënime të reja ndalet qysh në degë
-      - name: A ka shënime të reja për Google Play
-        if: github.ref != 'refs/heads/main'
+      # Pronari (29.12.2026: "aty shkrujke e njejta me versionin e kalum"): shënimet te Play kanë vetëm çka është e re pas versionit të fundit;
+      # kodi i ndryshuar pa shënim të ri ndalet, në degë dhe në main
+      - name: Shënimet e reja për Google Play
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLIKO: ${{ steps.ndryshimi.outputs.publiko }}
         run: |
-          git fetch -q --depth=1 origin main
-          git diff --name-only FETCH_HEAD "$GITHUB_SHA" -- ora > krejt.txt
-          if grep -vE '/src/test[A-Za-z]*/|/assets/en\.json$|\.md$|play-te-rejat|build\.gradle\.kts$' krejt.txt | grep -q . && ! grep -qx 'ora/play-te-rejat.txt' krejt.txt; then
-            echo "::error title=shenimet::Ndryshoi kodi, por jo ora/play-te-rejat.txt: shkruaj çka ka të re."; exit 1
-          fi
+          bash .github/apk/play-fundit.sh ora-apk.yml
+          PLAY_FUNDIT=$(sed -n 's/^PLAY_FUNDIT=//p' "$GITHUB_ENV" | tail -1) python3 .github/apk/shenimet-play.py ora whatsnew
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
