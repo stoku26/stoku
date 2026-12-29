@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * Hyrja 138 (pronari, ideja 7 "Kthehen si letra"): koka e Afateve kur lista ngjitet. Butonat e mëdhenj përkulen prapa dhe zhduken në vend,
@@ -122,7 +123,7 @@ internal fun TitulliIAfateve(k: KokaEAfateve, veprimet: List<VeprimIVogel>) {
     val n = N
     val madhesia by animateFloatAsState(if (k.vogel) 21f else 26f, tween(220), label = "titulli")
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Afatet", style = txF(madhesia, 700, n.ink), maxLines = 1, softWrap = false)
+        Text("Afatet", style = txF(madhesia, 700, n.ink).copy(letterSpacing = (-0.025f * madhesia).sp), maxLines = 1, softWrap = false)
         Row(Modifier.weight(1f).padding(start = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
             veprimet.forEachIndexed { i, v ->
                 val p by animateFloatAsState(if (k.vogel) 1f else 0f,
