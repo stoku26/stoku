@@ -102,15 +102,11 @@ të njëjtën llogari (malli, afatet dhe grupi vijnë nga cloud), pastaj çinsta
 - **App access (Sign in details):** *Is any part of your app restricted?* **Yes** → *Add instructions*:
   - Name `Test account`, Username / Password të një llogarie prove (p.sh. `googletest`) që e krijon pronari, e bën admin të një grupi
     dhe i shton disa produkte e afate. Mos e fshij dhe mos ia ndrysho fjalëkalimin. Kurrë llogarinë e administratorit.
-  - *Any other information:*
+  - *Any other information* (Play lejon më së shumti 500 shenja):
     ```
-    Only the username and password above are needed. There is no 2-step verification, code or payment.
-    The test account is the admin of a group, so all sections are available (stock, expiry dates, group, activity, settings).
-    Barcode scanning uses the camera, but barcodes can also be typed by hand.
-    Location is optional and only used for the "Markets" section; markets can also be added without location.
-    Wear OS app: 1) Open Stoku on the watch: a 6-digit code appears (it changes every 15 seconds; each code stays valid for 15 minutes).
-    2) On the phone, sign in with the test account and open Settings > Watch > type the code > Connect watch.
-    3) Within a few seconds the watch shows the expiry list of the test account. Tile and complication: add "Stoku" from the watch.
+    Only the username and password above are needed: no 2-step verification or payment.
+    The test account is a group admin, so all sections are available. Barcodes can also be typed by hand. Location is optional.
+    Wear OS app: 1) Open Stoku on the watch: a 6-digit code appears (valid 15 minutes). 2) On the phone, sign in with the test account, open Settings > Watch, type the code, tap Connect watch. 3) In a few seconds the watch shows the expiry list.
     ```
 - **Ads:** *No, my app does not contain ads*. Nëse shtohen reklama më vonë: ndryshoje në *Yes* para atij versioni dhe përditëso Data safety.
 - **Content rating:** Email `mendurb@gmail.com`, Category **All Other App Types**, prano IARC Terms.

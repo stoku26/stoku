@@ -21,13 +21,18 @@ if not TOK:
 e = None
 try:
     e = kerkese('POST', BAZA)['id']  # një "edit" i përkohshëm vetëm për lexim; fshihet në fund, s'ruhet asgjë
-    rr = []
+    rr = []; shen = []
     for t in kerkese('GET', '%s/%s/tracks' % (BAZA, e)).get('tracks', []):
         for r in t.get('releases', []):
+            shen.append('%s %s: %s' % (t['track'], r.get('name', '?'), ', '.join('%s (%d) %s' % (n.get('language'), len(n.get('text', '')), n.get('text', '')[:40].replace('\n', ' ')) for n in r.get('releaseNotes', [])) or 'PA SHËNIME'))
             pjesa = (' %d%%' % round(r['userFraction'] * 100)) if r.get('userFraction') else ''
             rr.append('%s: %s [%s] %s%s' % (t['track'], r.get('name', '?'), ', '.join(r.get('versionCodes', [])) or 'pa version', r.get('status', '?'), pjesa))
     for x in rr:
         print(x)
+    # Shënimet e versionit ("What's new") për çdo gjuhë, dhe gjuhët e faqes së dyqanit: çdo gjuhë e faqes duhet t'i ketë shënimet
+    print('::notice title=play-shenimet::' + ' | '.join(shen))
+    parazgjedhja = kerkese('GET', '%s/%s/details' % (BAZA, e)).get('defaultLanguage')
+    print('::notice title=play-gjuhet::baza %s, faqja: %s' % (parazgjedhja, ', '.join(l['language'] for l in kerkese('GET', '%s/%s/listings' % (BAZA, e)).get('listings', []))))
     print('::notice title=play::' + ' | '.join(rr or ['asnjë version']))
 except urllib.error.HTTPError as g:
     print('::warning title=play::Google Play %s: %s' % (g.code, g.read().decode('utf-8', 'replace')[:400].replace('\n', ' ')))
