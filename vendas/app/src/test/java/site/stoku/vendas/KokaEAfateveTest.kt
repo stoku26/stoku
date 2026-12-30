@@ -102,6 +102,12 @@ class KokaEAfateveTest {
         assertTrue("butoni i madh u kthye: $b0 " + r.onRoot(useUnmergedTree = true).printToString().lines().filter { "Text" in it || "Descr" in it }.joinToString(" "), b0.size == 1 && b0[0].top > 60.dp && b0[0].bottom < 260.dp)
     }
 
+    /** Hyrja 140: rrotullimi 3D te telefoni i vërtetë e zmadhonte kartën sa ekrani, por pamjet e provave s'e tregojnë: s'lejohet fare */
+    @Test fun paRrotullim3D() {
+        val me = java.io.File("src/main/java").walk().filter { it.extension == "kt" }.filter { f -> Regex("rotationX|rotationY|cameraDistance").containsMatchIn(f.readText()) }.map { it.name }.toList()
+        assertTrue("rrotullim 3D te $me", me.isEmpty() && java.io.File("src/main/java").isDirectory)
+    }
+
     /** Lista e shkurtër: rrëshqet pak dhe s'zhduket asgjë */
     @Test fun listaEShkurter() {
         hap(2); ngjit(2000f); foto("koka-7-shkurt")
