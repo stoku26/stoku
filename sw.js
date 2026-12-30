@@ -74,6 +74,7 @@ var SHELL = FAQET.concat([
   './logo/favicon-32.png?v=5',
   './logo/icon-maskable-512.png?v=6',
   './icon-192.png?v=5',
+  './google-play.png',
   './icon-512.png?v=5',
   './apple-touch-icon.png?v=5',
   './logo/badge-96.png?v=3',

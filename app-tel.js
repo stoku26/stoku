@@ -2400,7 +2400,7 @@
       rifreskoNjoftimet();
     }).catch(function () { /* ok */ });
   });
-  // ---- Aplikacioni Stoku për Android (vendas/): në Chrome Android, rreshti i fundit te "Rreth Stoku" (v382) hap Google Play (v370: pa APK) ----
+  // ---- Aplikacioni Stoku për Android (vendas/): në Chrome Android, butoni zyrtar nën versionin (v382) hap Google Play (v370: pa APK) ----
   // (një herë, jo sa herë hapen Cilësimet: përndryshe butoni merr disa klikime). v255: aplikacioni i vjetër (WebView) u fshi.
   (function () {
     if (!/Android/i.test(navigator.userAgent || '')) return;

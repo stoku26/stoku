@@ -55,10 +55,11 @@ async function faqe(b, ua, ura, url) {
   for (const ura of [false, true]) {
     const { p, ctx } = await faqe(b, ANDROID, ura);
     const em = ura ? 'B (me StokuAndroid të rremë)' : 'B';
-    const btn = await p.evaluate(() => ({ hidden: document.getElementById('njAndroidBtn').hidden, tekst: document.getElementById('njAndroidTekst').textContent }));
+    const btn = await p.evaluate(() => ({ hidden: document.getElementById('njAndroidBtn').hidden, tekst: document.getElementById('njAndroidBtn').getAttribute('aria-label') }));
     ok(!btn.hidden && btn.tekst === 'Shkarko nga Google Play', em + ': butoni "Shkarko nga Google Play"', btn);
     await p.click('#btnOpsione'); await p.waitForTimeout(400);
-    ok(await p.evaluate(() => { const r = document.getElementById('njAndroidBtn'), k = document.getElementById('opsKushtet'); return r.previousElementSibling === k && Math.abs(r.offsetHeight - k.offsetHeight) <= 1 && r.offsetHeight > 40; }), em + ': rresht nën Kushtet e përdorimit, njësoj i lartë (v382)');
+    const v = await p.evaluate(() => { const r = document.getElementById('njAndroidBtn'), f = document.querySelector('.ops-fundi'), i = r.querySelector('img'); return { pas: f.nextElementSibling === r, nat: i.naturalWidth, h: i.offsetHeight * 168 / 250, vers: f.textContent.trim(), web: 'Stoku ' + window.StokuVersioni.emri, hap: r.getBoundingClientRect().top - f.getBoundingClientRect().bottom }; });
+    ok(v.pas && v.nat === 646 && v.h >= 28 && v.vers === v.web && v.hap >= 0 && v.hap < 6, em + ': versioni i web-it, poshtë tij butoni zyrtar >= 28 px (v382)', v);
     await p.click('#njAndroidBtn'); await p.waitForTimeout(200);
     ok((await p.evaluate(() => window.__hapur)).join() === 'https://play.google.com/store/apps/details?id=app.stoku.android', em + ': hap Google Play (v370)', await p.evaluate(() => window.__hapur));
     // Njoftimet (Web Push) s'kalojnë më nga ura
