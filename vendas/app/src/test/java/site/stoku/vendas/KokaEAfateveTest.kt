@@ -96,7 +96,8 @@ class KokaEAfateveTest {
         r.onAllNodesWithContentDescription("Hiq filtrin").assertCountEquals(0)
         lista().performScrollToIndex(0); r.waitForIdle()
         r.onAllNodesWithContentDescription("Fotografo fletën").assertCountEquals(0)
-        r.onNodeWithText("Fotografo fletën").assertIsDisplayed()
+        foto("koka-9-siper"); val b0 = r.onAllNodesWithText("Fotografo fletën").let { l -> (0 until l.fetchSemanticsNodes().size).map { l[it].getUnclippedBoundsInRoot() } }
+        assertTrue("butoni i madh u kthye: $b0", b0.size == 1 && b0[0].top > 60.dp && b0[0].bottom < 260.dp)
     }
 
     /** Lista e shkurtër: rrëshqet pak dhe s'zhduket asgjë */
