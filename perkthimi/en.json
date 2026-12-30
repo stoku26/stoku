@@ -455,6 +455,7 @@
   "Afatet sipas marketeve, me GPS. E zgjedh vetë kur hap llogarinë (\"Punoj si merchandiser\"); këtu ia ndez ose ia fik.": "Expiry dates by market, with GPS. They choose it themselves when creating the account (\"I work as a merchandiser\"); here you turn it on or off.",
   "Afatet: ": "Expiry dates: ",
   "Afatet: butonat mbeten pranë": "Expiry dates: buttons stay close",
+  "Afatet: filtri te kërkimi": "Expiry dates: filter in search",
   "Afati": "Expiry date",
   "Afati fshihet nga të gjitha pajisjet. Nëse produkti thjesht u hoq nga rafti, përdor \"U hoq nga rafti\" (mbetet si histori).": "The expiry date is deleted from all devices. If the product was just removed from the shelf, use \"Removed from shelf\" (it stays as history).",
   "Afati i ri (te faqja e afateve)": "New expiry date (on the expiry dates page)",
@@ -845,6 +846,7 @@
   "Fike ekranin e telefonit: njoftimet e Stoku-t (afatet, kërkesat, Grupi) dalin edhe në orë.": "Turn off the phone screen: Stoku notifications (expiry dates, requests, Group) also appear on the watch.",
   "Fillo nga e para": "Start over",
   "Fillo provën nga e para": "Start the trial over",
+  "Filtro": "Filter",
   "Filtro këtë folder…": "Filter this folder…",
   "Filtro listën aktuale": "Filter the current list",
   "Filtro listën…": "Filter the list…",
@@ -985,6 +987,7 @@
   "Gati. S'je në asnjë grup, prandaj s'ka njoftime të grupit.": "Ready. You're not in any group, so there are no group notifications.",
   "Gjej me GPS": "Find with GPS",
   "Gjendet në: ": "Found in: ",
+  "Gjendja": "Status",
   "Gjithmonë i ndezur: kodi për rivendosjen e fjalëkalimit.": "Always on: the code to reset your password.",
   "Gjithsej": "Total",
   "Gjithsej: ": "Total: ",
@@ -1049,6 +1052,7 @@
   "Higjiene": "Hygiene",
   "Hiq": "Remove",
   "Hiq ": "Remove ",
+  "Hiq filtrin": "Remove filter",
   "Hiq foton": "Remove the photo",
   "Hiq kopjen": "Remove the copy",
   "Hiq nga grupi": "Remove from group",
@@ -2351,6 +2355,7 @@
   "Te \"Afat i ri\": ia dërgon afatin një kolegu, që e pranon ose e refuzon.": "In \"New expiry date\": sends the expiry date to a colleague, who accepts or declines it.",
   "Te \"Produktet e reja\" administratori sheh sa produkte s'kanë arritur ende në cloud, arsyen dhe butonin \"Provo tani\".": "In \"New products\" the admin sees how many products haven't reached the cloud yet, the reason and a \"Try now\" button.",
   "Te Afatet, kur e ngjit listën, butonat dalin të vegjël pranë titullit dhe filtrat mbeten sipër.": "On Expiry dates, when you scroll up the list, small buttons appear next to the title and the filters stay at the top.",
+  "Te Afatet, kërkimi rri gjithmonë sipër dhe filtri është brenda tij: zgjidh gjendjen dhe muajin, hiqi me ×.": "On Expiry dates, search always stays at the top with the filter inside it: choose the status and month, remove them with ×.",
   "Te Aktiviteti i grupit del emri i produktit (p.sh. \"Ti shtove Kos 500g\"), jo më vetëm numri i afateve.": "Group activity now shows the product name (e.g. \"You added Kos 500g\") instead of just the number of expiry dates.",
   "Te Cilësimet →": "In Settings →",
   "Te Cilësimet → **Njoftimet** shtyp **Aktivizo njoftimet** dhe lejoji.": "In Settings → **Notifications** tap **Turn on notifications** and allow them.",
@@ -2382,6 +2387,7 @@
   "Ti je admin i grupit": "You're the group admin",
   "Tingulli": "Sound",
   "Tingulli kur skanon me kamerë": "Sound when scanning with the camera",
+  "Trego 1 afat": "Show 1 expiry date",
   "Trupi": "Body",
   "TË TJERËT": "OTHERS",
   "Të ": "The ",
@@ -2813,6 +2819,10 @@
   "✕ Pastro": "✕ Clear"
  },
  "modelet": [
+  [
+   "^Trego (\\d+) afate$",
+   "Show $1 expiry dates"
+  ],
   [
    "^Prit (\\d+) sekonda para se të kërkosh kod tjetër\\.$",
    "Wait $1 seconds before requesting another code."
@@ -4395,6 +4405,10 @@
   ]
  ],
  "injoro": [
+  "ngjitur",
+  "Trego ",
+  "beforeend",
+  "mbush",
   "--af-ik",
   "filtrat",
   "muajt",

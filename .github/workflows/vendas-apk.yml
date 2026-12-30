@@ -142,8 +142,8 @@ jobs:
           for i, c in enumerate(copat): print('::notice title=pamjet %d::' % (i + 1) + c)
           gab = []
           for x in glob.glob('vendas/app/build/test-results/test*DebugUnitTest/*.xml'):
-              for m in re.finditer(r'<testcase name="([^"]+)"[^>]*>\s*<failure message="([^"]{0,1500})', open(x).read()):
-                  gab.append(m.group(1) + ': ' + m.group(2).replace('\n', ' '))
+              for m in re.finditer(r'<testcase name="([^"]+)"[^>]*>\s*<failure message="([^"]{0,900})[^>]*>([^<]{0,1800})', open(x).read()):
+                  gab.append(m.group(1) + ': ' + m.group(2).replace('\n', ' ') + ' @ ' + ' '.join(re.findall(r'at ([\w.$]+\([^)]*\))', m.group(3))[:12]))
           for g in gab[:8]:
               print('::warning title=test::' + g[:1500])
           PY

@@ -11,7 +11,7 @@
 <style id="paKornize">html{display:none!important}</style>
 <script src="kornize.js?v=238"></script>
 <script src="vjeter.js?v=1"></script>
-<script src="perkthimi.js?v=380"></script>
+<script src="perkthimi.js?v=381"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Stoku</title>
 <link rel="manifest" href="manifest.webmanifest?v=90">
@@ -1012,7 +1012,6 @@
   #njBllokuar { text-align: left; padding: 10px 12px; border-radius: 14px; background: rgba(229,72,62,.12); font-size: 13.5px; }
   .nj-dialog .veprime { padding-top: 0; }
   .nj-dialog .veprime .btn { width: 100%; height: 52px; border-radius: 16px; justify-content: center; font-size: 16px; font-weight: 700; }
-  .af-muajt button .n { margin-left: 5px; font-weight: 600; opacity: .7; }
   #dlgAfImport { z-index: 24; }
   #dlgAfImport .dialog { max-width: 520px; }
   #dlgAfImport .veprime { position: sticky; bottom: -12px; background: var(--dialog); padding-bottom: 12px; margin-top: 4px; }
@@ -1045,7 +1044,7 @@
   .ax-rresht:active { background: var(--hover); }
   .ax-rresht input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--primar); }
   #dlgAfPdf { z-index: 24; }
-  #dlgAfEksporto { z-index: 24; } /* v319: mbi faqen e Afateve, si Importo */
+  #dlgAfEksporto, #dlgAfFiltro { z-index: 24; } /* v319: mbi faqen e Afateve, si Importo */
   #dlgAfPdf .dialog { max-width: 420px; }
   /* v326: Excel dhe foto si "PDF për printim" */
   .aef-panel { padding: 4px 12px 12px; border-top: 1px solid var(--sb-line-2); }
@@ -1256,7 +1255,7 @@
 <link rel="stylesheet" href="css/stoku-temat.css?v=3">
 <link rel="stylesheet" href="css/stoku-logot.css?v=2">
 <script src="logot.js?v=8"></script>
-<link rel="stylesheet" href="css/stoku.css?v=380">
+<link rel="stylesheet" href="css/stoku.css?v=381">
 </head>
 <body>
 <script src="es2020.js?v=238"></script>
@@ -1940,7 +1939,7 @@
     <div class="opsione-krye">
       <button id="afPrapa" class="btn-ikone" type="button" aria-label="Mbrapa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
       <h2 id="afTitulli">Afatet</h2>
-      <div class="af-vogel" id="afVogel" role="group" aria-label="Afatet"><button type="button" data-si="afKerko" aria-label="Kërko"></button><button type="button" data-si="afImporto" data-leja="afatetImporto" aria-label="Importo"></button><button type="button" data-si="afExcel" aria-label="Eksporto"></button><button type="button" data-si="afShto" data-leja="afatetShto" aria-label="Shto afat"></button><button type="button" class="af-vogel__k" data-si="afFotografo" data-leja="afatetAI" aria-label="Fotografo fletën"></button></div>
+      <div class="af-vogel" id="afVogel" role="group" aria-label="Afatet"><button type="button" data-si="afImporto" data-leja="afatetImporto" aria-label="Importo"></button><button type="button" data-si="afExcel" aria-label="Eksporto"></button><button type="button" data-si="afShto" data-leja="afatetShto" aria-label="Shto afat"></button><button type="button" class="af-vogel__k" data-si="afFotografo" data-leja="afatetAI" aria-label="Fotografo fletën"></button></div>
     </div>
     <div class="faqe-trup" id="afTrup">
       <button class="mk-chip" id="afMarketi" type="button" hidden aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span class="mk-chip__tekst"><span class="mk-chip__lbl">Je te</span><span class="mk-chip__emri" id="afMarketiEmri"></span></span><svg class="mk-chip__shigj" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
@@ -1964,18 +1963,15 @@
         <button type="button" id="afZgjTeGjitha" aria-label="Zgjidh të gjitha" title="Zgjidh të gjitha"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8M13 12h8M13 18h8"></path></svg></button>
         <button type="button" id="afZgjFshij" data-leja="afatetFshi" aria-label="Fshi të zgjedhurat" title="Fshi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M10 11v6M14 11v6"></path></svg></button>
       </div>
-      <div class="kerko-kuti" style="margin-bottom:10px">
+      <!-- v381 (pronari, ideja 5 "Filtri brenda kërkimit"): kërkimi rri gjithmonë i ngjitur; gjendja dhe muaji te dritarja #dlgAfFiltro -->
+      <div class="af-ngjit" id="afNgjit">
+      <div class="kerko-kuti">
         <svg class="kerko-ikona" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path></svg>
         <input id="afKerko" type="search" autocomplete="off" spellcheck="false" placeholder="Kërko emër, barkod ose furnizues" aria-label="Kërko afatet">
+        <button class="af-filtro" id="afFiltro" type="button" aria-label="Filtro" title="Filtro" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg></button>
       </div>
-      <div class="af-ngjit"><div class="af-filtrat" id="afFiltrat">
-        <button type="button" data-f="aktive" class="aktiv">Të gjitha<span class="sb-chip__count"></span></button>
-        <button type="button" data-f="skaduar">Të skaduara<span class="sb-chip__count"></span></button>
-        <button type="button" data-f="afer">Afër skadimit<span class="sb-chip__count"></span></button>
-        <button type="button" data-f="ok">Në rregull<span class="sb-chip__count"></span></button>
-        <button type="button" data-f="hequr">Të hequra<span class="sb-chip__count"></span></button>
-      </div></div>
-      <div class="af-filtrat af-muajt" id="afMuajt" role="group" aria-label="Filtro sipas muajit të skadimit" hidden></div>
+      <div class="af-zgjedhurit" id="afZgjedhurit" hidden></div>
+      </div>
       <div id="afLista"></div>
     </div>
   </div>
@@ -2152,6 +2148,22 @@
     <p class="hint" style="margin-top:0" id="gcNen"></p>
     <div id="gcTrup"></div>
     <div class="veprime"><button class="btn tekst" id="gcMbyll" type="button" style="width:100%">Mbyll</button></div>
+  </div>
+</div>
+
+<div class="mbulese" id="dlgAfFiltro">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="affTitulli">
+    <h2 id="affTitulli">Gjendja</h2>
+    <div class="af-ops" id="afFiltrat" role="group" aria-labelledby="affTitulli">
+      <button type="button" data-f="aktive"><i class="af-pike aktive"></i><span>Të gjitha</span><span class="n"></span></button>
+      <button type="button" data-f="skaduar"><i class="af-pike skaduar"></i><span>Të skaduara</span><span class="n"></span></button>
+      <button type="button" data-f="afer"><i class="af-pike afer"></i><span>Afër skadimit</span><span class="n"></span></button>
+      <button type="button" data-f="ok"><i class="af-pike ok"></i><span>Në rregull</span><span class="n"></span></button>
+      <button type="button" data-f="hequr"><i class="af-pike hequr"></i><span>Të hequra</span><span class="n"></span></button>
+    </div>
+    <div id="affMuajt"><h2 id="affMuajiT">Muaji</h2>
+    <div class="af-ops" id="afMuajt" role="group" aria-labelledby="affMuajiT"></div></div>
+    <div class="veprime"><button class="btn" id="affTrego" type="button" style="width:100%"></button></div>
   </div>
 </div>
 
@@ -2428,9 +2440,9 @@
 <script src="ekipa.js?v=377"></script>
 <script src="njoftimet.js?v=315"></script>
 <script src="temat.js?v=3"></script>
-<script src="versioni.js?v=380"></script>
-<script src="teRejat.js?v=380"></script>
-<script src="app-tel.js?v=379"></script>
+<script src="versioni.js?v=381"></script>
+<script src="teRejat.js?v=381"></script>
+<script src="app-tel.js?v=381"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.js" integrity="sha384-ZQvvHKgw7Ktqkui5vapXokyfDpQcnXLZhR9hfFMh8rUQztTRNywKQdQ994308nhY" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js" integrity="sha384-vmcSy8TM1KhZWBIKMKTR8AxbrJQCuConAolGY+42odu9ZGIzw8L8xAT/u7ul4X2U" crossorigin="anonymous"></script>

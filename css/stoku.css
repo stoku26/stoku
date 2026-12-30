@@ -720,11 +720,10 @@ html.sb:not([data-tema="dark"]) .sb-summary { box-shadow: 0 0 0 1px var(--sb-lin
    v271: pa muajin dhe pa ikonën e cloud-it; koka mbetet 44 e lartë (si te Android-i), që kartat të mos lëvizin */
 .sb #dlgAfatet .opsione-krye { min-height: 0; padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 0; box-sizing: content-box; height: 44px; }
 .sb #dlgAfatet .sb-actions { margin: 4px 0 12px; }
-.sb #dlgAfatet .kerko-kuti { margin-bottom: 10px; }
 /* v379 (pronari, ideja 7 "Kthehen si letra"): kur lista ngjitet, butonat e mëdhenj përkulen prapa dhe zhduken në vend (--af-ik 0..1 nga app-tel.js),
-   pastaj të vegjlit kthehen një nga një pranë titullit. "Afatet" mbetet gjithmonë i shkruar; filtrat ngjiten sipër. Si te AfatetEkrani.kt. */
+   pastaj të vegjlit kthehen një nga një pranë titullit. "Afatet" mbetet gjithmonë i shkruar; kërkimi me filtrin ngjitet sipër. Si te AfatetEkrani.kt. */
 .sb #afTitulli { transition: font-size .22s ease; white-space: nowrap; flex: none; }
-.sb #dlgAfatet.vogel #afTitulli { font-size: 21px; }
+.sb #dlgAfatet.vogel #afTitulli { font-size: 24px; }
 .sb .af-vogel { flex: 1 1 0; min-width: 0; display: flex; justify-content: flex-end; gap: 6px; padding-left: 10px; }
 .sb .af-vogel button { flex: 0 1 40px; min-width: 0; height: 40px; padding: 0; border: 0; border-radius: 14px; background: var(--sb-surface); box-shadow: var(--sb-ring); color: var(--sb-ink); display: flex; align-items: center; justify-content: center; cursor: pointer;
   opacity: 0; visibility: hidden; transform: perspective(260px) rotateY(95deg); transition: opacity .16s, transform .18s, visibility 0s .18s; }
@@ -736,8 +735,32 @@ html.sb:not([data-tema="dark"]) .sb-summary { box-shadow: 0 0 0 1px var(--sb-lin
 .sb #dlgAfatet .af-ik { opacity: calc(1 - var(--af-ik)); transform: perspective(500px) rotateX(calc(var(--af-ik) * 62deg)); transform-origin: 50% 0; }
 .sb #dlgAfatet .af-ik.af-ikur { visibility: hidden; }
 .sb .af-ngjit { --al: max(20px, env(safe-area-inset-left)); --ad: max(20px, env(safe-area-inset-right)); /* v380: deri në skaj, që vijat e kartave (hije 1 px jashtë) të mos dalin anash */
-  background: var(--sb-bg); padding: 6px var(--ad) 10px var(--al); margin: -6px calc(-1 * var(--ad)) 0 calc(-1 * var(--al)); }
-.sb .af-ngjit .af-filtrat { margin-bottom: 0; }
+  padding: 6px var(--ad) 10px var(--al); margin: -6px calc(-1 * var(--ad)) 0 calc(-1 * var(--al)); }
+.sb .af-ngjit.ngjitur { background: var(--sb-bg); } /* vetëm kur është ngjitur: përndryshe ia priste hijen kartës blu */
+.sb #dlgAfatet #afLista { padding-top: 2px; }
+.sb #dlgAfatet .af-ngjit .kerko-kuti { margin-bottom: 0; padding-right: 6px; }
+.sb .af-ngjit input { text-overflow: ellipsis; }
+/* v381 (pronari, ideja 5): filtri brenda kërkimit; të zgjedhurit dalin poshtë dhe hiqen me × */
+.sb .af-filtro { flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: var(--sb-surface-2); color: var(--sb-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.sb .af-filtro.aktiv { background: var(--sb-accent); color: #fff; }
+.sb .af-zgjedhurit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.sb .af-zgjedhurit[hidden] { display: none; }
+.sb .af-zgjedhurit button { height: 38px; padding: 0 11px 0 14px; border: 0; border-radius: 19px; background: var(--sb-inv-bg); color: var(--sb-inv-fg); font: inherit; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; white-space: nowrap; cursor: pointer; }
+.sb .af-zgjedhurit .n { opacity: .7; }
+.sb #dlgAfFiltro h2 { font-size: 19px; margin: 0 0 10px; }
+.sb #affMuajt { margin-top: 20px; }
+.sb #affMuajt[hidden] { display: none; }
+.sb .af-ops { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.sb .af-ops button { min-height: 48px; padding: 6px 13px; border: 0; border-radius: 14px; background: var(--sb-surface); box-shadow: var(--sb-ring); color: var(--sb-ink); font: inherit; font-size: 14px; line-height: 1.2; font-weight: 600; text-align: left; display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.sb .af-ops .n { margin-left: auto; font-size: 12.5px; color: var(--sb-muted); }
+.sb .af-ops .aktiv { background: var(--sb-inv-bg); color: var(--sb-inv-fg); box-shadow: none; }
+.sb .af-ops .aktiv .n { color: inherit; opacity: .7; }
+.sb .af-pike { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--sb-accent); }
+.sb .af-pike.skaduar { background: var(--sb-exp); }
+.sb .af-pike.afer { background: var(--sb-near); }
+.sb .af-pike.ok { background: var(--sb-ok); }
+.sb .af-pike.hequr { background: var(--sb-rem); }
+.sb #dlgAfFiltro .veprime { margin-top: 18px; padding: 0; }
 .sb #dlgAfatet:not(.zgjedhje) .af-ngjit { position: sticky; top: -12px; z-index: 2; } /* 12 px = padding-top i .faqe-trup */
 @media (prefers-reduced-motion: reduce) {
   .sb #afTitulli { transition: none; }
@@ -745,15 +768,11 @@ html.sb:not([data-tema="dark"]) .sb-summary { box-shadow: 0 0 0 1px var(--sb-lin
   .sb #dlgAfatet.vogel:not(.zgjedhje) .af-vogel button { transition-delay: 0s; }
   .sb #dlgAfatet .af-ik { transform: none; }
 }
-.sb #afFiltrat { margin-bottom: 6px; }
-.sb #afMuajt { margin-bottom: 12px; }
-.sb #afFiltrat:has(+ #afMuajt[hidden]) { margin-bottom: 12px; } /* v319: veç e veç, që shfletuesit e vjetër (TV) s'e hedhin edhe #afMuajt */
 /* Kartat e afateve: rreshtat si te Android-i (lartësia natyrale e shkronjës), numri i muajit 11 */
 .sb .af-karta .af-mesazh { line-height: 1.275; }
 .sb .sb-days { line-height: 1.275; }
 .sb .sb-days__big { line-height: 1.05; }
 .sb .sb-days__small { line-height: 1.275; }
-.sb .af-muajt button .n { margin-left: 0; font-size: 11px; }
 .sb .af-karta .af-pill { gap: 6px; font-size: 13px; padding: 4px 11px; margin-top: 9.5px; }
 /* Afat i ri: si Flete te Android-i (shiriti 10 + 5 + 14, pastaj çdo pjesë me 14 ndërmjet) */
 .sb #dlgAfat.mbulese:not(.faqe-e-plote) > .dialog::before { margin-bottom: 0; }

@@ -7,6 +7,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -60,9 +68,15 @@ internal class KokaEAfateve(private val lista: LazyListState, private val dendes
     var veprimetL by mutableFloatStateOf(0f)
     var vogel by mutableStateOf(false)
         private set
-    private val nis get() = maxOf(0f, veprimetL - 80f)
-    private val gjatesia get() = if (veprimetL > 0f) 65f else 45f
-    private val pragu get() = nis + gjatesia + 3f
+    /** Lartësia e kërkimit bashkë me filtrat e zgjedhur (dp) */
+    var kerkimiL by mutableFloatStateOf(66f)
+    /** Hyrja 139: lista mbushet me vend bosh, që koka të mbetet e vogël kur filtri ose kërkimi gjen pak afate */
+    var mbaj by mutableStateOf(false)
+    private val pragu get() = if (veprimetL > 0f) maxOf(0f, veprimetL - 80f) + 68f else 48f
+    var listaL by mutableFloatStateOf(0f)
+    /** Pak afate me kokën e vogël: vendi bosh (dp) nën [n] karta (rreth 84 dp secila), që koka të mos kthehet e madhe gjatë filtrimit ose shkrimit.
+     *  Si hapësirë e listës, jo si element: elementi që lexonte layoutInfo e rrëzonte listën */
+    fun vendiBosh(n: Int) = if (mbaj) maxOf(0f, listaL - kerkimiL - n * 84f) else 0f
 
     /** Sa është ngjitur lista (dp); 0 kur lista është aq e shkurtër sa pragu s'arrihet: atëherë s'zhduket asgjë */
     fun ngjitja(): Float {
@@ -79,9 +93,8 @@ internal class KokaEAfateve(private val lista: LazyListState, private val dendes
     }
 
     fun paVeprime() { veprimetY = 16f; veprimetL = 0f }
-    fun rifresko() { val y = ngjitja(); vogel = y > pragu || (vogel && y > pragu - 24f) }
+    fun rifresko() { if (lista.firstVisibleItemIndex == 0 && lista.firstVisibleItemScrollOffset == 0) mbaj = false; val y = ngjitja(); vogel = y > pragu || (vogel && y > pragu - 24f) }
     fun zbehjaEButonave(vonesa: Float) = if (veprimetL <= 0f) 0f else ((ngjitja() - vonesa) / 88f).coerceIn(0f, 1f)
-    fun zbehjaEKerkimit() = ((ngjitja() - nis) / gjatesia).coerceIn(0f, 1f)
 }
 
 @Composable
@@ -121,7 +134,7 @@ internal class VeprimIVogel(val pershkrimi: String, val ikona: ImageVector, val 
 @Composable
 internal fun TitulliIAfateve(k: KokaEAfateve, veprimet: List<VeprimIVogel>) {
     val n = N
-    val madhesia by animateFloatAsState(if (k.vogel) 21f else 26f, tween(220), label = "titulli")
+    val madhesia by animateFloatAsState(if (k.vogel) 24f else 26f, tween(220), label = "titulli")
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Afatet", style = txF(madhesia, 700, n.ink).copy(letterSpacing = (-0.025f * madhesia).sp), maxLines = 1, softWrap = false)
         Row(Modifier.weight(1f).padding(start = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
@@ -143,4 +156,17 @@ internal fun TitulliIAfateve(k: KokaEAfateve, veprimet: List<VeprimIVogel>) {
             }
         }
     }
+}
+
+/** Hyrja 139: kërkimi mbi listë. Lëviz me vendin e vet te lista ("filtrat") dhe ndalet nën titull; tërheqja mbi të e rrëshqet listën */
+@Composable
+internal fun KerkimiINgjitur(k: KokaEAfateve, lista: LazyListState, permbajtja: @Composable ColumnScope.() -> Unit) {
+    val n = N
+    val d = LocalDensity.current.density
+    Column(Modifier.offset {
+        val y = if (lista.firstVisibleItemIndex > 0) 0 else lista.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "filtrat" }?.offset ?: lista.layoutInfo.viewportEndOffset
+        IntOffset(0, maxOf(0, y))
+    }.fillMaxWidth().onSizeChanged { k.kerkimiL = it.height / d }
+        .drawBehind { if (k.vogel || k.veprimetL <= 0f) drawRect(n.bg) } // vetëm e ngjitur: përndryshe ia priste hijen kartës blu
+        .scrollable(lista, Orientation.Vertical, reverseDirection = true).padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp), content = permbajtja)
 }

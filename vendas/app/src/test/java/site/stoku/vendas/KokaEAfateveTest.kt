@@ -3,7 +3,6 @@ package site.stoku.vendas
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -12,11 +11,14 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -41,7 +43,7 @@ import java.time.LocalDate
 @Config(sdk = [34], qualifiers = "w390dp-h844dp-xhdpi", application = ProvaApp::class)
 class KokaEAfateveTest {
     @get:Rule val r = createComposeRule()
-    private val vegjlit = listOf("Kërko", "Importo", "Eksporto", "Shto afat", "Fotografo fletën")
+    private val vegjlit = listOf("Importo", "Eksporto", "Shto afat", "Fotografo fletën")
 
     private fun hap(n: Int, gjuha: String = "sq", tema: String = "light") {
         StokuApp.prefs(StokuApp.app).edit().putString("gjuha", gjuha).commit(); Gjuha.nis(StokuApp.app)
@@ -52,20 +54,20 @@ class KokaEAfateveTest {
         Llogaria.vendosPerProve(Perdoruesi("u1", "besa"))
         r.setContent { StokuTema(tema) { Rrenja(tema) {} } }
         r.waitForIdle(); r.onAllNodesWithText(Gjuha.t("Afatet"))[0].performClick(); r.waitForIdle()
-        r.onNodeWithText(Gjuha.t("Të gjitha")).performClick(); r.waitForIdle() // karta e Ballinës hap "Afër skadimit"
+        r.onNodeWithContentDescription(Gjuha.t("Hiq filtrin")).performClick(); r.waitForIdle() // karta e Ballinës hap "Afër skadimit"
     }
     private fun lista() = r.onNode(hasScrollToIndexAction())
     private fun ngjit(dp: Float) { lista().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, dp * 2f) }; r.waitForIdle() } // xhdpi: 1 dp = 2 px
-    private fun foto(e: String) { r.onRoot().captureRoboImage("build/pamjet/$e.png") }
+    private fun foto(e: String) { r.onAllNodes(isRoot()).let { it[it.fetchSemanticsNodes().size - 1] }.captureRoboImage("build/pamjet/$e.png") }
     private fun titulliSiper() = r.onAllNodesWithText(Gjuha.t("Afatet")).let { l -> (0 until l.fetchSemanticsNodes().size).map { l[it].getUnclippedBoundsInRoot() }.filter { it.top < 60.dp } }
 
     @Test fun kthehenSiLetra() {
         hap(30)
         foto("koka-1-fillimi")
-        r.onAllNodesWithContentDescription("Kërko").assertCountEquals(0) // të vegjlit s'janë ende
+        r.onAllNodesWithContentDescription("Fotografo fletën").assertCountEquals(0) // të vegjlit s'janë ende
         val para = titulliSiper().single()
         ngjit(60f); foto("koka-2-zbehen")
-        r.onAllNodesWithContentDescription("Kërko").assertCountEquals(0)
+        r.onAllNodesWithContentDescription("Fotografo fletën").assertCountEquals(0)
         r.mainClock.autoAdvance = false
         lista().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 200f) }
         r.mainClock.advanceTimeBy(260); foto("koka-3-dalin")
@@ -79,24 +81,31 @@ class KokaEAfateveTest {
         assertTrue("brenda ekranit", b.last().right <= 371.dp)
         // Filtrat mbeten nën titull edhe thellë në listë; filtri i ri e nis listën nga i pari
         lista().performScrollToIndex(20); r.waitForIdle(); foto("koka-5-thelle")
-        assertTrue(r.onNodeWithText("Të skaduara").getUnclippedBoundsInRoot().top < 110.dp)
-        r.onNodeWithText("Në rregull").performScrollTo().performClick(); r.waitForIdle(); foto("koka-6-filtri")
+        assertTrue(r.onNode(hasSetTextAction()).getUnclippedBoundsInRoot().top < 110.dp)
+        r.onNodeWithContentDescription("Filtro").performClick(); r.waitForIdle()
+        r.onNodeWithText("Në rregull").performClick(); r.waitForIdle(); foto("koka-6-dritarja")
+        r.onNodeWithText("Trego 19 afate").performScrollTo().performClick(); r.waitForIdle(); foto("koka-6-filtri")
         r.onNodeWithText("Produkti 11").assertIsDisplayed()
-        r.onNodeWithContentDescription("Kërko").assertIsDisplayed()
-        // Eksporto i vogël hap dritaren; lupa kthen te fusha e kërkimit
+        r.onNodeWithContentDescription("Fotografo fletën").assertIsDisplayed()
+        // Eksporto i vogël hap dritaren; kërkimi me pak rezultate e mban kokën të vogël
         r.onNodeWithContentDescription("Eksporto").performClick(); r.waitForIdle()
         r.onNodeWithText("Eksporto afatet").assertExists()
         r.onNodeWithText("Anulo").performClick(); r.waitForIdle()
-        r.onNodeWithContentDescription("Kërko").performClick(); r.waitForIdle()
-        r.onNode(hasSetTextAction()).assertIsFocused()
-        r.onAllNodesWithContentDescription("Kërko").assertCountEquals(0)
-        r.onNodeWithText("Fotografo fletën").assertIsDisplayed()
+        r.onNode(hasSetTextAction()).performTextInput("Produkti 29"); r.waitForIdle(); foto("koka-6-kerkimi")
+        r.onNodeWithContentDescription("Fotografo fletën").assertIsDisplayed()
+        assertTrue(r.onNode(hasSetTextAction()).getUnclippedBoundsInRoot().top < 110.dp)
+        r.onNodeWithContentDescription("Hiq filtrin").performClick(); r.waitForIdle()
+        r.onAllNodesWithContentDescription("Hiq filtrin").assertCountEquals(0)
+        ngjit(-3000f) // me gisht deri sipër
+        r.onAllNodesWithContentDescription("Fotografo fletën").assertCountEquals(0)
+        foto("koka-9-siper"); val b0 = r.onAllNodesWithText("Fotografo fletën").let { l -> (0 until l.fetchSemanticsNodes().size).map { l[it].getUnclippedBoundsInRoot() } }
+        assertTrue("butoni i madh u kthye: $b0 " + r.onRoot(useUnmergedTree = true).printToString().lines().filter { "Text" in it || "Descr" in it }.joinToString(" "), b0.size == 1 && b0[0].top > 60.dp && b0[0].bottom < 260.dp)
     }
 
     /** Lista e shkurtër: rrëshqet pak dhe s'zhduket asgjë */
     @Test fun listaEShkurter() {
         hap(2); ngjit(2000f); foto("koka-7-shkurt")
-        r.onAllNodesWithContentDescription("Kërko").assertCountEquals(0)
+        r.onAllNodesWithContentDescription("Fotografo fletën").assertCountEquals(0)
         r.onNodeWithContentDescription("Shto afat").assertExists()
     }
 

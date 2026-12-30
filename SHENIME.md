@@ -56,6 +56,13 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Afatet: ideja 5 "Filtri brenda kërkimit" (30.12.2026, web v381 = 1.83.0, Android Hyrja 139: GATI por E PADËRGUAR te Play)**.
+   - Pronari (nga 10 ide për filtrat): "Ideja nr 5 e mir veq qaj butoni i rrethekum ... sduhet me kon se searchi veq osht" dhe "shkronjat afatet rriti kur osht qeshtu slide te nalt".
+     Dy rreshtat e filtrave u hoqën. Kërkimi rri gjithmonë i ngjitur nën titull, me ikonën e filtrit brenda; dritarja (`#dlgAfFiltro`, Android `ui/FiltriIAfateve.kt`) ka gjendjen dhe
+     muajin me numra, "Trego N afate" e mbyll. Të zgjedhurit dalin nën kërkim dhe hiqen me ×. Lupa e vogël te titulli u hoq: MOS e rikthe. Titulli i ngjitur 24 (ishte 21).
+   - `#afFiltrat` dhe `#afMuajt` kanë mbetur me të njëjtat id, por brenda dritares. Numrat e gjendjeve ndjekin muajin e zgjedhur. Me kokën e vogël, filtri ose kërkimi me pak rezultate
+     lë vend bosh poshtë (`minHeight` te #afLista; `mbaj`/`vendiBosh` te KokaEAfateve.kt) që koka të mos kërcejë. PC-ja s'preket.
+     Android: fusha e kërkimit rri MBI listë (`KerkimiINgjitur`), jo si `stickyHeader`: dhe vendi bosh është `contentPadding`, jo element: brenda LazyColumn-it lista rrëzohej ("measure is called on a deactivated node"). Testet: `v379.js` (i ndryshuar), `KokaEAfateveTest`.
 0000000. **Afatet: kartat dilnin anash filtrave të ngjitur (30.12.2026, web v380 = 1.82.1; Android brenda Hyrjes 138, e padërguar)**.
    - Pronari, foto nga telefoni (tema e errët): "Doket permas". Vija e kartës (hije 1 px jashtë saj) dilte majtas e djathtas `.af-ngjit`. Tani sfondi i tij shkon deri në skajet e
      ekranit (Android: `drawBehind` 20 dp anash). Testi: `v379.js` pika 6b kontrollon që sfondi shkon deri në skaj.
