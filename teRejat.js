@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 381, versioni: '1.83.0', data: '2026-12-30', titulli: 'Afatet: filtri te kërkimi', platforma: 'tel', pikat: [
+      'Te Afatet, kërkimi rri gjithmonë sipër dhe filtri është brenda tij: zgjidh gjendjen dhe muajin, hiqi me ×.'
+    ] },
     { v: 380, versioni: '1.82.1', data: '2026-12-30', titulli: 'Rregullim te Afatet', platforma: 'tel', pikat: [
       'Kartat s\'dalin më anash filtrave kur e ngjit listën.'
     ] },

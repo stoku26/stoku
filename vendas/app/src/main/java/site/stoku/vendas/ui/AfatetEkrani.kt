@@ -117,7 +117,7 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
     // Hyrja 102: listat llogariten vetëm kur ndryshojnë afatet, filtri, kërkimi, muaji ose dita (më parë në çdo rivizatim)
     val sotK = java.time.LocalDate.now().toEpochDay()
     val te = remember(g.afatet, idM, aktiviM) { Merchandiseri.afatetEMarketit(g.afatet) } // v241: afatet e marketit ku je ("Të gjitha marketet" = të gjitha)
-    val nr = remember(te, sotK) { Afatet.numero(te) }
+    val nr = remember(te, sotK, muaji) { Afatet.numero(if (muaji.isEmpty()) te else te.filter { Afatet.celesiMuajit(it) == muaji }) } // me muajin e zgjedhur
     val numrat = mapOf("aktive" to nr.aktive, "skaduar" to nr.skaduar + nr.paDate, "afer" to nr.afer, "ok" to nr.ok, "hequr" to nr.hequr)
     fun eFiltruara(mu: String): List<Obj> {
         val k = kerkimi.trim().lowercase()
@@ -145,9 +145,11 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
     // Hyrja 138: koka (ideja 7), shih KokaEAfateve.kt
     val rreshqitja = androidx.compose.foundation.lazy.rememberLazyListState()
     val koka = rememberKokaEAfateve(rreshqitja)
-    val fokusiKerkimit = remember { FocusRequester() }
     val fusha = androidx.compose.runtime.rememberCoroutineScope()
     val dendesia = androidx.compose.ui.platform.LocalDensity.current.density
+    var filtriHapur by remember { mutableStateOf(false) }
+    /** Filtri ose kërkimi i ri: me kokën e vogël lista nis nga i pari */
+    fun siper() { if (koka.vogel) { koka.mbaj = true; fusha.launch { rreshqitja.scrollToItem(1) } } }
     var eksportoHapur by remember { mutableStateOf(false) }
     val ai = Llogaria.leja("afatetAI")
     val shto = Llogaria.leja("afatetShto")
@@ -167,7 +169,6 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
     Box(Modifier.fillMaxSize()) {
       Column(Modifier.fillMaxSize()) {
         TitulliIAfateve(koka, listOfNotNull(
-            VeprimIVogel("Kërko", Ik.Kerko) { fusha.launch { rreshqitja.animateScrollToItem(0); try { fokusiKerkimit.requestFocus() } catch (e: IllegalStateException) { } } },
             if (lejaImp) VeprimIVogel("Importo", Ik.Importo) { importi = true } else null,
             if (kaEks) VeprimIVogel("Eksporto", Ik.Eksporto) { eksportoHapur = true } else null,
             if (shto) VeprimIVogel("Shto afat", Ik.ShtoBarkod) { shtoAfat() } else null,
@@ -205,34 +206,22 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                             }
                         }
                     }
-                    Hapesire(12.dp)
+                    Hapesire(6.dp)
                 } else androidx.compose.runtime.SideEffect { koka.paVeprime() }
-                Fusha(kerkimi, { kerkimi = it }, Modifier.fillMaxWidth().perkulet(koka) { koka.zbehjaEKerkimit() }, "Kërko emër, barkod ose furnizues", ikona = Ik.Kerko,
-                    fokusi = fokusiKerkimit)
-                Hapesire(6.dp)
               }
             }
-            // Filtrat ngjiten nën titull; muajt ngjiten bashkë me listën
+            // Hyrja 139 (pronari, ideja 5): kërkimi me filtrin brenda ngjitet nën titull; të zgjedhurit dalin poshtë tij dhe hiqen me ×
             stickyHeader(key = "filtrat") {
-                Row(Modifier.fillMaxWidth().drawBehind { val a = 20.dp.toPx(); drawRect(n.bg, androidx.compose.ui.geometry.Offset(-a, 0f), androidx.compose.ui.geometry.Size(size.width + 2 * a, size.height)) } // deri në skaj: kartat s'dalin anash
-                    .padding(top = 6.dp, bottom = 10.dp).rrotullimMeZbehje(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("aktive" to "Të gjitha", "skaduar" to "Të skaduara", "afer" to "Afër skadimit", "ok" to "Në rregull", "hequr" to "Të hequra").forEach { (f, t) ->
-                        Cip(t, numrat[f]?.takeIf { it > 0 }?.toString(), filtri == f) {
-                            filtri = f; zgjedhja = null
-                            if (koka.vogel) fusha.launch { rreshqitja.scrollToItem(1) } // koka mbetet e vogël, lista nis nga i pari
-                        }
-                    }
+                Column(Modifier.fillMaxWidth().drawBehind { val a = 20.dp.toPx(); drawRect(n.bg, androidx.compose.ui.geometry.Offset(-a, 0f), androidx.compose.ui.geometry.Size(size.width + 2 * a, size.height)) } // deri në skaj: kartat s'dalin anash
+                    .padding(top = 6.dp, bottom = 10.dp)) {
+                    Fusha(kerkimi, { kerkimi = it; siper() }, Modifier.fillMaxWidth(), "Kërko emër, barkod ose furnizues", ikona = Ik.Kerko,
+                        djathtas = { ButoniIFiltrit(filtri != "aktive" || muaji.isNotEmpty()) { filtriHapur = true } })
+                    TeZgjedhurit(filtri, numrat[filtri] ?: 0, muaji, { filtri = "aktive"; zgjedhja = null; siper() }, { muaji = ""; siper() })
                 }
             }
             item(key = "muajt") {
               Column {
-                if (muajt.size >= 2 || muaji.isNotEmpty()) {
-                    Row(Modifier.fillMaxWidth().rrotullimMeZbehje(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Cip("Të gjithë muajt", null, muaji.isEmpty()) { muaji = "" }
-                        muajt.forEach { m -> Cip(m.emri, m.n.toString(), muaji == m.celes) { muaji = m.celes } }
-                    }
-                }
-                Hapesire(if (muajt.size >= 2 || muaji.isNotEmpty()) 14.dp else 4.dp)
+                Hapesire(4.dp)
                 if (lista.isEmpty()) {
                     val (titulli, teksti) = when {
                         te.isEmpty() && idM != null -> "S'ka ende afate te ky market" to "Fotografo fletën ose shtoji me \"Shto\": ruhen te " + Merchandiseri.emri(idM) + "."
@@ -266,6 +255,8 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
             } else items(lista, key = { "a:" + it["id"] }) { a ->
                 KartaEAfatit(a, zgjedhja, paFurnizues, { hapur = a["id"] as String }, { zgjedhja = ndryshoZgjedhjen(zgjedhja, a["id"] as String) })
             }
+            // Pak afate me kokën e vogël: vendi bosh poshtë, që koka të mos kthehet e madhe gjatë filtrimit ose shkrimit
+            if (koka.mbaj) item(key = "mbush") { androidx.compose.foundation.layout.Spacer(Modifier.fillParentMaxHeight(koka.pjesaBosh(lista.size))) }
         }
       }
         // Shiriti i zgjedhjes (mbaj gishtin te një afat)
@@ -297,6 +288,7 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
         val zgj = if (lloji == "zgjedhura") zgjedhja.orEmpty().let { z -> te.filter { a -> (a["id"] as? String)?.let { z.contains(it) } == true } } else null
         AfatetExcelFlete(zgj, { mu -> eFiltruara(mu) }, muaji, filtri, mbyll = { excel = null }) { sk -> skedari = sk }
     }
+    if (filtriHapur) FiltriFlete(filtri, numrat, muaji, muajt, muajtBaze.sumOf { it.n }, lista.size, { filtri = it; zgjedhja = null; siper() }, { muaji = it; siper() }) { filtriHapur = false }
     if (eksportoHapur) EksportoFlete(lejaEks, lejaPdf, { eksportoHapur = false },
         { if (te.isEmpty()) Toast.trego("S'ka afate për eksport.") else excel = "krejt" },
         { if (te.isEmpty()) Toast.trego("S'ka afate për eksport.") else pdf = true },

@@ -60,9 +60,14 @@ internal class KokaEAfateve(private val lista: LazyListState, private val dendes
     var veprimetL by mutableFloatStateOf(0f)
     var vogel by mutableStateOf(false)
         private set
-    private val nis get() = maxOf(0f, veprimetL - 80f)
-    private val gjatesia get() = if (veprimetL > 0f) 65f else 45f
-    private val pragu get() = nis + gjatesia + 3f
+    /** Hyrja 139: lista mbushet me vend bosh, që koka të mbetet e vogël kur filtri ose kërkimi gjen pak afate */
+    var mbaj by mutableStateOf(false)
+    private val pragu get() = if (veprimetL > 0f) maxOf(0f, veprimetL - 80f) + 68f else 48f
+    /** Sa e ekranit mbetet bosh nën [n] karta (rreth 84 dp secila) dhe kërkimin (rreth 66 dp) */
+    fun pjesaBosh(n: Int): Float {
+        val h = lista.layoutInfo.let { it.viewportEndOffset - it.viewportStartOffset } / dendesia
+        return if (h <= 0f) 0f else ((h - 66f - n * 84f) / h).coerceIn(0f, 1f)
+    }
 
     /** Sa është ngjitur lista (dp); 0 kur lista është aq e shkurtër sa pragu s'arrihet: atëherë s'zhduket asgjë */
     fun ngjitja(): Float {
@@ -79,9 +84,8 @@ internal class KokaEAfateve(private val lista: LazyListState, private val dendes
     }
 
     fun paVeprime() { veprimetY = 16f; veprimetL = 0f }
-    fun rifresko() { val y = ngjitja(); vogel = y > pragu || (vogel && y > pragu - 24f) }
+    fun rifresko() { if (lista.firstVisibleItemIndex == 0 && lista.firstVisibleItemScrollOffset == 0) mbaj = false; val y = ngjitja(); vogel = y > pragu || (vogel && y > pragu - 24f) }
     fun zbehjaEButonave(vonesa: Float) = if (veprimetL <= 0f) 0f else ((ngjitja() - vonesa) / 88f).coerceIn(0f, 1f)
-    fun zbehjaEKerkimit() = ((ngjitja() - nis) / gjatesia).coerceIn(0f, 1f)
 }
 
 @Composable
@@ -121,7 +125,7 @@ internal class VeprimIVogel(val pershkrimi: String, val ikona: ImageVector, val 
 @Composable
 internal fun TitulliIAfateve(k: KokaEAfateve, veprimet: List<VeprimIVogel>) {
     val n = N
-    val madhesia by animateFloatAsState(if (k.vogel) 21f else 26f, tween(220), label = "titulli")
+    val madhesia by animateFloatAsState(if (k.vogel) 24f else 26f, tween(220), label = "titulli")
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Afatet", style = txF(madhesia, 700, n.ink).copy(letterSpacing = (-0.025f * madhesia).sp), maxLines = 1, softWrap = false)
         Row(Modifier.weight(1f).padding(start = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {

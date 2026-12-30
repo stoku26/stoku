@@ -10,6 +10,9 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(139, "2026-12-30", "Afatet: filtri te kërkimi", listOf(
+            "Te Afatet, kërkimi rri gjithmonë sipër dhe filtri është brenda tij: zgjidh gjendjen dhe muajin, hiqi me ×."
+        )),
         Hyrja(138, "2026-12-29", "Afatet: butonat mbeten pranë", listOf(
             "Te Afatet, kur e ngjit listën, butonat dalin të vegjël pranë titullit dhe filtrat mbeten sipër."
         )),
