@@ -144,6 +144,7 @@
 .sb .ops-grupi { background: var(--sb-surface); border-radius: 20px; box-shadow: var(--sb-ring); overflow: hidden; }
 .sb .ops-grupi > .kategori-rresht { border-radius: 0; box-shadow: none; background: transparent; padding: 13px 16px; position: relative; text-decoration: none; color: inherit; }
 .sb .ops-grupi > .kategori-rresht + .kategori-rresht::before { content: ''; position: absolute; left: 66px; right: 0; top: 0; border-top: 1px solid var(--sb-line-2); }
+.sb .ops-grupi > .kategori-rresht[hidden] { display: none; }
 .sb .ops-grupi > .kategori-rresht:active { background: var(--sb-surface-2); }
 .sb .kat-ikona-badge { width: 36px; height: 36px; border-radius: 11px; }
 .sb .kat-tekst { font-size: 15.5px; font-weight: 600; color: var(--sb-ink); }
@@ -160,11 +161,6 @@
 .sb .ops-fundi { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 26px 0 6px; color: var(--sb-muted); font-size: 13px; }
 .sb .ops-fundi img { border-radius: 8px; display: block; }
 .sb .ops-fundi b { color: var(--sb-ink-2); font-weight: 700; }
-.sb .ops-app-btn { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 18px auto 0; padding: 7px 16px; min-height: 34px; border: 1px solid var(--sb-line, rgba(127,127,127,.28)); border-radius: 999px; background: transparent; color: var(--sb-ink-2); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .005em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sb .ops-app-btn[hidden] { display: none; }
-.sb .ops-app-btn svg { color: var(--sb-muted); flex: none; }
-.sb .ops-app-btn:active { background: var(--sb-surface-2); }
-.sb .ops-app-btn + .ops-fundi { margin-top: 12px; }
 
 /* Faqet brenda */
 .sb .opsione-faqet { padding: 2px 0 18px; }

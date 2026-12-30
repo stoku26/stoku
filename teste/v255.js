@@ -58,6 +58,7 @@ async function faqe(b, ua, ura, url) {
     const btn = await p.evaluate(() => ({ hidden: document.getElementById('njAndroidBtn').hidden, tekst: document.getElementById('njAndroidTekst').textContent }));
     ok(!btn.hidden && btn.tekst === 'Shkarko nga Google Play', em + ': butoni "Shkarko nga Google Play"', btn);
     await p.click('#btnOpsione'); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => { const r = document.getElementById('njAndroidBtn'), k = document.getElementById('opsKushtet'); return r.previousElementSibling === k && Math.abs(r.offsetHeight - k.offsetHeight) <= 1 && r.offsetHeight > 40; }), em + ': rresht nën Kushtet e përdorimit, njësoj i lartë (v382)');
     await p.click('#njAndroidBtn'); await p.waitForTimeout(200);
     ok((await p.evaluate(() => window.__hapur)).join() === 'https://play.google.com/store/apps/details?id=app.stoku.android', em + ': hap Google Play (v370)', await p.evaluate(() => window.__hapur));
     // Njoftimet (Web Push) s'kalojnë më nga ura
@@ -69,7 +70,7 @@ async function faqe(b, ua, ura, url) {
   // ---------- C) iPhone / kompjuteri ----------
   {
     const { p, ctx } = await faqe(b, 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1', false);
-    ok(await p.evaluate(() => document.getElementById('njAndroidBtn').hidden), 'C: iPhone: butoni s\'del');
+    ok(await p.evaluate(() => { const r = document.getElementById('njAndroidBtn'); return r.hidden && getComputedStyle(r).display === 'none'; }), 'C: iPhone: butoni s\'del');
     await ctx.close();
   }
   // ---------- D) android.html ----------
