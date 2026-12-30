@@ -56,6 +56,8 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Android 1.0.65 (472) u dërgua te Play Production (30.12.2026, pronari: "Dergo edhe nplay")**: Hyrjet 137, 138 dhe 139 bashkë (para saj ishte 1.0.36).
+   - Shënimet poshtë "E PADËRGUAR" për këto tri hyrje s'vlejnë më. Pret kontrollin e Google-it. Ora s'u prek (1.0.40). Dërgimi i radhës përsëri vetëm kur e thotë pronari.
 0000000. **Afatet: ideja 5 "Filtri brenda kërkimit" (30.12.2026, web v381 = 1.83.0, Android Hyrja 139: GATI por E PADËRGUAR te Play)**.
    - Pronari (nga 10 ide për filtrat): "Ideja nr 5 e mir veq qaj butoni i rrethekum ... sduhet me kon se searchi veq osht" dhe "shkronjat afatet rriti kur osht qeshtu slide te nalt".
      Dy rreshtat e filtrave u hoqën. Kërkimi rri gjithmonë i ngjitur nën titull, me ikonën e filtrit brenda; dritarja (`#dlgAfFiltro`, Android `ui/FiltriIAfateve.kt`) ka gjendjen dhe
