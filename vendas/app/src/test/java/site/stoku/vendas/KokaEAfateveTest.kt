@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
@@ -56,7 +56,7 @@ class KokaEAfateveTest {
     }
     private fun lista() = r.onNode(hasScrollToIndexAction())
     private fun ngjit(dp: Float) { lista().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, dp * 2f) }; r.waitForIdle() } // xhdpi: 1 dp = 2 px
-    private fun foto(e: String) { r.onRoot().captureRoboImage("build/pamjet/$e.png") }
+    private fun foto(e: String) { r.onAllNodes(isRoot()).let { it[it.fetchSemanticsNodes().size - 1] }.captureRoboImage("build/pamjet/$e.png") }
     private fun titulliSiper() = r.onAllNodesWithText(Gjuha.t("Afatet")).let { l -> (0 until l.fetchSemanticsNodes().size).map { l[it].getUnclippedBoundsInRoot() }.filter { it.top < 60.dp } }
 
     @Test fun kthehenSiLetra() {
