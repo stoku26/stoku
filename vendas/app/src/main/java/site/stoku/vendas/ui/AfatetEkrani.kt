@@ -39,7 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -174,7 +174,8 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
             if (shto) VeprimIVogel("Shto afat", Ik.ShtoBarkod) { shtoAfat() } else null,
             if (ai) VeprimIVogel("Fotografo fletën", Ik.Kamera, kryesor = true) { fotografo() } else null
         ))
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), rreshqitja, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
+        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+        LazyColumn(Modifier.fillMaxSize(), rreshqitja, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
             item {
               Column {
                 Hapesire(16.dp)
@@ -210,15 +211,8 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                 } else androidx.compose.runtime.SideEffect { koka.paVeprime() }
               }
             }
-            // Hyrja 139 (pronari, ideja 5): kërkimi me filtrin brenda ngjitet nën titull; të zgjedhurit dalin poshtë tij dhe hiqen me ×
-            stickyHeader(key = "filtrat") {
-                Column(Modifier.fillMaxWidth().drawBehind { val a = 20.dp.toPx(); if (koka.vogel || koka.veprimetL <= 0f) drawRect(n.bg, androidx.compose.ui.geometry.Offset(-a, 0f), androidx.compose.ui.geometry.Size(size.width + 2 * a, size.height)) } // deri në skaj: kartat s'dalin anash
-                    .padding(top = 6.dp, bottom = 10.dp)) {
-                    Fusha(kerkimi, { kerkimi = it; siper() }, Modifier.fillMaxWidth(), "Kërko emër, barkod ose furnizues", ikona = Ik.Kerko,
-                        djathtas = { ButoniIFiltrit(filtri != "aktive" || muaji.isNotEmpty()) { filtriHapur = true } })
-                    TeZgjedhurit(filtri, numrat[filtri] ?: 0, muaji, { filtri = "aktive"; zgjedhja = null; siper() }, { muaji = ""; siper() })
-                }
-            }
+            // Vendi i kërkimit (KerkimiINgjitur, mbi listë): fusha s'rri brenda listës, se LazyColumn me fushë me fokus te rreshti i ngjitur rrëzohej
+            item(key = "filtrat") { Spacer(Modifier.height(koka.kerkimiL.dp)) }
             item(key = "muajt") {
               Column {
                 Hapesire(4.dp)
@@ -257,6 +251,13 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
             }
             // Pak afate me kokën e vogël: vendi bosh poshtë, që koka të mos kthehet e madhe gjatë filtrimit ose shkrimit
             if (koka.mbaj) item(key = "mbush") { androidx.compose.foundation.layout.Spacer(Modifier.fillParentMaxHeight(koka.pjesaBosh(lista.size))) }
+        }
+        // Hyrja 139 (pronari, ideja 5): kërkimi me filtrin brenda ngjitet nën titull; të zgjedhurit dalin poshtë tij dhe hiqen me ×
+        KerkimiINgjitur(koka, rreshqitja) {
+            Fusha(kerkimi, { kerkimi = it; siper() }, Modifier.fillMaxWidth(), "Kërko emër, barkod ose furnizues", ikona = Ik.Kerko,
+                djathtas = { ButoniIFiltrit(filtri != "aktive" || muaji.isNotEmpty()) { filtriHapur = true } })
+            TeZgjedhurit(filtri, numrat[filtri] ?: 0, muaji, { filtri = "aktive"; zgjedhja = null; siper() }, { muaji = ""; siper() })
+        }
         }
       }
         // Shiriti i zgjedhjes (mbaj gishtin te një afat)

@@ -7,6 +7,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -60,13 +68,15 @@ internal class KokaEAfateve(private val lista: LazyListState, private val dendes
     var veprimetL by mutableFloatStateOf(0f)
     var vogel by mutableStateOf(false)
         private set
+    /** Lartësia e kërkimit bashkë me filtrat e zgjedhur (dp) */
+    var kerkimiL by mutableFloatStateOf(66f)
     /** Hyrja 139: lista mbushet me vend bosh, që koka të mbetet e vogël kur filtri ose kërkimi gjen pak afate */
     var mbaj by mutableStateOf(false)
     private val pragu get() = if (veprimetL > 0f) maxOf(0f, veprimetL - 80f) + 68f else 48f
-    /** Sa e ekranit mbetet bosh nën [n] karta (rreth 84 dp secila) dhe kërkimin (rreth 66 dp) */
+    /** Sa e ekranit mbetet bosh nën [n] karta (rreth 84 dp secila) dhe kërkimin */
     fun pjesaBosh(n: Int): Float {
         val h = lista.layoutInfo.let { it.viewportEndOffset - it.viewportStartOffset } / dendesia
-        return if (h <= 0f) 0f else ((h - 66f - n * 84f) / h).coerceIn(0f, 1f)
+        return if (h <= 0f) 0f else ((h - kerkimiL - n * 84f) / h).coerceIn(0f, 1f)
     }
 
     /** Sa është ngjitur lista (dp); 0 kur lista është aq e shkurtër sa pragu s'arrihet: atëherë s'zhduket asgjë */
@@ -147,4 +157,17 @@ internal fun TitulliIAfateve(k: KokaEAfateve, veprimet: List<VeprimIVogel>) {
             }
         }
     }
+}
+
+/** Hyrja 139: kërkimi mbi listë. Lëviz me vendin e vet te lista ("filtrat") dhe ndalet nën titull; tërheqja mbi të e rrëshqet listën */
+@Composable
+internal fun KerkimiINgjitur(k: KokaEAfateve, lista: LazyListState, permbajtja: @Composable ColumnScope.() -> Unit) {
+    val n = N
+    val d = LocalDensity.current.density
+    Column(Modifier.offset {
+        val y = if (lista.firstVisibleItemIndex > 0) 0 else lista.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "filtrat" }?.offset ?: lista.layoutInfo.viewportEndOffset
+        IntOffset(0, maxOf(0, y))
+    }.fillMaxWidth().onSizeChanged { k.kerkimiL = it.height / d }
+        .drawBehind { if (k.vogel || k.veprimetL <= 0f) drawRect(n.bg) } // vetëm e ngjitur: përndryshe ia priste hijen kartës blu
+        .scrollable(lista, Orientation.Vertical, reverseDirection = true).padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp), content = permbajtja)
 }
