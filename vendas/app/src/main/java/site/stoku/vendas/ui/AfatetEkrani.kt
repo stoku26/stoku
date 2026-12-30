@@ -183,7 +183,7 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                 CipiIMarketit(Modifier.padding(bottom = 12.dp))
                 // Si .sb-actions te web-i: majtas "Fotografo fletën", djathtas "Shto" dhe poshtë tij "Importo" / "Eksporto"
                 if (ai || shto || kaExcel) {
-                    // key: rreshti ndërtohet nga e para kur ndryshon koka, përndryshe lexuesi i ekranit s'i gjente më butonat pas kthimit sipër
+                    // key: rreshti ndërtohet nga e para kur ndryshon koka (përshkrimet për lexuesin e ekranit shtohen dhe hiqen bashkë me të)
                     androidx.compose.runtime.key(koka.vogel) {
                     Row(Modifier.fillMaxWidth().vendiIVeprimeve(koka, dendesia), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         // Karta kryesore: "Fotografo fletën" (afatet lexohen me AI) + galeria; pa këtë leje: "Afat i ri"
