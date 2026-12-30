@@ -183,6 +183,8 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                 CipiIMarketit(Modifier.padding(bottom = 12.dp))
                 // Si .sb-actions te web-i: majtas "Fotografo fletën", djathtas "Shto" dhe poshtë tij "Importo" / "Eksporto"
                 if (ai || shto || kaExcel) {
+                    // key: rreshti ndërtohet nga e para kur ndryshon koka, përndryshe lexuesi i ekranit s'i gjente më butonat pas kthimit sipër
+                    androidx.compose.runtime.key(koka.vogel) {
                     Row(Modifier.fillMaxWidth().vendiIVeprimeve(koka, dendesia), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         // Karta kryesore: "Fotografo fletën" (afatet lexohen me AI) + galeria; pa këtë leje: "Afat i ri"
                         if (ai || shto) Column(Modifier.weight(1.4f).perkulet(koka) { koka.zbehjaEButonave(8f) }.heightIn(min = 140.dp).shadow(14.dp, RoundedCornerShape(22.dp), spotColor = n.accent, ambientColor = n.accent)
@@ -207,6 +209,7 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                                 if (kaEks) ButoniKatror("Eksporto", Ik.Eksporto, Modifier.weight(1f)) { eksportoHapur = true }
                             }
                         }
+                    }
                     }
                     Hapesire(6.dp)
                 } else androidx.compose.runtime.SideEffect { koka.paVeprime() }
