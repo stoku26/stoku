@@ -45,6 +45,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -174,8 +175,8 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
             if (shto) VeprimIVogel("Shto afat", Ik.ShtoBarkod) { shtoAfat() } else null,
             if (ai) VeprimIVogel("Fotografo fletën", Ik.Kamera, kryesor = true) { fotografo() } else null
         ))
-        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
-        LazyColumn(Modifier.fillMaxSize(), rreshqitja, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
+        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().onSizeChanged { koka.listaL = it.height / dendesia }) {
+        LazyColumn(Modifier.fillMaxSize(), rreshqitja, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp + koka.vendiBosh(lista.size).dp)) {
             item {
               Column {
                 Hapesire(16.dp)
@@ -249,8 +250,6 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
             } else items(lista, key = { "a:" + it["id"] }) { a ->
                 KartaEAfatit(a, zgjedhja, paFurnizues, { hapur = a["id"] as String }, { zgjedhja = ndryshoZgjedhjen(zgjedhja, a["id"] as String) })
             }
-            // Pak afate me kokën e vogël: vendi bosh poshtë, që koka të mos kthehet e madhe gjatë filtrimit ose shkrimit
-            if (koka.mbaj) item(key = "mbush") { androidx.compose.foundation.layout.Spacer(Modifier.fillParentMaxHeight(koka.pjesaBosh(lista.size))) }
         }
         // Hyrja 139 (pronari, ideja 5): kërkimi me filtrin brenda ngjitet nën titull; të zgjedhurit dalin poshtë tij dhe hiqen me ×
         KerkimiINgjitur(koka, rreshqitja) {

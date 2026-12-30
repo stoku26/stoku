@@ -73,11 +73,10 @@ internal class KokaEAfateve(private val lista: LazyListState, private val dendes
     /** Hyrja 139: lista mbushet me vend bosh, që koka të mbetet e vogël kur filtri ose kërkimi gjen pak afate */
     var mbaj by mutableStateOf(false)
     private val pragu get() = if (veprimetL > 0f) maxOf(0f, veprimetL - 80f) + 68f else 48f
-    /** Sa e ekranit mbetet bosh nën [n] karta (rreth 84 dp secila) dhe kërkimin */
-    fun pjesaBosh(n: Int): Float {
-        val h = lista.layoutInfo.let { it.viewportEndOffset - it.viewportStartOffset } / dendesia
-        return if (h <= 0f) 0f else ((h - kerkimiL - n * 84f) / h).coerceIn(0f, 1f)
-    }
+    var listaL by mutableFloatStateOf(0f)
+    /** Pak afate me kokën e vogël: vendi bosh (dp) nën [n] karta (rreth 84 dp secila), që koka të mos kthehet e madhe gjatë filtrimit ose shkrimit.
+     *  Si hapësirë e listës, jo si element: elementi që lexonte layoutInfo e rrëzonte listën */
+    fun vendiBosh(n: Int) = if (mbaj) maxOf(0f, listaL - kerkimiL - n * 84f) else 0f
 
     /** Sa është ngjitur lista (dp); 0 kur lista është aq e shkurtër sa pragu s'arrihet: atëherë s'zhduket asgjë */
     fun ngjitja(): Float {
