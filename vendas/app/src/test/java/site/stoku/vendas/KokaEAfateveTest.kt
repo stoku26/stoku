@@ -12,11 +12,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -94,10 +96,10 @@ class KokaEAfateveTest {
         assertTrue(r.onNode(hasSetTextAction()).getUnclippedBoundsInRoot().top < 110.dp)
         r.onNodeWithContentDescription("Hiq filtrin").performClick(); r.waitForIdle()
         r.onAllNodesWithContentDescription("Hiq filtrin").assertCountEquals(0)
-        lista().performScrollToIndex(0); r.waitForIdle()
+        ngjit(-3000f) // me gisht deri sipër
         r.onAllNodesWithContentDescription("Fotografo fletën").assertCountEquals(0)
         foto("koka-9-siper"); val b0 = r.onAllNodesWithText("Fotografo fletën").let { l -> (0 until l.fetchSemanticsNodes().size).map { l[it].getUnclippedBoundsInRoot() } }
-        assertTrue("butoni i madh u kthye: $b0", b0.size == 1 && b0[0].top > 60.dp && b0[0].bottom < 260.dp)
+        assertTrue("butoni i madh u kthye: $b0 " + r.onRoot(useUnmergedTree = true).printToString().lines().filter { "Text" in it || "Descr" in it }.joinToString(" "), b0.size == 1 && b0[0].top > 60.dp && b0[0].bottom < 260.dp)
     }
 
     /** Lista e shkurtër: rrëshqet pak dhe s'zhduket asgjë */
