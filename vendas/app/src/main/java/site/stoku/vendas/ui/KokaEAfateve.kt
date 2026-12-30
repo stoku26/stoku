@@ -112,13 +112,17 @@ internal fun Modifier.vendiIVeprimeve(k: KokaEAfateve, dendesia: Float) = onGlob
     k.veprimetY = it.positionInParent().y / dendesia; k.veprimetL = it.size.height / dendesia
 }
 
+/** Hyrja 140 (pronari, video): përkulja si tkurrje, PA rrotullim 3D. Kamera 3D varet nga dendësia e ekranit: te telefoni i vërtetë karta blu zmadhohej
+ *  sa krejt ekrani, dhe pamjet e provave s'e tregonin. MOS i kthe rrotullimet 3D. */
+private fun kosinusi(shkalle: Float) = maxOf(0f, kotlin.math.cos(Math.toRadians(shkalle.toDouble())).toFloat())
+
 /** Përkulet prapa dhe zbehet në vend; kur s'shihet më, s'merr prekje (por lista rrëshqet) dhe lexuesi i ekranit s'e lexon */
 internal fun Modifier.perkulet(k: KokaEAfateve, u: () -> Float) =
     (if (k.vogel) this.clearAndSetSemantics {} else this).graphicsLayer {
         val x = u()
         alpha = 1f - x
         compositingStrategy = CompositingStrategy.ModulateAlpha // hija e kartës blu s'pritet
-        if (x > 0f && !k.paLevizje) { rotationX = 62f * x; transformOrigin = TransformOrigin(0.5f, 0f); cameraDistance = 3.1f }
+        if (x > 0f && !k.paLevizje) { scaleY = kosinusi(62f * x); transformOrigin = TransformOrigin(0.5f, 0f) }
     }.pointerInput(k) {
         awaitPointerEventScope {
             while (true) {
@@ -145,7 +149,7 @@ internal fun TitulliIAfateve(k: KokaEAfateve, veprimet: List<VeprimIVogel>) {
                     val forma = RoundedCornerShape(14.dp)
                     Box(Modifier.weight(1f, fill = false).widthIn(max = 40.dp).fillMaxWidth().height(40.dp).graphicsLayer {
                         alpha = p.coerceIn(0f, 1f)
-                        if (!k.paLevizje) { rotationY = 95f * (1f - p); cameraDistance = 1.6f }
+                        if (!k.paLevizje) scaleX = kosinusi(95f * (1f - p))
                     }.clip(forma).background(if (v.kryesor) n.accent else n.surface).border(1.dp, if (v.kryesor) Color.Transparent else n.line, forma)
                         .clickable(enabled = k.vogel, onClick = v.bej)
                         .semantics(mergeDescendants = true) { contentDescription = Gjuha.t(v.pershkrimi); role = Role.Button },

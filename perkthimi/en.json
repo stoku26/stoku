@@ -573,6 +573,7 @@
   "Butonat e skanimit": "Scan buttons",
   "Butonat poshtë brenda folderit: blu = Skano me kamerë, i verdhë = Skanim i shpejtë. Zgjidh ku të dalin.": "The buttons at the bottom inside a folder: blue = Scan with camera, yellow = Quick scan. Choose where they appear.",
   "Butonat poshtë janë gjithmonë në të njëjtin vend, me Ballinën në mes. Kur një pjesë s'të lejohet, mungon vetëm butoni i saj.": "The bottom buttons always stay in the same place, with Home in the middle. When a section isn't allowed for you, only its button is missing.",
+  "Butonat sipër s'zmadhohen më nëpër ekran kur e ngjit listën.": "The buttons at the top no longer grow across the screen when you scroll up the list.",
   "Butoni i tastierës: ✓ e mbyll tastierën, → kalon te fusha tjetër.": "Keyboard button: ✓ closes the keyboard, → moves to the next field.",
   "Bëje admin": "Make admin",
   "Bëje një foto të këtij ekrani dhe dërgoja zhvilluesit, që ta rregullojë. Pastaj shtyp \"Vazhdo\".": "Take a photo of this screen and send it to the developer to fix it. Then tap \"Continue\".",
