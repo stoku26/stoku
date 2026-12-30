@@ -11,7 +11,7 @@ object TeRejat {
 
     val LISTA = listOf(
         Hyrja(140, "2026-12-30", "Rregullim te Afatet", listOf(
-            "Karta \"Fotografo fletën\" s'zmadhohet më nëpër ekran kur e ngjit listën."
+            "Butonat sipër s'zmadhohen më nëpër ekran kur e ngjit listën."
         )),
         Hyrja(139, "2026-12-30", "Afatet: filtri te kërkimi", listOf(
             "Te Afatet, kërkimi rri gjithmonë sipër dhe filtri është brenda tij: zgjidh gjendjen dhe muajin, hiqi me ×."

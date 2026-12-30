@@ -57,7 +57,7 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
 0000000. **Android Hyrja 140: karta blu zmadhohej sa ekrani te Afatet (30.12.2026, vetëm Android)**.
-   - Pronari, video nga 1.0.65: kur ngjitet lista, "Fotografo fletën" mbushte krejt ekranin. Shkaku: `rotationX` me `cameraDistance` të vogël (Hyrja 138); kamera varet nga dendësia
+   - Pronari, video nga 1.0.65: kur ngjitet lista, "Fotografo fletën" mbushte krejt ekranin; njësoj Shto/Importo/Eksporto ("Jo veq karta blu po edhe tjerat ndjatht"). Shkaku: `rotationX` me `cameraDistance` të vogël (Hyrja 138); kamera varet nga dendësia
      e ekranit dhe Robolectric-u s'e vizaton perspektivën, ndaj pamjet dilnin mirë. Tani `scaleY`/`scaleX` (pa 3D). MOS përdor rotationX/rotationY (`KokaEAfateveTest.paRrotullim3D`).
      `perkthimi-en.js` s'u ndryshua (pa version web-i): fjalia e Hyrjes 140 futet vetë me gjenerimin e radhës.
 0000000. **Android 1.0.65 (472) u dërgua te Play Production (30.12.2026, pronari: "Dergo edhe nplay")**: Hyrjet 137, 138 dhe 139 bashkë (para saj ishte 1.0.36).
