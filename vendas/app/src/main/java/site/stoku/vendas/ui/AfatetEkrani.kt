@@ -212,7 +212,7 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
             }
             // Hyrja 139 (pronari, ideja 5): kërkimi me filtrin brenda ngjitet nën titull; të zgjedhurit dalin poshtë tij dhe hiqen me ×
             stickyHeader(key = "filtrat") {
-                Column(Modifier.fillMaxWidth().drawBehind { val a = 20.dp.toPx(); drawRect(n.bg, androidx.compose.ui.geometry.Offset(-a, 0f), androidx.compose.ui.geometry.Size(size.width + 2 * a, size.height)) } // deri në skaj: kartat s'dalin anash
+                Column(Modifier.fillMaxWidth().drawBehind { val a = 20.dp.toPx(); if (koka.vogel || koka.veprimetL <= 0f) drawRect(n.bg, androidx.compose.ui.geometry.Offset(-a, 0f), androidx.compose.ui.geometry.Size(size.width + 2 * a, size.height)) } // deri në skaj: kartat s'dalin anash
                     .padding(top = 6.dp, bottom = 10.dp)) {
                     Fusha(kerkimi, { kerkimi = it; siper() }, Modifier.fillMaxWidth(), "Kërko emër, barkod ose furnizues", ikona = Ik.Kerko,
                         djathtas = { ButoniIFiltrit(filtri != "aktive" || muaji.isNotEmpty()) { filtriHapur = true } })

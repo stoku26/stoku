@@ -735,7 +735,9 @@ html.sb:not([data-tema="dark"]) .sb-summary { box-shadow: 0 0 0 1px var(--sb-lin
 .sb #dlgAfatet .af-ik { opacity: calc(1 - var(--af-ik)); transform: perspective(500px) rotateX(calc(var(--af-ik) * 62deg)); transform-origin: 50% 0; }
 .sb #dlgAfatet .af-ik.af-ikur { visibility: hidden; }
 .sb .af-ngjit { --al: max(20px, env(safe-area-inset-left)); --ad: max(20px, env(safe-area-inset-right)); /* v380: deri në skaj, që vijat e kartave (hije 1 px jashtë) të mos dalin anash */
-  background: var(--sb-bg); padding: 6px var(--ad) 10px var(--al); margin: -6px calc(-1 * var(--ad)) 0 calc(-1 * var(--al)); }
+  padding: 6px var(--ad) 10px var(--al); margin: -6px calc(-1 * var(--ad)) 0 calc(-1 * var(--al)); }
+.sb .af-ngjit.ngjitur { background: var(--sb-bg); } /* vetëm kur është ngjitur: përndryshe ia priste hijen kartës blu */
+.sb #dlgAfatet #afLista { padding-top: 2px; }
 .sb #dlgAfatet .af-ngjit .kerko-kuti { margin-bottom: 0; padding-right: 6px; }
 .sb .af-ngjit input { text-overflow: ellipsis; }
 /* v381 (pronari, ideja 5): filtri brenda kërkimit; të zgjedhurit dalin poshtë dhe hiqen me × */

@@ -8585,7 +8585,7 @@
       var fund = t.scrollHeight - t.clientHeight - t.scrollTop + y; // sa larg mund të shkojë lista
       if (d.classList.contains('zgjedhje') || fund < prag + 20) y = 0;
       vogel = y > prag || (vogel && y > prag - 24);
-      d.classList.toggle('vogel', vogel);
+      d.classList.toggle('vogel', vogel); ng.classList.toggle('ngjitur', vogel || !h);
       pjeset.forEach(function (p) { if (p[0]) zbeh(p[0], kufi((y - p[1]) / p[2])); });
     }
     var kerkuar = 0;
