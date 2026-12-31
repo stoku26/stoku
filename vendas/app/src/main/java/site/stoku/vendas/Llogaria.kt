@@ -174,7 +174,7 @@ object Llogaria {
      * fshijLlogarineTime te ekipa.js: konfirmimi me fjalëkalimin, shënimi ekipa_fshire/{uid} (fshireNga "vete": rregullat ia mbyllin
      * shkrimin në krejt pajisjet, që dalin vetë), të dhënat në cloud (grupi: admin bëhet më i vjetri; i vetmi: grupi fshihet), serveri i
      * njoftimeve (Worker 176), pastaj llogaria e hyrjes dhe të dhënat në telefon. Emrat (emrat/) mbeten të rezervuar. Jo administratori.
-     * → null kur u fshi, ose "fjalekalimi", "rrjeti", "admin".
+     * → null kur u fshi, ose "fjalekalimi", "shume-prova", "rrjeti", "admin".
      */
     suspend fun fshiLlogarineTime(fjalekalimi: String): String? {
         val p = _perdoruesi.value ?: return "rrjeti"
@@ -183,7 +183,7 @@ object Llogaria {
         val cu = auth.currentUser ?: return "rrjeti"
         val email = cu.email ?: return "rrjeti"
         try { cu.reauthenticate(com.google.firebase.auth.EmailAuthProvider.getCredential(email, fjalekalimi)).await() }
-        catch (e: Exception) { return if (e is FirebaseNetworkException) "rrjeti" else "fjalekalimi" }
+        catch (e: Exception) { return arsyejaEKonfirmimit(e) }
         poFshihet = true
         try { kotlinx.coroutines.withTimeoutOrNull(9000) { Push.caktivizo() } } catch (e: Exception) { }
         val gU = try { db.collection("perdoruesit").document(u).get().await().getString("grupi") } catch (e: Exception) { null }
@@ -314,8 +314,8 @@ object Llogaria {
 
     /**
      * Ora e dorës vepron në emrin e llogarisë (kërkesat te Grupi) me një "refresh token", si web-i (`rt` te /ora/lidh).
-     * Firebase-i i Android-it s'e jep tokenin e vet, prandaj merret një i veçantë me API-në e Firebase Auth në hyrje
-     * (dhe pas ndryshimit të fjalëkalimit). Ruhet vetëm në këtë telefon; hiqet në dalje.
+     * Firebase-i i Android-it s'e jep tokenin e vet, prandaj merret një i veçantë me API-në e Firebase Auth në hyrje, në regjistrim
+     * dhe pas ndryshimit të emrit ose të fjalëkalimit (Firebase i anulon tokenët e vjetër). Ruhet vetëm në këtë telefon; hiqet në dalje.
      */
     private fun tokeniPerOren(email: String, fjalekalimi: String) {
         kotlinx.coroutines.MainScope().launch(kotlinx.coroutines.Dispatchers.IO + StokuApp.trajtuesi(false)) {
@@ -326,7 +326,12 @@ object Llogaria {
                 c.outputStream.use { it.write(Json.shkruaj(mapOf("email" to email, "password" to fjalekalimi, "returnSecureToken" to true)).toByteArray()) }
                 if (c.responseCode !in 200..299) return@launch
                 val j = Json.lexo(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }).siObj()
-                (j?.get("refreshToken") as? String)?.let { StokuApp.prefs(ctx).edit().putString("ora_rt", it).apply() }
+                // Hyrja 142: përgjigjja mund të vijë pasi u dol ose hyri një llogari tjetër: ora s'duhet të veprojë në emrin e së parës
+                (j?.get("refreshToken") as? String)?.let { rt ->
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        if (auth.currentUser?.email.equals(email, ignoreCase = true)) StokuApp.prefs(ctx).edit().putString("ora_rt", rt).apply()
+                    }
+                }
             } catch (e: Exception) { }
         }
     }
@@ -357,17 +362,26 @@ object Llogaria {
             db.collection("perdoruesit").document(uid).set(fillimi, SetOptions.merge())
         }
         ruajEmrinEFundit(emri.trim().lowercase())
+        tokeniPerOren(emailIBrendshem(emri), fjalekalimi) // Hyrja 142: pa të, ora e lidhur nga një llogari e re s'mund t'u shkruante kolegëve
         null
     } catch (e: Exception) { tekstiGabimit(e) }
 
-    fun dil() { ndalDegjuesit(); Emaili.harro(); Pajisjet.harro(); StokuApp.prefs(ctx).edit().remove("ora_rt").apply(); auth.signOut() }
+    fun dil() { konfirmuar = null; ndalDegjuesit(); Emaili.harro(); Pajisjet.harro(); StokuApp.prefs(ctx).edit().remove("ora_rt").apply(); auth.signOut() }
 
     // ---------------- Ndryshimi i emrit dhe i fjalëkalimit (si firebase-tel.js) ----------------
+    /** Hyrja 142: fjalëkalimi i sapokonfirmuar (uid, fjalëkalimi, koha): vetëm në memorie, më së shumti 5 minuta, për ndryshimin që e priste */
+    private var konfirmuar: Triple<String, String, Long>? = null
+    private fun fjalekalimiIKonfirmuar(uid: String): String? =
+        konfirmuar?.takeIf { it.first == uid && System.currentTimeMillis() - it.third in 0..300_000L }?.second
+
     /**
-     * Emri i ri i përdoruesit (emri@stoku-app.local). Firebase-i i Android-it s'e ka më `updateEmail`, prandaj bëhet me
-     * API-në e Firebase Auth (si `updateEmail` i web-it). → null (u ndryshua) ose arsyeja: "emri", "zene", "rihyrje",
-     * "konfigurim" (Email enumeration protection), "rrjeti".
+     * Emri i ri i përdoruesit (emri@stoku-app.local). → null (u ndryshua) ose arsyeja: "emri", "zene", "rihyrje", "konfigurim"
+     * (Email enumeration protection), "rrjeti".
+     * Hyrja 142: me `updateEmail` të vetë SDK-së (si web-i). Më parë bëhej me API-në e Firebase Auth, jashtë SDK-së: Firebase i anulon
+     * tokenët e vjetër kur ndryshon emaili, SDK-ja s'i merrte të rinjtë dhe telefoni dilte vetë nga llogaria. Fjalëkalimi aktual kërkohet
+     * gjithmonë ("rihyrje" → riautentifikohu), që edhe tokeni i orës të merret nga e para me emrin e ri.
      */
+    @Suppress("DEPRECATION") // updateEmail: verifyBeforeUpdateEmail dërgon email te adresa e re, por emri@stoku-app.local s'ka kuti
     suspend fun ndryshoEmrin(emriRi0: String): String? {
         val emriRi = emriRi0.trim().lowercase()
         if (!Regex("^[a-z0-9_.-]{3,40}$").matches(emriRi)) return "emri"
@@ -375,38 +389,31 @@ object Llogaria {
         // Hyrja 71: vetëm një emër i lirë ose një emër që e ka pasur vetë kjo llogari
         val pr = pronariIEmrit(emriRi)
         if (!pr.isNullOrEmpty() && pr != u.uid) return "zene"
+        val fj = fjalekalimiIKonfirmuar(u.uid) ?: return "rihyrje"
         return try {
-            val token = u.getIdToken(true).await().token ?: return "rrjeti"
-            val gabim = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                val c = java.net.URL("https://identitytoolkit.googleapis.com/v1/accounts:update?key=" + StokuApp.CELESI_PUBLIK).openConnection() as java.net.HttpURLConnection
-                c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 15000; c.readTimeout = 20000
-                c.setRequestProperty("Content-Type", "application/json")
-                c.outputStream.use { it.write(Json.shkruaj(mapOf("idToken" to token, "email" to emailIBrendshem(emriRi), "returnSecureToken" to false)).toByteArray()) }
-                if (c.responseCode in 200..299) null
-                else (c.errorStream?.bufferedReader()?.readText() ?: "").let { t ->
-                    when {
-                        t.contains("EMAIL_EXISTS") -> "zene"
-                        t.contains("CREDENTIAL_TOO_OLD") || t.contains("TOKEN_EXPIRED") -> "rihyrje"
-                        t.contains("OPERATION_NOT_ALLOWED") -> "konfigurim"
-                        t.contains("INVALID_EMAIL") -> "emri"
-                        else -> "rrjeti"
-                    }
-                }
-            }
-            if (gabim != null) return gabim
-            try { u.reload().await() } catch (e: Exception) { }
+            u.updateEmail(emailIBrendshem(emriRi)).await()
+            konfirmuar = null
+            tokeniPerOren(emailIBrendshem(emriRi), fj)
             _perdoruesi.value = Perdoruesi(u.uid, emriRi)
             regjistroPerdoruesin(Perdoruesi(u.uid, emriRi)) // lista e kolegëve e merr emrin e ri menjëherë
             ruajEmrinEFundit(emriRi)
             try { Push.oretELidhura() } catch (e: Exception) { } // Hyrja 78: emri i ri edhe te ora (pa e lidhur prapë)
             null
-        } catch (e: Exception) { "rrjeti" }
+        } catch (e: Exception) {
+            when {
+                e is com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException -> "rihyrje"
+                e is FirebaseAuthUserCollisionException -> "zene"
+                e is FirebaseAuthInvalidCredentialsException -> "emri"
+                e is FirebaseAuthException && e.errorCode == "ERROR_OPERATION_NOT_ALLOWED" -> "konfigurim"
+                else -> "rrjeti"
+            }
+        }
     }
 
     /** → null, "rihyrje" (duhet fjalëkalimi aktual), "i-dobet" ose "rrjeti" */
     suspend fun ndryshoFjalekalimin(fjalekalimiRi: String): String? {
         val u = auth.currentUser ?: return "pa-hyrje"
-        return try { u.updatePassword(fjalekalimiRi).await(); u.email?.let { tokeniPerOren(it, fjalekalimiRi) }; null } catch (e: Exception) {
+        return try { u.updatePassword(fjalekalimiRi).await(); konfirmuar = null; u.email?.let { tokeniPerOren(it, fjalekalimiRi) }; null } catch (e: Exception) {
             when (e) {
                 is com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException -> "rihyrje"
                 is FirebaseAuthWeakPasswordException -> "i-dobet"
@@ -415,11 +422,21 @@ object Llogaria {
         }
     }
 
-    /** Konfirmimi me fjalëkalimin aktual (Firebase e kërkon për ndryshimet e llogarisë pas një kohe) → true kur u pranua */
-    suspend fun riautentifikohu(fjalekalimiAktual: String): Boolean {
-        val u = auth.currentUser ?: return false
-        val email = u.email ?: return false
-        return try { u.reauthenticate(com.google.firebase.auth.EmailAuthProvider.getCredential(email, fjalekalimiAktual)).await(); true } catch (e: Exception) { false }
+    /** Konfirmimi me fjalëkalimin aktual (Firebase e kërkon për ndryshimet e llogarisë pas një kohe) → null kur u pranua, përndryshe arsyeja:
+     *  "fjalekalimi", "shume-prova" ose "rrjeti" (pa internet s'do të thotë që fjalëkalimi është i gabuar) */
+    suspend fun riautentifikohu(fjalekalimiAktual: String): String? {
+        val u = auth.currentUser ?: return "rrjeti"
+        val email = u.email ?: return "rrjeti"
+        return try {
+            u.reauthenticate(com.google.firebase.auth.EmailAuthProvider.getCredential(email, fjalekalimiAktual)).await()
+            konfirmuar = Triple(u.uid, fjalekalimiAktual, System.currentTimeMillis())
+            null
+        } catch (e: Exception) { arsyejaEKonfirmimit(e) }
+    }
+    private fun arsyejaEKonfirmimit(e: Exception): String = when (e) {
+        is FirebaseNetworkException -> "rrjeti"
+        is FirebaseTooManyRequestsException -> "shume-prova"
+        else -> "fjalekalimi"
     }
 
     fun emriIFundit(): String = StokuApp.prefs(StokuApp.app).getString("emri_i_fundit", "") ?: ""

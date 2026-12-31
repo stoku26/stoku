@@ -70,11 +70,14 @@ async function regjistrohu(p, emri, pc, merch) {
   await p.waitForSelector('#pkTabKrijo', { state: 'visible', timeout: 20000 });
   await p.click('#pkTabKrijo');
   await p.fill('#pkEmri', emri); await p.fill('#pkFjalekalimi', 'sakte123'); await p.fill('#pkPerserit', 'sakte123');
+  if (await p.isVisible('#pkEmail')) await p.fill('#pkEmail', emri + '@example.com'); // v377: emaili, i detyrueshëm kur krijohet llogaria
   if (merch) await p.click('#pkMerchLbl');
   await p.click('#pkKushtetLbl .pk-tick'); // v347: pranimi i Kushteve, i detyrueshëm
   await p.click('#pkDergo');
   await p.waitForFunction(() => !document.getElementById('porta') || getComputedStyle(document.getElementById('porta')).display === 'none' || document.getElementById('porta').hidden, null, { timeout: 30000 }).catch(() => {});
   await p.waitForTimeout(3500);
+  const vone = p.locator('button:visible', { hasText: 'Më vonë' }).first(); // v377: "Konfirmo emailin" hapet vetë pas regjistrimit
+  if (await vone.count()) { await vone.click(); await p.waitForTimeout(500); }
 }
 module.exports = { vendosRregullat, pastro, lista, lexo, faqe, regjistrohu, BAZA, FS_URL, teksti };
 async function nisChromium() { return chromium.launch({ args: ARGS }); }

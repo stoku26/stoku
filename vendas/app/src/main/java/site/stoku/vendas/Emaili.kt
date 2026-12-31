@@ -71,17 +71,23 @@ object Emaili {
         vendos(r.te); StokuApp.vendosPref("email_me_vone", ""); return null
     }
 
-    /** Emaili i shkruar te "Krijo llogari": kodi dërgohet sapo të hapet Stoku */
-    fun pasRegjistrimit(email: String) = StokuApp.vendosPref("email_i_ri", email.trim().lowercase())
+    /** Emaili i shkruar te "Krijo llogari": kodi dërgohet sapo të hapet Stoku. Hyrja 142 (web v384): "emri|emaili", vetëm për llogarinë
+     *  që e hapi (një llogari tjetër në të njëjtin telefon s'e merr) */
+    fun pasRegjistrimit(email: String, emri: String) =
+        StokuApp.vendosPref("email_i_ri", if (email.isBlank()) "" else emri.trim().lowercase() + "|" + email.trim().lowercase())
+    /** Emaili i ruajtur nga regjistrimi, nëse është i kësaj llogarie; vlera e vjetër (pa emër) pranohet si më parë */
+    internal fun emailiIRegjistrimit(ruajtur: String, emri: String?): String =
+        if ('|' !in ruajtur) ruajtur else ruajtur.substringAfter('|').takeIf { ruajtur.substringBefore('|') == emri?.trim()?.lowercase() } ?: ""
 
     fun meVone(uid: String) = StokuApp.vendosPref("email_me_vone", uid + "|" + System.currentTimeMillis())
 
     /** Gjendja nga serveri; kur emaili mungon ose s'është konfirmuar, hapet dritarja (një herë në 24 orë) */
     suspend fun kontrollo(uid: String) {
         if (uid != uidGj) { gjendja.value = null; dritarja.value = null; uidGj = uid }
-        val iRi = StokuApp.prefsOse("email_i_ri", "") ?: ""
-        if (iRi.isNotEmpty()) {
+        val ruajtur = StokuApp.prefsOse("email_i_ri", "")
+        if (ruajtur.isNotEmpty()) {
             StokuApp.vendosPref("email_i_ri", "")
+            val iRi = emailiIRegjistrimit(ruajtur, Llogaria.perdoruesi.value?.emri)
             if (iVlefshem(iRi)) { pyetur = uid; gjendja.value = Gjendja(iRi, false, true); dritarja.value = Dritarja(true, iRi, true); return }
         }
         val r = Push.thirrEmailin("/email/gjendja", emptyMap<String, Any?>())

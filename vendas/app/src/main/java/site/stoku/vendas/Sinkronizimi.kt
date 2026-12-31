@@ -44,7 +44,7 @@ object Sinkronizimi {
     private val _gabim = MutableStateFlow(false)
     val gabim: StateFlow<Boolean> get() = _gabim
 
-    private var uid: String? = null
+    @Volatile private var uid: String? = null // lexohet edhe nga filli i transaksionit
     private var dukeSinkronizuar = false
     private var serish = false
     private var deshtoi = false
@@ -162,6 +162,7 @@ object Sinkronizimi {
                     }
                 }
             } catch (e: Exception) {
+                if (uid != u) return@launch // Hyrja 142: ndërkohë u dol ose hyri një llogari tjetër: gjendja e saj s'preket
                 uidISinkronizuar = null // pa internet: provohet sërish kur kthehet lidhja
                 _statusi.value = "S'u sinkronizua (pa internet?) · " + ora()
                 _gabim.value = true
@@ -184,7 +185,14 @@ object Sinkronizimi {
         val versioniPara = Dyqani.versioniLokal
         scope.launch {
             var ok: Obj? = null
-            try { ok = bashkoDheRuaj(u) { cloud -> bashkoPaFshirje(cloud, Dyqani.gjendjaPerCloud()) } } catch (e: Exception) { /* pa internet */ }
+            try {
+                ok = bashkoDheRuaj(u) { cloud ->
+                    // Hyrja 142: transaksioni provohet disa herë; ndërkohë në telefon mund të jenë të dhënat e një llogarie tjetër (uid ndryshon para tyre)
+                    val lokal = Dyqani.gjendjaPerCloud()
+                    check(uid == u)
+                    bashkoPaFshirje(cloud, lokal)
+                }
+            } catch (e: Exception) { /* pa internet */ }
             // A ndryshon gjë këtu? Krahasimi i dy dyqaneve të plota bëhet jashtë fillit kryesor (ekrani s'ngrin te dyqanet e mëdha);
             // dukeSinkronizuar mbetet true deri pas tij, që dëgjuesi të presë
             var ndryshe = true
@@ -194,7 +202,7 @@ object Sinkronizimi {
                 ndryshe = try { withContext(Dispatchers.Default) { !Bashkimi.eNjejte(rez, lokal) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { true }
             }
             dukeSinkronizuar = false
-            if (uid != u) return@launch
+            if (uid != u) { if (serish) { serish = false; planifiko(0) }; return@launch } // Hyrja 142: llogaria e re priste këtë: sinkronizohet tani
             if (ok != null) {
                 Dyqani.pastroFshirjet()
                 if (versioniPara == Dyqani.versioniLokal) { if (ndryshe) Dyqani.zbatoBashkimin(ok, dihetQeNdryshon = true) } else planifiko()

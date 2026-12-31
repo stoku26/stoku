@@ -392,6 +392,9 @@ object Xlsx {
     }
 
     private fun xml(t: String): org.w3c.dom.Document {
+        // Hyrja 142: Android-i s'e njeh "disallow-doctype-decl" (më poshtë), prandaj kontrollohet vetë teksti: një skedar me <!DOCTYPE …>
+        // (që Excel-i s'e shkruan kurrë) mund ta mbushte memorien e telefonit me "entitete" që zgjerohen pa fund
+        if (t.contains("<!DOCTYPE")) throw GabimXlsx("jo-xlsx")
         val f = DocumentBuilderFactory.newInstance()
         f.isNamespaceAware = true
         try { f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) } catch (e: Exception) { }

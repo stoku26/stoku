@@ -26,6 +26,10 @@
  *   - Leja: Worker-i e lexon lejet/{uid} te Firestore (me tokenin e vetë përdoruesit; rregullat ia lejojnë të vetat).
  *     "afatetAI" (për afatet) ose "stokuImporto" (synim: 'stok'), bashkë me pjesën prind ("afatet" / "stoku").
  *     Pa leje → { gabim: 'leje' } me 403. Kur Firestore s'përgjigjet, s'bllokohet (si te aplikacioni: pa dokument = lejohet).
+ *
+ * v5 (web v384, kontrolli i sigurisë): kufiri ditor s'kalohet dot më me shumë kërkesa njëkohësisht (më parë numri te KV-ja shkruhej vetëm pas
+ *   përgjigjes së AI-së, prandaj 20 kërkesa në të njëjtin çast e shihnin të gjitha "0 të përdorura"): leximet në proces llogariten te kujtesa e
+ *   Worker-it, dhe KUFIRI_SHPEJT (Binding "Rate limiting", opsional: 6 kërkesa në minutë për llogari) e ndal valën edhe ndërmjet serverëve.
  */
 
 const ORIGJINAT_PARAZGJEDHUR = ['https://stoku.site', 'https://www.stoku.site', 'https://stoku26.github.io'];
@@ -115,7 +119,7 @@ export default {
     const pergjigju = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8' } });
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    if (request.method === 'GET') return pergjigju({ ok: true, sherbimi: 'stoku-afatet', versioni: 4, ofruesit: ofruesit(env), kufiri: env.KUFIRI ? kufiriDitor(env) : null });
+    if (request.method === 'GET') return pergjigju({ ok: true, sherbimi: 'stoku-afatet', versioni: 5, ofruesit: ofruesit(env), kufiri: env.KUFIRI ? kufiriDitor(env) : null });
     if (request.method !== 'POST') return pergjigju({ gabim: 'metoda' }, 405);
     if (!origjinaOk) return pergjigju({ gabim: 'origjina' }, 403);
 
@@ -139,40 +143,55 @@ export default {
     if (!admini && !(await kaLeje(projekti, tokeni, perdoruesi.uid, synim === 'stok' ? ['stokuImporto', 'stoku'] : ['afatetAI', 'afatet']))) {
       return pergjigju({ gabim: 'leje' }, 403);
     }
+    const radha = ofruesit(env);
+    if (!radha.length) return pergjigju({ gabim: 'pa-celes' }, 500);
     const kufiri = kufiriDitor(env);
     const celesiDites = 'ai-dita:' + perdoruesi.uid + ':' + ditaKosove(Date.now());
     let perdorur = 0;
     if (env.KUFIRI && !admini) {
       try { perdorur = Number(await env.KUFIRI.get(celesiDites)) || 0; } catch (e) { perdorur = 0; }
-      if (perdorur >= kufiri) return pergjigju({ gabim: 'kufiri', kufiri, mbeten: 0 }, 429);
+      perdorur = Math.max(perdorur, teKryera.get(celesiDites) || 0);
+      if (perdorur + (neProces.get(celesiDites) || 0) >= kufiri) return pergjigju({ gabim: 'kufiri', kufiri, mbeten: 0 }, 429);
     }
-
-    const radha = ofruesit(env);
-    if (!radha.length) return pergjigju({ gabim: 'pa-celes' }, 500);
-    let gabimiFundit = null;
-    for (const o of radha) {
-      if (o === 'gemini' && Date.now() < geminiPushonDeri) continue;
-      try {
-        let rreshtat;
-        if (o === 'gemini') rreshtat = await meGemini(env, image, llojiFotos, dataSot);
-        else if (o === 'claude') rreshtat = await meClaude(env, image, llojiFotos, dataSot);
-        else rreshtat = await meWorkersAI(env, image, dataSot);
-        let mbeten;
-        if (env.KUFIRI && !admini) {
-          perdorur++;
-          mbeten = Math.max(0, kufiri - perdorur);
-          try { await env.KUFIRI.put(celesiDites, String(perdorur), { expirationTtl: 2 * 86400 }); } catch (e) { /* KV pa shkrime sot: leximi s'ndalet */ }
-        }
-        return pergjigju({ ok: true, ofruesi: o, rezolucioni: o === 'gemini' ? (GEMINI_REZOLUCIONET[geminiRezolucioniOk] || 'parazgjedhur') : undefined, madhesia: image.length, mbeten, rreshtat });
-      } catch (e) {
-        gabimiFundit = e;
-        // Gemini pa pagesë në vendet ku niveli falas s'lejohet: mos e provo sërish për 10 minuta, kalo te tjetri.
-        if (o === 'gemini' && /FAILED_PRECONDITION|billing|not available in your country/i.test(String(e && e.message))) geminiPushonDeri = Date.now() + 10 * 60 * 1000;
+    neProces.set(celesiDites, (neProces.get(celesiDites) || 0) + 1); // menjëherë pas kontrollit (pa await ndërmjet)
+    try {
+      if (env.KUFIRI_SHPEJT && !admini) {
+        let lejohet = true;
+        try { lejohet = (await env.KUFIRI_SHPEJT.limit({ key: 'ai:' + perdoruesi.uid })).success; } catch (e) { /* pa kufi */ }
+        if (!lejohet) return pergjigju({ gabim: 'ai', detaje: 'shume-kerkesa' }, 429);
       }
+      let gabimiFundit = null;
+      for (const o of radha) {
+        if (o === 'gemini' && Date.now() < geminiPushonDeri) continue;
+        try {
+          let rreshtat;
+          if (o === 'gemini') rreshtat = await meGemini(env, image, llojiFotos, dataSot);
+          else if (o === 'claude') rreshtat = await meClaude(env, image, llojiFotos, dataSot);
+          else rreshtat = await meWorkersAI(env, image, dataSot);
+          let mbeten;
+          if (env.KUFIRI && !admini) {
+            perdorur = Math.max(perdorur, teKryera.get(celesiDites) || 0) + 1;
+            if (teKryera.size > 500) teKryera.clear();
+            teKryera.set(celesiDites, perdorur);
+            mbeten = Math.max(0, kufiri - perdorur);
+            try { await env.KUFIRI.put(celesiDites, String(perdorur), { expirationTtl: 2 * 86400 }); } catch (e) { /* KV pa shkrime sot: leximi s'ndalet */ }
+          }
+          return pergjigju({ ok: true, ofruesi: o, rezolucioni: o === 'gemini' ? (GEMINI_REZOLUCIONET[geminiRezolucioniOk] || 'parazgjedhur') : undefined, madhesia: image.length, mbeten, rreshtat });
+        } catch (e) {
+          gabimiFundit = e;
+          // Gemini pa pagesë në vendet ku niveli falas s'lejohet: mos e provo sërish për 10 minuta, kalo te tjetri.
+          if (o === 'gemini' && /FAILED_PRECONDITION|billing|not available in your country/i.test(String(e && e.message))) geminiPushonDeri = Date.now() + 10 * 60 * 1000;
+        }
+      }
+      return pergjigju({ gabim: 'ai', detaje: String(gabimiFundit && gabimiFundit.message || gabimiFundit).slice(0, 300) }, 502);
+    } finally {
+      const n = neProces.get(celesiDites) - 1;
+      if (n > 0) neProces.set(celesiDites, n); else neProces.delete(celesiDites);
     }
-    return pergjigju({ gabim: 'ai', detaje: String(gabimiFundit && gabimiFundit.message || gabimiFundit).slice(0, 300) }, 502);
   }
 };
+// v5: leximet në proces dhe ato të kryera sot (kopja e këtij procesi të Worker-it), sipas 'ai-dita:{uid}:{dita}'
+const neProces = new Map(), teKryera = new Map();
 
 // ---------- v2: kufiri ditor dhe leja ----------
 function kufiriDitor(env) {

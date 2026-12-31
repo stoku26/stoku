@@ -89,10 +89,10 @@ private fun PortaBrenda() {
         if (gabim.isNotEmpty()) return
         duke = true
         scope.launch {
-            if (krijo) site.stoku.vendas.Emaili.pasRegjistrimit(email) // para hyrjes: Rrenja e lexon sapo hapet
+            if (krijo) site.stoku.vendas.Emaili.pasRegjistrimit(email, e) // para hyrjes: Rrenja e lexon sapo hapet
             val r = if (krijo) Llogaria.regjistrohu(e, fj, merch, kushtet) else Llogaria.hyr(e, fj)
             duke = false
-            if (r != null) { gabim = r; if (krijo) site.stoku.vendas.Emaili.pasRegjistrimit("") } else { fj = ""; fj2 = "" }
+            if (r != null) { gabim = r; if (krijo) site.stoku.vendas.Emaili.pasRegjistrimit("", "") } else { fj = ""; fj2 = "" }
         }
     }
 

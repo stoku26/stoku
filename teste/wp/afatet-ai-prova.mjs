@@ -43,7 +43,7 @@ const lexo = async (tok, e = env, trup = {}) => {
 };
 // 0. shëndeti
 let r0 = await (await worker.fetch(new Request('https://w.test/', { headers: { Origin: 'https://stoku.site' } }), env)).json();
-ok(r0.versioni === 4 && r0.kufiri === 10 && r0.ofruesit.join() === 'gemini', '0. GET: versioni 4, kufiri 10', r0);
+ok(r0.versioni === 5 && r0.kufiri === 10 && r0.ofruesit.join() === 'gemini', '0. GET: versioni 5, kufiri 10', r0);
 r0 = await (await worker.fetch(new Request('https://w.test/', { headers: { Origin: 'https://stoku.site' } }), { GEMINI_API_KEY: 'x', KUFIRI_DITOR: '3', KUFIRI: env.KUFIRI })).json();
 ok(r0.kufiri === 3, '0. KUFIRI_DITOR ndryshon kufirin', r0.kufiri);
 // 1. pa hyrje / token i falsifikuar
@@ -103,5 +103,19 @@ for (let i = 0; i < 3; i++) [st, j] = await lexo(tokeniK2('uK2').replace('.', '.
 ok(st === 401 && shkarkimeJwk === sh0, '8. kid i rremë: s\'e rishkarkon sërish brenda minutës', [st, shkarkimeJwk - sh0]);
 [st, j] = await lexo(t1, pa); ok(st === 200, '8. çelësi i vjetër punon ende', st);
 Date.now = nowReal;
+// 9. v5: 25 kërkesa në të njëjtin çast s'e kalojnë dot kufirin ditor (numri te KV-ja shkruhet vetëm pas përgjigjes së AI-së)
+{ const para9 = thirrjetAI, tV = tokeni('uVala', 'v@stoku-app.local');
+  const rr = await Promise.all(Array.from({ length: 25 }, () => lexo(tV)));
+  const po = rr.filter(x => x[0] === 200).length, jo = rr.filter(x => x[0] === 429 && x[1].gabim === 'kufiri').length;
+  ok(po === 10 && jo === 15 && thirrjetAI - para9 === 10, '9. 25 kërkesa njëkohësisht: 10 lexime, 15 refuzohen', [po, jo, thirrjetAI - para9]);
+  ok([...kv.entries()].some(([k, v]) => k.includes(':uVala:') && v === '10'), '9. te KV-ja: 10', [...kv.entries()].filter(([k]) => k.includes(':uVala:')));
+  [st, j] = await lexo(tV); ok(st === 429 && j.gabim === 'kufiri', '9. pas valës: kufiri', st);
+  // gabimet e AI-së i lirojnë vendet
+  aiDeshton = true; await Promise.all(Array.from({ length: 12 }, () => lexo(tokeni('uVala2', 'v2@stoku-app.local')))); aiDeshton = false;
+  [st, j] = await lexo(tokeni('uVala2', 'v2@stoku-app.local')); ok(st === 200 && j.mbeten === 9, '9. leximet e dështuara i lirojnë vendet', [st, j.mbeten]);
+  // kufiri i shpejtë (binding) sipas llogarisë
+  const cel = []; const eS = Object.assign({}, env, { KUFIRI_SHPEJT: { async limit(o) { cel.push(o.key); return { success: false }; } } });
+  const p0 = thirrjetAI; [st, j] = await lexo(tokeni('uShp', 's@stoku-app.local'), eS); ok(st === 429 && j.gabim === 'ai' && cel[0] === 'ai:uShp' && thirrjetAI === p0, '9. KUFIRI_SHPEJT: refuzohet pa e thirrur AI-në', [st, j]);
+  [st] = await lexo(tA, eS); ok(st === 200 && cel.length === 1, '9. administratori: pa kufi të shpejtë', st); }
 console.log(g ? '\n' + g + ' GABIME' : '\nKREJT OK');
 process.exit(g ? 1 : 0);

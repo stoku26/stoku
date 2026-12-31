@@ -28,6 +28,9 @@ object Pajisjet {
     private var shkruar = 0L
     private val _lista = MutableStateFlow<List<Pajisja>>(emptyList())
     val lista: StateFlow<List<Pajisja>> = _lista
+    /** Lista s'u lexua (p.sh. pa internet ose rregullat): faqja s'mbetet te "Duke i ngarkuar pajisjet…" */
+    private val _gabim = MutableStateFlow(false)
+    val gabim: StateFlow<Boolean> = _gabim
 
     /** Id-ja e kësaj pajisjeje (ruhet një herë) */
     val id: String by lazy {
@@ -67,7 +70,9 @@ object Pajisjet {
         ref(u).set(d, SetOptions.merge()).addOnSuccessListener { if (uid == u) shenjoUid(u) }.addOnFailureListener { shkruar = 0L }
     }
 
-    private fun shkeputur() { shenjoUid(null); ekziston = false; kurShkeputet?.invoke() }
+    // `pajisja_uid` hiqet vetëm kur dilet vërtet (Llogaria.dil → harro): nëse aplikacioni mbyllet para se të mbarojë dalja, hapja e radhës
+    // e gjen sërish që u shkëput (NOT_FOUND) dhe del
+    private fun shkeputur() { ekziston = false; kurShkeputet?.invoke() }
 
     /** Thirret kur ndryshon llogaria (Llogaria.nis); kurShkeputet: kjo pajisje u shkëput nga një tjetër */
     fun nis(u: String?, kurShkeputet: () -> Unit) {
@@ -83,7 +88,9 @@ object Pajisjet {
             if (ekziston && !s.metadata.isFromCache) shkeputur()
         }
         dLista = db.collection("perdoruesit").document(u).collection("pajisjet").addSnapshotListener { q, e ->
-            if (e != null || q == null || uid != u) return@addSnapshotListener
+            if (uid != u) return@addSnapshotListener
+            _gabim.value = e != null || q == null
+            if (e != null || q == null) return@addSnapshotListener
             _lista.value = q.documents.map { d ->
                 Pajisja(d.id, (d.getString("emri") ?: "Pajisje"), d.getString("lloji") ?: "", (d.get("paraSe") as? Number)?.toLong() ?: 0L, d.id == id)
             }.sortedWith(compareByDescending<Pajisja> { it.kjo }.thenByDescending { it.paraSe })
@@ -95,7 +102,7 @@ object Pajisjet {
 
     fun ndal() {
         dVeten?.remove(); dVeten = null; dLista?.remove(); dLista = null
-        uid = null; ekziston = false; kurShkeputet = null; _lista.value = emptyList()
+        uid = null; ekziston = false; kurShkeputet = null; _lista.value = emptyList(); _gabim.value = false
     }
 
     /** Kur aplikacioni hapet sërish: paraSe rifreskohet (jo më shpesh se 30 min) */
@@ -116,6 +123,18 @@ object Pajisjet {
         try { ref(u).delete().await() } catch (e: Exception) { }
     }
 
-    /** Për thirrjet pa korutinë (dalja nga distanca) */
-    fun dilNgaDistanca() { MainScope().launch { Llogaria.dil(); Toast.trego("U shkëpute nga llogaria nga një pajisje tjetër.", 6000) } }
+    /** Për thirrjet pa korutinë (dalja nga distanca). Hyrja 142: edhe këtu, si te "Dil", telefoni hiqet së pari nga njoftimet e llogarisë */
+    private var dukeDale = false
+    fun dilNgaDistanca() {
+        if (dukeDale) return
+        dukeDale = true
+        val u = uid
+        MainScope().launch(StokuApp.trajtuesi(false)) {
+            try { kotlinx.coroutines.withTimeoutOrNull(9000) { Push.caktivizo() } } catch (e: Exception) { }
+            dukeDale = false
+            if (Llogaria.perdoruesi.value?.uid != u) return@launch // ndërkohë doli vetë ose hyri një llogari tjetër
+            Llogaria.dil()
+            Toast.trego("U shkëpute nga llogaria nga një pajisje tjetër.", 6000)
+        }
+    }
 }

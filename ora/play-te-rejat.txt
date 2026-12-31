@@ -1,3 +1,6 @@
+• After you unlink the watch, the old account's list never comes back to the tile.
+• Small security and stability fixes.
+
 • The Stoku icon is shown on a black background while the app opens.
 • The tile fits small round watches and large text sizes.
 • Clearer pairing instructions.

@@ -272,6 +272,8 @@ fun FletaEkrani(uri: Uri, mbyll: () -> Unit, stok: Boolean = false, kurRuhet: (S
             else "$pa rreshta s'kanë barkod ose sasi (numër i plotë). Plotësoji ose hiqi me ✕.", 4000)
             return
         }
+        // Web v384: barkodi me hapësira ose "::" (gabim i AI-së ose i shkrimit) prishte çelësin e produktit te cloud-i
+        teVlefshem.firstNotNullOfOrNull { Afatet.gabimiIBarkodit(it.barkodi.trim()) }?.let { Toast.trego(it, 4000); return }
         if (teVlefshem.isEmpty()) { mbyll(); return }
         val celesat = HashSet<String>()
         teVlefshem.forEach { r ->

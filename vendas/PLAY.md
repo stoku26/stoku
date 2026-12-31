@@ -12,7 +12,7 @@ apk"). `play` ka mbetur si i vetmi `productFlavor`, që dosjet `src/play` dhe pu
 Testi `PlayTest` (vetëm play, CI "Versioni Play") e kontrollon paketën, anglishten dhe që asnjë ekran s'ka tekst shqip.
 
 ## Ku e gjen skedarin .aab
-S'duhet me dorë: çdo version shkon vetë te Google Play (shiko "Përditësimet e mëvonshme"). Kur duhet skedari: GitHub → Actions → "Stoku Play
+S'duhet me dorë: kur pronari thotë "dërgoje", GitHub-i e dërgon vetë te Google Play (shiko "Përditësimet e mëvonshme"). Kur duhet skedari: GitHub → Actions → "Stoku Play
 (telefoni)" ose "Stoku Play (ora)" → run-i → Artifacts → `stoku-play-aab` / `stoku-ora-play-aab` (90 ditë). Te Releases del vetëm kur Play s'e pranoi.
 
 Nënshkrimi i AAB-së: me "çelësin e ngarkimit" (upload key), që është çelësi i ri i `tel/` (`tel/celesi-i-ri.p12.enc`, i enkriptuar me
@@ -86,8 +86,8 @@ vetë, përveç kur te Play Console është ndezur *Managed publishing* (atëher
 - **Dërgimi i parë direkt në Production (22.12.2026):** telefoni 1.0.18 [425] dhe ora 1.0.22 [1000159], të dyja me sukses ("Rezultati" te puna `release`).
 - **Prova e parë (27.11.2026):** "Stoku APK" run 369 dhe "Stoku Ora APK" run 95: të dy hapat "Google Play" me sukses, si `completed` te
   Internal testing (telefoni) dhe Wear OS Internal testing (ora).
-- **Për ta ndalur ngarkimin automatik:** te Play Console hiqe `stoku-play` nga Users and permissions (ose te Google Cloud fshije lidhjen e
-  pool-it `github`). Atëherë AAB-ja e çdo versioni del te GitHub Releases, për ngarkim me dorë.
+- **Për t'ia hequr GitHub-it të drejtën e dërgimit:** te Play Console hiqe `stoku-play` nga Users and permissions (ose te Google Cloud fshije lidhjen e
+  pool-it `github`). Atëherë AAB-ja e versionit që dërgohet del te GitHub Releases, për ngarkim me dorë.
 
 ## Telefonat që kanë ende APK-në e vjetër
 APK-ja e vjetër (`site.stoku.vendas`) është aplikacion më vete dhe s'merr më versione të reja. Instalohet Stoku nga Google Play, hyhet me

@@ -56,6 +56,33 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **v384 (1.83.3) + Android Hyrja 142 + ora + Worker 178 + stoku-afatet v5 + rregullat e Firestore: kontrolli i plotë, rresht për rresht (31.12.2026)**.
+   - Pronari: "Komplet projektin rresht per rresht kontrolloji per bugs e gabime sigurie me web app me android app playstore me appin e ores e me krejta ... Edhe nfund i dergon ne play direkt"
+     (leja për Play vlen vetëm për këtë dërgim: telefoni dhe ora). U lexua krejt kodi (rregullat, Worker-at, web-i, `vendas/`, `ora/`, faqet, workflow-t) dhe historia e git-it (1157 commit-e): asnjë sekret.
+   - **Rregullat**: `/lejet/{uid}` vetë llogaria e fshin vetëm kur po fshihet (më parë një llogari me leje të kufizuara e fshinte dhe i merrte krejt lejet); `emriIm()` = emri vetëm nga
+     `@stoku-app.local` (regjistrimi te Firebase është i hapur edhe jashtë aplikacionit: "duli96@x.com" dilte si "duli96"); administratori i sheh `skedaret` dhe `pajisjet` e një llogarie vetëm
+     kur ajo po fshihet; te `ftesat` / `kerkesat_grupi` `eshteAdmin()` i pari (pyetja e tij refuzohej). Testet: `emu/siguria-v384.mjs`, `emu/fshirja-admin-v384.mjs`.
+   - **Worker 178**: `GET /fotot?uid=a,b` (deri 150) jep vetëm ata që kërkohen; pa `?uid=` (versionet e vjetra) vetja + grupi, administratori krejt (më parë çdo llogari i merrte uid-të dhe fotot e
+     krejt përdoruesve). `/ora/kodi` (kod i ri) dhe `/ora/lidh` me `KUFIRI_IP`; ora e lidhur s'e rikrijon kodin. Emri nga emaili i Auth vetëm `[a-z0-9_.-]{3,64}` (hyn te shtegu `rivendosjet/{emri}`).
+     Cron-i: gjendja e dërgimeve te KV `orari-gjendja` (jo te `orari-indeksi`, ku mbishkruante një orar të vendosur në të njëjtin çast), prova shënohet PARA dërgimit, 40 pajisje për minutë. Gabimi i
+     leximit të KV-së hidhet (më parë `{}` → shkrimi pas tij i fshinte krejt). Prova: `wp/siguria-v178-prova.mjs`.
+   - **stoku-afatet v5**: kufiri ditor i AI-së s'kalohet dot me kërkesa njëkohësisht; binding opsional `KUFIRI_SHPEJT` (ratelimit 6/min për llogari).
+   - **Regjistri i përbashkët (web + Android)**: te pajisja e administratorit "e kontrolluar" (`s`) vlen VETËM nga `kujtesa/*`, jo nga kujtesa e grupit (`paTeKontrolluarat`), që e shkruan çdo anëtar:
+     një `s` e falsifikuar kalonte te regjistri i krejt llogarive pa kontroll. Në web dëgjuesi i "Produktet e reja" rinis pas gabimit. Testi: `v384-regjistri.js`.
+   - **Grupi (ekipa.js + Grupi.kt)**: kur hyn sërish në të NJËJTIN grup, afatet dhe malli dërgohen prapë (`hyriSe` te nënshkrimi i publikimit); grupi i ri e merr edhe mallin; gabimi i një dëgjuesi s'e
+     bllokon faqen; hyrjet e prishura të kolegëve pastrohen (`afatetEPastra`, `rreshtiIMallit`); llogaria tjetër në të njëjtën pajisje s'i dërgon të dhënat e së parës; administratori që fshin një
+     llogari e fshin edhe grupin e zbrazët, skedarët dhe pajisjet e saj. Testi: `v384-grupi.js`.
+   - **Sinkronizimi (ruajtja.js + Sinkronizimi.kt)**: kur llogaria ndërrohet ndërsa pritet leximi, të dhënat e së parës s'shkruhen te dyqani i së dytës (kontroll pas çdo leximi; `v384.js` pjesa G).
+   - **Hartat me çelës nga përdoruesi = `Object.create(null)`** (furnizues, folder, barkod ose emër "constructor" / "__proto__" e rrëzonte faqen): mbaje kështu për çdo hartë të re.
+   - **Web**: importet refuzojnë barkodin me hapësirë ose "::" (`AF.gabimiIBarkodit`) dhe sasinë mbi 6 shifra; fshirja e folderit merr edhe produktet që erdhën gjatë pyetjes; PDF: shkronjat jashtë
+     WinAnsi (č ć đ ş, cirilikja) kthehen në më të afërtën (`pergatitPdf`); "Konfirmo dhe vazhdo" pa internet s'thotë më "Fjalëkalimi s'është i saktë"; `stoku:email:i-ri` = "emri|email";
+     privatësia: Resend te "Ku ruhen", kodi i fjalëkalimit s'i shkon më administratorit. Testi: `v384.js`.
+   - **Android Hyrja 142**: pas daljes njoftimet e asaj llogarie s'vijnë më (`Push.caktivizo`; pa internet shenja `fcm_pastro` → tokeni i vjetër fshihet kur kthehet interneti; edhe te dalja nga distanca);
+     emri i ri me `updateEmail` të SDK-së dhe gjithmonë me fjalëkalim (me REST telefoni dilte vetë nga llogaria); kujtesa e barkodeve dhe marketi ku je harrohen kur hyn një llogari tjetër; orari ditor
+     kontrollohet çdo 3 orë; `Renditesi` (një Collator për fije); Excel me `<!DOCTYPE` refuzohet; Code128 pa Ð Ñ Ò Ó; fotot EXIF te Android 8; ikona e re ndizet para se të fiket e vjetra.
+   - **Ora**: kërkesa e nisur para "Shkëput orën" s'e kthen më listën e llogarisë së vjetër (`shkeputurNderkohe`).
+   - Lënë me vetëdije (rrezik i vogël, mos i hap sërish pa arsye): push endpoint-i mund të jetë çdo https; anëtarët e grupit mund ta ndryshojnë kujtesën dhe listën push të grupit të vet; `pikat` i shton çdo
+     llogari; REST regjistron një emër të dikurshëm; "Shkëput" i një pajisjeje varet nga vetë pajisja; `android.html` e mban `api.github.com` te CSP (`siguria-v239.js`); rregullat `ekipa_*` të vjetra.
 0000000. **v383 (1.83.2) + Android Hyrja 141: Afatet njësoj në web dhe Android, ideja 1 "Vetëm zbehen" (31.12.2026; 1.0.76 [483] u DËRGUA te Play Production me fjalën e pronarit)**.
    - Pronari: "Qajo te expiry dates spom pelqen ndryshe web app ndryshe play app", pastaj "Bone 1 per dyjat edhe dergoje play nfund" (leja për Play vlen vetëm për këtë dërgim).
    - Lëvizja (të dyja njësoj): butonat e mëdhenj zbehen në vend gjatë 80 px, të vegjlit shfaqen te 98 px me .3 s, pa përkulje, pa 3D, pa radhë. `afKoka` (app-tel.js) = `KokaEAfateve`.
@@ -2336,7 +2363,7 @@ Android: pref-i `logo_skanuar` u hoq, në vend të tij `SkanimiILogos.kokaLuajti
    web-in). Faza 1: `Opsionet.kt` (madhësia "normale"/"e_madhe" = dendësia ×1.12; PDA: ekrani portret, pa butonin e kamerës,
    kursori gjithmonë te barkodi; "Fshih tastierën" vetëm me PDA, te `Fusha` tastiera fshihet në fokus dhe në prekje; "Pa emër"
    me numërimin 5 s si te web-i, vetëm me lejen e stokut; tingulli; kursori te barkodi pas ruajtjes; parazgjedhjet si te web-i),
-   Llogaria: ndrysho emrin (REST `accounts:update` me idToken, se SDK-ja s'ka `updateEmail` pa verifikim), ndrysho fjalëkalimin
+   Llogaria: ndrysho emrin (deri te Hyrja 141 me REST `accounts:update`; që nga Hyrja 142 me `FirebaseUser.updateEmail`), ndrysho fjalëkalimin
    (me rihyrje me fjalëkalimin aktual kur Firebase e kërkon), "Rikthe nga cloud" (`Sinkronizimi.riktheNgaCloud`, harron
    fshirjet në pritje), "Çka ka të re" (`TeRejat.kt`: lista e aplikacionit, del vetë një herë për hyrjet e reja; instalimet e
    vjetra nisin nga nr 4). **Kujdes**: te `Fusha` parametri `tastiera` është `KeyboardType`; kontrolluesi i tastierës quhet
@@ -4487,9 +4514,11 @@ Meqë s'ka akses te Firebase-i i vërtetë as te pajisje fizike, çdo veçori te
   Nëse ndonjëherë duket sikur duhet ndryshuar përsëri kjo zonë, PYET së pari çka saktësisht don ndryshe,
   në vend që të provosh dizajne të reja vetë — kjo zonë ka ndryshuar 4 herë tashmë.
 
-## Rregullat e Firestore (v250 pikat vetëm administratori i ndryshon, v246 pikat e marketeve, v243 rikthimi i grupit (pronarUid), v242 regjistri + kërkesat për grup, v164 grupet, v221 pa chat, v229 skedarët në PC, v230 lejet; më parë v116 + v130 ekipa_push + v140 admini nga llogaria): i vendos PËRDORUESI (unë s'kam qasje)
+## Rregullat e Firestore (v384 kontrolli i sigurisë, v250 pikat vetëm administratori i ndryshon, v246 pikat e marketeve, v243 rikthimi i grupit (pronarUid), v242 regjistri + kërkesat për grup, v164 grupet, v221 pa chat, v229 skedarët në PC, v230 lejet; më parë v116 + v130 ekipa_push + v140 admini nga llogaria): publikohen vetë nga `firebase-rregullat.yml` kur bashkohen në `main`
 
-**Gjendja:** rregullat **v250** (krejt teksti më poshtë: v246 `pikaOk` + `pikat/{id}` dhe v250 `allow update` te `pikat` vetëm për administratorin) i vendosi pronari në Firebase më **22.10.2026** (i konfirmoi vetë pas v251). Më parë: v243 më 21.10.2026.
+**Gjendja (v384, 31.12.2026):** burimi është blloku më poshtë; workflow-i i krahason me live dhe i publikon (`firebase/publiko-automatikisht.txt` = "po"). Sa herë ndryshojnë: krejt skedari edhe te pronari.
+**v384:** `emriIm()` vetëm nga `@stoku-app.local`; `lejet` i fshin vetë llogaria vetëm kur po fshihet; administratori te `skedaret` / `pajisjet` vetëm për një llogari që po fshihet.
+**Më herët:** rregullat **v250** (krejt teksti më poshtë: v246 `pikaOk` + `pikat/{id}` dhe v250 `allow update` te `pikat` vetëm për administratorin) i vendosi pronari në Firebase më **22.10.2026** (i konfirmoi vetë pas v251). Më parë: v243 më 21.10.2026.
 
 Teksti i plotë që iu dha përdoruesit (zëvendëson krejt skedarin e rregullave). Dyqani lexohet vetëm nga pronari/admin-i;
 `emri`/`perdoruesi` s'falsifikohen (= emri i llogarisë); aplikacioni s'mund ta shtojë/ndryshojë fushën `emri` te
@@ -4527,9 +4556,10 @@ service cloud.firestore {
     function uFshi(uid) {
       return exists(/databases/$(database)/documents/ekipa_fshire/$(uid));
     }
-    // Emri i llogarisë (emri@stoku-app.local), s'mund të falsifikohet nga aplikacioni
+    // Emri i llogarisë (emri@stoku-app.local), s'mund të falsifikohet nga aplikacioni. v384: llogaria me domen tjetër (e hapur me
+    // API-në e Firebase-it, p.sh. "agim@x.com") mbetet me krejt adresën: s'del kurrë si "agim" dhe s'e zë dot emrin e tij.
     function emriIm() {
-      return request.auth.token.email.split('@')[0];
+      return request.auth.token.email.matches('[^@]+@stoku-app[.]local') ? request.auth.token.email.split('@')[0] : request.auth.token.email;
     }
     // v164: grupet
     function anetarIGrupit(g) {
@@ -4575,7 +4605,8 @@ service cloud.firestore {
       }
       // v229: skedarët (Excel, PDF) që telefoni/PDA-ja ia dërgon PC-së së vet; copat te /pjeset (Bytes ≤ 900 KB)
       match /skedaret/{sk} {
-        allow read, delete: if request.auth != null && request.auth.uid == kodi;
+        // v384: administratori vetëm për fshirjen e një llogarie (pas shënimit ekipa_fshire)
+        allow read, delete: if request.auth != null && (request.auth.uid == kodi || (eshteAdmin() && uFshi(kodi)));
         allow create: if request.auth != null && request.auth.uid == kodi && !uFshi(kodi)
           && request.resource.data.keys().hasOnly(['emri', 'lloji', 'titulli', 'pajisja', 'madhesia', 'pjeset', 'krijuarSe', 'skadon'])
           && request.resource.data.emri is string && request.resource.data.emri.size() > 0 && request.resource.data.emri.size() <= 150
@@ -4584,7 +4615,7 @@ service cloud.firestore {
         allow update: if request.auth != null && request.auth.uid == kodi && !uFshi(kodi)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shkarkuarSe']);
         match /pjeset/{p} {
-          allow read, delete: if request.auth != null && request.auth.uid == kodi;
+          allow read, delete: if request.auth != null && (request.auth.uid == kodi || (eshteAdmin() && uFshi(kodi)));
           allow create: if request.auth != null && request.auth.uid == kodi && !uFshi(kodi)
             && request.resource.data.keys().hasOnly(['i', 'b']) && request.resource.data.b is bytes
             && request.resource.data.b.size() <= 1000000;
@@ -4618,9 +4649,10 @@ service cloud.firestore {
                && exists(/databases/$(database)/documents/grupet/$(request.resource.data.grupi)/anetaret/$(uid)))
               || eshteAdmin());
       }
-      // v319: pajisjet ku je i kyçur (Cilësimet → Llogaria); vetëm vetë llogaria i sheh dhe i shkëput
+      // v319: pajisjet ku je i kyçur (Cilësimet → Llogaria); vetëm vetë llogaria i sheh dhe i shkëput (v384: administratori
+      // vetëm për fshirjen e një llogarie, pas shënimit ekipa_fshire)
       match /pajisjet/{p} {
-        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow read, delete: if request.auth != null && (request.auth.uid == uid || (eshteAdmin() && uFshi(uid)));
         allow create, update: if request.auth != null && request.auth.uid == uid && !uFshi(uid)
           && request.resource.data.keys().hasOnly(['emri', 'lloji', 'krijuarSe', 'paraSe', 'v'])
           && request.resource.data.emri is string && request.resource.data.emri.size() <= 80;
@@ -4641,7 +4673,9 @@ service cloud.firestore {
       allow create, update: if request.auth != null && eshteAdmin()
         && request.resource.data.keys().hasOnly(['lejet', 'kontrolluarSe', 'kontrolluarNga', 'emri'])
         && request.resource.data.lejet is map && request.resource.data.lejet.size() <= 60;
-      allow delete: if request.auth != null && (eshteAdmin() || request.auth.uid == uid); // v351: edhe vetë llogaria
+      // v351: edhe vetë llogaria, por (v384) vetëm kur po fshihet: më parë një llogari me leje të kufizuara e fshinte këtë dokument
+      // dhe i merrte vetë krejt lejet
+      allow delete: if request.auth != null && (eshteAdmin() || (request.auth.uid == uid && uFshi(uid)));
     }
     // Ekipa e vjetër (para grupeve): mbetet për versionet e vjetra të aplikacionit
     match /ekipa_anetaret/{uid} {
@@ -4742,8 +4776,9 @@ service cloud.firestore {
     // v164: ftesat. v303: VETËM sipas uid-së: id = {grupi}_{uid} me fushën uid (ftesa i lidhet asaj llogarie; `perdoruesi`
     // është vetëm emri për t'u shfaqur). I ftuari i sheh me pyetjen uid == uid-ja e tij, anëtarët e grupit me gid == grupi.
     match /ftesat/{id} {
+      // v384: administratori i pari: pyetja e tij sipas uid-së (fshirja e një llogarie) refuzohej, se `gid` s'dihet te një listë
       allow read: if request.auth != null
-        && (resource.data.get('uid', '') == request.auth.uid || anetarIGrupit(resource.data.gid) || eshteAdmin());
+        && (eshteAdmin() || resource.data.get('uid', '') == request.auth.uid || anetarIGrupit(resource.data.gid));
       allow create, update: if request.auth != null && pronarIGrupit(request.resource.data.gid)
         && request.resource.data.uid is string && request.resource.data.uid.matches('[A-Za-z0-9_-]{1,128}')
         && id == request.resource.data.gid + '_' + request.resource.data.uid
@@ -4809,7 +4844,7 @@ service cloud.firestore {
     // v242: kërkesat për t'u futur në një grup. Id = {grupi}_{uid}. Pronari e pranon me një ftesë (ftesat).
     match /kerkesat_grupi/{id} {
       allow read: if request.auth != null
-        && (resource.data.uid == request.auth.uid || anetarIGrupit(resource.data.gid) || eshteAdmin());
+        && (eshteAdmin() || resource.data.uid == request.auth.uid || anetarIGrupit(resource.data.gid)); // v384: administratori i pari (si te ftesat)
       allow create, update: if request.auth != null && !uFshi(request.auth.uid)
         && request.resource.data.uid == request.auth.uid && request.resource.data.emri == emriIm()
         && id == request.resource.data.gid + '_' + request.auth.uid

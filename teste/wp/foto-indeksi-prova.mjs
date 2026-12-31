@@ -17,7 +17,7 @@ const FOTO = { async get(k,t){const v=kv.get(k);if(v==null)return null;return t=
     const nga = o.cursor ? Number(o.cursor) : 0, faqe = keys.slice(nga, nga + 2);
     return { keys: faqe.map(k=>({name:k, metadata: kv.get(k).m})), list_complete: nga + 2 >= keys.length, cursor: nga + 2 >= keys.length ? undefined : String(nga + 2) }; } };
 const env = { VAPID_PUBLIC:'x', VAPID_PRIVATE:'y', FOTO };
-const fotot = async () => { const r = await worker.fetch(new Request('https://w.test/fotot',{headers:{Origin:'https://stoku.site',Authorization:'Bearer '+bileta('uA')}}),env,{}); return (await r.json()).fotot; };
+const fotot = async () => { const r = await worker.fetch(new Request('https://w.test/fotot?uid=uA,uB,uC,uX',{headers:{Origin:'https://stoku.site',Authorization:'Bearer '+bileta('uA')}}),env,{}); return (await r.json()).fotot; };
 kv.set('foto:uA',{v:'bin',m:{koha:100,lloji:'image/jpeg'}}); kv.set('foto:uB',{v:'bin',m:{koha:200,lloji:'image/jpeg'}}); kv.set('foto:uC',{v:'bin',m:{koha:300,lloji:'image/jpeg'}});
 kv.set('indeksi',{v:JSON.stringify({uA:100,uX:50})}); // uB dhe uC humbën (ngarkime njëkohësisht); uX pa foto
 let f = await fotot();

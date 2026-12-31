@@ -5,7 +5,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 import kotlin.random.Random
 
 /*
@@ -73,6 +72,18 @@ object Afatet {
 
     fun ditetTekst(n: Int) = if (n == 1) "1 ditë" else "$n ditë"
     fun ditetParaTekst(n: Int) = if (n == 1) "1 dite" else "$n ditësh"
+
+    private val HAPESIRE = Regex("[$JS_HAPESIRAT]")
+    /**
+     * Barkodi që ruhet te Malli (si gabimiIBarkodit te afatet.js, web v384): pa hapësira dhe pa "::" (te cloud-i "::" ndan folderin nga barkodi),
+     * më së shumti 64 shenja. → null kur është në rregull, përndryshe teksti për përdoruesin.
+     */
+    fun gabimiIBarkodit(b: String): String? = when {
+        b.isEmpty() -> "Shkruaj barkodin."
+        b.length > 64 -> "Barkodi është shumë i gjatë."
+        b.contains("::") || HAPESIRE.containsMatchIn(b) -> "Barkodi s'mund të ketë hapësira ose \"::\"."
+        else -> null
+    }
 
     private val PRAPASHTESA = Regex("(cope|copë|cop|pcs|kom|x)$", RegexOption.IGNORE_CASE)
     private val SHUMA = Regex("^\\d{1,6}(\\+\\d{1,6})*$")
@@ -265,7 +276,7 @@ object Afatet {
 
     // ---------- Renditja ----------
     private val RENDI_STATUSIT = mapOf("skaduar" to 0, "pa-date" to 1, "afer" to 2, "ok" to 3, "hequr" to 4)
-    val KOLATORI: Collator = Collator.getInstance(Locale.forLanguageTag("sq")).apply { strength = Collator.TERTIARY }
+    val KOLATORI = Renditesi(Collator.TERTIARY)
     fun krahaso(a: Obj, b: Obj, tani: Long? = null): Int {
         val sa = RENDI_STATUSIT[statusi(a, tani)]!!; val sb = RENDI_STATUSIT[statusi(b, tani)]!!
         if (sa != sb) return sa - sb

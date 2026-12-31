@@ -118,7 +118,8 @@ object Barkodi {
     }
 
     fun code128(b: String): String? {
-        if (b.isEmpty() || !Regex("^[\\x00-\\x7F\\xC8-\\xD3]+$").matches(b)) return null
+        // Hyrja 142: deri te \xCF (jo \xD3): shenjat Ð Ñ Ò Ó s'janë në asnjë grup dhe e rrëzonin etiketën; te web-i JsBarcode s'i vizaton
+        if (b.isEmpty() || !Regex("^[\\x00-\\x7F\\xC8-\\xCF]+$").matches(b)) return null
         val bajtet = ArrayDeque(zgjidhGrupet(b).map { it.code })
         val start = bajtet.removeFirst() - 105
         var grupi = SET_BY_CODE[start] ?: return null

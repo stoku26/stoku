@@ -39,7 +39,8 @@
  * Fotot e profilit (v141) — ruhen te Cloudflare KV (binding "FOTO"), JO te Firebase:
  *   PUT    /foto        (Bearer token)  → ruan foton e vetë përdoruesit (JPEG/PNG/WebP, ≤ 150 KB)
  *   DELETE /foto        (Bearer token)  → heq foton e vet
- *   GET    /fotot       (Bearer token)  → { uid: koha } për krejt fotot (për t'i shfaqur me ?v=koha)
+ *   GET    /fotot?uid=a,b (Bearer token) → { uid: koha } VETËM për uid-të e kërkuara (v178; aplikacioni i njeh nga grupi, për t'i shfaqur me ?v=koha).
+ *                                           Pa ?uid= (versionet e vjetra): fotoja jote dhe e anëtarëve të grupit tënd; administratori: krejt.
  *   GET    /foto/{uid}?v=koha           → vetë fotoja (publike, me cache të gjatë)
  *   Tokeni verifikohet me çelësat publikë të Google-it (nënshkrimi RS256), pa lexuar databazën e Firebase-it.
  *
@@ -54,7 +55,7 @@ const FS = 'https://firestore.googleapis.com/v1/projects/' + PROJEKTI + '/databa
 const ORIGJINAT = ['https://stoku.site', 'https://www.stoku.site', 'https://stoku26.github.io', 'http://127.0.0.1:8765', 'http://localhost:8765'];
 const MESAZH_MAKS_MS = 3 * 60 * 1000;
 const PUSH_MAKS = 36;
-const VERSIONI_WORKER = 177; // rritet kur ndryshon kodi; aplikacioni e krahason për të thënë "ngjite kodin e ri"
+const VERSIONI_WORKER = 178; // rritet kur ndryshon kodi; aplikacioni e krahason për të thënë "ngjite kodin e ri"
 
 
 const W = {
@@ -294,9 +295,13 @@ async function trajtoOren(req, env, rruga, pergjigju) {
     if (!KODI_RE.test(t.kodi || '') || !SEKRET_RE.test(t.sekret || '')) return pergjigju({ ok: false, arsye: 'forma' }, 400);
     const h = await sha256Hex(t.sekret), para = await env.FOTO.get('ora-kodi:' + t.kodi, 'json');
     if (para && para.h !== h) return pergjigju({ ok: false, arsye: 'zene' }, 409);
-    // v173: modeli i orës dhe versioni i aplikacionit (telefoni i tregon te "Ora e dorës")
-    if (!para) await env.FOTO.put('ora-kodi:' + t.kodi, JSON.stringify({ h, koha: Date.now(), model: tekstOres(t.model), v: numerOres(t.v) }), { expirationTtl: 900 });
+    // v178: çdo kod i ri është një shkrim te KV-ja (kufi ditor), pa llogari: kufi sipas adresës së internetit. Ora merr një kod të ri çdo 15 sekonda
+    // (vetëm me ekranin ndezur), pra 4 në minutë; pyetjet "a u lidha?" (i njëjti kod) s'shkruajnë asgjë dhe s'kanë kufi.
+    // Ora e lidhur s'e ruan më kodin: më parë pyetja e fundit, pas lidhjes, e rikrijonte dhe kodi i përdorur vlente edhe 15 minuta të tjera.
     const tok = await env.FOTO.get('ora-tok:' + h, 'json');
+    if (!para && !tok && !await meKufiri(req, env, 'ora')) return pergjigju({ ok: false, arsye: 'shume-prova' }, 429);
+    // v173: modeli i orës dhe versioni i aplikacionit (telefoni i tregon te "Ora e dorës")
+    if (!para && !tok) await env.FOTO.put('ora-kodi:' + t.kodi, JSON.stringify({ h, koha: Date.now(), model: tekstOres(t.model), v: numerOres(t.v) }), { expirationTtl: 900 });
     return pergjigju({ ok: true, lidhur: !!tok, emri: tok ? tok.emri || '' : '' });
   }
   // v173 (pronari: "kur osht i lidht me oren ... me te tregu me qfar ore osht e lidh ... me mujt me shkput prej appit tel"):
@@ -333,6 +338,8 @@ async function trajtoOren(req, env, rruga, pergjigju) {
     if (rruga === '/ora/lidh') {
       const kodi = String(t.kodi || '').replace(/\D/g, '');
       if (!KODI_RE.test(kodi)) return pergjigju({ ok: false, arsye: 'kodi' }, 400);
+      // v178: kodi është 6 shifra: pa kufi, dikush do t'i provonte me radhë dhe do ta lidhte orën e një tjetri me llogarinë e vet
+      if (!await meKufiri(req, env, 'lidh')) return pergjigju({ ok: false, arsye: 'shume-prova' }, 429);
       const k = await env.FOTO.get('ora-kodi:' + kodi, 'json');
       if (!k || Date.now() - k.koha > 900000) return pergjigju({ ok: false, arsye: 'kodi' }, 404);
       // rt = refresh token i llogarisë: me të ora vepron si përdoruesi (kërkesat te ekipa), sipas rregullave të Firestore
@@ -503,7 +510,8 @@ async function hashEndpoint(endpoint) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', tekst(endpoint)));
   return Array.from(h.slice(0, 10)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-async function lexoIndeksinEOrareve(env) { try { return (await env.FOTO.get('orari-indeksi', 'json')) || {}; } catch (e) { return {}; } }
+// v178: gabimi i leximit (p.sh. kufiri ditor i KV-së) hidhet. Më parë kthehej {} dhe shkrimi pas tij i fshinte oraret e krejt të tjerëve.
+async function lexoIndeksinEOrareve(env) { return (await env.FOTO.get('orari-indeksi', 'json')) || {}; }
 async function trajtoOrarin(req, env, pergjigju) {
   if (!env.FOTO) return pergjigju({ ok: false, arsye: 'mungon-kv' }, 500);
   const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
@@ -550,10 +558,10 @@ async function trajtoOrarin(req, env, pergjigju) {
   }
   // Gjendja e orarit të kësaj pajisjeje (për Cilësimet → Njoftimet): a ekziston, kur u dërgua së fundi dhe si
   if (t.statusi) {
-    const x = ind[celesi] || null;
+    const x = ind[celesi] || null, g = (x && ((await env.FOTO.get('orari-gjendja', 'json')) || {})[celesi]) || null; // v178: rezultatet e Cron-it
     const cron = (await lexoCronin(env)).koha || null;
     const af = await env.FOTO.get('orari-afatet:' + uid, 'json');
-    return pergjigju({ ok: true, ekziston: !!x, ora: x && x.ora, dita: x && x.dita, rez: x && x.rez, kohaRez: x && x.kohaRez, cron, afatet: af ? af.length : null });
+    return pergjigju({ ok: true, ekziston: !!x, ora: x && x.ora, dita: x && (g && g.ora === x.ora && g.dita ? g.dita : x.dita), rez: x && (g || x).rez, kohaRez: x && (g || x).kohaRez, cron, afatet: af ? af.length : null });
   }
   if (!t.aktiv) {
     await env.FOTO.delete(celesi);
@@ -581,42 +589,66 @@ async function trajtoOrarin(req, env, pergjigju) {
   await env.FOTO.put('orari-indeksi', JSON.stringify(ind));
   return pergjigju({ ok: true, aktiv: true, ora: t.ora });
 }
+// v178: gjendja e dërgimeve ({ ora, tz, dita, rez, kohaRez, prova, provaDita } për çdo pajisje) ruhet veç, te 'orari-gjendja', dhe e shkruan VETËM
+// Cron-i. Më parë rrinte brenda 'orari-indeksi': Cron-i e rishkruante krejt indeksin, dhe orari që dikush e vendoste në të njëjtin minutë humbte
+// (një shkrim i ri te KV-ja duket në vendet e tjera deri 60 sekonda më vonë).
+const DITOR_MAKS = 40; // pajisje për ekzekutim: plani falas lejon 50 kërkesa dalëse; të tjerat në minutën tjetër (dritarja është një orë)
 async function dergoNjoftimetDitore(env, tani, shprehja) {
   const ind = await lexoIndeksinEOrareve(env);
-  let ndryshoi = false, derguar = 0;
-  const afatetPerUid = {};
-  let vapid = null;
+  const hiqet = new Set(), radha = [];
+  let gj = null, derguar = 0, vapid = null;
   for (const celesi of Object.keys(ind)) {
     const x = ind[celesi];
-    if (!x || !ORA_RE.test(x.ora || '') || !tzIVlefshem(x.tz)) { delete ind[celesi]; ndryshoi = true; continue; }
+    if (!x || !ORA_RE.test(x.ora || '') || !tzIVlefshem(x.tz)) { hiqet.add(celesi); continue; }
     const lok = kohaLokale(tani, x.tz), [hh, mm] = x.ora.split(':').map(Number), synimi = hh * 60 + mm;
     // Brenda orës pas kohës së zgjedhur (Cron mund të vonohet pak) dhe vetëm një herë në ditë
     if (x.dita === lok.dita || lok.minuta < synimi || lok.minuta >= synimi + 60) continue;
-    // Gabim i përkohshëm (p.sh. 503 nga Google): provohet sërish në minutën tjetër, brenda orës. Dita shënohet e kryer
-    // vetëm kur njoftimi shkoi, kur s'kishte çka të thuhej, ose kur pajisja s'ekziston më.
-    const provat = (x.provaDita === lok.dita ? Number(x.prova) || 0 : 0) + 1;
-    x.kohaRez = tani; ndryshoi = true;
+    if (!gj) gj = (await env.FOTO.get('orari-gjendja', 'json')) || {};
+    const g = gj[celesi] && gj[celesi].ora === x.ora && gj[celesi].tz === x.tz ? gj[celesi] : { ora: x.ora, tz: x.tz };
+    if (g.dita === lok.dita || radha.length >= DITOR_MAKS) continue;
+    // Gabim i përkohshëm (p.sh. 503 nga Google): provohet sërish në minutën tjetër, tri herë. Dita shënohet e kryer
+    // vetëm kur njoftimi shkoi, kur s'kishte çka të thuhej, ose pas provës së tretë.
+    g.prova = (g.provaDita === lok.dita ? Number(g.prova) || 0 : 0) + 1; g.provaDita = lok.dita; g.kohaRez = tani;
+    gj[celesi] = g;
+    radha.push({ celesi, g, dita: lok.dita, nePike: lok.minuta === synimi });
+  }
+  const ruajGjendjen = async () => {
+    for (const k of Object.keys(gj)) if (!ind[k] || hiqet.has(k)) delete gj[k];
+    await env.FOTO.put('orari-gjendja', JSON.stringify(gj));
+  };
+  // Prova shënohet PARA dërgimit. Kur KV-ja s'pranon shkrime (kufiri ditor), dërgohet vetëm në minutën e saktë: përndryshe i njëjti njoftim vinte
+  // çdo minutë për një orë.
+  let uRuajt = true;
+  if (radha.length) { try { await ruajGjendjen(); } catch (e) { uRuajt = false; await shenoGabimin(env, tani, 'gjendja: ' + String(e && e.message || e)); } }
+  const afatetPerUid = {};
+  for (const { celesi, g, dita, nePike } of radha) {
+    if (!uRuajt && !nePike) continue;
+    const kryer = () => { g.dita = dita; delete g.prova; delete g.provaDita; };
     try {
       const rek = await env.FOTO.get(celesi, 'json');
-      if (!rek) { delete ind[celesi]; continue; }
+      if (!rek) { if (g.prova >= 3) hiqet.add(celesi); continue; } // tri minuta radhazi pa të: s'ekziston më (jo vetëm KV-ja e vonuar)
       if (!(rek.uid in afatetPerUid)) afatetPerUid[rek.uid] = await afatetPaTeHequrat(env, rek.uid);
-      const nj = njoftimiDitor(afatetPerUid[rek.uid], lok.dita);
-      if (!nj) { x.rez = 'asgje'; x.dita = lok.dita; delete x.prova; delete x.provaDita; continue; }
+      const nj = njoftimiDitor(afatetPerUid[rek.uid], dita);
+      if (!nj) { g.rez = 'asgje'; kryer(); continue; }
       if (!vapid) vapid = await pergatitVapid(env);
       const ng = { lloji: 'afatet', nl: 'ditor', titulli: nj.titulli, teksti: nj.teksti, tag: 'stoku-ditor', koha: tani,
         url: rek.platforma === 'pc' ? './pc.html#/afatet' : './index.html#afatet' };
       const st = await dergoPush(rek.pajisja, ng, vapid);
-      x.rez = st >= 200 && st < 300 ? 'derguar' : 'gabim-' + st;
-      if (st >= 200 && st < 300) { derguar++; x.dita = lok.dita; delete x.prova; delete x.provaDita; }
-      else if (st === 404 || st === 410) { await env.FOTO.delete(celesi); delete ind[celesi]; }
-      else if (provat >= 3) { x.dita = lok.dita; delete x.prova; delete x.provaDita; } // tri prova: mjaft për sot
-      else { x.prova = provat; x.provaDita = lok.dita; }
+      g.rez = st >= 200 && st < 300 ? 'derguar' : 'gabim-' + st;
+      if (st >= 200 && st < 300) { derguar++; kryer(); }
+      else if (st === 404 || st === 410) { await env.FOTO.delete(celesi); hiqet.add(celesi); }
+      else if (g.prova >= 3) kryer(); // tri prova: mjaft për sot
     } catch (e) {
-      x.rez = 'gabim'; // një pajisje e prishur s'i ndal të tjerat
-      if (provat >= 3) { x.dita = lok.dita; delete x.prova; delete x.provaDita; } else { x.prova = provat; x.provaDita = lok.dita; }
+      g.rez = 'gabim'; // një pajisje e prishur s'i ndal të tjerat
+      if (g.prova >= 3) kryer();
     }
   }
-  if (ndryshoi) await env.FOTO.put('orari-indeksi', JSON.stringify(ind));
+  if (radha.length && uRuajt) await ruajGjendjen();
+  if (hiqet.size) {
+    const iRi = await lexoIndeksinEOrareve(env);
+    hiqet.forEach(k => { delete iRi[k]; });
+    await env.FOTO.put('orari-indeksi', JSON.stringify(iRi));
+  }
   return derguar;
 }
 // Shenja që Cron-i punon (e sheh aplikacioni te Cilësimet → Njoftimet). Gabimi i shkrimit ruhet te 'orari-cron-gabim'.
@@ -656,7 +688,7 @@ export { njoftimiDitor, kohaLokale, dergoNjoftimetDitore, ktheAfatetEKolegeve, t
 // KV: 'afat-kolegu' = { id: { per, uid, g, koha, afat } }: një lexim në minutë, shkrime vetëm kur ndryshon.
 const AFAT_KOLEGU_MS = 10 * 86400000;
 const AFAT_KOLEGU_MAKS = 2000;
-async function lexoAfatetEKolegeve(env) { try { return (await env.FOTO.get('afat-kolegu', 'json')) || {}; } catch (e) { return {}; } }
+async function lexoAfatetEKolegeve(env) { return (await env.FOTO.get('afat-kolegu', 'json')) || {}; } // gabimi hidhet (si te lexoIndeksinEOrareve)
 function afatiIPastër(a) {
   a = a && typeof a === 'object' ? a : {};
   const o = { barkodi: String(a.barkodi || '').slice(0, 64), emri: String(a.emri || '').slice(0, 200) };
@@ -686,7 +718,8 @@ async function ktheAfatetEKolegeve(env, tani) {
   const teSkaduara = Object.keys(ind).filter(id => ind[id] && tani - (Number(ind[id].koha) || 0) >= AFAT_KOLEGU_MS);
   if (!teSkaduara.length) return 0;
   const at = await tokeniAdmin(env);
-  let ndryshoi = false, kthyer = 0;
+  const kryer = []; // id-të e mbaruara
+  let kthyer = 0;
   for (const id of teSkaduara.slice(0, 8)) { // kufiri i kërkesave dalëse për ekzekutim (plani falas)
     const x = ind[id];
     try {
@@ -706,13 +739,17 @@ async function ktheAfatetEKolegeve(env, tani) {
           await dergoPushPerdoruesit(env, at, x.uid, x.g, { lloji: 'njoftim', nl: String(nj.lloji || 'afat-kthyer'), titulli: 'Stoku · Grupi', teksti: tekstiINjoftimit(nj), tag: 'ek-nj-k' + id, koha: tani, pamja: 'njoftimet' });
         }
       }
-      delete ind[id]; ndryshoi = true;
+      kryer.push(id);
     } catch (e) {
       console.error('stoku-push afat-kolegu:', id, String(e && e.message || e));
-      if (tani - (Number(x.koha) || 0) > AFAT_KOLEGU_MS + 3 * 86400000) { delete ind[id]; ndryshoi = true; } // 3 ditë prova: mjaft
+      if (tani - (Number(x.koha) || 0) > AFAT_KOLEGU_MS + 3 * 86400000) kryer.push(id); // 3 ditë prova: mjaft
     }
   }
-  if (ndryshoi) await env.FOTO.put('afat-kolegu', JSON.stringify(ind));
+  if (kryer.length) { // v178: lexohet sërish, që një afat i dërguar ndërkohë të mos humbë
+    const iRi = await lexoAfatetEKolegeve(env);
+    kryer.forEach(id => { delete iRi[id]; });
+    await env.FOTO.put('afat-kolegu', JSON.stringify(iRi));
+  }
   return kthyer;
 }
 // v171 (web v303): /grupi { lloji: 'ftese' | 'kerkese', id }. Dokumenti lexohet ME TOKENIN E DËRGUESIT (rregullat: ftesën e
@@ -833,7 +870,23 @@ async function riparoIndeksin(env, ind) {
     return iRi;
   } catch (e) { return ind; }
 }
-async function lexoIndeksin(env) { try { return (await env.FOTO.get('indeksi', 'json')) || {}; } catch (e) { return {}; } }
+async function lexoIndeksin(env) { return (await env.FOTO.get('indeksi', 'json')) || {}; } // gabimi hidhet (si te lexoIndeksinEOrareve)
+// v178 (privatësia): lista e fotove kthehej e tëra, pra kushdo me llogari merrte uid-të dhe fotot e krejt përdoruesve. Tani: ato që i kërkon
+// aplikacioni sipas uid-së (?uid=a,b: uid-i s'merret me mend dhe vetë fotoja është publike sipas saj); pa ?uid= (versionet e vjetra):
+// vetja dhe anëtarët e grupit. Administratori i sheh krejt (faqja "Përdoruesit").
+const FOTOT_MAKS_UID = 150;
+async function fototQeShoh(req, token, uid, ind) {
+  if (uid === ADMIN_UID) return ind;
+  const lejuar = new Set([uid]), kerkuar = new URL(req.url).searchParams.get('uid');
+  if (kerkuar !== null) kerkuar.split(',').slice(0, FOTOT_MAKS_UID).forEach(u => lejuar.add(u));
+  else {
+    const p = await lexoDoc('perdoruesit/' + uid, token), g = p && /^[A-Za-z0-9_-]{2,64}$/.test(String(p.grupi || '')) ? String(p.grupi) : '';
+    if (g) { try { (await listoIdte(token, 'grupet/' + g + '/anetaret')).forEach(u => lejuar.add(u)); } catch (e) { if (e.status !== 403) throw e; /* s'është më anëtar */ } }
+  }
+  const o = {};
+  lejuar.forEach(u => { if (Object.prototype.hasOwnProperty.call(ind, u)) o[u] = ind[u]; });
+  return o;
+}
 async function trajtoFotot(req, env, rruga, cors, pergjigju) {
   if (!env.FOTO) return pergjigju({ ok: false, arsye: 'mungon-kv' }, 500);
   // Vetë fotoja: publike (uid-i s'merret me mend), me cache të gjatë kur ka ?v=
@@ -848,22 +901,22 @@ async function trajtoFotot(req, env, rruga, cors, pergjigju) {
   const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   const uid = await verifikoTokenin(token);
   if (!uid) return pergjigju({ ok: false, arsye: 'pa-hyrje' }, 401);
-  if (req.method === 'GET' && rruga === '/fotot') return pergjigju({ ok: true, fotot: await riparoIndeksin(env, await lexoIndeksin(env)) });
+  if (req.method === 'GET' && rruga === '/fotot') return pergjigju({ ok: true, fotot: await fototQeShoh(req, token, uid, await riparoIndeksin(env, await lexoIndeksin(env))) });
   if (rruga !== '/foto') return pergjigju({ ok: false, arsye: 'rruga' }, 404);
   if (req.method === 'PUT') {
     const b = new Uint8Array(await req.arrayBuffer());
     if (!b.length || b.length > FOTO_MAKS) return pergjigju({ ok: false, arsye: 'madhesia' }, 413);
     const lloji = llojiIFotos(b);
     if (!lloji) return pergjigju({ ok: false, arsye: 'jo-foto' }, 415);
-    const koha = Date.now();
+    const koha = Date.now(), ind = await lexoIndeksin(env);
     await env.FOTO.put('foto:' + uid, b, { metadata: { koha, lloji } });
-    const ind = await lexoIndeksin(env); ind[uid] = koha;
+    ind[uid] = koha;
     await env.FOTO.put('indeksi', JSON.stringify(ind));
     return pergjigju({ ok: true, koha });
   }
   if (req.method === 'DELETE') {
-    await env.FOTO.delete('foto:' + uid);
     const ind = await lexoIndeksin(env); delete ind[uid];
+    await env.FOTO.delete('foto:' + uid);
     await env.FOTO.put('indeksi', JSON.stringify(ind));
     return pergjigju({ ok: true });
   }
@@ -1057,7 +1110,10 @@ async function llogariaSipasUid(at, uid) {
   const r = await thirrAuth(at, 'lookup', { localId: [uid] });
   if (!r.ok) throw new Error('auth-' + r.status);
   const u = ((await r.json()).users || [])[0];
-  return u && u.localId ? { uid: u.localId, emri: String(u.email || '').replace(DOMENI_I_EMAILIT, ''), ndalur: !!u.disabled } : null;
+  // v178: emri vetëm nga adresat e Stoku-t ("emri@stoku-app.local"). Regjistrimi te Firebase është i hapur edhe jashtë aplikacionit: një llogari me
+  // email tjetër s'ka emër (emri hyn te rruga 'rivendosjet/{emri}', që shkruhet me të drejtat e serverit).
+  const e = String((u && u.email) || ''), emri = e.endsWith(DOMENI_I_EMAILIT) ? e.slice(0, -DOMENI_I_EMAILIT.length) : '';
+  return u && u.localId ? { uid: u.localId, emri: /^[a-z0-9_.-]{3,64}$/.test(emri) ? emri : '', ndalur: !!u.disabled } : null;
 }
 // Llogaritë me këtë email: e verifikuara (e vetmja), përndryshe ato që e kanë shkruar pa e verifikuar ende
 async function llogariteMeEmail(at, email) {
@@ -1226,13 +1282,13 @@ async function trajtoEmailin(req, env, rruga, pergjigju) {
     if (!email) return pergjigju({ ok: false, arsye: 'email' }, 400);
     if (para && para.verifikuar) return pergjigju({ ok: false, arsye: 'ka-email' }, 409); // emailin e verifikuar e ndryshon vetëm vetë personi
     const l = await llogariaSipasUid(at, u);
-    if (!l || PA_EMAIL.includes(l.emri)) return pergjigju({ ok: false, arsye: 's-ekziston' }, 404);
+    if (!l || !l.emri || PA_EMAIL.includes(l.emri)) return pergjigju({ ok: false, arsye: 's-ekziston' }, 404);
     if ((await llogariteMeEmail(at, email)).verifikuar) return pergjigju({ ok: false, arsye: 'zene' }, 409);
     await vendosDoc('llogariaEmail/' + u, { email, verifikuar: false, koha: Date.now() }, at);
     return pergjigju({ ok: true, email, verifikuar: false });
   }
   const llog = await llogariaSipasUid(at, uid);
-  if (!llog || llog.ndalur) return pergjigju({ ok: false, arsye: 'pa-hyrje' }, 401);
+  if (!llog || llog.ndalur || !llog.emri) return pergjigju({ ok: false, arsye: 'pa-hyrje' }, 401);
   const im = await lexoDoc('llogariaEmail/' + uid, at);
   if (rruga === '/email/gjendja') return pergjigju({ ok: true, email: im ? im.email : '', verifikuar: !!(im && im.verifikuar), duhet: !PA_EMAIL.includes(llog.emri) && !!env.RESEND_API_KEY });
   if (PA_EMAIL.includes(llog.emri)) return pergjigju({ ok: false, arsye: 'leje' }, 403);

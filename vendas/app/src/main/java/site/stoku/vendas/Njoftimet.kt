@@ -111,6 +111,8 @@ class FcmSherbimi : FirebaseMessagingService() {
     override fun onNewToken(token: String) { Push.tokeniIRi(token) }
 
     override fun onMessageReceived(m: RemoteMessage) {
+        // Hyrja 142: pas daljes nga llogaria (edhe kur u bë pa internet) njoftimet e saj, me emrat e produkteve, s'dalin më në këtë telefon
+        if (!Push.meLlogari()) return
         val d = m.data
         // Pronari (28.11.2026): vetëm llojet e zgjedhura te Cilësimet → Njoftimet (ora i merr nga telefoni, ndaj filtrohen edhe aty)
         if (!Njoftimet.lejohetLloji(Njoftimet.llojiINjoftimit(d["nl"], d["tag"], d["lloji"], d["titulli"]))) return

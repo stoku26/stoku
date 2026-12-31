@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -52,6 +53,7 @@ object Regjistri {
     /** Rritet me çdo ndryshim të kujtesës (këtu ose nga Firebase): ekranet rifreskohen */
     val versioni: StateFlow<Int> get() = _versioni
     private var shkrimi: Job? = null
+    private val mbylljaEShkrimit = kotlinx.coroutines.sync.Mutex()
 
     private val ruajtja = object : RuajtjaEKujteses {
         override fun lexo(): String? = try { if (::skedari.isInitialized && skedari.exists()) skedari.readText() else null } catch (e: Exception) { null }
@@ -61,9 +63,10 @@ object Regjistri {
             shkrimi = scope.launch {
                 delay(800)
                 withContext(Dispatchers.IO) {
+                    // Hyrja 142: një shkrim në një kohë (të dy shkruajnë te i njëjti skedar i përkohshëm, dhe ndërprerja s'e ndal shkrimin e nisur)
                     try {
-                        Dyqani.shkruajSigurt(skedari, teksti())
-                    } catch (e: Exception) { /* memoria plot: mbetet vetëm në memorie */ }
+                        mbylljaEShkrimit.withLock { Dyqani.shkruajSigurt(skedari, teksti()) }
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { /* memoria plot: mbetet vetëm në memorie */ }
                 }
             }
         }
@@ -313,7 +316,7 @@ object Regjistri {
                 return@addSnapshotListener
             }
             val remote = pjesetE(s.documents)
-            val n = kujtesa.bashko(remote)
+            val n = kujtesa.bashko(if (admin) Kujtesa.paTeKontrolluarat(remote) else remote) // Hyrja 142: "e kontrolluar" vetëm nga regjistri
             if (!grupiGati) { grupiGati = true; grupiPritje.addAll(kujtesa.perDergim(remote)) } // çfarë di kjo pajisje më mirë shkon te grupi
             planifikoGrupin()
             if (n > 0) _versioni.value++
@@ -449,6 +452,14 @@ object Regjistri {
     /** Furnizuesit e kontrolluar (jo ata në pritje) nga kujtesa dhe stoku */
     fun furnizuesit(): List<String> =
         Furnizuesit.lista(emptyList(), Dyqani.g.produktet, kujtesa.lista(), kujtesa.furnizuesit()).filter { !it.nePritje }.map { it.emri }
+
+    /** Hyrja 142: një llogari tjetër në këtë telefon: çfarë mësoi e para hiqet vetëm këtej (dëgjuesit s'njoftohen, pra asgjë s'fshihet në cloud) */
+    fun harroLlogarine() {
+        kohezMesimi?.cancel()
+        regjNdryshuar.clear(); grupiPritje.clear()
+        kujtesa.pastro()
+        _versioni.value++
+    }
 
     /** Vetëm për testet e pamjeve */
     fun vendosPerProve(autori: String, admin: Boolean, hyrjet: Map<String, Any?>) {

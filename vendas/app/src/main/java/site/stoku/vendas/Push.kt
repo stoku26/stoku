@@ -7,6 +7,8 @@ import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,8 +16,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import site.stoku.logjika.Json
 import site.stoku.logjika.Marketet
@@ -39,7 +42,7 @@ import java.util.TimeZone
  */
 object Push {
     const val URL_PUSH = "https://stoku-push.mendurb.workers.dev"
-    const val VERSIONI_WORKER = 177 // Hyrja 136: emaili i llogarisë (Worker 177); Hyrja 111: /admin/fshi edhe për veten (Worker 176); Hyrja 103: lista e fotove riparohet vetë (Worker 175); Hyrja 102: /admin/fshi (Worker 174); Hyrja 78: /ora/oret, /ora/shkeput-tel, /ora/emri (Worker 173); Hyrja 68: njoftimi ditor me të skaduarat (Worker 172); 171: /grupi (ftesat/kërkesat si push)
+    const val VERSIONI_WORKER = 178 // Hyrja 142: kufijtë e kodit të orës, /fotot?uid= (Worker 178); Hyrja 136: emaili i llogarisë (Worker 177); Hyrja 111: /admin/fshi edhe për veten (Worker 176); Hyrja 103: lista e fotove riparohet vetë (Worker 175); Hyrja 102: /admin/fshi (Worker 174); Hyrja 78: /ora/oret, /ora/shkeput-tel, /ora/emri (Worker 173); Hyrja 68: njoftimi ditor me të skaduarat (Worker 172); 171: /grupi (ftesat/kërkesat si push)
     private val scope = MainScope() + StokuApp.trajtuesi(false)
     private val _tokeni = MutableStateFlow(StokuApp.prefsOse("fcm", ""))
     val tokeni: StateFlow<String> get() = _tokeni
@@ -57,14 +60,15 @@ object Push {
     fun nis() {
         if (nisur) return
         nisur = true
-        scope.launch { try { FirebaseMessaging.getInstance().token.await()?.let { tokeniIRi(it) } } catch (e: Exception) { } }
+        scope.launch { try { pastroTokenin(); FirebaseMessaging.getInstance().token.await()?.let { tokeniIRi(it) } } catch (e: Exception) { } }
         // Hyrja/dalja, grupi dhe lejet: pajisja regjistrohet ose hiqet nga grupi
         scope.launch {
             combine(Llogaria.perdoruesi, Grupi.gjendja, Llogaria.lejet) { p, g, _ -> Triple(p?.uid, if (g.qasja == "anetar") g.grupi else null, Llogaria.leja("grupi")) }
                 .distinctUntilChanged().collect { (u, _, lejaGrupi) ->
                     if (u == null) return@collect
-                    try { if (lejaGrupi) aktivizo(false) else hiqNgaGrupi() } catch (e: Exception) { }
                     try { pastroOrarinEJetim() } catch (e: Exception) { }
+                    if (StokuApp.prefsOse("fcm_pastro", "").isNotEmpty()) try { if (pastroTokenin()) withTimeoutOrNull(20000) { FirebaseMessaging.getInstance().token.await() }?.let { tokeniIRi(it) } } catch (e: Exception) { }
+                    try { if (lejaGrupi) aktivizo(false) else hiqNgaGrupi() } catch (e: Exception) { }
                 }
         }
         // Afatet → kopja për njoftimin ditor dhe orën (me pak vonesë, që ndryshimet e njëpasnjëshme të shkojnë bashkë)
@@ -80,6 +84,21 @@ object Push {
     }
 
     private fun uid(): String? = try { FirebaseAuth.getInstance().currentUser?.uid } catch (e: Exception) { null }
+    /** Njoftimet e grupit dhe ai ditor janë të një llogarie: pas daljes s'shfaqen më (FcmSherbimi) */
+    fun meLlogari(): Boolean = uid() != null
+
+    private val mbylljaETokenit = Mutex()
+    /**
+     * Hyrja 142 (privatësia): kur dalja nga llogaria bëhet pa internet, serveri e ka ende këtë telefon te grupi dhe te njoftimi ditor i
+     * llogarisë së mëparshme. Sapo të ketë internet tokeni i vjetër fshihet te Google (s'merr më asgjë) dhe merret një i ri.
+     * → true kur s'ka (më) çka të pastrohet
+     */
+    private suspend fun pastroTokenin(): Boolean = mbylljaETokenit.withLock {
+        if (StokuApp.prefsOse("fcm_pastro", "").isEmpty()) return@withLock true
+        val u = try { withTimeoutOrNull(20000) { FirebaseMessaging.getInstance().deleteToken().await(); true } == true } catch (e: Exception) { false }
+        if (u) { StokuApp.vendosPref("fcm", ""); StokuApp.vendosPref("fcm_pastro", ""); _tokeni.value = "" }
+        u
+    }
     private fun emri(): String = Llogaria.perdoruesi.value?.emri.orEmpty()
 
     /** hashTekst i ekipa.js (djb2 me xor), në bazën 36 */
@@ -94,10 +113,11 @@ object Push {
     // ---------------- Kërkesat te Worker-i ----------------
     class Pergjigja(val ok: Boolean, val te: Obj, val arsye: String)
 
-    private suspend fun kerkese(rruga: String, trup: Any?, meToken: Boolean = true): Pergjigja = withContext(Dispatchers.IO) {
+    // Hyrja 142: lidhja bllokuese s'ndalet dot, prandaj bëhet më vete: kur thirrësi s'pret më (p.sh. "Dil" me Wi-Fi pa internet) vazhdon menjëherë
+    private suspend fun kerkese(rruga: String, trup: Any?, meToken: Boolean = true): Pergjigja = scope.async(Dispatchers.IO) {
         try {
             val token = if (meToken) (withTimeoutOrNull(15000) { FirebaseAuth.getInstance().currentUser?.getIdToken(false)?.await()?.token }
-                ?: return@withContext Pergjigja(false, emptyMap(), "pa-hyrje")) else null
+                ?: return@async Pergjigja(false, emptyMap(), "pa-hyrje")) else null
             val c = URL(URL_PUSH + rruga).openConnection() as HttpURLConnection
             c.connectTimeout = 15000; c.readTimeout = 20000
             if (trup != null) {
@@ -113,7 +133,7 @@ object Push {
             if (ok) StokuApp.vendosPref("push_server", System.currentTimeMillis().toString())
             Pergjigja(ok, j, (j["arsye"] as? String) ?: if (ok) "" else "http-$kodi")
         } catch (e: Exception) { Pergjigja(false, emptyMap(), "rrjeti") }
-    }
+    }.await()
 
     /** Hyrja 136: thirrjet /email/… (Emaili.kt) */
     internal suspend fun thirrEmailin(rruga: String, trup: Map<String, Any?>, meToken: Boolean = true): Pergjigja = kerkese(rruga, trup, meToken)
@@ -176,13 +196,16 @@ object Push {
         return if (g == null) "pa-grup" else if (lexoPref("push_regjistrim")?.get("pritje") == true) "kohe" else "ok"
     }
 
-    /** Pa lejen "Grupi" ose pas daljes: pajisja s'merr më kërkesat dhe njoftimet e grupit */
-    suspend fun hiqNgaGrupi() {
-        val r = lexoPref("push_regjistrim") ?: return
+    /** Pa lejen "Grupi" ose pas daljes: pajisja s'merr më kërkesat dhe njoftimet e grupit. → true kur serveri e konfirmoi (ose s'kishte gjë) */
+    suspend fun hiqNgaGrupi(): Boolean {
+        val r = lexoPref("push_regjistrim") ?: return true
         val g = r["grupi"] as? String; val id = r["id"] as? String
-        if (g != null && id != null) try { withTimeoutOrNull(5000) { FirebaseFirestore.getInstance().collection("grupet").document(g).collection("push").document(id).delete().await() } } catch (e: Exception) { }
+        val ok = if (g == null || id == null) true else try {
+            withTimeoutOrNull(5000) { FirebaseFirestore.getInstance().collection("grupet").document(g).collection("push").document(id).delete().await(); true } == true
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { false }
         shkruajPref("push_regjistrim", null)
         versioni.value++
+        return ok
     }
 
     /** Push-i i grupit punon (pajisja e regjistruar te ky grup, serveri u përgjigj në 7 ditët e fundit) */
@@ -271,15 +294,37 @@ object Push {
         return vendosOrarin(true, o["ora"] as? String ?: "08:00") == "ok"
     }
 
-    /** Në dalje nga llogaria: kjo pajisje s'merr më njoftimet e kësaj llogarie */
+    /**
+     * Hyrja 142 (si rinovoOrarinNesesMungon te web-i): kur Google e refuzon tokenin, serveri e heq orarin dhe njoftimi ditor heshtte derisa
+     * përdoruesi ta hapte vetë Cilësimet → Njoftimet. Tani kontrollohet kur hapet aplikacioni (më së shumti çdo 3 orë).
+     */
+    suspend fun kontrolloOrarin() {
+        if (orariIm()?.get("aktiv") != true || pajisja() == null) return
+        val tani = System.currentTimeMillis()
+        if (tani - (StokuApp.prefsOse("orari_kontrolli", "").toLongOrNull() ?: 0L) in 0 until 3 * 3600000L) return
+        StokuApp.vendosPref("orari_kontrolli", tani.toString())
+        val st = statusi()
+        if (st.serveri == null || st.im == null) StokuApp.vendosPref("orari_kontrolli", "") // pa internet: herën tjetër
+        else rinovoNesesMungon(st)
+    }
+
+    /**
+     * Në dalje nga llogaria: kjo pajisje s'merr më njoftimet e kësaj llogarie. Pa konfirmimin e serverit (p.sh. pa internet, ose kur dalja
+     * s'pret më) mbetet shenja "fcm_pastro" dhe tokeni ndërrohet herën tjetër: shih pastroTokenin.
+     */
     suspend fun caktivizo() {
+        val prisnim = StokuApp.prefsOse("fcm_pastro", "").isNotEmpty()
         val o = orariIm()
-        if (o?.get("aktiv") == true) {
-            val r = withTimeoutOrNull(8000) { vendosOrarin(false, o["ora"] as? String ?: "08:00") }
-            if (r != "ok") StokuApp.vendosPref("orari_pastro", System.currentTimeMillis().toString())
+        val orariAktiv = o?.get("aktiv") == true
+        if (orariAktiv || lexoPref("push_regjistrim") != null) StokuApp.vendosPref("fcm_pastro", "1")
+        val (orariOk, grupiOk) = coroutineScope {
+            val a = async { !orariAktiv || withTimeoutOrNull(8000) { vendosOrarin(false, o?.get("ora") as? String ?: "08:00") } == "ok" }
+            val b = async { hiqNgaGrupi() }
+            a.await() to b.await()
         }
+        if (!orariOk) StokuApp.vendosPref("orari_pastro", System.currentTimeMillis().toString())
         shkruajPref("orari", null); shkruajPref("orari_afatet", null)
-        withTimeoutOrNull(5000) { hiqNgaGrupi() }
+        if (orariOk && grupiOk && !prisnim) StokuApp.vendosPref("fcm_pastro", "")
     }
 
     /** Pas një daljeje pa internet: orari i llogarisë së mëparshme për këtë pajisje hiqet nga serveri */

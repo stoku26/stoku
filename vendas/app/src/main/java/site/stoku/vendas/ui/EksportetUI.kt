@@ -299,7 +299,7 @@ private fun KalendariIDiteve(numrat: Map<java.time.LocalDate, Int>, zgjedhur: Se
             Text(MUAJT[muaji.monthValue - 1] + " " + muaji.year, style = tx(15, 700, n.ink), modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(n.surface2).clickable { muaji = muaji.plusMonths(1) }, contentAlignment = Alignment.Center) { Text("›", style = tx(22, 500, n.ink)) }
         }
-        Row(Modifier.fillMaxWidth()) { listOf("H", "M", "M", "E", "P", "S", "D").forEach { Text(it, style = tx(11, 700, n.faint), modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
+        Row(Modifier.fillMaxWidth()) { (if (Gjuha.en) listOf("M", "T", "W", "T", "F", "S", "S") else listOf("H", "M", "M", "E", "P", "S", "D")).forEach { Text(it, style = tx(11, 700, n.faint), modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
         val bosh = muaji.atDay(1).dayOfWeek.value - 1
         val qelizat = List(bosh) { null } + (1..muaji.lengthOfMonth()).map { muaji.atDay(it) }
         qelizat.chunked(7).forEach { jv ->

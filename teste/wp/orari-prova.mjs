@@ -69,7 +69,7 @@ push = []; await run(ora(17, 7, 6), '* * * * *'); ok(push.length === 1, '17:07 �
 push = []; await run(ora(17, 20, 6), '* * * * *'); ok(JSON.parse(kv.get('orari-cron')).koha === ora(17, 20, 6), 'orari-cron rifreskohet pas 10 min');
 { const r = await worker.fetch(new Request('https://w.test/', { method: 'GET' }), env, {}); const h = await r.json(); ok(h.cronShprehja === '* * * * *', 'health: cronShprehja', h.cronShprehja); }
 // 4c. ora ndryshohet në të njëjtën ditë pas dërgimit → vjen edhe në orën e re
-{ const i4 = JSON.parse(kv.get('orari-indeksi')); ok(i4[cel].dita === '2026-10-06', 'dita e 6: u dërgua në 17:07', i4[cel]); }
+{ const i4 = JSON.parse(kv.get('orari-gjendja')); ok(i4[cel].dita === '2026-10-06', 'dita e 6: u dërgua në 17:07', i4[cel]); }
 { const realNow = Date.now; Date.now = () => ora(17, 30, 6);
   await thirr({ aktiv: true, ora: '18:10', tz: 'Europe/Belgrade', pajisja });
   await thirr({ aktiv: true, ora: '18:10', tz: 'Europe/Belgrade', pajisja }); // e njëjta orë sërish: s'ndryshon gjë

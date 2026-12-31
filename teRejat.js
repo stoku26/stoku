@@ -21,6 +21,12 @@
   'use strict';
 
   var LISTA = [
+    { v: 384, versioni: '1.83.3', data: '2026-12-31', titulli: 'Siguria dhe rregullime', pikat: [
+      'Stoku u kontrollua i tëri: u ndreqën gabime të vogla dhe u forcua siguria.',
+      'Kur hyn sërish në një grup, kolegët i shohin menjëherë afatet dhe produktet e tua.',
+      'Mesazhet tregojnë qartë kur s\'ka internet dhe kur fjalëkalimi s\'është i saktë.',
+      'Te etiketat PDF shkronjat e huaja (p.sh. serbisht, turqisht) dalin të lexueshme.'
+    ] },
     { v: 383, versioni: '1.83.2', data: '2026-12-31', titulli: 'Afatet: njësoj kudo', platforma: 'tel', pikat: [
       'Butonat sipër zbehen qetë kur e ngjit listën, pa u përkulur, njësoj si te aplikacioni Android.'
     ] },

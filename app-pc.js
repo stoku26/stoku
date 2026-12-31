@@ -320,7 +320,7 @@
   function eshteZero(p) { return (p.sasia | 0) <= 0; }
   // barkodi → [produkte në foldera të ndryshëm]
   function hartaEBarkodeve() {
-    var h = {};
+    var h = Object.create(null); // v384: çelësat janë tekste të shkruara (barkod, furnizues, folder): pa prototip
     teGjithaProduktet().forEach(function (p) { (h[p.barkodi] = h[p.barkodi] || []).push(p); });
     return h;
   }
@@ -504,7 +504,7 @@
   function ruajTeFshiratNeKopje(folderaRe, produktetRe) {
     var u = perdoruesi();
     if (!u || pajisjaEshteEPaprekur()) return;
-    var idRe = {}, barkodetRe = {}, fH = {}, meProdukte = {};
+    var idRe = {}, barkodetRe = Object.create(null), fH = {}, meProdukte = {};
     (folderaRe || []).forEach(function (f) { if (f && f.id) idRe[f.id] = true; });
     Object.keys(produktetRe || {}).forEach(function (k) { var p = produktetRe[k]; if (p) barkodetRe[p.barkodi] = true; });
     Object.keys(produktet).forEach(function (k) { var p = produktet[k]; if (p) meProdukte[p.kategoriaId] = true; });
@@ -1855,12 +1855,7 @@
     furnizuesitPerSugjerim().forEach(function (f) { var o = el('option'); o.value = f; dl.appendChild(o); });
   }
 
-  function barkodIVlefshem(b) {
-    if (!b) return 'Shkruaj barkodin.';
-    if (b.length > 64) return 'Barkodi është shumë i gjatë.';
-    if (b.indexOf('::') !== -1 || /\s/.test(b)) return 'Barkodi s\'mund të ketë hapësira ose "::".';
-    return null;
-  }
+  function barkodIVlefshem(b) { return AF.gabimiIBarkodit(b); } // null = në rregull (v384: i përbashkët, te afatet.js)
 
   function ruajProduktin() {
     if (!pr) return;
@@ -2000,6 +1995,7 @@
   }
 
   function zhvendosProduktet(keys, cak) {
+    if (!folderSipasId(cak.id)) { toast('Folderi u fshi nga një pajisje tjetër.'); return; } // v384: u fshi ndërsa dritarja ishte hapur (produktet mbeteshin pa folder)
     keys = keys.filter(function (k) { return produktet[k] && produktet[k].kategoriaId !== cak.id; });
     if (!keys.length || !leja('stokuNdrysho')) return;
     var bashkuar = 0, tani = Date.now();
@@ -2083,7 +2079,8 @@
     var po = await konfirmo('Të fshihet folderi "' + f.emri + '"?',
       brenda.length ? 'Do të fshihet folderi bashkë me ' + produkteTekst(brenda.length) + ' brenda tij, në të gjitha pajisjet.\n\nMund ta zhbësh menjëherë pas fshirjes.' : 'Folderi është bosh.',
       'Fshi folderin', brenda.length ? 3 : 0);
-    if (!po) return;
+    if (!po || !leja('stokuFshi')) return;
+    brenda = produktetEFolderit(f.id); // v384: ndërsa pyetja ishte hapur, një pajisje tjetër mund të ketë shtuar produkte
     var reg = ndrysho(function (api) {
       brenda.forEach(function (p) { api.fshij(celesi(f.id, p.barkodi)); });
       foldera = foldera.filter(function (x) { return x.id !== f.id; });
@@ -2099,6 +2096,7 @@
     if (!brenda.length) { toast('Folderi është bosh.'); return; }
     var po = await konfirmo('Të fshihen të gjitha produktet?', (brenda.length === 1 ? 'Do të fshihet 1 produkt' : 'Do të fshihen të gjitha ' + brenda.length + ' produktet') + ' nga folderi "' + f.emri + '". Folderi mbetet.\n\nKëshillë: eksporto fillimisht në Excel nëse do një kopje.', 'Fshi të gjitha', 5);
     if (!po) return;
+    brenda = produktetEFolderit(f.id); // v384
     var reg = ndrysho(function (api) { brenda.forEach(function (p) { api.fshij(celesi(f.id, p.barkodi)); }); });
     toast((brenda.length === 1 ? 'U fshi 1 produkt' : 'U fshinë ' + brenda.length + ' produkte') + ' nga "' + f.emri + '".', { veprimi: function () { zhbej(reg); } });
   }
@@ -2340,7 +2338,7 @@
     var meFolder = !folderi && !krejt && grupet.length === 1;
     var meFurn = prod.some(function (p) { return !!p.furnizuesi; }); // v212: kolona e furnizuesit vetëm kur dikush e ka
 
-    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    var doc = EX.pergatitPdf(new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }));
     var W = 210, H = 297, M = 14, y = M;
     var ngjyra = [21, 101, 192];
     var kol = meFolder
@@ -2459,7 +2457,7 @@
     if (!jsPdfGati()) return;
     if (!window.JsBarcode) { toast('Biblioteka e barkodeve s\'është gati. Rifresko faqen me internet.'); return; }
     var prod = lista ? lista.slice() : teGjithaProduktet().sort(krahuesiFolderEmer);
-    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    var doc = EX.pergatitPdf(new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }));
     var fGj = 210, fL = 297, mV = 8, kolona = 3, rreshta = 8, bosh = 3;
     var qGj = (fGj - 2 * mV - (kolona - 1) * bosh) / kolona;
     var qL = (fL - 2 * mV - (rreshta - 1) * bosh) / rreshta;
@@ -2670,10 +2668,10 @@
     var kfu = paFurnizues() ? -1 : parseInt($('imKolFurnizuesi').value, 10); // v252
     var caku = $('imCaku').value, menyra = $('imMenyra').value;
     var rreshtat = ka ? sh.rows.slice(1) : sh.rows;
-    var emratFolder = {};
+    var emratFolder = Object.create(null);
     foldera.forEach(function (f) { emratFolder[f.emri.toLowerCase()] = f.id; });
-    var plan = { rreshta: [], teRinj: 0, perditesime: 0, kaluar: 0, gabime: 0, folderaTeRinj: {} };
-    var neKete = {}; // për barkodet që përsëriten brenda skedarit
+    var plan = { rreshta: [], teRinj: 0, perditesime: 0, kaluar: 0, gabime: 0, folderaTeRinj: Object.create(null) };
+    var neKete = Object.create(null); // për barkodet që përsëriten brenda skedarit
     rreshtat.forEach(function (r, i) {
       var b = vleraNeTekst(r[kb]);
       var emri = ke >= 0 ? vleraNeTekst(r[ke]) : '';
@@ -2686,7 +2684,7 @@
       if (!b) rr.gabim = 'pa barkod';
       else if (barkodIVlefshem(b)) rr.gabim = 'barkod i pavlefshëm';
       else if (s === null && ks >= 0) s = rr.s = 0;
-      if (!rr.gabim && isNaN(s)) rr.gabim = 'sasi e pavlefshme';
+      if (!rr.gabim && (isNaN(s) || Math.abs(s) > 999999)) rr.gabim = 'sasi e pavlefshme'; // v384: më shumë se 6 shifra = barkod në kolonën e gabuar (si kudo tjetër)
       if (!rr.gabim) {
         if (caku === '__kolona') {
           var emerF = fEmri || 'Importuar', lc = emerF.toLowerCase();
@@ -2752,7 +2750,7 @@
     var para = {};             // produktet që ekzistonin para importit
     Object.keys(produktet).forEach(function (k) { para[k] = true; });
     var shkruar = {};          // produktet e prekura tashmë nga ky import (barkod i përsëritur në skedar → mblidhet)
-    var idTeRinj = {};
+    var idTeRinj = Object.create(null);
     var n = 0, perKujtese = [];
     var reg = ndrysho(function (api) {
       plan.rreshta.forEach(function (r) {
@@ -3060,7 +3058,7 @@
   }
   // ---------- v319: Cilësimet → Llogaria → "Pajisjet ku je i kyçur" (pajisjet.js) ----------
   // Pronari: "me i pa pajisjet ku osht i kyqt qaj perdorues edhe me pas mundesi me e shkyq llogarin prej ku don"
-  var __pajL = [], __pajNdal = null;
+  var __pajL = [], __pajNdal = null, __pajGabim = false, __pajProva = null;
   var IK_PAJ = {
     tel: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg>',
     pc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>'
@@ -3071,7 +3069,7 @@
     var el = $('llPajisjet');
     if (!el) return;
     el.textContent = '';
-    if (!__pajL.length) { var h = document.createElement('div'); h.className = 'hint'; h.style.margin = '12px 0'; h.textContent = 'Duke i ngarkuar pajisjet…'; el.appendChild(h); return; }
+    if (!__pajL.length) { var h = document.createElement('div'); h.className = 'hint'; h.style.margin = '12px 0'; h.textContent = __pajGabim ? 'Pajisjet s\'u lexuan. Kontrollo internetin dhe provo sërish.' : 'Duke i ngarkuar pajisjet…'; el.appendChild(h); return; }
     __pajL.forEach(function (x) {
       var r = document.createElement('div'); r.className = 'll-paj'; r.setAttribute('data-id', x.id);
       var ik = document.createElement('span'); ik.className = 'll-paj__ik'; ik.innerHTML = x.lloji === 'pc' ? IK_PAJ.pc : IK_PAJ.tel; r.appendChild(ik);
@@ -3120,7 +3118,10 @@
       kurNdryshonLlogaria();
       toast('U shkëpute nga llogaria nga një pajisje tjetër.', { ms: 6000 });
     });
-    __pajNdal = P.degjoListen(function (l) { __pajL = l; vizatoPajisjet(); }, function () { /* pa rregullat e reja: lista mbetet bosh */ });
+    __pajNdal = P.degjoListen(function (l) { __pajL = l; __pajGabim = false; vizatoPajisjet(); }, function () {
+      __pajGabim = true; vizatoPajisjet(); // v384: më parë mbetej "Duke i ngarkuar pajisjet…" përgjithmonë
+      clearTimeout(__pajProva); __pajProva = setTimeout(function () { if (__pajGabim) nisPajisjet(); }, 60000);
+    });
     vizatoPajisjet();
   }
   window.addEventListener('stoku-auth-ndryshoi', nisPajisjet);
@@ -3190,10 +3191,12 @@
   $('opsNdryshoEmrin').addEventListener('click', async function () {
     var v = $('opsEmriRi').value.trim();
     if (!/^[a-zA-Z0-9_.-]{3,}$/.test(v)) { $('opsLlGabim').textContent = 'Emri duhet të ketë të paktën 3 shkronja/numra (a–z, 0–9, _ . -).'; return; }
-    if (await ndryshimLlogarie(function () { return window.__stokuCloud.ndryshoEmrin(v); })) {
-      $('opsEmriRi').value = ''; rifreskoLlogarine(); toast('Emri i përdoruesit u ndryshua.');
-      if (typeof ekK !== 'undefined' && ekK && ekK.pasNdryshimitTeEmrit) ekK.pasNdryshimitTeEmrit(); // v302
-    }
+    // v384: grupi dhe ora e marrin emrin e ri menjëherë edhe kur u kërkua fjalëkalimi (më parë vetëm në rrugën pa konfirmim)
+    if (await ndryshimLlogarie(async function () {
+      var r = await window.__stokuCloud.ndryshoEmrin(v);
+      if (r.ok && typeof ekK !== 'undefined' && ekK && ekK.pasNdryshimitTeEmrit) ekK.pasNdryshimitTeEmrit(); // v302
+      return r;
+    })) { $('opsEmriRi').value = ''; rifreskoLlogarine(); toast('Emri i përdoruesit u ndryshua.'); }
   });
 
   // ---------- v351 (Google Play): Cilësimet → Llogaria → "Fshi llogarinë" (vetë përdoruesi; jo administratori) ----------
@@ -3217,7 +3220,7 @@
       var r = await c.fshiLlogarineTime(f.value);
       if (!r || !r.ok) {
         btn.disabled = false; btn.textContent = 'Fshi llogarinë';
-        gab.textContent = r && r.arsye === 'fjalekalimi' ? 'Fjalëkalimi s\'është i saktë.' : 'Llogaria s\'u fshi. Kontrollo internetin dhe provo prapë.';
+        gab.textContent = r && r.kodi === 'auth/too-many-requests' ? 'Shumë përpjekje. Prit pak dhe provo përsëri.' : r && r.arsye === 'fjalekalimi' ? 'Fjalëkalimi s\'është i saktë.' : 'Llogaria s\'u fshi. Kontrollo internetin dhe provo prapë.';
         return;
       }
       try { Object.keys(localStorage).filter(function (k) { return k.indexOf('stoku:') === 0 && k !== 'stoku:orari:pastro'; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* ok */ }
@@ -3236,7 +3239,7 @@
   $('opsKonfirmoRiaut').addEventListener('click', async function () {
     if (!riaut) return;
     var a = await window.__stokuCloud.riautentifikohu($('opsFjalekalimiAktual').value);
-    if (!a.ok) { $('opsLlGabim').textContent = 'Fjalëkalimi aktual s\'është i saktë.'; return; }
+    if (!a.ok) { $('opsLlGabim').textContent = a.kodi === 'auth/network-request-failed' || a.kodi === 'auth/too-many-requests' ? tekstiGabimit(a.kodi) : 'Fjalëkalimi aktual s\'është i saktë.'; return; } // v384
     var fn = riaut; riaut = null;
     $('opsFjalekalimiAktual').value = '';
     $('opsRiaut').classList.add('fsheh');
@@ -3553,7 +3556,7 @@
   function zgjidhSkeden(f) {
     if ((f === 'perdoruesit' && !eshteAdminiIStokut()) || (f === 'stoku' && !leja('stoku')) || (f === 'harta' && !lejaHarta())) f = 'pamja';
     opsFaqja = f;
-    if (f === 'perdoruesit') { pd.uid = null; $('pdKerkoInp') && ($('pdKerkoInp').value = ''); pdShenoTeParet(); }
+    if (f === 'perdoruesit') { pd.uid = null; pdRifillo(); $('pdKerkoInp') && ($('pdKerkoInp').value = ''); pdShenoTeParet(); }
     if (f === 'stoku') {
       furnNeEditim = null; $('opsFurnKerko').value = ''; rifreskoFurnizuesit(); kujNeEditim = null; $('opsKujKerko').value = ''; kujSaShfaqen = pritjeSaShfaqen = KUJ_MAKS; rifreskoKujtesen();
     }
@@ -3842,9 +3845,20 @@
     var c = window.__stokuCloud;
     if (pd.ndal.length || !c || !c.ekipa || !c.ekipa.degjoKrejtLlogarite || !c.lejet || !eshteAdminiIStokut()) return;
     pd.ndal.push(c.ekipa.degjoKrejtLlogarite(function (l) { pd.llogarite = l; pd.gabimLlogari = false; pdNdryshoi(); },
-      function () { pd.gabimLlogari = true; pdRifresko(); }));
+      function () { pd.gabimLlogari = true; pdPasGabimit(); pdRifresko(); }));
     pd.ndal.push(c.lejet.degjoKrejt(function (m) { pd.lejet = m; pd.gabimLejet = false; pdNdryshoi(); },
-      function () { pd.gabimLejet = true; pd.lejet = pd.lejet || {}; pdNdryshoi(); })); // rregullat para v230
+      function () { pd.gabimLejet = true; pd.lejet = pd.lejet || {}; pdPasGabimit(); pdNdryshoi(); })); // rregullat para v230
+  }
+  // v384: dëgjuesi i Firestore-it që jep gabim ndalet përgjithmonë: provohet sërish pas një minute dhe sa herë hapet faqja
+  // (deri tani lista mbetej "Llogaritë s'u lexuan" derisa rifreskohej krejt faqja)
+  var pdProva = null;
+  function pdPasGabimit() { clearTimeout(pdProva); pdProva = setTimeout(pdRifillo, 60000); }
+  function pdRifillo() {
+    if ((!pd.gabimLlogari && !pd.gabimLejet) || !eshteAdminiIStokut()) return;
+    clearTimeout(pdProva);
+    pd.ndal.forEach(function (f) { try { f(); } catch (e) { /* ok */ } });
+    pd.ndal = [];
+    pdNis();
   }
   function pdNdal() {
     pd.ndal.forEach(function (f) { try { f(); } catch (e) { /* ok */ } });
@@ -4342,14 +4356,14 @@
     return te.length ? te[0].furnizuesi : '';
   }
   function furnizuesit() {
-    var m = {};
+    var m = Object.create(null);
     afatet.forEach(function (a) { if (a.furnizuesi) m[a.furnizuesi] = true; });
     return Object.keys(m).sort(function (a, b) { return a.localeCompare(b, 'sq'); });
   }
   // v211: sugjerimet e furnizuesit për këdo: afatet e mia + furnizuesit e miratuar të grupit + lista e administratorit
   // (e lexon çdo përdorues i kyçur, edhe jashtë grupit). Shfletuesi i filtron sipas shkronjave që shtyp.
   function furnizuesitPerSugjerim() {
-    var m = {};
+    var m = Object.create(null);
     function shto(f) { f = String(f || '').replace(/\s+/g, ' ').trim(); var c = f.toLocaleLowerCase('sq'); if (f && !m[c]) m[c] = f; }
     afatet.forEach(function (a) { shto(a.furnizuesi); });
     try {
@@ -4415,7 +4429,7 @@
     var cl = window.__stokuCloud;
     var r = cl && cl.merrDyqaninEPerdoruesit ? await cl.merrDyqaninEPerdoruesit(a.uid) : null;
     if (pdAf.uid !== a.uid) return;
-    pdAf.rez = r && r.ok ? { afatet: (r.gjendja && r.gjendja.afatet) || [], marketet: (r.gjendja && r.gjendja.marketet) || [] } : { gabim: true };
+    pdAf.rez = r && r.ok ? { afatet: EKL.afatetEPastra(r.gjendja && r.gjendja.afatet), marketet: MK.pastro(r.gjendja && r.gjendja.marketet) } : { gabim: true }; // v384: të pastruara
     pdafVizato();
   }
   function pdafVizato() {
@@ -5748,7 +5762,7 @@
     var radha = [];
     var frag = { appendChild: function (x) { radha.push(x); } };
     function sipasFurnizuesit(l, nen) {
-      var grupet = {};
+      var grupet = Object.create(null);
       l.forEach(function (a) { var f = a.furnizuesi || ''; (grupet[f] = grupet[f] || []).push(a); });
       Object.keys(grupet).sort(function (a, b) { return !a ? 1 : !b ? -1 : a.localeCompare(b, 'sq'); }).forEach(function (f) {
         var g = grupet[f];
@@ -5977,7 +5991,7 @@
   ['apPeriudha', 'apFurn', 'apRend'].forEach(function (id) { $(id).addEventListener('change', function () { apRifresko(false); }); });
   $('apKrijo').addEventListener('click', apKrijo);
   // ---- Eksporto si foto ----
-  var aefZgj = {}, aefFurn = [];
+  var aefZgj = Object.create(null), aefFurn = [];
   function aefAfatet() { return afatetEMarketit().filter(function (a) { return AF.statusi(a) !== 'hequr'; }).sort(AF.krahaso); }
   function aefNormalizo(t) { return String(t || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function aefRifresko() {
@@ -6013,7 +6027,7 @@
     var pa = paFurnizues();
     aefFurn = pa ? [] : AF.furnizuesitELista(te);
     aefFurn.forEach(function (f) { f.sk = te.filter(function (a) { return AF.celesiFurnizuesit(a) === f.celes && AF.statusi(a) === 'skaduar'; }).length; });
-    aefZgj = {};
+    aefZgj = Object.create(null);
     if (aefFurn.length === 1) aefZgj[aefFurn[0].celes] = 1;
     $('aefKerko').value = '';
     aefVizatoListen();
@@ -6049,7 +6063,7 @@
   }
   $('aefKrejt').addEventListener('click', function () {
     var krejt = aefFurn.length && aefFurn.every(function (f) { return aefZgj[f.celes]; });
-    aefZgj = {};
+    aefZgj = Object.create(null);
     if (!krejt) aefFurn.forEach(function (f) { aefZgj[f.celes] = 1; });
     aefRifresko();
   });
@@ -6945,18 +6959,20 @@
   function ruajLeximinStok() {
     var fid = $('lxFolderi').value;
     if (!fid || !folderSipasId(fid)) { toast('Zgjidh folderin ku do të importohen produktet.'); return; }
-    var teVlefshem = [], pa = 0;
+    var teVlefshem = [], pa = 0, keq = null;
     lx.rreshtat.forEach(function (r) {
       var bosh = !r.barkodi && !r.emri && !r.furnizuesi && (r.sasia === '' || r.sasia === undefined);
       if (bosh) return;
       var b = (r.barkodi || '').trim();
       if (!b || r.sasia === '' || r.sasia === undefined || (r.sasiaTx && AF.lexoSasine(r.sasiaTx) === '')) { pa++; return; }
+      keq = keq || barkodIVlefshem(b); // v384
       teVlefshem.push(r);
     });
     if (pa) {
       toast(pa === 1 ? '1 rresht s\'ka barkod ose sasi (numër i plotë). Plotësoje ose hiqe me ✕.' : pa + ' rreshta s\'kanë barkod ose sasi (numër i plotë). Plotësoji ose hiqi me ✕.', { ms: 4000 });
       return;
     }
+    if (keq) { toast(keq, { ms: 4500 }); return; }
     if (!teVlefshem.length) { mbyllLeximinPasRuajtjes(); return; }
     var tani = Date.now(), ndryshimet = {};
     var reg = ndrysho(function (api) {

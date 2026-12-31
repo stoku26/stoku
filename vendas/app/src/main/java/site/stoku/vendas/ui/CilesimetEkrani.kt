@@ -254,11 +254,12 @@ private fun PajisjetEMia() {
     val n = N
     val scope = rememberCoroutineScope()
     val lista by site.stoku.vendas.Pajisjet.lista.collectAsState()
+    val gabimL by site.stoku.vendas.Pajisjet.gabim.collectAsState()
     var pyet by remember { mutableStateOf<site.stoku.vendas.Pajisjet.Pajisja?>(null) }
     var krejt by remember { mutableStateOf(false) }
     val tani = System.currentTimeMillis()
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(n.surface).border(1.dp, n.line, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 4.dp)) {
-        if (lista.isEmpty()) Text("Duke i ngarkuar pajisjet…", style = tx(13, 400, n.muted), modifier = Modifier.padding(vertical = 12.dp))
+        if (lista.isEmpty()) Text(if (gabimL) "Pajisjet s'u lexuan. Kontrollo internetin dhe provo sërish." else "Duke i ngarkuar pajisjet…", style = tx(13, 400, n.muted), modifier = Modifier.padding(vertical = 12.dp))
         lista.forEachIndexed { i, p ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(n.line2))
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -641,6 +642,7 @@ private fun FshirjaELlogarise() {
             when (Llogaria.fshiLlogarineTime(fj)) {
                 null -> { }
                 "fjalekalimi" -> gabim = "Fjalëkalimi s'është i saktë."
+                "shume-prova" -> gabim = "Shumë përpjekje. Prit pak dhe provo përsëri."
                 "admin" -> gabim = "Administratori s'mund ta fshijë llogarinë e vet."
                 else -> gabim = "Llogaria s'u fshi. Kontrollo internetin dhe provo prapë."
             }
@@ -745,9 +747,16 @@ private fun NdryshimiILlogarise() {
             Buton("Konfirmo dhe vazhdo", {
                 duke = true
                 scope.launch {
-                    val ok = Llogaria.riautentifikohu(fjAktual)
+                    val g = Llogaria.riautentifikohu(fjAktual)
                     duke = false
-                    if (!ok) { gabim = "Fjalëkalimi aktual s'është i saktë."; return@launch }
+                    if (g != null) {
+                        gabim = when (g) {
+                            "rrjeti" -> "S'ka lidhje me internetin. Kontrollo internetin dhe provo përsëri."
+                            "shume-prova" -> "Shumë përpjekje. Prit pak dhe provo përsëri."
+                            else -> "Fjalëkalimi aktual s'është i saktë."
+                        }
+                        return@launch
+                    }
                     fjAktual = ""
                     if (ritentim == "emri") emri() else fjalekalimi()
                 }

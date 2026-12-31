@@ -201,7 +201,7 @@ private fun FaqjaEMallit(hapFolderin: (String?) -> Unit, hapProduktin: (String, 
         if (k.isNotEmpty()) {
             if (gjetura.isEmpty()) item { Text("Nuk u gjet asnjë produkt në asnjë folder.", style = tx(14, 400, n.muted), modifier = Modifier.padding(vertical = 16.dp)) }
             items(gjetura.take(300), key = { "k:" + it["kategoriaId"] + "::" + it["barkodi"] }) { pr ->
-                RreshtiIKerkimit(pr) { hapProduktin(pr["kategoriaId"] as String, pr["barkodi"] as String) }
+                RreshtiIKerkimit(pr) { hapProduktin(jsString(pr["kategoriaId"]), jsString(pr["barkodi"])) }
             }
             return@LazyColumn
         }
@@ -266,7 +266,7 @@ private fun FaqjaEMallit(hapFolderin: (String?) -> Unit, hapProduktin: (String, 
             Karta(Modifier.fillMaxWidth()) {
                 tefundit.forEachIndexed { i, pr ->
                     if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(n.line2))
-                    Row(Modifier.fillMaxWidth().clickable { hapFolderin(pr["kategoriaId"] as String) }.heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+                    Row(Modifier.fillMaxWidth().clickable { hapFolderin(jsString(pr["kategoriaId"])) }.heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             val em = (pr["emri"] as? String).orEmpty()
@@ -524,7 +524,7 @@ private fun FolderiEkrani(id: String, mbrapa: () -> Unit, skano: ((String) -> Un
                 if (fil.isEmpty() && k.isNotEmpty()) Text("Nuk u gjet asnjë produkt.", style = tx(14, 400, n.muted), modifier = Modifier.padding(vertical = 12.dp))
             }
             items(fil.take(300), key = { "p:" + it["barkodi"] }) { p ->
-                RreshtiIProduktit(p, lejaShpejt, Llogaria.leja("stokuNdrysho")) { burimi = "lista"; hapur = p["barkodi"] as String }
+                RreshtiIProduktit(p, lejaShpejt, Llogaria.leja("stokuNdrysho")) { burimi = "lista"; hapur = jsString(p["barkodi"]) }
             }
             if (fil.size > 300) item {
                 Text("Shfaqen 300 nga ${fil.size} produkte. Përdor kërkimin për të gjetur të tjerët.", style = tx(13, 400, n.muted), modifier = Modifier.padding(vertical = 12.dp))

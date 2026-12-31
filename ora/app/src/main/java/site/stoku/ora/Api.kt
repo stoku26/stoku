@@ -179,11 +179,17 @@ object Api {
         ok
     }
 
+    // Kërkesa e nisur para "Shkëput orën" (deri në 25 s në rrugë, s'ndalet dot): përgjigjja e llogarisë së vjetër s'ruhet më në orë
+    // (më parë lista e saj kthehej te pllaka dhe komplikacioni pas shkëputjes)
+    private fun shkeputurNderkohe(ctx: Context, sekret: String) = prefs(ctx).getString("sekret", null) != sekret
+
     suspend fun merrListen(ctx: Context, shpejt: Boolean = false): Lista = withContext(Dispatchers.IO) {
         dergoRadhenPaGabim(ctx, shpejt) // v252: heqjet e bëra pa internet shkojnë te serveri para listës së re
         val tz = URLEncoder.encode(TimeZone.getDefault().id, "UTF-8")
         val m = URLEncoder.encode(modeli(ctx), "UTF-8")
-        val (st, j) = thirr("GET", "/ora/sot?tz=$tz&v=${versioni(ctx)}&m=$m", null, sekreti(ctx), shpejt)
+        val sekret = sekreti(ctx)
+        val (st, j) = thirr("GET", "/ora/sot?tz=$tz&v=${versioni(ctx)}&m=$m", null, sekret, shpejt)
+        if (shkeputurNderkohe(ctx, sekret)) throw PaLidhje()
         if (st == 401) {
             // v316: edhe lista e plotë (ndryshe mbetej ajo e llogarisë së kaluar deri në rifreskimin e radhës)
             prefs(ctx).edit().putBoolean("lidhur", false).remove("lista").remove("krejt").apply()
@@ -209,7 +215,9 @@ object Api {
     suspend fun merrKrejt(ctx: Context): Krejt = withContext(Dispatchers.IO) {
         dergoRadhenPaGabim(ctx)
         val tz = URLEncoder.encode(TimeZone.getDefault().id, "UTF-8")
-        val (st, j) = thirr("GET", "/ora/krejt?tz=$tz", null, sekreti(ctx))
+        val sekret = sekreti(ctx)
+        val (st, j) = thirr("GET", "/ora/krejt?tz=$tz", null, sekret)
+        if (shkeputurNderkohe(ctx, sekret)) throw PaLidhje()
         if (st == 401) {
             prefs(ctx).edit().putBoolean("lidhur", false).remove("lista").remove("krejt").apply()
             throw PaLidhje()

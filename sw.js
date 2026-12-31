@@ -10,10 +10,10 @@
  * kopjohen nga cache-i i versionit të mëparshëm, pa u shkarkuar sërish; vetëm faqet dhe skedarët e rinj
  * merren nga interneti.
  */
-var CACHE = 'stoku-v383';
+var CACHE = 'stoku-v384';
 
 // Njoftimet për afatet (kontrolli bëhet edhe kur aplikacioni është mbyllur — shih njoftimet.js)
-importScripts('./afatet.js?v=364', './njoftimet.js?v=315');
+importScripts('./afatet.js?v=384', './njoftimet.js?v=315');
 var CDN_BIBLIOTEKA = [
   'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
   'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.js',
@@ -31,32 +31,32 @@ var FAQET = ['./', './index.html', './pc.html'];
 var SHELL = FAQET.concat([
   './xlsx.js?v=342',
   './bashkimi.js?v=281',
-  './ruajtja.js?v=281',
+  './ruajtja.js?v=384',
   './skedaret.js?v=1',
   './lejet.js?v=9',
   './pajisjet.js?v=2',
-  './afatet.js?v=364',
-  './eksportet.js?v=321',
-  './marketet.js?v=281',
+  './afatet.js?v=384',
+  './eksportet.js?v=384',
+  './marketet.js?v=384',
   './harta.js?v=281',
-  './ekipa.js?v=377',
-  './porta.js?v=377',
-  './emaili.js?v=377',
+  './ekipa.js?v=384',
+  './porta.js?v=384',
+  './emaili.js?v=384',
   './vjeter.js?v=1',
-  './perkthimi.js?v=383',
-  './perkthimi-en.js?v=383',
+  './perkthimi.js?v=384',
+  './perkthimi-en.js?v=384',
   './njoftimet.js?v=315',
   './temat.js?v=3',
   './logot.js?v=8',
-  './versioni.js?v=383',
-  './teRejat.js?v=383',
+  './versioni.js?v=384',
+  './teRejat.js?v=384',
   // v238: skriptat e faqeve (më parë brenda HTML-së; CSP pa 'unsafe-inline')
   './kornize.js?v=238',
   './es2020.js?v=238',
   './fillimi-tel.js?v=362',
   './fillimi-pc.js?v=362',
-  './app-tel.js?v=383',
-  './app-pc.js?v=377',
+  './app-tel.js?v=384',
+  './app-pc.js?v=384',
   './firebase-tel.js?v=377',
   './firebase-pc.js?v=377',
   './manifest.webmanifest?v=90',

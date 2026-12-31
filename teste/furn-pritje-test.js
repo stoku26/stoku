@@ -19,6 +19,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
     '7001': { e: 'Ujë', f: 'Rugove', k: t - 9e6, a: 0, m: 1, s: 1, n: 'mendurberisha', x: 0 },
     'furnizuesi Rugove': { e: 'Rugove', f: '', k: t - 9e6, a: 0, m: 0, s: 1, n: '', x: 0 }
   }, ndryshuarSe: t - 60000 });
+  F.regjistroTeKontrolluarat('g1'); // v384
   const foldera = [{ id: 'f1', emri: 'Ushqimore', ndryshuarSe: t - 9e6 }];
   F.S.docs.set('dyqane/u1', { app: 'stoku', version: 3, foldera, produktet: [], afatet: [], fshira: {} });
   F.S.docs.set('dyqane/u2', { app: 'stoku', version: 3, foldera, produktet: [], afatet: [], fshira: {} });

@@ -52,6 +52,16 @@ class Kujtesa(private val ruajtja: RuajtjaEKujteses?, private val ora: () -> Lon
         fun celesIVlefshem(k: String): Boolean = BARKODI.matches(k) || eshteCelesFurnizuesi(k)
         private fun nr(v: Any?): Long { val d = jsNumber(v); return if (d.isNaN() || d.isInfinite()) 0L else d.toLong() }
 
+        /**
+         * Hyrja 142 (siguria, paTeKontrolluarat te ekipa.js): te pajisja e administratorit çfarë është "e kontrolluar" (s) vjen VETËM nga
+         * regjistri, që e shkruan vetëm ai. Kujtesën e grupit e shkruan çdo anëtar: me një `s` të falsifikuar, një emër i gabuar (ose një
+         * fshirje) kalonte prej këtu te regjistri i përbashkët i krejt llogarive pa u kontrolluar.
+         */
+        fun paTeKontrolluarat(remote: Map<String, Any?>): Map<String, Any?> = remote.filterValues { v ->
+            val x = v.siObj()
+            !(x != null && eVertete(x["s"]) && (eVertete(x["x"]) || !eVertete(x["r"])))
+        }
+
         /** A duhet që hyrja r (p.sh. nga grupi) ta zëvendësojë hyrjen l (këtu)? (furnizuesit: e fshirë kundër në pritje → më e reja) */
         fun hyrjaFiton(r: Hyrja, l: Hyrja?, b: String): Boolean {
             if (l == null) return true

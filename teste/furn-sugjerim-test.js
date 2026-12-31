@@ -15,6 +15,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   // v238: vetëm furnizuesit e kontrolluar nga administratori publikohen (të rinjtë presin kontrollin)
   const hf = e => ({ e, f: '', k: t - 60000, a: 0, m: 0, s: 1, n: '', x: 0, r: 0 });
   F.S.docs.set('grupet/g1/kujtesa/px', { p: { 'furnizuesi Laberion': hf('Laberion'), 'furnizuesi Rugove': hf('Rugove'), 'furnizuesi Abi Sh.p.k.': hf('Abi Sh.p.k.') }, ndryshuarSe: t - 60000 });
+  F.regjistroTeKontrolluarat('g1'); // v384
   F.S.docs.set('dyqane/u1', { app: 'stoku', version: 3, foldera: [], produktet: [], afatet: [], fshira: {} });
   F.S.docs.set('dyqane/u2', { app: 'stoku', version: 3, foldera: [], produktet: [], afatet: afA, fshira: {} });
   F.S.docs.set('dyqane/u3', { app: 'stoku', version: 3, foldera: [], produktet: [], afatet: [], fshira: {} });

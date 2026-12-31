@@ -22,6 +22,7 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -32,7 +33,9 @@ import org.robolectric.annotation.Config
 import java.net.InetSocketAddress
 import java.time.LocalDate
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -54,6 +57,8 @@ class RrjedhaOraTest {
     private val postimet = CopyOnWriteArrayList<JSONObject>()
     @Volatile private var vonese = false // KV-ja: lista e vjetër edhe pas heqjes
     @Volatile private var statusi = 200
+    @Volatile private var ndalo: Pair<CountDownLatch, CountDownLatch>? = null // përgjigjja mbahet në rrugë: (arriti kërkesa, lëshoje)
+    private fun prisNeRruge() { ndalo?.let { (arriti, leshoje) -> arriti.countDown(); leshoje.await(10, TimeUnit.SECONDS) } }
     private val lexime = AtomicInteger()
     private val krejt = listOf(Triple("a1", "Mars 51g", -2L), Triple("a2", "Jogurt 150g", -1L), Triple("a3", "Qumesht 1L", 0L), Triple("a4", "Djathe 400g", 3L), Triple("a5", "Leng 10 copë", 45L))
     private fun af(filtri: (Long) -> Boolean) = JSONArray(krejt.filter { filtri(it.third) && (vonese || it.first !in hequr) }
@@ -65,11 +70,11 @@ class RrjedhaOraTest {
         srv.executor = Executors.newCachedThreadPool()
         srv.createContext("/ora/sot") { x ->
             val sk = af { it < 0 }; val jv = af { it in 1..7 }
-            lexime.incrementAndGet()
+            lexime.incrementAndGet(); prisNeRruge()
             pergjigju(x, 200, JSONObject().put("ok", true).put("dita", sot.toString()).put("emri", "besa").put("ekipa", true).put("sot", af { it == 0L })
                 .put("java", jv).put("javaN", jv.length()).put("skaduara", sk.length()).put("skaduaraL", sk))
         }
-        srv.createContext("/ora/krejt") { x -> pergjigju(x, 200, JSONObject().put("ok", true).put("dita", sot.toString()).put("d7", d(7)).put("d30", d(30)).put("krejt", af { true })) }
+        srv.createContext("/ora/krejt") { x -> prisNeRruge(); pergjigju(x, 200, JSONObject().put("ok", true).put("dita", sot.toString()).put("d7", d(7)).put("d30", d(30)).put("krejt", af { true })) }
         srv.createContext("/ora/hiq") { x ->
             val t = JSONObject(x.requestBody.bufferedReader().readText())
             if (statusi == 200) {
@@ -123,6 +128,23 @@ class RrjedhaOraTest {
         r.runOnUiThread { Rikthimi.perpara = false; Rikthimi.pauzat++; Rikthimi.perpara = true; Snapshot.sendApplyNotifications() }
         r.mainClock.advanceTimeByFrame(); r.mainClock.advanceTimeByFrame()
         assertFalse("ekrani u fik: shiriti iku", ka("Zhbëj", true)); assertTrue(ka("KA SKADUAR · 1"))
+    }
+
+    /** Kërkesa e nisur para "Shkëput orën" mbaron pas saj: lista e llogarisë së vjetër s'kthehet në orë (as te pllaka) */
+    @Test fun kerkesaENisurParaShkeputjesSRuhet() {
+        val arriti = CountDownLatch(2); val leshoje = CountDownLatch(1); ndalo = arriti to leshoje
+        val sekreti = Api.sekreti(ctx)
+        val gabimet = CopyOnWriteArrayList<Throwable>()
+        val fijet = listOf<suspend () -> Unit>({ Api.merrListen(ctx) }, { Api.merrKrejt(ctx) }).map { f ->
+            kotlin.concurrent.thread { try { kotlinx.coroutines.runBlocking { f() } } catch (e: Throwable) { gabimet += e } }
+        }
+        assertTrue(arriti.await(10, TimeUnit.SECONDS))
+        Api.shkeput(ctx); ndalo = null; leshoje.countDown()
+        fijet.forEach { it.join(15_000) }
+        val p = ctx.getSharedPreferences("stoku", Context.MODE_PRIVATE)
+        assertNull(p.getString("lista", null)); assertNull(p.getString("krejt", null)); assertFalse(Api.lidhur(ctx))
+        assertTrue("sekret i ri", Api.sekreti(ctx) != sekreti)
+        assertEquals("të dyja kërkesat", 2, gabimet.count { it is PaLidhje })
     }
 
     @Test fun zhbejEKthenMenjehere() {
