@@ -190,8 +190,9 @@ object Afatet {
         "kor" to 7, "jul" to 7, "gus" to 8, "aug" to 8, "sht" to 9, "sep" to 9, "tet" to 10, "oct" to 10, "okt" to 10, "nen" to 11, "nën" to 11,
         "nov" to 11, "dhj" to 12, "dec" to 12, "dhe" to 12)
     private fun vitiPlote(v: String): Int { val n = v.toInt(); return if (n < 100) 2000 + n else n }
-    fun ndertoIso(v: Int, m: Int, d: Int): String? = try { isoNgaData(LocalDate.of(v, m, d)) } catch (e: Exception) { null }
-    private fun fundiMuajit(v: Int, m: Int): String? = if (m in 1..12) isoNgaData(LocalDate.of(v, m, 1).plusMonths(1).minusDays(1)) else null
+    // Hyrja 143 (web v385): viti nën 1000 (p.sh. "31-12-0202") s'është datë: dilte "202-12-31", ditetDeri kthente null dhe "Afat i ri" rrëzohej
+    fun ndertoIso(v: Int, m: Int, d: Int): String? = if (v < 1000) null else try { isoNgaData(LocalDate.of(v, m, d)) } catch (e: Exception) { null }
+    private fun fundiMuajit(v: Int, m: Int): String? = if (v >= 1000 && m in 1..12) isoNgaData(LocalDate.of(v, m, 1).plusMonths(1).minusDays(1)) else null
     fun ditaNeMuaj(dita: Int, muaji: Int, tani: Long? = null): String? {
         val v = dataETani(tani).year
         var iso = ndertoIso(v, muaji, dita)
@@ -260,7 +261,7 @@ object Afatet {
         fun nr(x: String) = if (x.isEmpty()) 0 else x.toLong()
         if (d.length > 2 || (d.length == 2 && nr(d) < 1) || nr(d) > 31) return "Dita duhet të jetë nga 1 deri 31."
         if (m.length > 2 || (m.length == 2 && nr(m) < 1) || nr(m) > 12) return "Muaji duhet të jetë nga 1 deri 12."
-        if (y.length == 3 || y.length > 4) return "Viti shkruhet me 2 shifra (26) ose me 4 (2026)."
+        if (y.length == 3 || y.length > 4 || (y.length == 4 && vitiPlote(y) < 1000)) return "Viti shkruhet me 2 shifra (26) ose me 4 (2026)."
         if (d.isEmpty() || m.isEmpty() || (y.length != 2 && y.length != 4) || lexoDatenEFushes(t) != null) return ""
         if (nr(d) < 1) return "Dita duhet të jetë nga 1 deri 31."
         if (nr(m) < 1) return "Muaji duhet të jetë nga 1 deri 12."

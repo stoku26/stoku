@@ -204,12 +204,14 @@
   var MUAJT = { jan: 1, shk: 2, feb: 2, mar: 3, pri: 4, apr: 4, maj: 5, may: 5, qer: 6, jun: 6, kor: 7, jul: 7, gus: 8, aug: 8,
     sht: 9, sep: 9, tet: 10, oct: 10, okt: 10, nen: 11, nën: 11, nov: 11, dhj: 12, dec: 12, dhe: 12 };
   function vitiPlote(v) { v = +v; return v < 100 ? 2000 + v : v; }
+  // v385: viti nën 1000 (p.sh. "31-12-0202") s'është datë: dilte "202-12-31", që s'lexohej më (Android-i rrëzohej, web-i e ruante të prishur)
   function ndertoIso(v, m, d) {
+    if (v < 1000) return null;
     var dt = new Date(v, m - 1, d);
     if (dt.getFullYear() !== v || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
     return isoNgaData(dt);
   }
-  function fundiMuajit(v, m) { return m >= 1 && m <= 12 ? isoNgaData(new Date(v, m, 0)) : null; }
+  function fundiMuajit(v, m) { return v >= 1000 && m >= 1 && m <= 12 ? isoNgaData(new Date(v, m, 0)) : null; }
 
   function lexoDaten(t) {
     if (t === null || t === undefined) return null;
@@ -268,7 +270,7 @@
     var d = p[0], m = p.length > 1 ? p[1] : '', y = p.length > 2 ? p[2] : '';
     if (d.length > 2 || (d.length === 2 && +d < 1) || +d > 31) return 'Dita duhet të jetë nga 1 deri 31.';
     if (m.length > 2 || (m.length === 2 && +m < 1) || +m > 12) return 'Muaji duhet të jetë nga 1 deri 12.';
-    if (y.length === 3 || y.length > 4) return 'Viti shkruhet me 2 shifra (26) ose me 4 (2026).';
+    if (y.length === 3 || y.length > 4 || (y.length === 4 && vitiPlote(y) < 1000)) return 'Viti shkruhet me 2 shifra (26) ose me 4 (2026).';
     if (!d || !m || (y.length !== 2 && y.length !== 4) || lexoDatenEFushes(t)) return '';
     if (+d < 1) return 'Dita duhet të jetë nga 1 deri 31.';
     if (+m < 1) return 'Muaji duhet të jetë nga 1 deri 12.';

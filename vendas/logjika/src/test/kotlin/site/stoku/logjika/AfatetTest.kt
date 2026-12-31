@@ -52,6 +52,11 @@ class AfatetTest {
     @Test fun datatDheSasite() {
         f["datat"].siListe().forEach { x -> val r = x.siObj()!!; assertEquals("data " + r["t"], r["iso"], Afatet.lexoDaten(r["t"])) }
         f["shkrimi"].siListe().forEach { x -> val r = x.siObj()!!; assertEquals("shkrimi " + r["t"], r["v"], Afatet.formatoDatenGjateShkrimit(r["t"] as String)) }
+        // Hyrja 143: çdo datë që pranohet duhet t'i ketë ditët (përndryshe "Afat i ri" rrëzohej), për çdo vit 0..9999
+        for (v in 0..9999) for (t in listOf("31-12-%04d", "%04d-01-15", "05/%04d", "5 maj %04d", "maj %04d", "0102%04d")) {
+            val s = String.format(java.util.Locale.ROOT, t, v); val iso = Afatet.lexoDaten(s)
+            if (iso != null) org.junit.Assert.assertNotNull(s + " → " + iso, Afatet.ditetDeri(iso))
+        }
         f["gabimiDates"].siListe().forEach { x -> val r = x.siObj()!!; assertEquals("gabimiDates " + r["t"], r["g"], Afatet.gabimiIDates(r["t"] as String)) }
         f["sasite"].siListe().forEach { x ->
             val r = x.siObj()!!
