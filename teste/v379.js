@@ -1,4 +1,4 @@
-// v379 (pronari, 29.12.2026: "Bone nr7", "ku shkrun afatet mundohu me lon"): te Afatet, kur lista ngjitet, butonat e mëdhenj zhduken në vend dhe
+// v383 (pronari, ideja 1 "Vetëm zbehen", njësoj si Android-i): pa asnjë transform. v379 (pronari, 29.12.2026: "Bone nr7", "ku shkrun afatet mundohu me lon"): te Afatet, kur lista ngjitet, butonat e mëdhenj zhduken në vend dhe
 // të vegjlit dalin pranë titullit (ideja 7 "Kthehen si letra"); "Afatet" mbetet i shkruar, filtrat ngjiten sipër. Android: KokaEAfatetTest.
 const { chromium } = require('./pw.js');
 const PORTI = process.env.PORTI || '8765', D = process.env.DALJA;
@@ -35,7 +35,8 @@ const afate = n => Array.from({ length: n }, (_, i) => ({ id: 'a' + i, emri: 'Pr
     (async () => {
       const p = await hap(30, 390); let x = await gj(p); const t0 = x.titulli;
       ok(x.medha && x.kerko && !x.v.length && !x.vogel, '1. në fillim: butonat e mëdhenj, pa të vegjlit', x); await foto(p, 'w0');
-      await shko(p, 65, 300); x = await gj(p); ok(x.tr.length >= 3 && x.tr[0] > .1 && x.tr[0] < .9 && !x.v.length, '2. ndërsa ngjitet: të mëdhenjtë zbehen në vend, të vegjlit ende jo', x.tr); await foto(p, 'w1');
+      await shko(p, 65, 300); x = await gj(p); ok(x.tr.length >= 3 && x.tr[0] > .1 && x.tr[0] < .9 && !x.v.length, '2. ndërsa ngjitet: të mëdhenjtë zbehen në vend, të vegjlit ende jo', x.tr);
+      ok(await p.evaluate(() => document.querySelectorAll('.af-ik').length === 3 && [...document.querySelectorAll('.af-ik, #afVogel button')].every(e => getComputedStyle(e).transform === 'none')), '15. asnjë përkulje, si te Android-i'); await foto(p, 'w1');
       await shko(p, 170, 170); await foto(p, 'w2'); await p.waitForTimeout(900); x = await gj(p);
       ok(x.v.join() === 'afImporto,afExcel,afShto,afFotografo' && !x.medha && x.kerko && x.pt === 24, '3. të vegjlit dolën (pa lupë), të mëdhenjtë jo, titulli 24', [x.v, x.pt]); await foto(p, 'w3');
       ok(x.titulli && x.teksti === 'Afatet' && x.titulli[0] === t0[0] && x.titulli[2] < x.vr[0][0], '4. "Afatet" mbetet i shkruar, në vend', x.titulli);
@@ -73,7 +74,7 @@ const afate = n => Array.from({ length: n }, (_, i) => ({ id: 'a' + i, emri: 'Pr
     (async () => { const p = await hap(2, 390); await shko(p, 9999); const x = await gj(p); ok(x.kerko && !x.v.length && !x.tr.length, '12. lista e shkurtër: asgjë s\'zhduket', [x.y, x.tr]); })(),
     (async () => { const p = await hap(30, 320, { en: 1, ctx: { colorScheme: 'dark' } }); await shko(p, 700); const x = await gj(p); await foto(p, 'w6');
       ok(x.teksti === 'Expiry dates' && x.v.length === 4 && x.titulli[2] <= x.vr[0][0] && x.vr.every(r => r[2] <= 320), '13. anglisht në 320 px: hyjnë krejt', [x.titulli, x.vr]); })(),
-    (async () => { const p = await hap(30, 390, { ctx: { reducedMotion: 'reduce' } }); await shko(p, 400); const x = await gj(p); ok(x.v.length === 4, '14. "pa lëvizje": dalin pa u rrotulluar'); })()
+    (async () => { const p = await hap(30, 390, { ctx: { reducedMotion: 'reduce' } }); await shko(p, 400); const x = await gj(p); ok(x.v.length === 4, '14. "pa lëvizje": dalin'); })()
   ]);
   await b.close(); console.log(g ? '\n' + g + ' GABIME' : '\nKREJT OK'); process.exit(g ? 1 : 0);
 })();

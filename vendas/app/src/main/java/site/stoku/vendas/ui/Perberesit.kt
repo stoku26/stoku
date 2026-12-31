@@ -245,6 +245,8 @@ fun Flete(mbyll: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
         containerColor = n.surface, contentColor = n.ink, scrimColor = n.overlay,
         dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 14.dp).size(40.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(n.track)) }
     ) {
+        // Hyrja 141: dritarja e kthen dendësinë e telefonit; te Afatet mbetet ajo e faqes (.9, si web-i)
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides (LocalDendesiaEAfateve.current ?: androidx.compose.ui.platform.LocalDensity.current)) {
         Box {
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 20.dp).navigationBarsPadding().imePadding(),
@@ -253,6 +255,7 @@ fun Flete(mbyll: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
             // Hyrja 133: dritarja është një dritare më vete mbi ekranin, ndaj njoftimi i ekranit ("Shkruaj datën e skadimit…", "S'u ruajt…") dilte
             // prapa saj dhe s'shihej (dukej sikur "Ruaj" s'bën asgjë); tani del edhe këtu, mbi butonin e fundit
             Box(Modifier.matchParentSize().navigationBarsPadding().imePadding(), contentAlignment = Alignment.BottomCenter) { ToastPamja(poshte = 88.dp) }
+        }
         }
     }
 }

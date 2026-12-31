@@ -10,6 +10,10 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(141, "2026-12-31", "Afatet: njësoj kudo", listOf(
+            "Butonat sipër zbehen qetë kur e ngjit listën.",
+            "Faqja Afatet duket njësoj si te stoku.site: madhësitë, hija e kartës dhe filtri."
+        )),
         Hyrja(140, "2026-12-30", "Rregullim te Afatet", listOf(
             "Butonat sipër s'zmadhohen më nëpër ekran kur e ngjit listën."
         )),

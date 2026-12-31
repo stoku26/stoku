@@ -56,6 +56,11 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **v383 (1.83.2) + Android Hyrja 141: Afatet njësoj në web dhe Android, ideja 1 "Vetëm zbehen" (31.12.2026)**.
+   - Pronari: "Qajo te expiry dates spom pelqen ndryshe web app ndryshe play app", pastaj "Bone 1 per dyjat edhe dergoje play nfund" (leja për Play vlen vetëm për këtë dërgim).
+   - Lëvizja (të dyja njësoj): butonat e mëdhenj zbehen në vend gjatë 80 px, të vegjlit shfaqen te 98 px me .3 s, pa përkulje, pa 3D, pa radhë. `afKoka` (app-tel.js) = `KokaEAfateve`.
+   - Madhësitë: web-i "Normale" = zoom .9 (v296), Android-i 1. Faqja Afatet te Android-i vizatohet tani .9 (`MasatEAfateve`, edhe dritaret `Flete` të saj); "E madhe" 1.12 × .9 = 1 = "E madhe" e
+     web-it. Faqet e tjera të Android-it s'u prekën. Hija e kartës blu: në temë të errët e zezë, si web-i. Testet: `teste/v379.js` (15), `KokaEAfateveTest`.
 0000000. **v382 (1.83.1): butoni i vogël zyrtar i Google Play nën versionin te Cilësimet (30.12.2026, vetëm web telefon)**.
    - Pronari (ideja 5 nga 6: "Bone nr5 veq qaj version qaty duhet mu kon i web appit"): "Stoku 1.83.1" (versioni i WEB-it, `versioni.js`), poshtë tij butoni (`#njAndroidBtn`, vetëm Chrome Android).
      E ndali rreshtin me ikonën tonë të gjelbër. `google-play.png` = figura zyrtare anglisht nga play.google.com/intl/en_us/badges, E PANDRYSHUAR: Google lejon butonin e plotë (min. 28 px, hapësirë

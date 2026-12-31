@@ -36,7 +36,7 @@ import site.stoku.vendas.ui.Gjuha
 import site.stoku.vendas.ui.StokuTema
 import java.time.LocalDate
 
-/** Hyrja 138 (pronari, ideja 7): te Afatet butonat e mëdhenj zhduken në vend kur ngjitet lista, të vegjlit dalin pranë titullit; "Afatet" mbetet. Web: v379.js */
+/** Hyrja 138, 141 (ideja 1 "Vetëm zbehen", masat .9 si web-i): te Afatet butonat e mëdhenj zbehen në vend kur ngjitet lista, të vegjlit dalin pranë titullit; "Afatet" mbetet. Web: v379.js */
 @OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -57,15 +57,17 @@ class KokaEAfateveTest {
         r.onNodeWithContentDescription(Gjuha.t("Hiq filtrin")).performClick(); r.waitForIdle() // karta e Ballinës hap "Afër skadimit"
     }
     private fun lista() = r.onNode(hasScrollToIndexAction())
-    private fun ngjit(dp: Float) { lista().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, dp * 2f) }; r.waitForIdle() } // xhdpi: 1 dp = 2 px
+    private fun ngjit(dp: Float) { lista().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, dp * 2f * 0.9f) }; r.waitForIdle() } // xhdpi: 1 dp = 2 px, faqja .9
     private fun foto(e: String) { r.onAllNodes(isRoot()).let { it[it.fetchSemanticsNodes().size - 1] }.captureRoboImage("build/pamjet/$e.png") }
     private fun titulliSiper() = r.onAllNodesWithText(Gjuha.t("Afatet")).let { l -> (0 until l.fetchSemanticsNodes().size).map { l[it].getUnclippedBoundsInRoot() }.filter { it.top < 60.dp } }
 
-    @Test fun kthehenSiLetra() {
+    @Test fun vetemZbehen() {
         hap(30)
         foto("koka-1-fillimi")
         r.onAllNodesWithContentDescription("Fotografo fletën").assertCountEquals(0) // të vegjlit s'janë ende
         val para = titulliSiper().single()
+        // Hyrja 141: të njëjtat masa si web-i me "Normale" (zoom .9): butoni "Shto" 65 → 58.5, anash 20 → 18
+        r.onNodeWithContentDescription("Shto afat").getUnclippedBoundsInRoot().let { assertEquals(58.5f, (it.bottom - it.top).value, 0.6f); assertEquals(372f, it.right.value, 0.6f) }
         ngjit(60f); foto("koka-2-zbehen")
         r.onAllNodesWithContentDescription("Fotografo fletën").assertCountEquals(0)
         r.mainClock.autoAdvance = false
@@ -78,7 +80,7 @@ class KokaEAfateveTest {
         val b = vegjlit.map { r.onNodeWithContentDescription(it).getUnclippedBoundsInRoot() }
         assertTrue("titulli s'i prek butonat", pas.right <= b[0].left)
         b.zipWithNext().forEach { (x, y) -> assertTrue("radha", x.right <= y.left) }
-        assertTrue("brenda ekranit", b.last().right <= 371.dp)
+        assertTrue("brenda ekranit", b.last().right <= 373.dp)
         // Filtrat mbeten nën titull edhe thellë në listë; filtri i ri e nis listën nga i pari
         lista().performScrollToIndex(20); r.waitForIdle(); foto("koka-5-thelle")
         assertTrue(r.onNode(hasSetTextAction()).getUnclippedBoundsInRoot().top < 110.dp)
@@ -118,7 +120,7 @@ class KokaEAfateveTest {
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun anglishtEkraniIVogel() {
         hap(30, "en", "dark"); lista().performScrollToIndex(12); r.waitForIdle(); foto("koka-8-anglisht")
         val t = titulliSiper().single(); val b = vegjlit.map { r.onNodeWithContentDescription(Gjuha.t(it)).getUnclippedBoundsInRoot() }
-        assertTrue("titulli s'i prek butonat", t.right <= b[0].left); assertTrue("brenda ekranit", b.last().right <= 301.dp)
+        assertTrue("titulli s'i prek butonat", t.right <= b[0].left); assertTrue("brenda ekranit", b.last().right <= 303.dp)
         b.forEach { assertTrue("aq i gjerë sa ikona", it.right - it.left >= 22.dp) }
     }
 }
