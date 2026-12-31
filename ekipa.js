@@ -3014,8 +3014,8 @@
       // v198: kopja e pajisjes s'fshihet kurrë kur del nga grupi ose kalon në një tjetër (vlen si kujtesë)
       shkruaj(KEY_KUJTESA_GRUPI, gj.grupi);
       d.kujtesa = e.degjoKujtesen(function (remote, info) {
-        if (info && info.ngaKopja) { if (K.bashko(remote)) thirr('kujtesa'); return; } // v252: dërgimi pret serverin
-        K.bashko(remote);
+        if (info && info.ngaKopja) { if (K.bashko(paTeKontrolluarat(remote))) thirr('kujtesa'); return; } // v252: dërgimi pret serverin
+        K.bashko(paTeKontrolluarat(remote));
         if (!kujtesaGj.gati) { // hera e parë: ajo që kjo pajisje di më mirë (p.sh. e mësuar para grupit) shkon te grupi
           kujtesaGj.gati = true;
           K.perDergim(remote).forEach(function (b) { kujtesaGj.pritje[b] = true; });
@@ -3023,6 +3023,15 @@
         planifikoDergiminEKujteses();
         thirr('kujtesa');
       }, function () { /* p.sh. rregullat e reja s'janë vendosur ende: mbetet kujtesa e pajisjes */ });
+    }
+    // v384 (siguria): te pajisja e administratorit çfarë është "e kontrolluar" (s) vjen VETËM nga regjistri, që e shkruan vetëm ai. Kujtesën e
+    // grupit e shkruan çdo anëtar: me një `s` të falsifikuar, një emër i gabuar (ose një fshirje) kalonte prej këtu te regjistri i përbashkët i
+    // krejt llogarive pa u kontrolluar. Te të tjerët s'ndryshon gjë (ata s'shkruajnë dot te regjistri).
+    function paTeKontrolluarat(remote) {
+      if (!eshteUidAdmin(o.uidIm()) || !remote || typeof remote !== 'object') return remote;
+      var h = Object.create(null);
+      Object.keys(remote).forEach(function (b) { var x = remote[b]; if (!(x && typeof x === 'object' && x.s && (x.x || !x.r))) h[b] = x; });
+      return h;
     }
     function planifikoDergiminEKujteses(ms) {
       if (!kujtesaGj.gati) return; // pritet gjendja e grupit, që të mos mbishkruhet diçka më e mirë atje
@@ -3058,7 +3067,7 @@
       var e = E(), K = kujtesaPajisjes();
       ndal('regjistri'); ndal('pritjet');
       regj.gati = false; regj.remote = {}; regj.ndryshuar = {}; regj.adminiDihet = false; regj.pritjet = null; regj.gabim = false;
-      regj.riprovimet = 0; clearTimeout(regj.kohezLeximit); regj.kohezLeximit = null;
+      regj.riprovimet = 0; clearTimeout(regj.kohezLeximit); regj.kohezLeximit = null; clearTimeout(regj.kohezPritjes);
       if (!e || !K || !e.degjoRegjistrin || !o.uidIm()) return;
       if (!regj.degjon) {
         regj.degjon = true;
@@ -3100,14 +3109,21 @@
       regj.adminiDihet = true;
       if (gj.admin) {
         if (regj.gati) K.perDergim(regj.remote).forEach(function (b) { regj.ndryshuar[b] = true; });
-        if (e.degjoPritjet && !d.pritjet) {
-          d.pritjet = e.degjoPritjet(function (lista) {
-            if (!regj.gati && !regj.gabim) { regj.pritjet = lista; return; } // v248: pritet regjistri (çfarë është kontrolluar tashmë)
-            zbatoPritjet(lista);
-          }, function () { ndal('pritjet'); });
-        }
+        degjoPritjetTani();
       }
       planifikoRegjistrin();
+    }
+    function degjoPritjetTani() {
+      var e = E(), u0 = o.uidIm();
+      if (!e || !e.degjoPritjet || d.pritjet || !u0) return;
+      d.pritjet = e.degjoPritjet(function (lista) {
+        if (!regj.gati && !regj.gabim) { regj.pritjet = lista; return; } // v248: pritet regjistri (çfarë është kontrolluar tashmë)
+        zbatoPritjet(lista);
+      }, function () { // v384 (si në Android): provohet sërish pas 1 minute; më parë "Produktet e reja" s'vinin më deri në rihapjen e Stoku-t
+        ndal('pritjet');
+        clearTimeout(regj.kohezPritjes);
+        regj.kohezPritjes = setTimeout(function () { if (o.uidIm() === u0 && gj.admin) degjoPritjetTani(); }, 60000);
+      });
     }
     // v258: të dhënat shembull të provës si vizitor (mbushProven te porta.js) s'janë produkte të vërteta. Aplikacioni Android
     // (para vendas-v72) i dërgonte te pritja pas provës: administratori i fshin vetë (si me dorë, fshirja shkon te regjistri),

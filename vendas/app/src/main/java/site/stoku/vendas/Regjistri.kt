@@ -316,7 +316,7 @@ object Regjistri {
                 return@addSnapshotListener
             }
             val remote = pjesetE(s.documents)
-            val n = kujtesa.bashko(remote)
+            val n = kujtesa.bashko(if (admin) Kujtesa.paTeKontrolluarat(remote) else remote) // Hyrja 142: "e kontrolluar" vetëm nga regjistri
             if (!grupiGati) { grupiGati = true; grupiPritje.addAll(kujtesa.perDergim(remote)) } // çfarë di kjo pajisje më mirë shkon te grupi
             planifikoGrupin()
             if (n > 0) _versioni.value++

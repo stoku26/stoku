@@ -34,6 +34,17 @@ class Hyrja142Test {
         }
     }
 
+    /** Web v384 (v384-grupi.js, 9): te administratori "e kontrolluar" (s) s'pranohet nga kujtesa e grupit, që e shkruan çdo anëtar */
+    @Test fun ngaGrupiPaTeKontrolluarat() {
+        val rreme = mapOf<String, Any?>("777" to obj("e" to "Emër i rremë", "f" to "", "k" to 9L, "s" to 1L), "778" to obj("x" to 1L, "s" to 1L, "k" to 9L),
+            "779" to obj("e" to "Kos i kolegut", "f" to "", "k" to 5L, "n" to "besa"), "780" to obj("e" to "Në pritje", "f" to "", "k" to 6L, "s" to 1L, "r" to 1L), "781" to null, "782" to "x")
+        assertEquals(setOf("779", "780", "781", "782"), Kujtesa.paTeKontrolluarat(rreme).keys)
+        val k = Kujtesa(null); k.bashko(mapOf("778" to obj("e" to "Djathë", "f" to "", "k" to 1L, "s" to 1L)))
+        k.bashko(Kujtesa.paTeKontrolluarat(rreme))
+        assertEquals(setOf("778", "779", "780"), k.hyrjePerGrup(listOf("777", "778", "779", "780")).keys)
+        assertEquals("Djathë", k.hyrjePerGrup(listOf("778"))["778"]!!["e"])
+    }
+
     @Test fun renditjaNgaDisaFije() {
         val emrat = listOf("Zana", "ëmbël", "Çaj", "Cigare", "dhi", "Djathë", "Shah", "Sapun", "xixë", "Xhem", "Ujë", "uji", "Qumësht", "Kos", "kafe", "Limon")
         val pritet = emrat.sortedWith(Renditesi(Collator.TERTIARY))
