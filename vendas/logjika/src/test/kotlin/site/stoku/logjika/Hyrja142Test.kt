@@ -29,7 +29,7 @@ class Hyrja142Test {
         val h = Xlsx.hyrjetEBuild(listOf(obj("barkodi" to "1", "emri" to "Kos", "sasia" to 1L)))
         assertEquals("Kos", Xlsx.read(Xlsx.zip(h))[0].rows[1][1])
         for (pjesa in listOf("xl/worksheets/sheet1.xml", "xl/workbook.xml", "xl/_rels/workbook.xml.rels")) {
-            val keq = h.map { if (it.emri != pjesa) it else Xlsx.Hyrje(it.emri, String(it.te, Charsets.UTF_8).replaceFirst(Regex("<(worksheet|workbook|Relationships)")) { m -> "<!DOCTYPE x [<!ENTITY a \"b\">]>" + m.value }.toByteArray()) }
+            val keq = h.map { if (it.emri != pjesa) it else Xlsx.Hyrje(it.emri, String(it.te, Charsets.UTF_8).replace(Regex("<(worksheet|workbook|Relationships) ")) { m -> "<!DOCTYPE x [<!ENTITY a \"b\">]>" + m.value }.toByteArray()) }
             assertEquals(pjesa, "jo-xlsx", try { Xlsx.read(Xlsx.zip(keq)); null } catch (e: Xlsx.GabimXlsx) { e.kodi })
         }
     }

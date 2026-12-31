@@ -9,8 +9,8 @@ Aplikacion i vogël që tregon produktet që skadojnë sot, me:
 Të dhënat vijnë nga Worker-i `stoku-push` (rrugët `/ora/*`, nga versioni 157).
 
 ## Ndërtimi
-GitHub Actions (`.github/workflows/ora-apk.yml`) e ndërton AAB-në në çdo ndryshim te `ora/`; në `main` e ngarkon vetë te Google Play
-(Wear OS), direkt në **Production** (`wear:production`, 22.12.2026), pasi të kalojnë testet. S'ka më APK.
+GitHub Actions (`.github/workflows/ora-apk.yml`) e ndërton dhe e provon AAB-në në çdo ndryshim te `ora/`. Te Google Play (Wear OS,
+**Production**: `wear:production`) dërgohet VETËM kur e thotë pronari (*Run workflow* me `dergo=po`). S'ka më APK.
 
 ## Instalimi në orë
 1. Në orë hap **Play Store**, kërko **Stoku** dhe instaloje.

@@ -2336,7 +2336,7 @@ Android: pref-i `logo_skanuar` u hoq, në vend të tij `SkanimiILogos.kokaLuajti
    web-in). Faza 1: `Opsionet.kt` (madhësia "normale"/"e_madhe" = dendësia ×1.12; PDA: ekrani portret, pa butonin e kamerës,
    kursori gjithmonë te barkodi; "Fshih tastierën" vetëm me PDA, te `Fusha` tastiera fshihet në fokus dhe në prekje; "Pa emër"
    me numërimin 5 s si te web-i, vetëm me lejen e stokut; tingulli; kursori te barkodi pas ruajtjes; parazgjedhjet si te web-i),
-   Llogaria: ndrysho emrin (REST `accounts:update` me idToken, se SDK-ja s'ka `updateEmail` pa verifikim), ndrysho fjalëkalimin
+   Llogaria: ndrysho emrin (deri te Hyrja 141 me REST `accounts:update`; që nga Hyrja 142 me `FirebaseUser.updateEmail`), ndrysho fjalëkalimin
    (me rihyrje me fjalëkalimin aktual kur Firebase e kërkon), "Rikthe nga cloud" (`Sinkronizimi.riktheNgaCloud`, harron
    fshirjet në pritje), "Çka ka të re" (`TeRejat.kt`: lista e aplikacionit, del vetë një herë për hyrjet e reja; instalimet e
    vjetra nisin nga nr 4). **Kujdes**: te `Fusha` parametri `tastiera` është `KeyboardType`; kontrolluesi i tastierës quhet

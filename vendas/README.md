@@ -8,8 +8,8 @@ regjistri i produkteve (`kujtesa/*`).
   `index.html`), e çelët dhe e errët.
 - **Kamera**: CameraX + ML Kit (njohja e barkodeve e Google-it, i njëjti motor si te Google Lens), punon pa internet.
 - **Pa internet**: dyqani ruhet në telefon (`dyqani.json`); ndryshimet dërgohen vetë sa kthehet lidhja.
-- **Përditësimet**: vetëm nga Google Play. GitHub Actions (`.github/workflows/vendas-apk.yml`) e ndërton AAB-në në çdo ndryshim te
-  `vendas/`; në `main` e ngarkon vetë te Play. S'ka më APK (pronari 22.12.2026: "Fshije total apk"). Shih `PLAY.md`.
+- **Përditësimet**: vetëm nga Google Play. GitHub Actions (`.github/workflows/vendas-apk.yml`) e ndërton dhe e provon AAB-në në çdo ndryshim te
+  `vendas/`; te Play dërgohet VETËM kur e thotë pronari (*Run workflow* me `dergo=po`). S'ka më APK (pronari 22.12.2026: "Fshije total apk"). Shih `PLAY.md`.
 - **Paketa** `app.stoku.android` (kodi, namespace: `site.stoku.vendas`). Çelësi i ngarkimit: `tel/` (shpjegimi te `tel/README.md`). Mos e fshi.
 - **Shkarkimi**: https://play.google.com/store/apps/details?id=app.stoku.android (https://stoku.site/android.html të çon aty).
 
