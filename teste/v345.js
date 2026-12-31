@@ -6,7 +6,7 @@ const w = lx('worker/stoku-push.js');
 const vW = +/VERSIONI_WORKER = (\d+)/.exec(w)[1], vE = +/VERSIONI_WORKER: (\d+)/.exec(lx('ekipa.js'))[1];
 const vK = +/const val VERSIONI_WORKER = (\d+)/.exec(lx('vendas/app/src/main/java/site/stoku/vendas/Push.kt'))[1];
 ok(vW >= 175 && vW === vE && vE === vK, '1. Worker ≥ 175, i njëjtë te ekipa.js dhe Push.kt', [vW, vE, vK]);
-ok(/fotot: await riparoIndeksin\(env, await lexoIndeksin\(env\)\)/.test(w) && /indeksiKontrolluarSe < 3600e3/.test(w), '2. /fotot e riparon listën (më së shumti një herë në orë)');
+ok(/fotot: await fototQeShoh\(req, token, uid, await riparoIndeksin\(env, await lexoIndeksin\(env\)\)\)/.test(w) && /indeksiKontrolluarSe < 3600e3/.test(w), '2. /fotot e riparon listën (më së shumti një herë në orë)');
 const rr = require('./emu/rregullat.js').rregullat();
 ok(/function ngjarjaOk\(d\)/.test(rr) && /function pajisjaPushOk\(d\)/.test(rr), '3a. rregullat: ngjarjaOk + pajisjaPushOk');
 ok((rr.match(/ngjarjaOk\(request\.resource\.data\)/g) || []).length === 2 && /pajisjaPushOk\(request\.resource\.data\)/.test(rr), '3b. përdoren te feed, njoftimet dhe push');

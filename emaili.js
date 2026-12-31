@@ -226,6 +226,9 @@
     var iRi = lexo(KEY_IRI), j;
     if (iRi) {
       shkruaj(KEY_IRI, null);
+      // v384: "emri|emaili", vetëm për llogarinë që e hapi (një llogari tjetër në të njëjtën pajisje s'e merr)
+      var pj = iRi.split('|');
+      if (pj.length === 2) iRi = pj[0] === String(u.email || '').split('@')[0].toLowerCase() ? pj[1] : '';
       if (iVlefshem(iRi)) {
         d.email = iRi; d.vete = true; d.admin = null; uPyet = u.uid;
         gj = { email: iRi, verifikuar: false, duhet: true }; gjUid = u.uid; dukeLexuar = null;
@@ -250,7 +253,7 @@
   window.addEventListener('online', function () { setTimeout(kontrollo, 1500); });
   window.StokuEmaili = {
     hyr: hyr, iVlefshem: iVlefshem, thirr: thirr, teksti: teksti, vizato: vizato,
-    pasRegjistrimit: function (email) { shkruaj(KEY_IRI, String(email).trim().toLowerCase()); },
+    pasRegjistrimit: function (email, emri) { shkruaj(KEY_IRI, String(emri || '').trim().toLowerCase() + '|' + String(email).trim().toLowerCase()); },
     hapAdmin: async function (uid) {
       var j = await thirr('/email/admin', { uid: uid }, true);
       if (!j.ok) { lajmero(teksti(j)); return; }

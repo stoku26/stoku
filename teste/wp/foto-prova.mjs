@@ -26,7 +26,7 @@ let r=await thirr('PUT','/foto',null,jpeg); ok(r.status===401,'pa biletë → 40
 r=await thirr('PUT','/foto',bileta(),new Uint8Array([1,2,3,4,5,6,7,8,9,10,11,12,13])); ok(r.status===415,'jo-foto → 415');
 r=await thirr('PUT','/foto',bileta(),new Uint8Array(200*1024).fill(255)); ok(r.status===413,'shumë e madhe → 413');
 r=await thirr('PUT','/foto',bileta(),jpeg); const j=await r.json(); ok(r.status===200&&j.ok&&j.koha,'ngarkimi OK: '+JSON.stringify(j));
-r=await thirr('GET','/fotot',bileta()); const l=await r.json(); ok(l.fotot&&l.fotot.uA===j.koha,'lista: '+JSON.stringify(l));
+r=await thirr('GET','/fotot?uid=uA',bileta()); const l=await r.json(); ok(l.fotot&&l.fotot.uA===j.koha,'lista: '+JSON.stringify(l));
 r=await thirr('GET','/fotot',null); ok(r.status===401,'lista pa biletë → 401');
 r=await thirr('GET','/foto/uA?v='+j.koha,null); const buf=new Uint8Array(await r.arrayBuffer());
 ok(r.status===200&&r.headers.get('content-type')==='image/jpeg'&&buf.length===2000&&buf[100]===jpeg[100]&&/immutable/.test(r.headers.get('cache-control')),'fotoja merret: '+r.headers.get('cache-control'));
@@ -34,7 +34,7 @@ ok(r.headers.get('access-control-allow-origin')==='https://stoku.site','CORS te 
 r=await thirr('GET','/foto/uX',null); ok(r.status===404,'foto që s\'ekziston → 404');
 r=await thirr('GET','/foto/..%2Findeksi',null); ok(r.status===400||r.status===404,'rrugë e keqe refuzohet: '+r.status);
 r=await thirr('DELETE','/foto',bileta()); ok(r.status===200&&!kv.has('foto:uA'),'fshirja');
-r=await thirr('GET','/fotot',bileta()); ok(JSON.stringify((await r.json()).fotot)==='{}','lista bosh pas fshirjes');
+r=await thirr('GET','/fotot?uid=uA',bileta()); ok(JSON.stringify((await r.json()).fotot)==='{}','lista bosh pas fshirjes');
 ok(jwkThirrje===1,'çelësat e Google-it merren vetëm një herë (cache): '+jwkThirrje);
 r=await worker.fetch(new Request('https://w.test/'),{...env},{}); ok((await r.json()).fotot===true,'kontrolli i shëndetit tregon fotot:true');
 r=await worker.fetch(new Request('https://w.test/foto',{method:'PUT',headers:{Authorization:'Bearer '+bileta()},body:jpeg}),{VAPID_PUBLIC:'x',VAPID_PRIVATE:'y'},{}); ok(r.status===500&&(await r.json()).arsye==='mungon-kv','pa KV → mesazh i qartë');

@@ -4527,9 +4527,10 @@ service cloud.firestore {
     function uFshi(uid) {
       return exists(/databases/$(database)/documents/ekipa_fshire/$(uid));
     }
-    // Emri i llogarisë (emri@stoku-app.local), s'mund të falsifikohet nga aplikacioni
+    // Emri i llogarisë (emri@stoku-app.local), s'mund të falsifikohet nga aplikacioni. v384: llogaria me domen tjetër (e hapur me
+    // API-në e Firebase-it, p.sh. "agim@x.com") mbetet me krejt adresën: s'del kurrë si "agim" dhe s'e zë dot emrin e tij.
     function emriIm() {
-      return request.auth.token.email.split('@')[0];
+      return request.auth.token.email.matches('[^@]+@stoku-app[.]local') ? request.auth.token.email.split('@')[0] : request.auth.token.email;
     }
     // v164: grupet
     function anetarIGrupit(g) {
@@ -4575,7 +4576,8 @@ service cloud.firestore {
       }
       // v229: skedarët (Excel, PDF) që telefoni/PDA-ja ia dërgon PC-së së vet; copat te /pjeset (Bytes ≤ 900 KB)
       match /skedaret/{sk} {
-        allow read, delete: if request.auth != null && request.auth.uid == kodi;
+        // v384: administratori vetëm për fshirjen e një llogarie (pas shënimit ekipa_fshire)
+        allow read, delete: if request.auth != null && (request.auth.uid == kodi || (eshteAdmin() && uFshi(kodi)));
         allow create: if request.auth != null && request.auth.uid == kodi && !uFshi(kodi)
           && request.resource.data.keys().hasOnly(['emri', 'lloji', 'titulli', 'pajisja', 'madhesia', 'pjeset', 'krijuarSe', 'skadon'])
           && request.resource.data.emri is string && request.resource.data.emri.size() > 0 && request.resource.data.emri.size() <= 150
@@ -4584,7 +4586,7 @@ service cloud.firestore {
         allow update: if request.auth != null && request.auth.uid == kodi && !uFshi(kodi)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shkarkuarSe']);
         match /pjeset/{p} {
-          allow read, delete: if request.auth != null && request.auth.uid == kodi;
+          allow read, delete: if request.auth != null && (request.auth.uid == kodi || (eshteAdmin() && uFshi(kodi)));
           allow create: if request.auth != null && request.auth.uid == kodi && !uFshi(kodi)
             && request.resource.data.keys().hasOnly(['i', 'b']) && request.resource.data.b is bytes
             && request.resource.data.b.size() <= 1000000;
@@ -4618,9 +4620,10 @@ service cloud.firestore {
                && exists(/databases/$(database)/documents/grupet/$(request.resource.data.grupi)/anetaret/$(uid)))
               || eshteAdmin());
       }
-      // v319: pajisjet ku je i kyçur (Cilësimet → Llogaria); vetëm vetë llogaria i sheh dhe i shkëput
+      // v319: pajisjet ku je i kyçur (Cilësimet → Llogaria); vetëm vetë llogaria i sheh dhe i shkëput (v384: administratori
+      // vetëm për fshirjen e një llogarie, pas shënimit ekipa_fshire)
       match /pajisjet/{p} {
-        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow read, delete: if request.auth != null && (request.auth.uid == uid || (eshteAdmin() && uFshi(uid)));
         allow create, update: if request.auth != null && request.auth.uid == uid && !uFshi(uid)
           && request.resource.data.keys().hasOnly(['emri', 'lloji', 'krijuarSe', 'paraSe', 'v'])
           && request.resource.data.emri is string && request.resource.data.emri.size() <= 80;
@@ -4641,7 +4644,9 @@ service cloud.firestore {
       allow create, update: if request.auth != null && eshteAdmin()
         && request.resource.data.keys().hasOnly(['lejet', 'kontrolluarSe', 'kontrolluarNga', 'emri'])
         && request.resource.data.lejet is map && request.resource.data.lejet.size() <= 60;
-      allow delete: if request.auth != null && (eshteAdmin() || request.auth.uid == uid); // v351: edhe vetë llogaria
+      // v351: edhe vetë llogaria, por (v384) vetëm kur po fshihet: më parë një llogari me leje të kufizuara e fshinte këtë dokument
+      // dhe i merrte vetë krejt lejet
+      allow delete: if request.auth != null && (eshteAdmin() || (request.auth.uid == uid && uFshi(uid)));
     }
     // Ekipa e vjetër (para grupeve): mbetet për versionet e vjetra të aplikacionit
     match /ekipa_anetaret/{uid} {
@@ -4742,8 +4747,9 @@ service cloud.firestore {
     // v164: ftesat. v303: VETËM sipas uid-së: id = {grupi}_{uid} me fushën uid (ftesa i lidhet asaj llogarie; `perdoruesi`
     // është vetëm emri për t'u shfaqur). I ftuari i sheh me pyetjen uid == uid-ja e tij, anëtarët e grupit me gid == grupi.
     match /ftesat/{id} {
+      // v384: administratori i pari: pyetja e tij sipas uid-së (fshirja e një llogarie) refuzohej, se `gid` s'dihet te një listë
       allow read: if request.auth != null
-        && (resource.data.get('uid', '') == request.auth.uid || anetarIGrupit(resource.data.gid) || eshteAdmin());
+        && (eshteAdmin() || resource.data.get('uid', '') == request.auth.uid || anetarIGrupit(resource.data.gid));
       allow create, update: if request.auth != null && pronarIGrupit(request.resource.data.gid)
         && request.resource.data.uid is string && request.resource.data.uid.matches('[A-Za-z0-9_-]{1,128}')
         && id == request.resource.data.gid + '_' + request.resource.data.uid
@@ -4809,7 +4815,7 @@ service cloud.firestore {
     // v242: kërkesat për t'u futur në një grup. Id = {grupi}_{uid}. Pronari e pranon me një ftesë (ftesat).
     match /kerkesat_grupi/{id} {
       allow read: if request.auth != null
-        && (resource.data.uid == request.auth.uid || anetarIGrupit(resource.data.gid) || eshteAdmin());
+        && (eshteAdmin() || resource.data.uid == request.auth.uid || anetarIGrupit(resource.data.gid)); // v384: administratori i pari (si te ftesat)
       allow create, update: if request.auth != null && !uFshi(request.auth.uid)
         && request.resource.data.uid == request.auth.uid && request.resource.data.emri == emriIm()
         && id == request.resource.data.gid + '_' + request.auth.uid

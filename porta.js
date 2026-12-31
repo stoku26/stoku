@@ -759,7 +759,7 @@
       $('pkFjalekalimi').select();
       return;
     }
-    if (krijo && window.StokuEmaili) window.StokuEmaili.pasRegjistrimit(email); // kodi i konfirmimit dërgohet sapo të hapet Stoku
+    if (krijo && window.StokuEmaili) window.StokuEmaili.pasRegjistrimit(email, emri); // kodi i konfirmimit dërgohet sapo të hapet Stoku
     if (rez.emri) emri = rez.emri; // hyri me email: ruhet emri i llogarisë
     ruajEmrin(emri);
     ruajKredencialet(emri, fjalekalimi); // Chrome: "Ruaje fjalëkalimin?" → hyrja vetë edhe pas fshirjes së të dhënave

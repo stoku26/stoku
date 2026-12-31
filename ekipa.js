@@ -58,6 +58,11 @@
   var MUAJT = ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'];
   var DITET_SHKURT = ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die'];
 
+  function MKM() { // marketet.js (emrat e marketeve te afatet)
+    if (root.StokuMarketet) return root.StokuMarketet;
+    if (typeof module !== 'undefined' && module.exports && typeof require === 'function') return require('./marketet.js');
+    return null;
+  }
   function AF() {
     if (root.StokuAfatet) return root.StokuAfatet;
     if (typeof module !== 'undefined' && module.exports && typeof require === 'function') return require('./afatet.js'); // testet me node
@@ -128,8 +133,9 @@
   var Emrat = (function () {
     function lexo() { try { var x = JSON.parse(localStorage.getItem(KEY_EMRAT) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } }
     var h = lexo();
-    h.aktual = h.aktual && typeof h.aktual === 'object' ? h.aktual : {};
-    h.aliaset = h.aliaset && typeof h.aliaset === 'object' ? h.aliaset : {};
+    // v384: pa prototip. Me {} një përdorues me emrin "constructor" e rrëzonte faqen e Grupit te të gjithë kolegët (h.aliaset['constructor'] = funksion)
+    h.aktual = Object.assign(Object.create(null), h.aktual && typeof h.aktual === 'object' ? h.aktual : {});
+    h.aliaset = Object.assign(Object.create(null), h.aliaset && typeof h.aliaset === 'object' ? h.aliaset : {});
     var kohez = null, versioni = 0;
     function ruaj() {
       versioni++;
@@ -139,7 +145,7 @@
     function shtoAlias(uid, emri) {
       var k = celesEmrit(emri);
       if (!k || !uid) return false;
-      var l = h.aliaset[k] || [];
+      var l = Array.isArray(h.aliaset[k]) ? h.aliaset[k] : [];
       if (l.indexOf(uid) !== -1) return false;
       h.aliaset[k] = l.concat([uid]).slice(-5);
       return true;
@@ -173,12 +179,56 @@
     };
   })();
 
-  var KEY_FOTOT = 'stoku:fotot:indeksi', KEY_FOTOT_EMRAT = 'stoku:fotot:emrat';
+  var KEY_FOTOT = 'stoku:fotot:indeksi', KEY_FOTOT_EMRAT = 'stoku:fotot:emrat', KEY_FOTOT_UID = 'stoku:fotot:uid'; // v384: llogaria e kësaj kopjeje
   var FOTO_MASA = 256, FOTO_CILESIA = 0.82;
   var Fotot = (function () {
-    function lexo(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') || {}; } catch (e) { return {}; } }
+    // pa prototip (v384): një përdorues me emrin "constructor" s'përzihet me fushat e objektit
+    function iRi(x) { return Object.assign(Object.create(null), x && typeof x === 'object' ? x : {}); }
+    function lexo(k) { try { return iRi(JSON.parse(localStorage.getItem(k) || 'null')); } catch (e) { return iRi(); } }
     function shkruaj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ok */ } }
     var indeksi = lexo(KEY_FOTOT), emrat = lexo(KEY_FOTOT_EMRAT);
+    // v384 (privatësia, Worker 178): serverit i kërkohen vetëm fotot e personave që i njeh kjo pajisje (vetja, kolegët, kërkesat dhe ftesat),
+    // jo lista e krejt përdoruesve. Kush del në ekran pa u kërkuar ende, shtohet te kërkesa e radhës (ngjarja 'stoku-fotot-panjohur').
+    var FOTOT_MAKS_UID = 150, pyetur = null, neEkran = [], panjohurKohez = null;
+    function uidetPerServer(vetja) {
+      var pa = Object.create(null), l = [];
+      [vetja].concat(neEkran, Object.keys(emrat).map(function (k) { return emrat[k]; }).reverse()).forEach(function (u) {
+        if (typeof u === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(u) && !pa[u]) { pa[u] = true; l.push(u); }
+      });
+      return l.slice(0, FOTOT_MAKS_UID);
+    }
+    function kerkoTePanjohurat() {
+      clearTimeout(panjohurKohez);
+      panjohurKohez = setTimeout(function () { try { window.dispatchEvent(new Event('stoku-fotot-panjohur')); } catch (e) { /* node */ } }, 800);
+    }
+    // Përgjigjja e serverit: l = uid-të që u kërkuan; null = krejt (administratori). Përgjigjja e parë e zëvendëson krejt listën e pajisjes
+    // (edhe atë globale të versioneve para v384), të tjerat ndryshojnë vetëm ata që u kërkuan: secili kërkohet një herë, pa rreth pa fund.
+    function ngaServeri(l, ind) {
+      var ri = iRi();
+      if (l && pyetur && pyetur !== 'krejt') { ri = iRi(indeksi); l.forEach(function (u) { delete ri[u]; }); }
+      Object.keys(ind && typeof ind === 'object' ? ind : {}).forEach(function (u) { ri[u] = ind[u]; });
+      if (!l) { pyetur = 'krejt'; clearTimeout(panjohurKohez); }
+      else {
+        if (!pyetur || pyetur === 'krejt') pyetur = Object.create(null);
+        l.forEach(function (u) { pyetur[u] = true; });
+        if (neEkran.some(function (u) { return !pyetur[u]; })) kerkoTePanjohurat(); // dolën në ekran ndërsa kërkesa ishte në rrugë
+      }
+      vendosIndeksin(ri);
+    }
+    // Llogari tjetër në këtë pajisje: emrat dhe fotot e kolegëve të së parës s'mbeten
+    function perLlogarine(u) {
+      var para = null; try { para = localStorage.getItem(KEY_FOTOT_UID); } catch (e) { /* ok */ }
+      if (!u || para === u) return;
+      try { localStorage.setItem(KEY_FOTOT_UID, u); } catch (e) { /* ok */ }
+      pyetur = null; neEkran = []; clearTimeout(panjohurKohez);
+      emrat = iRi(); shkruaj(KEY_FOTOT_EMRAT, emrat);
+      vendosIndeksin(iRi());
+    }
+    function uPa(u) {
+      if (!u || typeof u !== 'string' || pyetur === 'krejt' || (pyetur && pyetur[u]) || neEkran.indexOf(u) >= 0 || !/^[A-Za-z0-9_-]{1,128}$/.test(u)) return;
+      neEkran.unshift(u); if (neEkran.length >= FOTOT_MAKS_UID) neEkran.pop(); // me veten: gjithmonë brenda kufirit
+      if (pyetur) kerkoTePanjohurat(); // përndryshe hyn te kërkesa e parë
+    }
     Emrat.meso(Object.keys(emrat).map(function (k) { return { uid: emrat[k], emri: k }; })); // v308: emrat e njohur më parë
     function celesEmri(e) { return String(e || '').trim().toLowerCase(); }
     function url(u) { return u && indeksi[u] ? PUSH_URL + '/foto/' + encodeURIComponent(u) + '?v=' + indeksi[u] : ''; }
@@ -195,6 +245,7 @@
     function apliko(el, kush) {
       if (!el) return el;
       var u = typeof kush === 'string' ? '' : (kush && kush.uid) || '';
+      uPa(uidPer(kush));
       el.setAttribute('data-foto-uid', u);
       el.setAttribute('data-foto-emri', typeof kush === 'string' ? kush : (kush && kush.emri) || '');
       vendos(el);
@@ -205,19 +256,19 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-foto-emri]'), vendos);
     }
     function vendosIndeksin(ind) {
-      ind = ind && typeof ind === 'object' ? ind : {};
+      ind = iRi(ind);
       if (JSON.stringify(ind) === JSON.stringify(indeksi)) return;
       indeksi = ind; shkruaj(KEY_FOTOT, indeksi); riapliko();
       try { window.dispatchEvent(new Event('stoku-fotot-ndryshuan')); } catch (e) { /* node */ }
     }
     function ndryshoNjeren(u, koha) {
-      var ind = Object.assign({}, indeksi);
+      var ind = iRi(indeksi);
       if (koha) ind[u] = koha; else delete ind[u];
       vendosIndeksin(ind);
     }
     function vendosEmrat(lista) {
       Emrat.vendosAktuale(lista); // v308: listat me emrat e tanishëm (anëtarët, vetja)
-      var ri = Object.assign({}, emrat), ndr = false;
+      var ri = iRi(emrat), ndr = false;
       (lista || []).forEach(function (a) {
         if (!a || !a.uid || !a.emri) return;
         var k = celesEmri(a.emri);
@@ -249,7 +300,8 @@
       });
     }
     return { apliko: apliko, riapliko: riapliko, url: url, uidPer: uidPer, kaFoto: function (kush) { return !!url(uidPer(kush)); },
-      vendosIndeksin: vendosIndeksin, ndryshoNjeren: ndryshoNjeren, vendosEmrat: vendosEmrat, pergatit: pergatit };
+      vendosIndeksin: vendosIndeksin, ndryshoNjeren: ndryshoNjeren, vendosEmrat: vendosEmrat, pergatit: pergatit,
+      uidetPerServer: uidetPerServer, ngaServeri: ngaServeri, perLlogarine: perLlogarine };
   })();
 
   // ======================================================================================
@@ -442,8 +494,9 @@
       if (!uid() || (!detyrimisht && Date.now() - fototMarreSe < 10 * 60000)) return false;
       fototMarreSe = Date.now();
       try {
-        var j = await thirrFotot('GET', '/fotot');
-        if (j && j.ok) { Fotot.vendosIndeksin(j.fotot); return true; }
+        var u0 = uid(), krejt = eshteUidAdmin(u0), l = krejt ? null : Fotot.uidetPerServer(u0); // administratori i merr krejt (faqja "Përdoruesit")
+        var j = await thirrFotot('GET', '/fotot' + (krejt ? '' : '?uid=' + l.join(',')));
+        if (j && j.ok) { if (u0 === uid()) Fotot.ngaServeri(l, j.fotot); return true; }
       } catch (e) { /* pa internet / pa Worker */ }
       fototMarreSe = 0;
       return false;
@@ -466,9 +519,10 @@
         return j && j.ok ? { ok: true } : { ok: false, arsye: (j && j.arsye) || 'gabim' };
       } catch (e) { return { ok: false, arsye: 'rrjeti' }; }
     }
-    function vetjaTeFotot() { if (uid()) Fotot.vendosEmrat([{ uid: uid(), emri: emri() }]); }
+    function vetjaTeFotot() { if (uid()) { Fotot.perLlogarine(uid()); Fotot.vendosEmrat([{ uid: uid(), emri: emri() }]); } }
     if (typeof window !== 'undefined' && window.addEventListener) {
       window.addEventListener('stoku-auth-ndryshoi', function () { vetjaTeFotot(); rifreskoFotot(true); });
+      window.addEventListener('stoku-fotot-panjohur', function () { rifreskoFotot(true); }); // v384
       document.addEventListener('visibilitychange', function () { if (!document.hidden) rifreskoFotot(false); });
     }
 
@@ -942,7 +996,7 @@
               return;
             }
             var x = s.data() || {};
-            cb({ gjendja: 'anetar', grupi: g, roli: x.roli === 'pronar' ? 'pronar' : 'anetar' });
+            cb({ gjendja: 'anetar', grupi: g, roli: x.roli === 'pronar' ? 'pronar' : 'anetar', hyriSe: Number(x.hyriSe) || 0 });
           }, function (e) { if (!mbyllur) cb({ gjendja: eshteLeje(e) ? 'pa-rregulla' : 'gabim' }); });
         }
         // includeMetadataChanges: edhe kur serveri e konfirmon dokumentin pa ndryshuar të dhënat (llogari e re), që të vijë
@@ -1186,7 +1240,7 @@
         if (!grupi) return function () {};
         return fs.onSnapshot(fs.collection(db, 'grupet', grupi, 'anetaret'), function (s) {
           var lista = listaNga(s).map(function (x) {
-            return { uid: x.id, emri: x.emri || x.id, aktivSe: x.aktivSe || x.hyriSe || 0, online: x.online === true, platforma: x.platforma || '',
+            return { uid: x.id, emri: String(x.emri || x.id), aktivSe: x.aktivSe || x.hyriSe || 0, online: x.online === true, platforma: x.platforma || '',
               kycurSe: x.hyriSe || 0, roli: x.roli === 'pronar' ? 'pronar' : 'anetar', pronar: x.roli === 'pronar',
               admin: eshteUidAdmin(x.id) };
           });
@@ -1272,6 +1326,10 @@
             for (var i = 0; i < l.length; i++) await fshij(fs.doc.apply(null, [db].concat(rruga, [l[i]])));
           } catch (e) { mbetur++; }
         }
+        async function fshijPyetjen(q) {
+          try { var s = await fs.getDocs(q); var l = []; s.forEach(function (d) { l.push(d.ref); }); for (var i = 0; i < l.length; i++) await fshij(l[i]); }
+          catch (e) { mbetur++; }
+        }
         if (gU) {
           await fshij(fs.doc(db, 'grupet', gU, 'anetaret', u)); await fshij(fs.doc(db, 'grupet', gU, 'afatet', u)); try { await fshij(fs.doc(db, 'grupet', gU, 'malli', u)); } catch (e) { /* ok: v335 */ }
           try {
@@ -1282,6 +1340,15 @@
           // Ishte pronari i vetëm: pronar bëhet anëtari më i vjetër (përndryshe askush s'mund të ftojë a të heqë)
           try {
             var mbet = listaNga(await fs.getDocs(fs.collection(db, 'grupet', gU, 'anetaret')));
+            // v384: ishte i vetmi: grupi fshihet krejt (më parë mbetej përgjithmonë, pa asnjë anëtar, edhe te "Hyr në një grup")
+            if (!mbet.length && gU !== 'ekipa' && gU !== grupi) {
+              var nen = ['feed', 'kujtesa', 'push', 'afatet', 'malli'];
+              for (var ni = 0; ni < nen.length; ni++) await fshijKoleksionin(['grupet', gU, nen[ni]]);
+              await fshijPyetjen(fs.query(fs.collection(db, 'ftesat'), fs.where('gid', '==', gU)));
+              await fshijPyetjen(fs.query(fs.collection(db, 'kerkesat_grupi'), fs.where('gid', '==', gU)));
+              await fshij(fs.doc(db, 'grupet_publike', gU));
+              await fshij(fs.doc(db, 'grupet', gU));
+            }
             if (mbet.length && !mbet.some(function (x) { return x.roli === 'pronar'; })) {
               mbet.sort(function (x, y) { return (x.hyriSe || 0) - (y.hyriSe || 0); });
               await fs.setDoc(fs.doc(db, 'grupet', gU, 'anetaret', mbet[0].id), { roli: 'pronar' }, { merge: true });
@@ -1311,10 +1378,15 @@
         if (emriTjeter) {
           try { var se = await fs.getDoc(fs.doc(db, 'emrat', emriTjeter)); if (se.exists() && se.data().uid === u) await fshij(fs.doc(db, 'emrat', emriTjeter)); } catch (e) { /* ok */ }
         }
+        try { // v384: edhe skedarët për PC-në (me copat e tyre)
+          var skd = listaNga(await fs.getDocs(fs.collection(db, 'dyqane', u, 'skedaret')));
+          for (var si = 0; si < skd.length; si++) { await fshijKoleksionin(['dyqane', u, 'skedaret', skd[si].id, 'pjeset']); await fshij(fs.doc(db, 'dyqane', u, 'skedaret', skd[si].id)); }
+        } catch (e) { mbetur++; }
         await fshijKoleksionin(['dyqane', u, 'pjeset']);
         await fshijKoleksionin(['dyqane', u, 'fletet']);
         await fshij(fs.doc(db, 'dyqane', u));
         await fshijKoleksionin(['perdoruesit', u, 'njoftimet']);
+        await fshijKoleksionin(['perdoruesit', u, 'pajisjet']); // v384: lista "Pajisjet e mia"
         await fshij(fs.doc(db, 'perdoruesit', u));
         // v230: lejet e llogarisë (pa rregullat v230 s'fshihen, por s'pengojnë: llogaria s'ekziston më)
         try { await fs.deleteDoc(fs.doc(db, 'lejet', u)); } catch (e) { /* ok */ }
@@ -1545,7 +1617,7 @@
         if (!grupi) return function () {};
         return fs.onSnapshot(fs.collection(db, 'grupet', grupi, 'malli'), function (s) {
           var m = {};
-          s.forEach(function (d) { var x = d.data() || {}; m[d.id] = { emri: x.emri || '', p: Array.isArray(x.p) ? x.p : [], ndryshuarSe: x.ndryshuarSe || 0 }; });
+          s.forEach(function (d) { var x = d.data() || {}; m[d.id] = { emri: String(x.emri || ''), p: Array.isArray(x.p) ? x.p : [], ndryshuarSe: x.ndryshuarSe || 0 }; });
           cb(m);
         }, function (e) { if (cbGabim) cbGabim(e); });
       },
@@ -1554,7 +1626,7 @@
         if (!grupi) return function () {};
         return fs.onSnapshot(fs.collection(db, 'grupet', grupi, 'afatet'), function (s) {
           var m = {};
-          s.forEach(function (d) { var x = d.data() || {}; m[d.id] = { emri: x.emri || '', afatet: Array.isArray(x.afatet) ? x.afatet : [], ndryshuarSe: x.ndryshuarSe || 0 }; });
+          s.forEach(function (d) { var x = d.data() || {}; m[d.id] = { emri: String(x.emri || ''), afatet: afatetEPastra(x.afatet), ndryshuarSe: x.ndryshuarSe || 0 }; });
           cb(m);
         }, function (e) { if (cbGabim) cbGabim(e); });
       },
@@ -1575,7 +1647,7 @@
       aktivizoPush: aktivizoPush,
       caktivizoPush: caktivizoPush, pastroOrarinEJetim: pastroOrarinEJetim, lejoPushinEGrupit: lejoPushinEGrupit,
       pushAktiv: pushAktiv, pushPerNjoftimet: pushPerNjoftimet,
-      orariIm: orariIm, vendosOrarin: vendosOrarin, dergoAfatetPerOrarin: dergoAfatetPerOrarin, lidhOren: lidhOren, oretELidhura: oretELidhura, shkeputOrenNgaTel: shkeputOrenNgaTel, emriTeOret: emriTeOret, merrHeqjetNgaOra: merrHeqjetNgaOra, pastroHeqjetNgaOra: pastroHeqjetNgaOra, statusiIOrarit: statusiIOrarit, provoKV: provoKV, rinovoOrarinNesesMungon: rinovoOrarinNesesMungon, orariPunon: orariPunon, kontrolloServerin: kontrolloServerin, VERSIONI_WORKER: 177,
+      orariIm: orariIm, vendosOrarin: vendosOrarin, dergoAfatetPerOrarin: dergoAfatetPerOrarin, lidhOren: lidhOren, oretELidhura: oretELidhura, shkeputOrenNgaTel: shkeputOrenNgaTel, emriTeOret: emriTeOret, merrHeqjetNgaOra: merrHeqjetNgaOra, pastroHeqjetNgaOra: pastroHeqjetNgaOra, statusiIOrarit: statusiIOrarit, provoKV: provoKV, rinovoOrarinNesesMungon: rinovoOrarinNesesMungon, orariPunon: orariPunon, kontrolloServerin: kontrolloServerin, VERSIONI_WORKER: 178,
 
       // ---------- Kujtesa e produkteve e grupit (v197): grupet/{g}/kujtesa/{p0..p9, px} → { p: { barkodi: {e,f,k,a,m,x} } } ----------
       // E ndarë sipas shifrës së fundit të barkodit (çdo dokument ≤ 1 MB), që të nxërë dhjetëra mijëra produkte.
@@ -1805,6 +1877,25 @@
   // të hequrat e 40 ditëve të fundit, brenda një madhësie të sigurt për një dokument (së pari ato në raft).
   // v241: + 'mk' (emri i marketit, kur kolegu punon në disa markete)
   var FUSHAT_E_PERMBLEDHJES = ['id', 'barkodi', 'emri', 'data', 'sasia', 'furnizuesi', 'statusi', 'hequrSe', 'hequrNga', 'lajmeruarSe', 'ndryshuarSe', 'mk'];
+  // v384: afatet dhe malli i kolegëve vijnë nga pajisje të tjera (edhe versione të vjetra). Një hyrje e prishur (null, pa id, objekt në vend të
+  // tekstit) hidhet ose kthehet në tekst: më parë mund ta ndalte krejt faqen e Grupit te të gjithë kolegët.
+  var TEKSTET_E_AFATIT = ['barkodi', 'emri', 'data', 'furnizuesi', 'statusi', 'hequrNga', 'krijuarNga', 'shenim', 'mk', 'm'];
+  function afatetEPastra(l) {
+    return (Array.isArray(l) ? l : []).filter(function (a) { return a && typeof a === 'object' && !Array.isArray(a) && (typeof a.id === 'string' || typeof a.id === 'number') && a.id !== ''; }).map(function (a) {
+      var keq = typeof a.id !== 'string' || TEKSTET_E_AFATIT.some(function (k) { return a[k] !== undefined && typeof a[k] !== 'string'; });
+      if (!keq) return a;
+      var x = Object.assign({}, a, { id: String(a.id) });
+      TEKSTET_E_AFATIT.forEach(function (k) { if (x[k] !== undefined && typeof x[k] !== 'string') { if (typeof x[k] === 'number') x[k] = String(x[k]); else delete x[k]; } });
+      return x;
+    });
+  }
+  // Rreshti i mallit: "barkodi⇥emri⇥sasia⇥furnizuesi⇥folderi" (ose lista e vjetër [..]) → [b, e, sasia, f, folderi], gjithmonë tekste; i prishuri: null
+  function rreshtiIMallit(r) {
+    var x = typeof r === 'string' ? r.split('\t') : Array.isArray(r) ? r : null;
+    if (!x) return null;
+    var t = function (v) { return typeof v === 'string' ? v : typeof v === 'number' ? String(v) : ''; };
+    return [t(x[0]), t(x[1]), Number(x[2]) || 0, t(x[3]), t(x[4])];
+  }
   function permbledhjaEAfateve(afatet, tani) {
     tani = tani || Date.now();
     var kufiri = tani - PERMBLEDHJA_HEQUR_DITE * 86400000;
@@ -1884,7 +1975,7 @@
   // Kalendari i një muaji: çdo ditë me afatet që skadojnë atë ditë dhe ngjyrën (statusi më i keq i atyre ende në raft)
   function kalendari(afatet, viti, muaji, tani) {
     var sot = isoDites(AF().dataKs(tani || Date.now()));
-    var sipasDites = {};
+    var sipasDites = Object.create(null); // v384: çelësat janë tekste nga afatet e kolegëve (jo {}: "constructor")
     (afatet || []).forEach(function (a) { if (a.data) (sipasDites[a.data] = sipasDites[a.data] || []).push(a); });
     var e1 = new Date(viti, muaji, 1);
     var zbrazet = (e1.getDay() + 6) % 7; // e hëna = kolona e parë
@@ -1915,7 +2006,7 @@
     var fillimiMuajit = A.msNgaKs(dt.getFullYear(), dt.getMonth() + 1, 1);
     var para30 = tani - 30 * 86400000;
     var r = { aktive: 0, skaduara: 0, afer: 0, ok: 0, javes: 0, sot: 0, hequrMuajit: 0, hequrSot: 0, perAnetar: [], furnizuesit: [], heqesit: [] };
-    var fur = {}, heq = {};
+    var fur = Object.create(null), heq = Object.create(null); // v384: emra të shkruar nga njerëzit
     var sotIso = isoDites(dt);
     (anetaret || []).forEach(function (m) {
       var x = { uid: m.uid, emri: m.emri, aktive: 0, skaduara: 0, afer: 0, hequr30: 0 };
@@ -2048,7 +2139,7 @@
   function listaEKerkeses(k) {
     var l = (k && Array.isArray(k.produktet) && k.produktet.length) ? k.produktet : [{ produkti: k && k.produkti, barkodi: k && k.barkodi, data: k && k.data }];
     return l.filter(function (x) { return x && (x.produkti || x.barkodi); }).slice(0, KERKESA_MAKS).map(function (x) {
-      return { produkti: String(x.produkti || '').trim().slice(0, 120), barkodi: String(x.barkodi || '').trim().slice(0, 40), data: /^\d{4}-\d{2}-\d{2}$/.test(x.data || '') ? x.data : '' };
+      return { produkti: String(x.produkti || '').trim().slice(0, 120), barkodi: String(x.barkodi || '').trim().slice(0, 40), data: typeof x.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.data) ? x.data : '' };
     });
   }
   function emriIProduktit(x) { var p = x.produkti, b = x.barkodi; return p && b && p !== b ? p + ' (' + b + ')' : (p || b || 'produkt'); }
@@ -2358,7 +2449,7 @@
     // ---------- Grupi (anëtarësia) ----------
     function ruajAnetaresine() {
       var u = o.uidIm();
-      if (u) shkruaj(KEY_ANETARESIA, JSON.stringify({ uid: u, gjendja: gj.anetaresia, admin: gj.admin, grupi: gj.grupi, roli: gj.roli, grupiEmri: gj.grupiInfo ? gj.grupiInfo.emri : '' }));
+      if (u) shkruaj(KEY_ANETARESIA, JSON.stringify({ uid: u, gjendja: gj.anetaresia, admin: gj.admin, grupi: gj.grupi, roli: gj.roli, hyriSe: gj.hyriSe || 0, grupiEmri: gj.grupiInfo ? gj.grupiInfo.emri : '' }));
       if (u && gj.anetaresia === 'anetar' && gj.grupi) shkruaj(KEY_GRUPI_I_FUNDIT, JSON.stringify({ uid: u, g: gj.grupi }));
     }
     // v243: grupi i fundit në këtë pajisje (për rikthimin nëse treguesi humbi); fshihet vetëm kur largohesh ose të heqin
@@ -2379,6 +2470,7 @@
       gj.admin = imi ? !!x.admin : false;
       gj.grupi = ok && x.gjendja === 'anetar' ? x.grupi : null;
       gj.roli = ok && x.roli === 'pronar' ? 'pronar' : 'anetar';
+      gj.hyriSe = gj.grupi ? Number(x.hyriSe) || 0 : 0;
       gj.grupiInfo = gj.grupi ? { id: gj.grupi, emri: x.grupiEmri || '' } : null;
       var e = E(); if (e && e.vendosGrupin) e.vendosGrupin(gj.grupi);
     }
@@ -2392,6 +2484,7 @@
     function pastroTeDhenatEGrupit() {
       gj.anetaret = []; gj.permbledhjet = null; gj.permbledhjetGabim = false; gj.ngjarjet = []; gj.ngjarjetGati = false;
       gj.dyqanet = {}; gj.ngarkuarSe = 0; gj.ftesatEGrupit = [];
+      gj.malli = null; gj.malliGabim = false; // v384: malli i grupit të vjetër; gabimi i njërit grup s'e fik për tjetrin
     }
     // Grupi ndryshoi (u krijua, u pranua një ftesë, u hoq, u largua): krejt dëgjuesit rinisen me rrugët e grupit të ri
     function kurNdryshonQasja() {
@@ -2405,15 +2498,22 @@
       if (gj.admin && gj.anetaresia === 'pa-grup') migroNeseDuhet();
       if (hapur) hap();
       else thirr('te-gjitha');
-      // Grupi ndryshoi: përmbledhja ime e afateve i dërgohet edhe grupit të ri
-      publikimi.nenshkrimi = null;
-      if (gjendjaEQasjes() === 'ok' && gj.grupi && publikimi.afatet) { clearTimeout(publikimi.kohez); publikimi.kohez = setTimeout(publikoTani, 1500); }
+      riPublikoPerGrupin();
+    }
+    // Grupi ndryshoi (ose u futa sërish në të njëjtin): përmbledhja ime e afateve dhe malli i dërgohen edhe atij. v384: edhe malli (më parë
+    // kolegët e rinj s'e gjenin te kërkimi derisa të ndryshonte diçka)
+    function riPublikoPerGrupin() {
+      publikimi.nenshkrimi = null; publikimiM.nenshkrimi = null; publikimi.bllokuarDeri = 0; publikimiM.bllokuarDeri = 0;
+      if (gjendjaEQasjes() !== 'ok' || !gj.grupi) return;
+      if (publikimi.afatet) { clearTimeout(publikimi.kohez); publikimi.kohez = setTimeout(publikoTani, 1500); }
+      if (publikimiM.p) { clearTimeout(publikimiM.kohez); publikimiM.kohez = setTimeout(publikoMallinTani, 2500); }
     }
     // Grupi i ri vendoset menjëherë (pa pritur dëgjuesin e Firestore-it, që e konfirmon pak më vonë)
     function aplikoGrupin(g, roli, emriG) {
       var gjendja = g ? 'anetar' : 'pa-grup';
       var ndryshoi = g !== gj.grupi || gj.anetaresia !== gjendja;
       gj.anetaresia = gjendja; gj.grupi = g || null; gj.roli = roli === 'pronar' ? 'pronar' : 'anetar';
+      if (ndryshoi) gj.hyriSe = 0; // e sjell dëgjuesi i anëtarësisë
       gj.grupiInfo = g ? { id: g, emri: emriG || (gj.grupiInfo && gj.grupiInfo.id === g ? gj.grupiInfo.emri : '') } : null;
       ruajAnetaresine();
       if (ndryshoi) kurNdryshonQasja(); else thirr('te-gjitha');
@@ -2836,10 +2936,12 @@
       });
       if (!r || !r.ok) return r || { ok: false };
       if (!uGjet) return { ok: false, arsye: 'nuk-u-gjet' };
-      var p = permbledhjaEAfateve((r.gjendja && r.gjendja.afatet) || []);
+      // v384: me emrat e marketeve të tij (si përmbledhja që e dërgon vetë aplikacioni i tij); pa to grupi i humbte derisa ai ta hapte Stoku-n
+      var M = MKM(), afT = (r.gjendja && r.gjendja.afatet) || [];
+      var p = permbledhjaEAfateve(M ? M.meEmra(afT, M.pastro(r.gjendja && r.gjendja.marketet)) : afT);
       if (!gj.permbledhjet) gj.permbledhjet = {};
       gj.permbledhjet[afat.pronariUid] = { emri: afat.pronariEmri || '', afatet: p, ndryshuarSe: Date.now() };
-      if (gj.dyqanet[afat.pronariUid]) gj.dyqanet[afat.pronariUid] = { afatet: (r.gjendja && r.gjendja.afatet) || [], merrurSe: Date.now() };
+      if (gj.dyqanet[afat.pronariUid]) gj.dyqanet[afat.pronariUid] = { afatet: afatetEPastra(r.gjendja && r.gjendja.afatet), merrurSe: Date.now() };
       thirr('dyqanet');
       if (e.publikoAfatetPer) e.publikoAfatetPer(afat.pronariUid, afat.pronariEmri || '', p);
       var te = { lloji: 'admin-afat', veprimi: veprimi, afatId: afat.id, produkti: afat.emri || afat.barkodi || '', barkodi: afat.barkodi || '', data: afat.data || '' };
@@ -2866,6 +2968,10 @@
           var gRi = r.gjendja === 'anetar' ? r.grupi : null;
           var roliRi = r.gjendja === 'anetar' && r.roli === 'pronar' ? 'pronar' : 'anetar';
           var ndryshoiGrupi = r.gjendja !== gj.anetaresia || gRi !== gj.grupi;
+          // v384: të njëjtin grup e lashë (ose më hoqën) dhe u futa sërish, ndërsa Stoku ishte i mbyllur: dokumentet e mia te grupi u fshinë
+          var hyriRi = gRi ? r.hyriSe || 0 : 0, uFutaSerish = !ndryshoiGrupi && !!gRi && hyriRi !== (gj.hyriSe || 0);
+          gj.hyriSe = hyriRi;
+          if (uFutaSerish) { ruajAnetaresine(); riPublikoPerGrupin(); }
           if (!ndryshoiGrupi && roliRi === gj.roli) return;
           gj.anetaresia = r.gjendja; gj.grupi = gRi; gj.roli = roliRi;
           if (ndryshoiGrupi) gj.grupiInfo = gRi ? { id: gRi, emri: '' } : null;
@@ -3023,7 +3129,7 @@
     }
     // Administratori: pritja e të gjitha llogarive → "Produktet e reja" (pa `s`, me emrin e autorit)
     function zbatoPritjet(lista) {
-      var K = kujtesaPajisjes(), uIm = o.uidIm(), h = {};
+      var K = kujtesaPajisjes(), uIm = o.uidIm(), h = Object.create(null);
       if (!K) return;
       lista.forEach(function (doc) {
         if (!doc || doc.id === uIm || !doc.p || typeof doc.p !== 'object') return;
@@ -3232,14 +3338,18 @@
       if (!vetemDegjuesit) {
         var e = E(); if (e) e.ndalPranine();
         mbyll();
-        clearTimeout(publikimi.kohez);
+        clearTimeout(publikimi.kohez); clearTimeout(publikimiM.kohez); clearTimeout(afateTeReja.kohez);
         gj.njoftimetPalexuara = []; gj.dyqanet = {}; gj.ngarkuarSe = 0; gj.anetaret = [];
         gj.ngjarjet = []; gj.ngjarjetGati = false;
         gj.anetaresia = null; gj.admin = false; gj.permbledhjet = null; gj.permbledhjetGabim = false;
+        gj.malli = null; gj.malliGabim = false; gj.hyriSe = 0;
         gj.grupi = null; gj.grupiInfo = null; gj.roli = 'anetar'; gj.ftesatEMia = []; gj.ftesatEGrupit = []; gj.krejtLlogarite = null;
         gj.kerkesatEMia = []; gj.kerkesatEGrupit = []; gj.ftesatGati = false; gj.kerkesatGati = false;
         if (e && e.vendosGrupin) e.vendosGrupin(null);
         publikimi = { kohez: null, nenshkrimi: null, bllokuarDeri: 0, afatet: null };
+        // v384: edhe malli dhe afatet e reja në pritje: llogaria tjetër në të njëjtën pajisje s'i dërgon më si të vetat
+        publikimiM = { kohez: null, nenshkrimi: null, bllokuarDeri: 0, p: null };
+        afateTeReja = { n: 0, ngaFoto: false, kohez: null, ids: [] };
         thirr('te-gjitha');
       }
     }
@@ -3257,7 +3367,7 @@
         try { localStorage.setItem(celesiKolegeve(), JSON.stringify(lista.map(function (a) { return { uid: a.uid, emri: a.emri }; }).filter(function (a) { return a.uid !== o.uidIm(); }).slice(0, 300))); } catch (x) { /* ok */ }
         ngarkoMungesat();
         thirr('anetaret');
-      }, function () { gj.gabimNgarkimi = 'rregullat'; thirr('anetaret'); });
+      }, function () { ndal('anetaret'); gj.gabimNgarkimi = 'rregullat'; thirr('anetaret'); }); // v384: ndal, që hapja tjetër e Grupit ta provojë sërish
     }
     // v297: kolegët për "Afat për një koleg": të freskët kur janë ngarkuar, përndryshe kopja e pajisjes
     function kolegetPerAfat() {
@@ -3312,7 +3422,7 @@
             if (ng.lloji === 'afate-te-reja' || ng.lloji === 'rikthyer' || (ng.lloji === 'hequr' && ng.pronariUid === ng.uid)) rifreskoDyqanin(ng.uid);
           });
           thirr('ngjarjet');
-        }, 150, function () { gj.ngjarjetGati = true; thirr('ngjarjet'); });
+        }, 150, function () { ndal('ngjarjet'); gj.ngjarjetGati = true; thirr('ngjarjet'); });
       }
       thirr('te-gjitha');
     }
@@ -3343,7 +3453,7 @@
       var rez = await Promise.all(tjeret.map(function (a) { return c.merrDyqaninEPerdoruesit(a.uid); }));
       rez.forEach(function (r, i) {
         gj.dyqanet[tjeret[i].uid] = (r && r.ok)
-          ? { afatet: (r.gjendja && r.gjendja.afatet) || [], merrurSe: Date.now() }
+          ? { afatet: afatetEPastra(r.gjendja && r.gjendja.afatet), merrurSe: Date.now() }
           : { afatet: [], merrurSe: Date.now(), gabim: true };
       });
       gj.ngarkuarSe = Date.now();
@@ -3357,7 +3467,7 @@
         var c = o.cloud && o.cloud();
         if (!c || !c.merrDyqaninEPerdoruesit || kaPermbledhje(uid)) return;
         var r = await c.merrDyqaninEPerdoruesit(uid);
-        if (r && r.ok) { gj.dyqanet[uid] = { afatet: (r.gjendja && r.gjendja.afatet) || [], merrurSe: Date.now() }; thirr('dyqanet'); }
+        if (r && r.ok) { gj.dyqanet[uid] = { afatet: afatetEPastra(r.gjendja && r.gjendja.afatet), merrurSe: Date.now() }; thirr('dyqanet'); }
       }, 2500);
     }
 
@@ -3402,7 +3512,7 @@
       if (!e || !e.publikoAfatet || !o.uidIm() || !publikimi.afatet || Date.now() < publikimi.bllokuarDeri) return;
       var p = permbledhjaEAfateve(publikimi.afatet);
       // Me grupin brenda: pas kalimit në një grup tjetër përmbledhja dërgohet sërish (përndryshe kolegët e rinj s'e shihnin)
-      var n = o.uidIm() + '|' + (gj.grupi || '') + '|' + (o.emriIm() || '') + '|' + nenshkrimi(p);
+      var n = o.uidIm() + '|' + (gj.grupi || '') + '|' + (gj.hyriSe || 0) + '|' + (o.emriIm() || '') + '|' + nenshkrimi(p);
       if (n === publikimi.nenshkrimi || n === lexo(KEY_PUBLIKUAR)) { publikimi.nenshkrimi = n; return; }
       var r;
       try { r = await e.publikoAfatet(p); } catch (er) { r = { ok: false }; }
@@ -3432,7 +3542,7 @@
       clearTimeout(publikimiM.kohez); publikimiM.kohez = null;
       var e = E();
       if (!e || !e.publikoMallin || !o.uidIm() || !publikimiM.p || !gj.grupi || Date.now() < publikimiM.bllokuarDeri) return;
-      var n = o.uidIm() + '|' + gj.grupi + '|' + (o.emriIm() || '') + '|' + nenshkrimi(publikimiM.p);
+      var n = o.uidIm() + '|' + gj.grupi + '|' + (gj.hyriSe || 0) + '|' + (o.emriIm() || '') + '|' + nenshkrimi(publikimiM.p);
       if (n === publikimiM.nenshkrimi || n === lexo(KEY_PUBLIKUAR_MALLI)) { publikimiM.nenshkrimi = n; return; }
       var r;
       try { r = await e.publikoMallin(publikimiM.p); } catch (er) { r = { ok: false }; }
@@ -3451,7 +3561,7 @@
         // (kërkimi e thërret këtë për çdo shkronjë; pa kopjen zbërthehen mijëra rreshta çdo herë)
         var p = malliIZberthyer.get(m[u]);
         if (!p) {
-          p = (m[u].p || []).map(function (r) { if (typeof r !== 'string') return r; var x = r.split('\t'); x[2] = Number(x[2]) || 0; return x; });
+          p = (m[u].p || []).map(rreshtiIMallit).filter(Boolean);
           malliIZberthyer.set(m[u], p);
         }
         return { uid: u, emri: an[u] || m[u].emri, p: p };
@@ -3515,12 +3625,12 @@
       if (!e || !e.zeEmrat || !o.uidIm() || !eshteUidAdmin(o.uidIm())) return;
       clearTimeout(__zeniaKohez);
       __zeniaKohez = setTimeout(function () {
-        var bere = {};
-        try { bere = JSON.parse(localStorage.getItem(KEY_EMRAT_ZENE) || '{}') || {}; } catch (x) { bere = {}; }
+        var bere = Object.create(null);
+        try { Object.assign(bere, JSON.parse(localStorage.getItem(KEY_EMRAT_ZENE) || '{}')); } catch (x) { /* ok */ }
         var h = Emrat.harta(), l = EMRAT_E_VJETER.slice();
         (llogarite || []).forEach(function (a) { if (a && a.uid && a.emri) l.push({ emri: String(a.emri).trim().toLowerCase(), uid: a.uid }); });
         Object.keys(h.aliaset || {}).forEach(function (k) { var u = h.aliaset[k]; if (u && u.length === 1) l.push({ emri: k, uid: u[0] }); });
-        var pare = {};
+        var pare = Object.create(null);
         l = l.filter(function (x) { if (!EMRI_I_VLEFSHEM.test(x.emri) || bere[x.emri] || pare[x.emri]) return false; pare[x.emri] = true; return true; });
         if (!l.length) return;
         e.zeEmrat(l).then(function (kryer) {
@@ -3685,7 +3795,7 @@
     krijoCloud: krijoCloud, krijoKontrollues: krijoKontrollues,
     eshteOnline: eshteOnline, kohaRelative: kohaRelative, titulliDites: titulliDites,
     tekstiPranise: tekstiPranise, tekstiPlatformes: tekstiPlatformes, praniaIkone: praniaIkone,
-    ADMIN_UID: ADMIN_UID, eshteUidAdmin: eshteUidAdmin, permbledhjaEAfateve: permbledhjaEAfateve, nenshkrimi: nenshkrimi,
+    ADMIN_UID: ADMIN_UID, eshteUidAdmin: eshteUidAdmin, permbledhjaEAfateve: permbledhjaEAfateve, afatetEPastra: afatetEPastra, rreshtiIMallit: rreshtiIMallit, nenshkrimi: nenshkrimi,
     ndryshoAfatinNeGjendje: ndryshoAfatinNeGjendje, fletetEStokut: fletetEStokut,
     hartaEHeqjeve: hartaEHeqjeve, mbivendosHeqjen: mbivendosHeqjen, duhetZbatuarHeqja: duhetZbatuarHeqja,
     kalendari: kalendari, statistikat: statistikat, tekstiNgjarjes: tekstiNgjarjes, uidIAvatarit: uidIAvatarit, objektiINgjarjes: objektiINgjarjes, detajetENgjarjes: detajetENgjarjes, kohaENgjarjes: kohaENgjarjes, artikulliINgjarjes: artikulliINgjarjes, artikujtENgjarjes: artikujtENgjarjes, tekstiNjoftimit: tekstiNjoftimit,

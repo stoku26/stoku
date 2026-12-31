@@ -79,15 +79,15 @@ const ora = (h, m) => Date.UTC(2026, 9, 1, h - 2, m);
 statusPush = 503; push = [];
 await worker.scheduled({ scheduledTime: ora(9, 0) }, env, {});
 await worker.scheduled({ scheduledTime: ora(9, 1) }, env, {});
-ok(push.length === 2 && JSON.parse(kv.get('orari-indeksi'))[cel].dita === '', '9. 503: riprovohet në minutën tjetër', [push.length, JSON.parse(kv.get('orari-indeksi'))[cel]]);
+ok(push.length === 2 && !JSON.parse(kv.get('orari-gjendja'))[cel].dita && JSON.parse(kv.get('orari-gjendja'))[cel].prova === 2, '9. 503: riprovohet në minutën tjetër', [push.length, JSON.parse(kv.get('orari-gjendja'))[cel]]);
 statusPush = 201;
 await worker.scheduled({ scheduledTime: ora(9, 2) }, env, {});
 await worker.scheduled({ scheduledTime: ora(9, 3) }, env, {});
-ind = JSON.parse(kv.get('orari-indeksi'));
+ind = JSON.parse(kv.get('orari-gjendja'));
 ok(push.length === 3 && ind[cel].dita === '2026-10-01' && ind[cel].rez === 'derguar' && ind[cel].prova === undefined, '10. prova e tretë shkon; pastaj jo më sot', [push.length, ind[cel]]);
-statusPush = 503; push = []; ind[cel].dita = ''; kv.set('orari-indeksi', JSON.stringify(ind));
+statusPush = 503; push = []; kv.delete('orari-gjendja');
 for (let m = 0; m < 6; m++) await worker.scheduled({ scheduledTime: ora(9, 10 + m) }, env, {});
-ok(push.length === 3 && JSON.parse(kv.get('orari-indeksi'))[cel].dita === '2026-10-01', '11. tri gabime: mjaft për sot (s\'provohet pa fund)', push.length);
+ok(push.length === 3 && JSON.parse(kv.get('orari-gjendja'))[cel].dita === '2026-10-01', '11. tri gabime: mjaft për sot (s\'provohet pa fund)', push.length);
 
 // Ora: /ora/hiq me ids, /ora/shkeput
 const sekret = crypto.randomBytes(32).toString('hex');
