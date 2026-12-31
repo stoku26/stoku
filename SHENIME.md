@@ -56,7 +56,7 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
-0000000. **v383 (1.83.2) + Android Hyrja 141: Afatet njësoj në web dhe Android, ideja 1 "Vetëm zbehen" (31.12.2026)**.
+0000000. **v383 (1.83.2) + Android Hyrja 141: Afatet njësoj në web dhe Android, ideja 1 "Vetëm zbehen" (31.12.2026; 1.0.76 [483] u DËRGUA te Play Production me fjalën e pronarit)**.
    - Pronari: "Qajo te expiry dates spom pelqen ndryshe web app ndryshe play app", pastaj "Bone 1 per dyjat edhe dergoje play nfund" (leja për Play vlen vetëm për këtë dërgim).
    - Lëvizja (të dyja njësoj): butonat e mëdhenj zbehen në vend gjatë 80 px, të vegjlit shfaqen te 98 px me .3 s, pa përkulje, pa 3D, pa radhë. `afKoka` (app-tel.js) = `KokaEAfateve`.
    - Madhësitë: web-i "Normale" = zoom .9 (v296), Android-i 1. Faqja Afatet te Android-i vizatohet tani .9 (`MasatEAfateve`, edhe dritaret `Flete` të saj); "E madhe" 1.12 × .9 = 1 = "E madhe" e
