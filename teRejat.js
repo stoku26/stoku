@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 385, versioni: '1.83.4', data: '2026-12-31', titulli: 'Rregullim te data e afatit', pikat: [
+      'Kur viti shkruhet gabim (p.sh. 0202), Stoku e tregon menjëherë dhe s\'e ruan një datë të pasaktë.'
+    ] },
     { v: 384, versioni: '1.83.3', data: '2026-12-31', titulli: 'Siguria dhe rregullime', pikat: [
       'Stoku u kontrollua i tëri: u ndreqën gabime të vogla dhe u forcua siguria.',
       'Kur hyn sërish në një grup, kolegët i shohin menjëherë afatet dhe produktet e tua.',

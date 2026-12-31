@@ -130,7 +130,7 @@ console.log('OK ' + sk + ' ' + (fs.statSync(sk).size / 1024 | 0) + ' KB; pjesët
   global.Date = DataE;
   const datat = ['12.10.2026', '12/10/26', '12-10-2026', '2026-10-12', '1.2.27', '10/2026', '10.26', '12 nëntor 26', 'nov 2027', '311226', '31.02.2026', 'abc', '', '05 tet 2026', 'dhj.27', '3/27'].map(t => ({ t, iso: A.lexoDaten(t) }));
   // Pronari (28.11.2026): arsyeja e datës së pasaktë (Afatet.gabimiIDates)
-  const gabimiDates = ['33-05-426', '33', '3', '31-1', '31-13', '00-05-26', '31-04-26', '29-02-27', '29-02-28', '31-12-202', '31-12-2026', '1a-2', '31-12-26', '0', '05-0', '1-2-3-4', '30-02-2026', '12-10-26', '', '31.06.26', '31/12/1999'].map(t => ({ t, g: A.gabimiIDates(t) }));
+  const gabimiDates = ['31-12-0202', '31-12-0026', '15.03.0999', '31-12-0000', '33-05-426', '33', '3', '31-1', '31-13', '00-05-26', '31-04-26', '29-02-27', '29-02-28', '31-12-202', '31-12-2026', '1a-2', '31-12-26', '0', '05-0', '1-2-3-4', '30-02-2026', '12-10-26', '', '31.06.26', '31/12/1999'].map(t => ({ t, g: A.gabimiIDates(t) }));
   const shkrimi = ['1', '12', '1-', '121', '1210', '12102', '121026', '1.10.26', '01102026', '1-10-2026x', 'ab12'].map(t => ({ t, v: A.formatoDatenGjateShkrimit(t) }));
   const sasite = ['3', ' 60 + 30 ', '5 copë', '12pcs', '-2', '1234567', 'abc', '', null, 7, '2+x'].map(v => ({ v, s: A.lexoSasine(v), shume: A.sasiaSiShume(v), pranueshme: A.sasiaEPranueshme(v) }));
   const furn = A.furnizuesitELista(afatet).map(f => [f.celes, f.n, f.emri]);

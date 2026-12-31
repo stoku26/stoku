@@ -10,10 +10,10 @@
  * kopjohen nga cache-i i versionit të mëparshëm, pa u shkarkuar sërish; vetëm faqet dhe skedarët e rinj
  * merren nga interneti.
  */
-var CACHE = 'stoku-v384';
+var CACHE = 'stoku-v385';
 
 // Njoftimet për afatet (kontrolli bëhet edhe kur aplikacioni është mbyllur — shih njoftimet.js)
-importScripts('./afatet.js?v=384', './njoftimet.js?v=315');
+importScripts('./afatet.js?v=385', './njoftimet.js?v=315');
 var CDN_BIBLIOTEKA = [
   'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
   'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.js',
@@ -35,7 +35,7 @@ var SHELL = FAQET.concat([
   './skedaret.js?v=1',
   './lejet.js?v=9',
   './pajisjet.js?v=2',
-  './afatet.js?v=384',
+  './afatet.js?v=385',
   './eksportet.js?v=384',
   './marketet.js?v=384',
   './harta.js?v=281',
@@ -43,13 +43,13 @@ var SHELL = FAQET.concat([
   './porta.js?v=384',
   './emaili.js?v=384',
   './vjeter.js?v=1',
-  './perkthimi.js?v=384',
-  './perkthimi-en.js?v=384',
+  './perkthimi.js?v=385',
+  './perkthimi-en.js?v=385',
   './njoftimet.js?v=315',
   './temat.js?v=3',
   './logot.js?v=8',
-  './versioni.js?v=384',
-  './teRejat.js?v=384',
+  './versioni.js?v=385',
+  './teRejat.js?v=385',
   // v238: skriptat e faqeve (më parë brenda HTML-së; CSP pa 'unsafe-inline')
   './kornize.js?v=238',
   './es2020.js?v=238',

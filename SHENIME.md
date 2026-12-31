@@ -56,6 +56,10 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **v385 (1.83.4) + Android Hyrja 143: rrëzimi te "Afat i ri" kur viti është 100..999 me 4 shifra (31.12.2026; Android-i GATI por E PADËRGUAR te Play)**.
+   - Pronari, foto e ekranit të rrëzimit nga 1.0.76: NullPointerException te `AfatiFlete` (AfatetEkrani.kt, `Afatet.ditetDeri(iso)!!`), gjetur me "mapping"-un e AAB-së 483. "31-12-0202" pranohej si datë dhe
+     dilte "202-12-31", që `dataNgaIso` s'e lexon. Web-i s'rrëzohej, por e ruante të prishur. Edhe 1.0.84 [491] e ka: kontrolli i v384 s'e kapi.
+   - Tani `ndertoIso`/`fundiMuajit` (afatet.js = Afatet.kt) refuzojnë vitin nën 1000, `gabimiIDates` e tregon arsyen, dhe "!!" u hoq. "0026" mbetet 2026. Testet: `v385.js`, `AfatetTest` (viti 0..9999, 6 formate).
 0000000. **v384 (1.83.3) + Android Hyrja 142 + ora + Worker 178 + stoku-afatet v5 + rregullat e Firestore: kontrolli i plotë, rresht për rresht (31.12.2026; telefoni 1.0.84 [491] dhe ora 1.0.65 [1000202] u DËRGUAN te Play Production me fjalën e pronarit)**.
    - Pronari: "Komplet projektin rresht per rresht kontrolloji per bugs e gabime sigurie me web app me android app playstore me appin e ores e me krejta ... Edhe nfund i dergon ne play direkt"
      (leja për Play vlen vetëm për këtë dërgim: telefoni dhe ora). U lexua krejt kodi (rregullat, Worker-at, web-i, `vendas/`, `ora/`, faqet, workflow-t) dhe historia e git-it (1157 commit-e): asnjë sekret.
