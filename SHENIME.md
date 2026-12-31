@@ -56,7 +56,7 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
-0000000. **v384 (1.83.3) + Android Hyrja 142 + ora + Worker 178 + stoku-afatet v5 + rregullat e Firestore: kontrolli i plotë, rresht për rresht (31.12.2026)**.
+0000000. **v384 (1.83.3) + Android Hyrja 142 + ora + Worker 178 + stoku-afatet v5 + rregullat e Firestore: kontrolli i plotë, rresht për rresht (31.12.2026; telefoni 1.0.84 [491] dhe ora 1.0.65 [1000202] u DËRGUAN te Play Production me fjalën e pronarit)**.
    - Pronari: "Komplet projektin rresht per rresht kontrolloji per bugs e gabime sigurie me web app me android app playstore me appin e ores e me krejta ... Edhe nfund i dergon ne play direkt"
      (leja për Play vlen vetëm për këtë dërgim: telefoni dhe ora). U lexua krejt kodi (rregullat, Worker-at, web-i, `vendas/`, `ora/`, faqet, workflow-t) dhe historia e git-it (1157 commit-e): asnjë sekret.
    - **Rregullat**: `/lejet/{uid}` vetë llogaria e fshin vetëm kur po fshihet (më parë një llogari me leje të kufizuara e fshinte dhe i merrte krejt lejet); `emriIm()` = emri vetëm nga
@@ -67,6 +67,8 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
      Cron-i: gjendja e dërgimeve te KV `orari-gjendja` (jo te `orari-indeksi`, ku mbishkruante një orar të vendosur në të njëjtin çast), prova shënohet PARA dërgimit, 40 pajisje për minutë. Gabimi i
      leximit të KV-së hidhet (më parë `{}` → shkrimi pas tij i fshinte krejt). Prova: `wp/siguria-v178-prova.mjs`.
    - **stoku-afatet v5**: kufiri ditor i AI-së s'kalohet dot me kërkesa njëkohësisht; binding opsional `KUFIRI_SHPEJT` (ratelimit 6/min për llogari).
+   - PUBLIKUAR 31.12.2026 (PR #406): Worker 178 dhe stoku-afatet v5 (live = GitHub me sha256; `KUFIRI_SHPEJT` u shtua, namespace 1078, si `KUFIRI_IP` 1077 te stoku-push; lidhjet e tjera s'u prekën),
+     rregullat i publikoi vetë workflow-i (live = repo), webi v384, Play: telefoni dhe ora, të dyja në kontroll te Google. Dërgimi i radhës te Play përsëri vetëm kur e thotë pronari.
    - **Regjistri i përbashkët (web + Android)**: te pajisja e administratorit "e kontrolluar" (`s`) vlen VETËM nga `kujtesa/*`, jo nga kujtesa e grupit (`paTeKontrolluarat`), që e shkruan çdo anëtar:
      një `s` e falsifikuar kalonte te regjistri i krejt llogarive pa kontroll. Në web dëgjuesi i "Produktet e reja" rinis pas gabimit. Testi: `v384-regjistri.js`.
    - **Grupi (ekipa.js + Grupi.kt)**: kur hyn sërish në të NJËJTIN grup, afatet dhe malli dërgohen prapë (`hyriSe` te nënshkrimi i publikimit); grupi i ri e merr edhe mallin; gabimi i një dëgjuesi s'e
@@ -4379,7 +4381,9 @@ Meqë s'ka akses te Firebase-i i vërtetë as te pajisje fizike, çdo veçori te
   rregullat nga ky skedar). `bash teste/emu/nis.sh` (herën e parë `npm ci` + shkarkimi i JAR-it), pastaj testet `teste/emu/*`.
   Faqet e vërteta lidhen me emulatorët vetëm në test (`e2e.js`: route i gstatic → SDK-ja e ndërtuar, pa CSP, `connect*Emulator`).
   S'janë në regresion (kërkojnë Java dhe ~1 min nisje). Firestore-i i rremë (`fs-server.js`) s'i imiton kopjet lokale të
-  pjesshme të SDK-së: gabimi i v243 u gjet vetëm këtu.
+  pjesshme të SDK-së: gabimi i v243 u gjet vetëm këtu. Nisi me dorë kur ndryshojnë rregullat, `ekipa.js` ose `ruajtja.js`: krejt `*.mjs`,
+  `grupi-e2e-v243.js`, `grupi-dalja-v246.js`, `merch-e2e-v251.js` (v384: `regjistrohu` e plotëson emailin dhe shtyp "Më vonë").
+- v384: te Firestore-i i rremë produktet "e kontrolluara" të grupit duhen edhe te regjistri: `F.regjistroTeKontrolluarat('g1')`.
 - **Rregullat e Firestore me emulatorin e vërtetë** (v164): Java është në mjedis; JAR-i shkarkohet nga
   `https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.9.jar` (~64 MB),
   `npm i @firebase/rules-unit-testing@4 firebase@11` në një dosje të scratchpad-it (`emu/`), nisja
