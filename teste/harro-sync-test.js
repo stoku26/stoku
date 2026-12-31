@@ -14,6 +14,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   F.S.docs.set('grupet/g1/kujtesa/p0', { p: { '9000': hyrje('Coca Test', 'Laberion'), '9100': hyrje('Fanta Test', 'Laberion'), '9200': hyrje('Sprite Test', 'Laberion') }, ndryshuarSe: t - 60000 });
   // v238: furnizuesi i kontrolluar nga administratori (pa hyrjen e vet do të priste kontrollin)
   F.S.docs.set('grupet/g1/kujtesa/px', { p: { 'furnizuesi Laberion': { e: 'Laberion', f: '', k: t - 60000, a: 0, m: 0, s: 1, n: '', x: 0, r: 0 } }, ndryshuarSe: t - 60000 });
+  F.regjistroTeKontrolluarat('g1'); // v384
   const afA = [['k1', 'Coca Test', '9000'], ['k2', 'Fanta Test', '9100'], ['k3', 'Sprite Test', '9200']].map(([id, emri, barkodi]) => ({ id, emri, barkodi, furnizuesi: 'Laberion', data: '2027-03-01', statusi: 'aktiv', ndryshuarSe: t - 6e5 }));
   const afK = [{ id: 'g1', emri: 'Coca e agimit', barkodi: '9000', furnizuesi: 'Laberion', data: '2027-03-02', statusi: 'aktiv', ndryshuarSe: t - 6e5 }];
   F.S.docs.set('dyqane/u1', { app: 'stoku', version: 3, foldera: [], produktet: [], afatet: afK, fshira: {} });

@@ -15,6 +15,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
   // v238: furnizuesit e kontrolluar nga administratori kanë hyrjen e vet (pa të do të prisnin kontrollin)
   const hf = e => ({ e, f: '', k: t - 60000, a: 0, m: 0, s: 1, n: '', x: 0, r: 0 });
   F.S.docs.set('grupet/g1/kujtesa/px', { p: { 'furnizuesi Mafia Trade': hf('Mafia Trade'), 'furnizuesi Albi': hf('Albi') }, ndryshuarSe: t - 60000 });
+  F.regjistroTeKontrolluarat('g1'); // v384
   const afA = [{ id: 'k1', emri: 'Ujë Albi', barkodi: '7001', furnizuesi: 'Albi', data: '2027-03-01', statusi: 'aktiv', ndryshuarSe: t - 6e5 }];
   F.S.docs.set('dyqane/u1', { app: 'stoku', version: 3, foldera: [], produktet: [], afatet: [], fshira: {} });
   F.S.docs.set('dyqane/u2', { app: 'stoku', version: 3, foldera: [], produktet: [], afatet: afA, fshira: {} });

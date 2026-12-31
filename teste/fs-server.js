@@ -536,6 +536,16 @@ function krijoFirestore(opt = {}) {
     emailet.set(uid, email);
     ctx.on('page', p => faqet.set(p, { uid, email }));
   }
-  return { S, lidh, faqet, eshteAdmin, neEkipe, klon, subs };
+  // v384 (siguria): te administratori "e kontrolluar" (s) vlen vetëm nga regjistri i përbashkët (kujtesa/*), jo nga kujtesa e grupit, që e shkruan
+  // çdo anëtar. Në realitet pajisja e administratorit i ka dërguar më parë te regjistri; këtu bëhet e njëjta gjë me të dhënat e provës.
+  function regjistroTeKontrolluarat(g) {
+    const pj = {};
+    [...S.docs.keys()].filter(k => k.startsWith('grupet/' + g + '/kujtesa/')).forEach(k => {
+      const p = (S.docs.get(k) || {}).p || {};
+      Object.keys(p).filter(b => p[b].s).forEach(b => { const f = String(b).slice(-1), d = /[0-9]/.test(f) ? 'p' + f : 'px'; (pj[d] = pj[d] || {})[b] = klon(p[b]); });
+    });
+    Object.keys(pj).forEach(d => S.docs.set('kujtesa/' + d, { p: pj[d], ndryshuarSe: Date.now() }));
+  }
+  return { S, lidh, faqet, eshteAdmin, neEkipe, klon, subs, regjistroTeKontrolluarat };
 }
 module.exports = { krijoFirestore, ADMIN, ADMIN_UID };

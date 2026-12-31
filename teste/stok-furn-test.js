@@ -19,6 +19,7 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
     'furnizuesi Zeta': { e: 'Zeta', f: '', k: t - 1000, a: 0, m: 0, s: 1, n: '', x: 0 },
     'furnizuesi Beta': { e: 'Beta', f: '', k: t - 50000, a: 0, m: 0, s: 1, n: '', x: 0 }
   }, ndryshuarSe: t - 60000 });
+  F.regjistroTeKontrolluarat('g1'); // v384
   const foldera = [{ id: 'f1', emri: 'Ushqimore', ndryshuarSe: t - 9e6 }, { id: 'f2', emri: 'Pije', ndryshuarSe: t - 9e6 }];
   const produktet = [{ barkodi: '3001', emri: 'Me furnitor', sasia: 4, kategoriaId: 'f1', prekurSe: t - 5e6, furnizuesi: 'Abi' }];
   F.S.docs.set('dyqane/u2', { app: 'stoku', version: 3, foldera, produktet, afatet: [], fshira: {} });
