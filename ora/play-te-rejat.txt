@@ -1,3 +1,5 @@
+• If the app ever closes unexpectedly, the problem is now reported to us automatically so we can fix it.
+
 • After you unlink the watch, the old account's list never comes back to the tile.
 • Small security and stability fixes.
 

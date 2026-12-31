@@ -36,6 +36,9 @@
  * Marketet (v167): afati mund ta ketë `mk` (emri i marketit, kur përdoruesi punon në disa markete): njoftimi ditor i ndan
  *   produktet sipas marketit, ora e merr fushën te /ora/sot dhe /ora/krejt.
  *
+ * Gabimet (v179): POST /gabimi (aplikacionet e dërgojnë vetë gjurmën e një rrëzimi), GET /gabimet dhe POST /gabimet/fshi
+ *   (vetëm administratori). Ruhen te Firestore gabimet/{id}, i njëjti gabim një herë me numër; fshihen kur rregullohen ose pas 90 ditësh.
+ *
  * Fotot e profilit (v141) — ruhen te Cloudflare KV (binding "FOTO"), JO te Firebase:
  *   PUT    /foto        (Bearer token)  → ruan foton e vetë përdoruesit (JPEG/PNG/WebP, ≤ 150 KB)
  *   DELETE /foto        (Bearer token)  → heq foton e vet
@@ -55,7 +58,7 @@ const FS = 'https://firestore.googleapis.com/v1/projects/' + PROJEKTI + '/databa
 const ORIGJINAT = ['https://stoku.site', 'https://www.stoku.site', 'https://stoku26.github.io', 'http://127.0.0.1:8765', 'http://localhost:8765'];
 const MESAZH_MAKS_MS = 3 * 60 * 1000;
 const PUSH_MAKS = 36;
-const VERSIONI_WORKER = 178; // rritet kur ndryshon kodi; aplikacioni e krahason për të thënë "ngjite kodin e ri"
+const VERSIONI_WORKER = 179; // rritet kur ndryshon kodi; aplikacioni e krahason për të thënë "ngjite kodin e ri"
 
 
 const W = {
@@ -83,6 +86,7 @@ const W = {
     if (rrugaF.indexOf('/ora/') === 0) return meKap(trajtoOren(req, env, rrugaF, pergjigju));
     if (rrugaF.indexOf('/fjalekalimi/') === 0) return meKap(trajtoFjalekalimin(req, env, rrugaF, pergjigju));
     if (rrugaF.indexOf('/email/') === 0) return meKap(trajtoEmailin(req, env, rrugaF, pergjigju)); // v177
+    if (rrugaF === '/gabimi' || rrugaF === '/gabimet' || rrugaF === '/gabimet/fshi') return meKap(trajtoGabimet(req, env, rrugaF, pergjigju)); // v179
     if (rrugaF === '/admin/fshi') return meKap(trajtoFshirjenEAdminit(req, env, pergjigju)); // v174
     if (req.method !== 'POST') {
       // Kontrolli i shëndetit: a janë çelësat, KV-ja, versioni i kodit dhe kur punoi Cron-i së fundi (njoftimi ditor)
@@ -208,6 +212,7 @@ const W = {
     catch (e) { await shenoGabimin(env, tani, String(e && e.stack || e)); }
     try { await ktheAfatetEKolegeve(env, tani); } // v169
     catch (e) { await shenoGabimin(env, tani, 'afat-kolegu: ' + String(e && e.stack || e)); }
+    if (env.FCM_SA && new Date(tani).toISOString().slice(11, 16) === '03:17') { try { await listoGabimet(await tokeniAdmin(env)); } catch (e) { console.error('gabimet:', String(e && e.message || e)); } } // v179: raportet e vjetra fshihen
   }
 };
 export default W;
@@ -804,7 +809,7 @@ async function dergoPushPerdoruesit(env, at, uid, grupi, ngarkesa) {
   await Promise.all(pajisjet.map(async a => {
     try {
       const faqja = ngarkesa.pamja === 'anetaret' ? 'anetaret' : 'njoftimet'; // v171: ftesat/kërkesat hapin Grupin
-      const st = await dergoPush(a, Object.assign({}, ngarkesa, { url: a.platforma === 'pc' ? './pc.html#/ekipa/' + faqja : './index.html#ekipa-' + faqja }), vapid);
+      const st = await dergoPush(a, Object.assign({}, ngarkesa, { url: ngarkesa.pamja === 'gabimet' ? (a.platforma === 'pc' ? './pc.html#gabimet' : './index.html#gabimet') : a.platforma === 'pc' ? './pc.html#/ekipa/' + faqja : './index.html#ekipa-' + faqja }), vapid);
       if (st === 404 || st === 410) await fshiDoc('grupet/' + grupi + '/push/' + a.id, at);
     } catch (e) { /* një pajisje e prishur s'i ndal të tjerat */ }
   }));
@@ -1060,9 +1065,136 @@ async function trajtoFshirjenEAdminit(req, env, pergjigju) {
   const kk = Object.keys(indK).filter(id => indK[id] && (indK[id].uid === u || indK[id].per === u));
   for (const id of kk) { delete indK[id]; n.kolegu++; }
   if (kk.length) await env.FOTO.put('afat-kolegu', JSON.stringify(indK));
+  // v179: emri i llogarisë te raportet e gabimeve
+  if (env.FCM_SA) { try { n.gabime = await hiqNgaGabimet(await tokeniAdmin(env), u); } catch (e) { console.error('gabimet-fshi', String(e && e.message || e)); } }
   // v177: emaili i llogarisë (lirohet për një llogari tjetër)
   if (env.FCM_SA) { try { n.email = await fshiEmailin(await tokeniAdmin(env), u); } catch (e) { console.error('email-fshi', String(e && e.message || e)); } }
   return pergjigju(Object.assign({ ok: true }, n));
+}
+
+// ---------------- Raportet e gabimeve (v179) ----------------
+// Pronari (31.12.2026): "gabimet crash mu dergu automatikisht ... me mdal te qaj opsioni komplet qka ke problemi". Ruhen te gabimet/{id}, vetëm nga
+// serveri (pa rregull te Firestore: aplikacioni s'i lexon dot); i njëjti gabim = një dokument me numër. Administratori merr njoftim vetëm për gabim të ri.
+//   POST /gabimi { gabimet: [{ ku, v, pajisja, sistemi, teksti, koha, n }] }  me token, me X-Stoku-Ora, ose pa llogari (rrëzimi para hyrjes)
+//   GET  /gabimet                       vetëm administratori
+//   POST /gabimet/fshi { id | krejt }   vetëm administratori ("U rregullua")
+const GABIMET_KU = { android: 'aplikacioni i telefonit', ora: 'aplikacioni i orës', 'web-tel': 'stoku.site në telefon', 'web-pc': 'stoku.site në kompjuter' };
+const GABIMET_MAKS = 200, GABIMET_DITE = 90, GABIMET_NJOFTIME_ORE = 5;
+const rreshtIGjurmes = r => /^(at |Caused by: |Suppressed: |thread |\.\.\. \d+ more)/.test(r) || /@(https?|blob):\S+:\d+/.test(r) || /^[\w$.<>]*@\[native code\]$/.test(r);
+// Mesazhi i një gabimi mund të përmbajë çka po lexonte aplikacioni (p.sh. JSON-in me emra produktesh): ç'është brenda thonjëzave, kllapave
+// ose pas " of " hiqet para se të ruhet, bashkë me emailat, datat dhe numrat e gjatë (barkodet). Emrat e klasave dhe të metodave mbeten.
+const TEKNIKE = /^([\w$.[\]]+ )?[a-z][\w$]*\.([\w$]+\.)*[\w$<>[\]]+(\([\w$.<>[\] ,]*\))?$/; // 'int java.lang.Integer.intValue()', 'java.lang.String a.b.c'
+export function pastroMesazhin(m) {
+  return String(m).replace(/"[^"]*"?/g, '"…"').replace(/“[^”]*”?/g, '"…"')
+    .replace(/(reading|setting|property)?(^|[\s(:=])'([^']*)'/g, (x, d, p, t) => TEKNIKE.test(t) || (d && /^[\w$]{1,40}$/.test(t)) ? x : (d || '') + p + "'…'")
+    .replace(/[{[].*$/, '…').replace(/( at character \d+ of ).*$/, '$1…')
+    .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '…@…').replace(/\d{4}-\d{2}-\d{2}|\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4}/g, '…').replace(/\d{6,}/g, '…').slice(0, 300).trim();
+}
+export function pastroGabimin(t) {
+  const dalja = [];
+  let kaMesazh = false;
+  for (const r0 of String(t || '').slice(0, 12000).split('\n')) {
+    const r = r0.replace(/[\u0000-\u001f]/g, ' ').trim();
+    if (!r) continue;
+    if (/^(Caused by|Suppressed): /.test(r)) { const i = r.indexOf(': ') + 2; dalja.push(r.slice(0, i) + pastroMesazhin(r.slice(i))); }
+    else if (rreshtIGjurmes(r)) dalja.push(r.replace(/\?(?!v=)[^\s:)]*/g, '').slice(0, 300));
+    else if (!kaMesazh) { dalja.push(pastroMesazhin(r)); kaMesazh = true; } // rreshtat e tjerë = vazhdimi i mesazhit (përmbajtje): hiqen
+    if (dalja.length >= 80) break;
+  }
+  return kaMesazh || dalja.length ? dalja.join('\n').slice(0, 7000) : '';
+}
+const titulliIGabimit = t => (String(t).split('\n').find(r => !/^(thread|at) /.test(r)) || 'Gabim').slice(0, 200);
+// I njëjti gabim: vendi + mesazhi + 4 rreshtat e parë, pa numra (rreshti i kodit dhe ?v= ndryshojnë). Android: edhe versioni (emrat e klasave
+// janë të shkurtuar dhe ndryshojnë me çdo version).
+async function idEGabimit(g) {
+  const rr = g.teksti.split('\n').filter(r => !/^thread /.test(r)).slice(0, 5).map(r => r.replace(/\?v=\d+/g, '').replace(/\d+/g, '#')).join('|');
+  return (await sha256Hex(g.ku + '|' + (/^(android|ora)$/.test(g.ku) ? g.v : '') + '|' + rr)).slice(0, 32);
+}
+// Krejt raportet; ato pa asnjë rast prej 90 ditësh fshihen
+async function listoGabimet(at) {
+  const l = [], kufiri = Date.now() - GABIMET_DITE * 86400000; let fshire = 0;
+  const r = await fetch(FS + '/gabimet?pageSize=300', { headers: { Authorization: 'Bearer ' + at } });
+  if (!r.ok) { const e = new Error('firestore-' + r.status); e.status = r.status; throw e; }
+  for (const d of (await r.json()).documents || []) {
+    const o = objektNga(d.fields || {}); o.id = d.name.split('/').pop();
+    if ((Number(o.fundit) || 0) < kufiri) { if (fshire++ < 20) await fshiDoc('gabimet/' + o.id, at); continue; }
+    l.push(o);
+  }
+  return l.sort((a, b) => (Number(b.fundit) || 0) - (Number(a.fundit) || 0));
+}
+async function fshiGabimin(id, at) { // ndryshe nga fshiDoc: dështimi i thuhet administratorit
+  const r = await fetch(FS + '/gabimet/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + at } });
+  if (!r.ok && r.status !== 404) throw new Error('firestore-' + r.status);
+}
+const lexoKush = o => { try { const a = JSON.parse(o.kush || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+async function hiqNgaGabimet(at, uid) {
+  let n = 0;
+  for (const g of await listoGabimet(at)) {
+    const k = lexoKush(g), m = k.filter(x => x.uid !== uid);
+    if (m.length === k.length) continue;
+    const id = g.id; delete g.id; g.kush = JSON.stringify(m);
+    await vendosDoc('gabimet/' + id, g, at); n++;
+  }
+  return n;
+}
+async function trajtoGabimet(req, env, rruga, pergjigju) {
+  if (!env.FCM_SA) return pergjigju({ ok: false, arsye: 'pa-fcm-sa' }, 500);
+  const bileta = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (rruga !== '/gabimi') {
+    if (await verifikoTokenin(bileta) !== ADMIN_UID) return pergjigju({ ok: false, arsye: 'leje' }, 403);
+    const at = await tokeniAdmin(env);
+    if (rruga === '/gabimet' && req.method === 'GET') return pergjigju({ ok: true, gabimet: (await listoGabimet(at)).map(g => Object.assign(g, { kush: lexoKush(g).map(k => ({ emri: k.emri, koha: k.koha })) })) });
+    if (rruga !== '/gabimet/fshi' || req.method !== 'POST') return pergjigju({ ok: false, arsye: 'metoda' }, 405);
+    let t = {};
+    try { t = await req.json(); } catch (e) { /* bosh */ }
+    if (t.krejt === true) { const l = await listoGabimet(at); for (let i = 0; i < Math.min(l.length, 40); i++) await fshiGabimin(l[i].id, at); return pergjigju({ ok: true, mbeten: Math.max(0, l.length - 40) }); }
+    if (!/^[0-9a-f]{32}$/.test(String(t.id || ''))) return pergjigju({ ok: false, arsye: 'id' }, 400);
+    await fshiGabimin(t.id, at);
+    return pergjigju({ ok: true });
+  }
+  if (req.method !== 'POST') return pergjigju({ ok: false, arsye: 'metoda' }, 405);
+  if (!await meKufiri(req, env, 'gabimi')) return pergjigju({ ok: false, arsye: 'shume-prova' }, 429);
+  const trupi = await req.text();
+  if (trupi.length > 80000) return pergjigju({ ok: false, arsye: 'madhesia' }, 413);
+  let t = {};
+  try { t = JSON.parse(trupi); } catch (e) { return pergjigju({ ok: false, arsye: 'json' }, 400); }
+  // Kush: llogaria (token i verifikuar), ora e lidhur (sekreti i saj) ose askush
+  let uid = bileta ? await verifikoTokenin(bileta) : null, emri = '';
+  const sekret = req.headers.get('X-Stoku-Ora') || '';
+  if (!uid && SEKRET_RE.test(sekret) && env.FOTO) { const tk = await env.FOTO.get('ora-tok:' + await sha256Hex(sekret), 'json'); if (tk && tk.uid) uid = tk.uid; }
+  const at = await tokeniAdmin(env);
+  if (uid) { try { const l = await llogariaSipasUid(at, uid); if (l) emri = l.emri; else uid = null; } catch (e) { /* pa emër */ } }
+  const tani = Date.now(), shkurt = (x, n) => String(x === undefined || x === null ? '' : x).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+  let ruajtur = 0; const teRinj = [];
+  for (const x of (Array.isArray(t && t.gabimet) ? t.gabimet : []).slice(0, 5)) {
+    if (!x || !Object.prototype.hasOwnProperty.call(GABIMET_KU, x.ku)) continue;
+    const g = { ku: x.ku, v: shkurt(x.v, 20), pajisja: shkurt(x.pajisja, 60), sistemi: shkurt(x.sistemi, 200), teksti: pastroGabimin(x.teksti) };
+    if (!g.teksti) continue;
+    const id = await idEGabimit(g), koha = Number(x.koha) > tani - 30 * 86400000 && Number(x.koha) <= tani ? Number(x.koha) : tani, here = Math.min(100, Math.max(1, Math.floor(Number(x.n)) || 1));
+    for (let prova = 0; ; prova++) {
+      const para = await lexoDoc('gabimet/' + id, at);
+      if (!para) { const l = await listoGabimet(at); if (l.length >= GABIMET_MAKS) break; g.oraEFundit = l.filter(o => Number(o.pare) > tani - 3600000).length; }
+      const kush = para ? lexoKush(para) : [], im = kush.find(k => (uid ? k.uid === uid : !k.uid));
+      if (im) { im.koha = koha; if (emri) im.emri = emri; } else kush.unshift({ uid: uid || '', emri, koha });
+      const doc = { ku: g.ku, v: g.v || (para && para.v) || '', pajisja: g.pajisja, sistemi: g.sistemi, teksti: g.teksti, titulli: titulliIGabimit(g.teksti), n: ((para && Number(para.n)) || 0) + here,
+        pare: para ? Number(para.pare) || koha : koha, fundit: Math.max(koha, (para && Number(para.fundit)) || 0), kush: JSON.stringify(kush.slice(0, 20)) };
+      try { await vendosDoc('gabimet/' + id, doc, at, para ? para._versioni : ''); }
+      catch (e) { if (prova < 3 && (e.status === 400 || e.status === 409 || e.status === 412)) continue; throw e; } // dikush tjetër e raportoi njëkohësisht
+      ruajtur++;
+      if (!para && g.oraEFundit < GABIMET_NJOFTIME_ORE) teRinj.push({ id, ku: g.ku, v: g.v });
+      break;
+    }
+  }
+  // Njoftimi te telefoni dhe kompjuteri i administratorit (pajisjet regjistrohen te grupi i tij); dështimi s'e prish raportin
+  if (teRinj.length) {
+    try {
+      const p = await lexoDoc('perdoruesit/' + ADMIN_UID, at), gr = p && /^[A-Za-z0-9_-]{2,64}$/.test(String(p.grupi || '')) ? String(p.grupi) : '';
+      const r = teRinj[0];
+      if (gr) await dergoPushPerdoruesit(env, at, ADMIN_UID, gr, { lloji: 'njoftim', nl: 'gabim', titulli: 'Stoku · Gabim', tag: 'gabim-' + r.id, koha: tani, pamja: 'gabimet',
+        teksti: 'Gabim i ri te ' + GABIMET_KU[r.ku] + (r.v ? ', versioni ' + r.v : '') + '. Shihe te Cilësimet, Gabimet.' });
+    } catch (e) { console.error('gabimi-push', String(e && e.message || e)); }
+  }
+  return pergjigju({ ok: true, ruajtur });
 }
 
 // ---------------- Emaili i llogarisë dhe fjalëkalimi i harruar (v177; v163 kodi i vinte administratorit, u hoq) ----------------

@@ -571,6 +571,7 @@ fun kerkoKudo(q: String): List<GrupiIRezultateve> {
         if (Llogaria.eshteAdmin()) Triple("pritje", "Produktet e reja", emptyList()) else null,
         if (Llogaria.eshteAdmin()) Triple("furnPritje", "Furnizuesit e rinj", emptyList()) else null,
         if (site.stoku.vendas.Admini.eshteAdmin()) Triple("perdoruesit", "Përdoruesit", listOf("Lejet")) else null,
+        if (site.stoku.vendas.Admini.eshteAdmin() && site.stoku.vendas.Gabimet.lista.value.isNotEmpty()) Triple("gabimet", "Gabimet", listOf("Raportet")) else null,
         if (Llogaria.perdoruesi.value != null || Llogaria.eshteVizitor()) Triple("llogaria", "Llogaria",
             listOf("Ndrysho fjalëkalimin", "Fjalëkalimi", "Dil nga llogaria", "Pajisjet", "Fshi llogarinë", "Foto e profilit")) else null
     )

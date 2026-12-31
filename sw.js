@@ -10,7 +10,7 @@
  * kopjohen nga cache-i i versionit të mëparshëm, pa u shkarkuar sërish; vetëm faqet dhe skedarët e rinj
  * merren nga interneti.
  */
-var CACHE = 'stoku-v385';
+var CACHE = 'stoku-v386';
 
 // Njoftimet për afatet (kontrolli bëhet edhe kur aplikacioni është mbyllur — shih njoftimet.js)
 importScripts('./afatet.js?v=385', './njoftimet.js?v=315');
@@ -39,24 +39,25 @@ var SHELL = FAQET.concat([
   './eksportet.js?v=384',
   './marketet.js?v=384',
   './harta.js?v=281',
-  './ekipa.js?v=384',
+  './ekipa.js?v=386',
   './porta.js?v=384',
   './emaili.js?v=384',
   './vjeter.js?v=1',
-  './perkthimi.js?v=385',
-  './perkthimi-en.js?v=385',
+  './perkthimi.js?v=386',
+  './perkthimi-en.js?v=386',
+  './gabimet.js?v=386',
   './njoftimet.js?v=315',
   './temat.js?v=3',
   './logot.js?v=8',
-  './versioni.js?v=385',
-  './teRejat.js?v=385',
+  './versioni.js?v=386',
+  './teRejat.js?v=386',
   // v238: skriptat e faqeve (më parë brenda HTML-së; CSP pa 'unsafe-inline')
   './kornize.js?v=238',
   './es2020.js?v=238',
   './fillimi-tel.js?v=362',
   './fillimi-pc.js?v=362',
-  './app-tel.js?v=384',
-  './app-pc.js?v=384',
+  './app-tel.js?v=386',
+  './app-pc.js?v=386',
   './firebase-tel.js?v=377',
   './firebase-pc.js?v=377',
   './manifest.webmanifest?v=90',
@@ -213,7 +214,7 @@ self.addEventListener('push', function (e) {
     timestamp: d.koha || Date.now(),
     lang: 'sq',
     data: { url: d.url || './index.html#ekipa-njoftimet' },
-    actions: [{ action: 'hap', title: d.lloji === 'afatet' ? 'Hap afatet' : 'Hap njoftimet' }]
+    actions: [{ action: 'hap', title: d.lloji === 'afatet' ? 'Hap afatet' : d.nl === 'gabim' ? 'Hap gabimet' : 'Hap njoftimet' }]
   };
   e.waitUntil(self.registration.showNotification(titulliPush(d.titulli, self.navigator && self.navigator.userAgent), op));
 });
@@ -234,7 +235,7 @@ self.addEventListener('notificationclick', function (e) {
   try { if (new URL(url, self.location.href).origin !== self.location.origin) url = './index.html#afatet'; } catch (x) { url = './index.html#afatet'; }
   var perPc = /pc\.html/.test(url);
   // v309: adresat e reja "#grupi-…" / "#/grupi/…" (koleget = anetaret); të vjetrat "#ekipa…" punojnë njësoj
-  var mesazhi = /#\/?(ekipa|grupi)/.test(url) ? { lloji: 'hap-ekipa', pamja: /anetaret|koleget/.test(url) ? 'anetaret' : /njoftimet/.test(url) ? 'njoftimet' : 'afatet' } : { lloji: 'hap-afatet' };
+  var mesazhi = /#gabimet$/.test(url) ? { lloji: 'hap-gabimet' } : /#\/?(ekipa|grupi)/.test(url) ? { lloji: 'hap-ekipa', pamja: /anetaret|koleget/.test(url) ? 'anetaret' : /njoftimet/.test(url) ? 'njoftimet' : 'afatet' } : { lloji: 'hap-afatet' };
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (dritaret) {
     for (var i = 0; i < dritaret.length; i++) {
       var d = dritaret[i];

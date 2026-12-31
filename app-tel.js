@@ -1316,9 +1316,11 @@
   // Cilësimet → Stoku: e shohin të gjithë; furnizuesit dhe produktet i ndryshon vetëm administratori (v199).
   // v202: Furnizuesit, Produktet e reja dhe Produktet janë nënfaqe të Stoku-t (hapen me prekje, "←" kthehet te Stoku)
   var faqjaEOpsioneve = null;
+  // v386 (pronari: "veq kur jan dergu gabime me dal ky opsion te cilesimet e kur ska mu fsheh"): gabimet.js, vetëm administratori
+  var GB = window.StokuGabimet;
   var PRINDI_I_FAQES = { furnPritje: 'lista', furnizuesit: 'lista', pritje: 'lista', produktet: 'lista', perdoruesi: 'perdoruesit', perdoruesiAfatet: 'perdoruesi' };
   var TITULLI_I_NENFAQES = { furnPritje: 'Furnizuesit e rinj', furnizuesit: 'Furnizuesit', pritje: 'Produktet e reja', produktet: 'Produktet', perdoruesi: 'Përdoruesi',
-    marketet: 'Marketet', perdoruesiAfatet: 'Afatet', gjuha: 'Gjuha' };
+    marketet: 'Marketet', perdoruesiAfatet: 'Afatet', gjuha: 'Gjuha', gabimet: 'Gabimet' };
   // v373 (pronari: "Ato nuk duhet me pa perdoruesit tjer perveq meje si administrator"): çka pret kontrollin e sheh VETËM administratori
   function eFaqeKontrolli(f) { return f === 'furnPritje' || f === 'pritje'; }
   function neFaqenEStokut() { return !!faqjaEOpsioneve && (faqjaEOpsioneve === 'lista' || PRINDI_I_FAQES[faqjaEOpsioneve] === 'lista'); }
@@ -1342,6 +1344,8 @@
     if ((emriFaqes === 'lista' || PRINDI_I_FAQES[emriFaqes] === 'lista') && !leja('stoku')) return; // Cilësimet → Stoku
     if (eFaqeKontrolli(emriFaqes) && !eshteAdminiIStokut()) emriFaqes = 'lista';
     if ((emriFaqes === 'perdoruesit' || emriFaqes === 'perdoruesi' || emriFaqes === 'perdoruesiAfatet') && !eshteAdminiIStokut()) emriFaqes = null;
+    if (emriFaqes === 'gabimet' && !(eshteAdminiIStokut() && GB && GB.lista().length)) emriFaqes = null;
+    if (emriFaqes === 'gabimet') GB.vizato($('gabimetLista'));
     if (emriFaqes === 'harta') emriFaqes = 'marketet'; // v256: Harta është brenda Marketeve
     if (emriFaqes === 'marketet' && !lejaMarketet()) emriFaqes = null;
     if (emriFaqes === 'marketet') { $('mkEmriRi').value = ''; vizatoMarketetNeCilesime(); }
@@ -2423,6 +2427,7 @@
     b.addEventListener('click', function () { window.open('https://play.google.com/store/apps/details?id=app.stoku.android', '_blank', 'noopener'); });
   })();
   function hapOpsionet() {
+    if (GB) GB.rifresko();
     $('opsTingull').checked = opsione.tingull;
     $('opsScanner').checked = opsione.scanner;
     $('opsPda').checked = opsione.pda;
@@ -5008,7 +5013,7 @@
     var FJALET_CIL = { pamja: ['Tema', 'E errët', 'E çelët', 'Automatike', 'Ngjyrat', 'Madhësia e shkronjave'], gjuha: ['Shqip', 'English', 'Anglisht'],
       skenimi: ['PDA', 'Kamera', 'Tingulli', 'Skaneri', 'Tastiera', 'Kursori'], njoftimet: ['Njoftimi ditor', 'Ora e njoftimit', 'Llojet e njoftimeve'],
       ora: ['Galaxy Watch', 'Apple Watch', 'Lidh orën'], marketet: ['Harta', 'GPS'], lista: ['Renditja e produkteve', 'Furnizuesit', 'Produktet'].concat(eshteAdminiIStokut() ? ['Produktet e reja', 'Furnizuesit e rinj'] : []),
-      perdoruesit: ['Lejet'], llogaria: ['Ndrysho fjalëkalimin', 'Fjalëkalimi', 'Dil nga llogaria', 'Pajisjet', 'Fshi llogarinë', 'Foto e profilit'] };
+      perdoruesit: ['Lejet'], gabimet: ['Raportet'], llogaria: ['Ndrysho fjalëkalimin', 'Fjalëkalimi', 'Dil nga llogaria', 'Pajisjet', 'Fshi llogarinë', 'Foto e profilit'] };
     var tG = function (x) { return window.StokuGjuha ? window.StokuGjuha.t(x) : x; };
     var kaT = function (x) { return ka(x) || ka(tG(x)); };
     var ci = [];
@@ -9707,6 +9712,15 @@
     if (window.StokuPorta && window.StokuPorta.eHapur()) return false;
     if (!$('dlgAfatet').classList.contains('hapur')) hapAfatetFaqe();
     return true;
+  }
+  if (GB) {
+    GB.kurNdryshon(function (l) {
+      var ka = l.length > 0 && eshteAdminiIStokut();
+      $('tabGabimet').hidden = !ka; $('tabGabimetStatus').textContent = ka ? GB.statusi() : '';
+      if (faqjaEOpsioneve !== 'gabimet') return;
+      if (ka) GB.vizato($('gabimetLista')); else aktivizoTabin(null);
+    });
+    GB.nisHapjen(function () { if (!$('dlgOpsione').classList.contains('hapur')) hapOpsionet(); aktivizoTabin('gabimet'); });
   }
   if (location.hash === '#afatet') {
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* ok */ }

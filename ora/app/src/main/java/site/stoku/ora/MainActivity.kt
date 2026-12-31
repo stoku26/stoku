@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -130,6 +131,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Aplikacioni() {
     val ctx = LocalContext.current
+    var rrezimi by remember { mutableStateOf(Gabimet.uRrezua(ctx)) }
+    LaunchedEffect(Unit) { if (Gabimet.neRadhe(ctx) > 0) try { Gabimet.dergo(ctx) } catch (e: CancellationException) { throw e } catch (e: Exception) { } }
+    if (rrezimi) { PasRrezimit { Gabimet.uPa(ctx); rrezimi = false }; return }
     var lidhur by remember { mutableStateOf(Api.lidhur(ctx)) }
     if (!lidhur) Lidhja(kurLidhet = { lidhur = true })
     else ListaEkrani(
@@ -138,6 +142,23 @@ fun Aplikacioni() {
         // Serveri s'e njeh lidhjen (401): ekrani i kodit me të njëjtin sekret; kur lidhja ekziston ende (gabim i çastit), kthehet vetë
         kurHumbetLidhja = { if (lidhur) { Api.humbiLidhja(ctx); lidhur = false } },
     )
+}
+
+/** Web v386 (pronari): përdoruesi njoftohet që aplikacioni u mbyll papritur, që raporti u dërgua dhe që do të rregullohet */
+@Composable
+fun PasRrezimit(vazhdo: () -> Unit) {
+    val gj by Gabimet.gjendja.collectAsState()
+    EkraniNeQender(22.dp) {
+        Text("Aplikacioni u mbyll papritur", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(6.dp))
+        Text(when (gj) {
+            "duke" -> "Po e dërgojmë raportin…"
+            "pret" -> "Raporti dërgohet vetë kur të ketë internet. Do ta rregullojmë së shpejti."
+            else -> "Raporti u dërgua. Do ta rregullojmë së shpejti."
+        }, fontSize = 13.sp, color = Gri, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(10.dp))
+        Chip(onClick = vazhdo, label = { Text("Vazhdo", fontSize = 14.sp, fontWeight = FontWeight.Bold) }, colors = ChipDefaults.primaryChipColors())
+    }
 }
 
 // Ekrani i parë: kodi që shkruhet te telefoni. Kodi ndërrohet çdo 15 sekonda; lidhja kontrollohet çdo 3 sekonda.

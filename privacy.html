@@ -44,7 +44,7 @@
   <img class="logo logo-e-erret" src="/logo/stoku-logo-dark.svg?v=5" alt="Stoku" width="134" height="36">
   <p class="gjuha"><a href="/privatesia.html" hreflang="sq" lang="sq">Shqip</a></p>
   <h1>Privacy</h1>
-  <p class="data">Updated on December 31, 2026</p>
+  <p class="data">Updated on January 1, 2027</p>
 
   <p>This page explains what Stoku (stoku.site, the Stoku app for Android and for the smartwatch) stores, where it is stored, who can see it and how it is deleted. Stoku is an app for keeping track of stock and expiry dates in a store.</p>
 
@@ -64,13 +64,14 @@
     <li><b>Devices where you are signed in:</b> the type of browser and system (e.g. "Chrome on Android") or the phone name in the Android app, when you signed in and when it was last used, so that you can see them in Settings → Account and disconnect them. The device is removed from the list when you sign out or disconnect it.</li>
     <li><b>Permissions</b> of the account (what it can use), if the administrator sets them.</li>
     <li><b>Forgotten password:</b> the 6-digit code is stored only in encrypted form and is valid for 30 minutes. Codes are emailed through the service Resend, which receives only your email address and the text of the email.</li>
+    <li><b>Error reports:</b> when Stoku closes unexpectedly or has an error, the app sends a report automatically: the technical error code, the Stoku version, the type of device, the time and the account name (if you are signed in). The report does not contain passwords, products or expiry dates and is used only to fix the error. Only the administrator sees it; it is deleted when the error is fixed, after 90 days at the latest.</li>
   </ul>
 
   <h2>Reading sheets with AI</h2>
   <p>When you photograph a sheet with expiry dates or stock, the photo is sent through the Stoku server to an AI service (Google Gemini, Anthropic Claude or Cloudflare Workers AI) only to read the barcodes, names and dates. Stoku doesn't store the photo at the AI service.</p>
 
   <h2>On your device</h2>
-  <p>Stoku keeps a copy of your data and your settings in the browser (or in the app), so that it also works offline. This copy is deleted when another account signs in on that device, or when you clear the browser data. As a guest, the data stays only on the device and is not sent anywhere.</p>
+  <p>Stoku keeps a copy of your data and your settings in the browser (or in the app), so that it also works offline. This copy is deleted when another account signs in on that device, or when you clear the browser data. As a guest, the data stays only on the device and is not sent anywhere (except an error report, which does not contain it).</p>
   <p><b>Location:</b> only for merchandisers: when you open Stoku, the phone compares your location with your markets and with the Stoku market points, to know which market you are in. This happens only on the phone: your location is not stored or sent anywhere (only the location of the market is stored, when you save it). For accounts that are not merchandisers, Stoku doesn't ask for location at all.</p>
   <p>Stoku <b>doesn't use cookies</b>, has no ads and doesn't use tracking or analytics services.</p>
 
@@ -95,7 +96,7 @@
   </ul>
 
   <h2>How long it is kept</h2>
-  <p>As long as the account exists. Exceptions: Excel/PDF files on the computer 7 days, password codes 30 minutes, records of deleted products (so that other devices delete them too) 120 days, the copy of deleted items on the device 30 days.</p>
+  <p>As long as the account exists. Exceptions: Excel/PDF files on the computer 7 days, password codes 30 minutes, error reports up to 90 days, records of deleted products (so that other devices delete them too) 120 days, the copy of deleted items on the device 30 days.</p>
 
   <h2 id="fshirja">Deleting the account</h2>
   <p>You can delete the account yourself, at any time: in Stoku (on the phone, on the computer or in the Android app) open <b>Settings → Account → Delete account</b>, enter your password and confirm. The account is deleted immediately, on all devices, together with the stock, expiry dates, profile photo, notifications, signed-in devices, permissions, the connected smartwatch and the group membership. If you are the group admin, the oldest member becomes admin; if you are the only one in the group, the group is deleted too. Only the username remains, reserved so that no one else can take it; it is no longer linked to any data. Deletion can't be undone.</p>

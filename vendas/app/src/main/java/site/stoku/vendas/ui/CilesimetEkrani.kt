@@ -98,6 +98,8 @@ fun CilesimetEkrani(tema: String, ndryshoTemen: (String) -> Unit) {
     LaunchedEffect(kerkuar) { kerkuar?.let { faqja = it; site.stoku.vendas.MainActivity.cilesimiKerkuar.value = null } }
     val p by Llogaria.perdoruesi.collectAsState()
     site.stoku.vendas.Dyqani.gjendja.collectAsState().value
+    val gabimet by site.stoku.vendas.Gabimet.lista.collectAsState()
+    LaunchedEffect(p?.uid) { try { site.stoku.vendas.Gabimet.rifresko() } catch (e: Exception) { } }
     val mbrapa: () -> Unit = { faqja = PRINDI[faqja] ?: "" }
     BackHandler(enabled = faqja.isNotEmpty()) { mbrapa() }
     // Leja u hoq ndërsa faqja ishte e hapur: kthehu te menyja (si aktivizoTabin te web-i)
@@ -107,6 +109,7 @@ fun CilesimetEkrani(tema: String, ndryshoTemen: (String) -> Unit) {
         "lista", "furnizuesit", "produktet" -> Llogaria.leja("stoku")
         "furnPritje", "pritje" -> Llogaria.eshteAdmin() // pronari (22.12.2026): çka pret kontrollin e sheh vetëm administratori
         "perdoruesit", "perdoruesi", "perdoruesiAfatet" -> site.stoku.vendas.Admini.eshteAdmin()
+        "gabimet" -> site.stoku.vendas.Admini.eshteAdmin() && gabimet.isNotEmpty() // Hyrja 144: fshihet kur s'ka gabime
         "llogaria" -> p != null || Llogaria.eshteVizitor()
         else -> true
     }
@@ -129,6 +132,7 @@ fun CilesimetEkrani(tema: String, ndryshoTemen: (String) -> Unit) {
         "perdoruesit" -> PerdoruesitFaqja(mbrapa) { pdUid = it; faqja = "perdoruesi" }
         "perdoruesi" -> PerdoruesiFaqja(pdUid, mbrapa) { faqja = "perdoruesiAfatet" }
         "perdoruesiAfatet" -> PerdoruesiAfatetFaqja(pdUid, mbrapa)
+        "gabimet" -> GabimetFaqja(mbrapa)
         "llogaria" -> LlogariaFaqja(mbrapa)
         else -> Menyja(tema, { faqja = it }, { teRejat = true })
     }
@@ -151,8 +155,7 @@ private fun Menyja(tema: String, hap: (String) -> Unit, hapTeRejat: () -> Unit) 
     LaunchedEffect(p?.uid) { site.stoku.vendas.Fotot.rifresko() }
     val scope = rememberFusha()
     var dil by remember { mutableStateOf(false) }
-    var gabimi by remember { mutableStateOf(StokuApp.prefsOse("gabimi_i_fundit", "")) }
-    var shihGabimin by remember { mutableStateOf(false) }
+    val gabimet by site.stoku.vendas.Gabimet.lista.collectAsState()
     val gjE by site.stoku.vendas.Emaili.gjendja.collectAsState()
     val pikeE = p != null && site.stoku.vendas.Emaili.paKonfirmuar(gjE) // Hyrja 136: pika e kuqe derisa të konfirmohet emaili
     val nP = remember(kujtesa) { KujtesaUI.numriPerKontroll() }
@@ -168,7 +171,9 @@ private fun Menyja(tema: String, hap: (String) -> Unit, hapTeRejat: () -> Unit) 
         if (Llogaria.leja("marketet") || Llogaria.eshteAdmin()) RreshtiMenyse(Ik.Vendi, "gjelber", "Marketet", statusiIMarketeve(), false) { hap("marketet") } else null,
         if (Llogaria.leja("stoku")) RreshtiMenyse(Ik.Rendi, "portokalli", "Malli", if (nP > 0) (if (nP == 1) "1 produkt i ri për kontroll" else "$nP produkte të reja për kontroll")
             else RENDET.first { it.k == rendi() }.titulli, nP > 0) { hap("lista") } else null,
-        if (site.stoku.vendas.Admini.eshteAdmin()) RreshtiMenyse(Ik.Perdoruesit, "kuqe", "Përdoruesit", stPd, stPd.contains("pa u kontrolluar")) { hap("perdoruesit") } else null
+        if (site.stoku.vendas.Admini.eshteAdmin()) RreshtiMenyse(Ik.Perdoruesit, "kuqe", "Përdoruesit", stPd, stPd.contains("pa u kontrolluar")) { hap("perdoruesit") } else null,
+        // Hyrja 144 (pronari): "veq kur jan dergu gabime me dal ky opsion te cilesimet e kur ska mu fsheh"
+        if (site.stoku.vendas.Admini.eshteAdmin() && gabimet.isNotEmpty()) RreshtiMenyse(Ik.Kujdes, "portokalli", "Gabimet", statusiIGabimeve(gabimet.size), true) { hap("gabimet") } else null
     )
     Column(Modifier.fillMaxSize()) {
         // v336: koka si te Afatet, Malli dhe Grupi (12 dp lart + 44 dp), që titujt të jenë në të njëjtën vijë
@@ -227,13 +232,8 @@ private fun Menyja(tema: String, hap: (String) -> Unit, hapTeRejat: () -> Unit) 
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = n.ink2)) { append("Stoku") }
                 append(" " + BuildConfig.VERSION_NAME)
             }, style = tx(13, 400, n.muted), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 6.dp))
-            // Një gabim i papritur që u ndal pa e mbyllur aplikacionin (StokuApp.trajtuesi): për ta dërguar te zhvilluesi
-            if (gabimi.isNotEmpty()) Text("Një gabim u ndal pa e mbyllur aplikacionin · Shiko", style = tx(12, 600, n.muted), textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clickable { shihGabimin = true }.padding(vertical = 6.dp))
         }
     }
-    if (shihGabimin) Konfirmo("Gabimi i fundit", "Bëje një foto të këtij teksti dhe dërgoja zhvilluesit.\n\n" + gabimi.take(1200), "Fshije", rrezik = false,
-        mbyll = { shihGabimin = false }) { StokuApp.vendosPref("gabimi_i_fundit", ""); gabimi = "" }
     if (dil) Konfirmo("Të dilet nga llogaria?", "Të dhënat mbeten të ruajtura në llogari (cloud). Pas daljes, aplikacioni kërkon përsëri emrin e përdoruesit dhe fjalëkalimin.",
         "Dil", mbyll = { dil = false }) {
             Sinkronizimi.dergoNesePret()
