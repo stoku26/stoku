@@ -219,7 +219,6 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
             item(key = "filtrat") { Spacer(Modifier.height(koka.kerkimiL.dp)) }
             item(key = "muajt") {
               Column {
-                Hapesire(4.dp)
                 if (lista.isEmpty()) {
                     val (titulli, teksti) = when {
                         te.isEmpty() && idM != null -> "S'ka ende afate te ky market" to "Fotografo fletën ose shtoji me \"Shto\": ruhen te " + Merchandiseri.emri(idM) + "."
@@ -426,7 +425,7 @@ private fun KartaEAfatit(a: Obj, zgjedhja: Set<String>?, paFurnizues: Boolean, h
         else -> Triple(n.cardRem, n.cardRemLine, n.rem)
     }
     val zgjedhur = (a["id"] as? String)?.let { zgjedhja?.contains(it) } == true
-    Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(18.dp)).background(sfondi)
+    Row(Modifier.fillMaxWidth().padding(bottom = 9.dp).clip(RoundedCornerShape(18.dp)).background(sfondi)
         .border(if (zgjedhur) 2.dp else 1.dp, if (zgjedhur) n.accent else vija, RoundedCornerShape(18.dp))
         .combinedClickable(onClick = { if (zgjedhja != null) zgjidh() else hap() }, onLongClick = zgjidh).padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {

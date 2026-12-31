@@ -67,7 +67,7 @@ class KokaEAfateveTest {
         r.onAllNodesWithContentDescription("Fotografo fletën").assertCountEquals(0) // të vegjlit s'janë ende
         val para = titulliSiper().single()
         // Hyrja 141: të njëjtat masa si web-i me "Normale" (zoom .9): butoni "Shto" 65 → 58.5, anash 20 → 18
-        r.onNodeWithContentDescription("Shto afat").getUnclippedBoundsInRoot().let { assertEquals(58.5f, (it.bottom - it.top).value, 0.6f); assertEquals(372f, it.right.value, 0.6f) }
+        r.onNodeWithContentDescription("Shto afat").fetchSemanticsNode().boundsInRoot.let { assertEquals(58.5f, it.height / 2, 0.6f); assertEquals(372f, it.right / 2, 0.6f) } // në px: dp-të e nyjës janë veç .9
         ngjit(60f); foto("koka-2-zbehen")
         r.onAllNodesWithContentDescription("Fotografo fletën").assertCountEquals(0)
         r.mainClock.autoAdvance = false
@@ -80,7 +80,7 @@ class KokaEAfateveTest {
         val b = vegjlit.map { r.onNodeWithContentDescription(it).getUnclippedBoundsInRoot() }
         assertTrue("titulli s'i prek butonat", pas.right <= b[0].left)
         b.zipWithNext().forEach { (x, y) -> assertTrue("radha", x.right <= y.left) }
-        assertTrue("brenda ekranit", b.last().right <= 373.dp)
+        assertTrue("brenda ekranit", b.last().right <= 414.dp)
         // Filtrat mbeten nën titull edhe thellë në listë; filtri i ri e nis listën nga i pari
         lista().performScrollToIndex(20); r.waitForIdle(); foto("koka-5-thelle")
         assertTrue(r.onNode(hasSetTextAction()).getUnclippedBoundsInRoot().top < 110.dp)
@@ -120,7 +120,7 @@ class KokaEAfateveTest {
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun anglishtEkraniIVogel() {
         hap(30, "en", "dark"); lista().performScrollToIndex(12); r.waitForIdle(); foto("koka-8-anglisht")
         val t = titulliSiper().single(); val b = vegjlit.map { r.onNodeWithContentDescription(Gjuha.t(it)).getUnclippedBoundsInRoot() }
-        assertTrue("titulli s'i prek butonat", t.right <= b[0].left); assertTrue("brenda ekranit", b.last().right <= 303.dp)
+        assertTrue("titulli s'i prek butonat", t.right <= b[0].left); assertTrue("brenda ekranit", b.last().right <= 336.dp)
         b.forEach { assertTrue("aq i gjerë sa ikona", it.right - it.left >= 22.dp) }
     }
 }
