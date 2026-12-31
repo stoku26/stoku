@@ -174,6 +174,7 @@ object Gabimet {
 
     /** Jo më shpesh se çdo 30 s (përveç me detyro); pa internet mbetet lista e fundit */
     suspend fun rifresko(detyro: Boolean = false) {
+        if (StokuApp.neProve) return // testet e vendosin vetë listën
         if (!Admini.eshteAdmin()) { lista.value = emptyList(); lexuarSe = 0; return }
         if (!detyro && System.currentTimeMillis() - lexuarSe in 0 until 30_000) return
         val (st, j) = thirr("GET", "/gabimet", null)
