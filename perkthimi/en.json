@@ -1759,6 +1759,7 @@
   "Pajisje": "Device",
   "Pajisjet": "Devices",
   "Pajisjet ku je i kyçur": "Devices where you're signed in",
+  "Pajisjet s'u lexuan. Kontrollo internetin dhe provo sërish.": "The devices couldn't be loaded. Check the internet and try again.",
   "Pajtohem me": "I agree to",
   "Pajtohem me ": "I agree to ",
   "Pamja": "Appearance",
@@ -4412,6 +4413,13 @@
   ]
  ],
  "injoro": [
+  "?uid=",
+  "NFC",
+  "NFKD",
+  "SS",
+  "gjendja: ",
+  "lidh",
+  "đd ıi łl øø ŧt ħh ŋn ĸk а|a б|b в|v г|g д|d ѓ|gj ђ|dj е|e ё|e ж|ž з|z ѕ|dz и|i й|j ј|j к|k ќ|kj л|l љ|lj м|m н|n њ|nj о|o п|p р|r с|s т|t ћ|c у|u ф|f х|h ц|c ч|c џ|dz ш|š щ|šc ъ| ы|y ь| э|e ю|ju я|ja і|i ї|i є|e ґ|g",
   "ngjitur",
   "Trego ",
   "beforeend",

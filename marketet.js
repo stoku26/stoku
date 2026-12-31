@@ -46,7 +46,7 @@
 
   // Lista e pastër (një rresht i dëmtuar nga cloud-i s'e rrëzon faqen): vetëm marketet me id dhe emër
   function pastro(l) {
-    var pare = {};
+    var pare = Object.create(null); // v384: pa prototip (id-të vijnë edhe nga pajisje të tjera)
     return (Array.isArray(l) ? l : []).filter(function (m) {
       if (!m || typeof m !== 'object' || typeof m.id !== 'string' || !m.id || pare[m.id]) return false;
       pare[m.id] = true;
@@ -141,7 +141,7 @@
   }
   // Emrat nga pikat: marketi i lidhur merr emrin e pikës (kur e ndryshon administratori ose krijuesi). → { marketet, n }
   function emratNgaPikat(l, pikat, tani) {
-    var h = {}, n = 0;
+    var h = Object.create(null), n = 0;
     pastroPikat(pikat).forEach(function (x) { h[x.id] = x; });
     var r = (l || []).map(function (m) {
       var x = m.p && h[m.p];
@@ -198,10 +198,10 @@
   var FRESKET_MS = 10 * 60 * 1000;
   function sinkronizoMePikat(l, pikat, afatet, serveri, tani) {
     tani = tani || Date.now();
-    var pk = pastroPikat(pikat), h = {}, perdorur = {}, ndr = false, hequr = [], meAfate = {}, r = [];
+    var pk = pastroPikat(pikat), h = Object.create(null), perdorur = Object.create(null), ndr = false, hequr = [], meAfate = Object.create(null), r = [];
     pk.forEach(function (x) { h[x.id] = x; });
     (afatet || []).forEach(function (a) { if (a && a.m) meAfate[a.m] = true; });
-    var plota = serveri && pk.length < 3000, lidhja = {};
+    var plota = serveri && pk.length < 3000, lidhja = Object.create(null);
     // një pikë = një market: fiton ai me afate (p.sh. marketi i vjetër pa pikë, në të njëjtin vend, ndaj atij nga pika)
     (l || []).forEach(function (m) {
       var pid = m.p ? (h[m.p] ? m.p : null) : (kaVend(m) ? ((pikaPerMarketin(pk, m) || {}).id || null) : null);
@@ -234,13 +234,13 @@
   // Kopje e afateve me emrin e marketit (`mk`) për kolegët dhe serverin
   function meEmra(afatet, l) {
     if (!l || !l.length) return afatet || [];
-    var h = {};
+    var h = Object.create(null);
     l.forEach(function (m) { h[m.id] = m.emri; });
     return (afatet || []).map(function (a) { return a && a.m && h[a.m] ? Object.assign({}, a, { mk: h[a.m] }) : a; });
   }
   // Afatet që s'kanë market (ose marketi u fshi) → te `id` (kur krijohet marketi i parë). Kthen { afatet, n }
   function vendosPaMarket(afatet, l, id, tani) {
-    var n = 0, ka = {};
+    var n = 0, ka = Object.create(null);
     (l || []).forEach(function (m) { ka[m.id] = true; });
     var r = (afatet || []).map(function (a) {
       if (!a || (a.m && ka[a.m])) return a;
@@ -251,7 +251,7 @@
   }
   // Grupimi për pamjen e administratorit: [{ id, emri, afatet }] (marketet sipas emrit, "Pa market" në fund)
   function grupo(afatet, l) {
-    var g = {}, rend = [];
+    var g = Object.create(null), rend = [];
     rendit(pastro(l)).forEach(function (m) { g[m.id] = { id: m.id, emri: m.emri, afatet: [] }; rend.push(m.id); });
     var pa = { id: '', emri: 'Pa market', afatet: [] };
     (afatet || []).forEach(function (a) { if (a) (a.m && g[a.m] ? g[a.m] : pa).afatet.push(a); });

@@ -154,9 +154,50 @@
     aefLogo(cv.getContext('2d'), 0, 0, 208, AEF_NGJ.light);
     return cv.toDataURL('image/png');
   }
+  // v384: helvetica e jsPDF-së i ka vetëm shkronjat e Windows-1252 (ë, ç, š, ž, ü, €…). Çdo shkronjë tjetër (č, ć, đ, ş, ğ, ł, cirilikja) e
+  // prishte KREJT tekstin në PDF (shenja pa kuptim). Këtu kthehet në më të afërtën ("Čokolada" → "Cokolada", "Кефир" → "Kefir").
+  var PDF_JASHTE = /[^\u0000-\u007e\u00a0-\u00ff\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u0192\u02c6\u02dc\u2013\u2014\u2018\u2019\u201a\u201c\u201d\u201e\u2020\u2021\u2022\u2026\u2030\u2039\u203a\u20ac\u2122]/;
+  var PDF_SHKRONJAT = (function () {
+    var m = Object.create(null);
+    'đd ıi łl øø ŧt ħh ŋn ĸk а|a б|b в|v г|g д|d ѓ|gj ђ|dj е|e ё|e ж|ž з|z ѕ|dz и|i й|j ј|j к|k ќ|kj л|l љ|lj м|m н|n њ|nj о|o п|p р|r с|s т|t ћ|c у|u ф|f х|h ц|c ч|c џ|dz ш|š щ|šc ъ| ы|y ь| э|e ю|ju я|ja і|i ї|i є|e ґ|g'
+      .split(' ').forEach(function (x) {
+        var p = x.indexOf('|') > 0 ? x.split('|') : [x[0], x.slice(1)], M = p[0].toUpperCase();
+        m[p[0]] = p[1];
+        if (M !== p[0] && M.length === 1 && PDF_JASHTE.test(M)) m[M] = p[1].charAt(0).toUpperCase() + p[1].slice(1);
+      });
+    m['\u2212'] = m['\u2010'] = m['\u2011'] = m['\u2015'] = '-'; m['\u2192'] = '->'; m['\u2264'] = '<='; m['\u2265'] = '>='; m['\u212e'] = 'e'; m['\u1e9e'] = 'SS'; m['\u2032'] = '\''; m['\u2044'] = '/'; m['\u2033'] = '"';
+    return m;
+  })();
+  function pdfTekst(t) {
+    t = String(t);
+    if (!PDF_JASHTE.test(t)) return t;
+    return Array.from(t.normalize('NFC')).map(function (c) {
+      if (!PDF_JASHTE.test(c)) return c;
+      if (c in PDF_SHKRONJAT) return PDF_SHKRONJAT[c];
+      var b = c.normalize('NFKD').replace(/[\u0300-\u036f\ufe00-\ufe0f]/g, '');
+      if (!PDF_JASHTE.test(b)) return b;
+      b = Array.from(b).map(function (x) { return !PDF_JASHTE.test(x) ? x : x in PDF_SHKRONJAT ? PDF_SHKRONJAT[x] : ''; }).join('');
+      if (b) return b;
+      var k = c.codePointAt(0); // shkronjë e një shkrimi tjetër (greqisht, arabisht, kinezisht): "?"; emoji dhe shenja: asgjë
+      return (k >= 0x370 && k < 0x2000) || (k >= 0x3040 && k < 0xd800) ? '?' : '';
+    }).join('');
+  }
+  // Çdo jsPDF kalon këtu para se të përdoret: teksti dhe gjerësia e tij i shohin të njëjtat shkronja
+  function pergatitPdf(d) {
+    ['text', 'getTextWidth', 'getStringUnitWidth', 'splitTextToSize'].forEach(function (emri) {
+      var f = d[emri];
+      if (typeof f !== 'function') return;
+      d[emri] = function (t) {
+        var a = Array.prototype.slice.call(arguments);
+        a[0] = Array.isArray(t) ? t.map(function (x) { return typeof x === 'string' ? pdfTekst(x) : x; }) : typeof t === 'string' ? pdfTekst(t) : t;
+        return f.apply(d, a);
+      };
+    });
+    return d;
+  }
   // l: afatet e renditura; o: { info: [[teksti, i trashë]…] (periudha, zgjedhjet, sa produkte e copë), data, ora }. Kthen bajtet e PDF-së.
   function apPdf(l, o, pa) { // pa: pa kolonën e furnizuesit (merchandiseri)
-    var d = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }), C = AP_NGJ, X = AP.MX, WI = AP.W - 2 * AP.MX;
+    var d = pergatitPdf(new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true })), C = AP_NGJ, X = AP.MX, WI = AP.W - 2 * AP.MX;
     var kol = [{ k: 'nr', t: '#', w: 8 }, { k: 'emri', t: 'PRODUKTI', w: pa ? 104 : 70 }, { k: 'b', t: 'BARKODI', w: 34 }]
       .concat(pa ? [] : [{ k: 'f', t: 'FURNIZUESI', w: 34 }])
       .concat([{ k: 's', t: 'COPË', w: 18, al: 'right' }, { k: 'd', t: 'SKADON', w: 20.6 }]);
@@ -291,7 +332,7 @@
 
   // v321: sa furnizues (të ndryshëm, me emër) ka lista, për kokën e PDF-së në vend të "Periudha" (= EksportiPdf.nrFurnizuesve)
   function apNrFurnizuesve(l) {
-    var u = {}, n = 0;
+    var u = Object.create(null), n = 0;
     (l || []).forEach(function (a) { var f = String((a && a.furnizuesi) || '').trim().replace(/\s+/g, ' ').toLowerCase(); if (f && !u[f]) { u[f] = 1; n++; } });
     return n;
   }
@@ -299,7 +340,7 @@
   root.StokuEksportet = {
     FOTO_MAKS: AEF_MAKS, NGJ: AEF_NGJ,
     vizatoFoton: aefVizato, skedariFotos: aefSkedari, fontet: aefFontet, logo: aefLogo,
-    planiPdf: apPlani, pdf: apPdf,
+    planiPdf: apPlani, pdf: apPdf, pergatitPdf: pergatitPdf, pdfTekst: pdfTekst,
     ditaEShtimit: apDitaEShtimit, ditaOk: apDitaOk, numratEDiteve: apNumratEDiteve, tekstiDiteve: apTekstiDiteve, kalendari: apKalendari,
     nrFurnizuesve: apNrFurnizuesve
   };

@@ -122,6 +122,15 @@
   // Pas "para": "para 1 dite", "para 5 ditësh" (rasa rrjedhore)
   function ditetParaTekst(n) { return n === 1 ? '1 dite' : n + ' ditësh'; }
 
+  // v384: barkodi i shkruar ose i lexuar nga fleta: null kur është në rregull, përndryshe pse s'pranohet. "::" e ndan çelësin e produktit
+  // (folderi::barkodi) dhe hapësirat s'i lexon skaneri: një rresht i tillë hynte te malli dhe s'gjendej më me skanim.
+  function gabimiIBarkodit(b) {
+    b = String(b === null || b === undefined ? '' : b);
+    if (!b) return 'Shkruaj barkodin.';
+    if (b.length > 64) return 'Barkodi është shumë i gjatë.';
+    if (b.indexOf('::') !== -1 || /\s/.test(b)) return 'Barkodi s\'mund të ketë hapësira ose "::".';
+    return null;
+  }
   // Sasia: numër i plotë ≥ 0, ose '' kur s'është shkruar.
   // Pranon edhe shuma, siç i shkruajnë punëtorët në fletë kur u del mall tjetër: "60+30" → 90, "20 + 30 + 5" → 55.
   function lexoSasine(v) {
@@ -469,7 +478,7 @@
     return f || PA_FURNIZUES;
   }
   function furnizuesitELista(lista) {
-    var m = {};
+    var m = Object.create(null); // v384: çelësat janë emra të shkruar nga njerëzit: pa prototip (me {} furnizuesi "constructor" e rrëzonte faqen)
     (lista || []).forEach(function (a) {
       var k = celesiFurnizuesit(a);
       if (!m[k]) m[k] = { celes: k, n: 0, emri: k === PA_FURNIZUES ? 'Pa furnizues' : String(a.furnizuesi).trim().replace(/\s+/g, ' ') };
@@ -618,11 +627,11 @@
   // regjistri (opsional, v207): K.furnizuesit(). Të ruajturit dalin edhe pa asnjë produkt; të fshirët me dorë s'dalin më
   // (përveç kur një koleg e shkruan sërish te një produkt i ri: atëherë pret kontrollin).
   function listaEFurnizuesve(afatet, produktet, kujtesa, regjistri) {
-    var m = {}, fshire = {};
+    var m = Object.create(null), fshire = Object.create(null); // v384: pa prototip (emra të shkruar nga njerëzit)
     function rec(emri) {
       emri = String(emri || '').replace(/\s+/g, ' ').trim();
       if (!emri) return null;
-      return (m[emri] = m[emri] || { emri: emri, afate: 0, b: {}, vetemPritje: true, nga: {}, regjistruar: false, kohaR: 0, kohaP: 0 });
+      return (m[emri] = m[emri] || { emri: emri, afate: 0, b: Object.create(null), vetemPritje: true, nga: Object.create(null), regjistruar: false, kohaR: 0, kohaP: 0 });
     }
     (regjistri || []).forEach(function (x) {
       if (!x || !x.emri) return;
@@ -820,7 +829,7 @@
     function lexo() {
       if (harta) return harta;
       try { harta = JSON.parse((ruajtja && ruajtja.getItem(KUJTESA_KEY)) || '{}'); } catch (e) { harta = null; }
-      if (!harta || typeof harta !== 'object' || Array.isArray(harta)) harta = {};
+      harta = Object.assign(Object.create(null), harta && typeof harta === 'object' && !Array.isArray(harta) ? harta : {}); // v384: pa prototip
       migroKontrollin(harta);
       return harta;
     }
@@ -865,7 +874,7 @@
       return Object.keys(h).filter(function (c) { return eshteCelesFurnizuesi(c) && !h[c].x && c.slice(FURN_PARA.length).toLocaleLowerCase('sq') === v; });
     }
     function indeksiIFurnizuesve(h) {
-      var idx = {};
+      var idx = Object.create(null); // v384: furnizuesi "constructor" i një kolegu e ndalte krejt kujtesën (idx['constructor'] = funksion)
       Object.keys(h).forEach(function (c) { if (eshteCelesFurnizuesi(c) && !h[c].x) shtoNeIndeks(idx, c); });
       return idx;
     }
@@ -910,7 +919,7 @@
     // s'e ka ruajtur ende): krijohet hyrja e furnizuesit në pritje (me autorin e produktit), që të mos zhduket me produktin.
     // S'krijohet kur furnizuesi është fshirë pas produktit.
     function siguroFurnizuesitNePritje(h) {
-      var ndr = [], fshire = {}, idx = indeksiIFurnizuesve(h);
+      var ndr = [], fshire = Object.create(null), idx = indeksiIFurnizuesve(h);
       Object.keys(h).forEach(function (c) {
         if (!eshteCelesFurnizuesi(c) || !h[c].x) return;
         var v = c.slice(FURN_PARA.length).toLocaleLowerCase('sq');
@@ -1047,7 +1056,7 @@
       regjistroFurnizuesitNePritje: function (emrat) {
         if (!autori.admin) return 0;
         var h = lexo(), ndr = [];
-        var njohur = {};
+        var njohur = Object.create(null);
         Object.keys(h).forEach(function (c) { if (eshteCelesFurnizuesi(c)) njohur[c.slice(FURN_PARA.length).toLocaleLowerCase('sq')] = 1; });
         (emrat || []).forEach(function (e) {
           e = pastroTekstin(e, 80);
@@ -1134,7 +1143,7 @@
         });
         return o;
       },
-      pastro: function () { harta = {}; shkruaj(); },
+      pastro: function () { harta = Object.create(null); shkruaj(); },
       harro: function () { harta = null; } // lexohet sërish nga ruajtja (p.sh. pas pastrimit të të dhënave)
     };
   }
@@ -1157,7 +1166,7 @@
     pergatitFoton: pergatitFoton, fotoPerDergim: fotoPerDergim, lexoMeAI: lexoMeAI,
     normalizoRreshtin: normalizoRreshtin, EMRAT_MUAJVE: EMRAT_MUAJVE, muajiNgaEmri: muajiNgaEmri, celesiMuajit: celesiMuajit, emriMuajit: emriMuajit,
     muajtELista: muajtELista, furnizuesitELista: furnizuesitELista, celesiFurnizuesit: celesiFurnizuesit, ditetEMbetura: ditetEMbetura, dataNgaQeliza: dataNgaQeliza, hamendesoKolonatEAfateve: hamendesoKolonatEAfateve,
-    planiImportitAfateve: planiImportitAfateve, afatetNgaPlani: afatetNgaPlani, tekstNgaQeliza: tekstNgaQeliza, ditetTekst: ditetTekst, ditetParaTekst: ditetParaTekst, lexoSasine: lexoSasine, sasiaEPranueshme: sasiaEPranueshme, SASIA_E_MADHE: SASIA_E_MADHE, sasiaSiShume: sasiaSiShume, sasiaTekst: sasiaTekst, shumaCopeve: shumaCopeve, afatetEBarkodit: afatetEBarkodit, afatiINjejte: afatiINjejte, sasiaEBashkuar: sasiaEBashkuar,
+    planiImportitAfateve: planiImportitAfateve, afatetNgaPlani: afatetNgaPlani, tekstNgaQeliza: tekstNgaQeliza, ditetTekst: ditetTekst, ditetParaTekst: ditetParaTekst, lexoSasine: lexoSasine, gabimiIBarkodit: gabimiIBarkodit, sasiaEPranueshme: sasiaEPranueshme, SASIA_E_MADHE: SASIA_E_MADHE, sasiaSiShume: sasiaSiShume, sasiaTekst: sasiaTekst, shumaCopeve: shumaCopeve, afatetEBarkodit: afatetEBarkodit, afatiINjejte: afatiINjejte, sasiaEBashkuar: sasiaEBashkuar,
     listaEFurnizuesve: listaEFurnizuesve, renditSipasRuajtjes: renditSipasRuajtjes, furnizuesiEkzistues: furnizuesiEkzistues, riemertoFurnizuesin: riemertoFurnizuesin,
     IKONAT_FOLDERAVE: IKONAT_FOLDERAVE, ikonaEFolderit: ikonaEFolderit, svgEIkones: svgEIkones, zgjedhesIIkonave: zgjedhesIIkonave,
     kujtesa: kujtesa, krijoKujtesen: krijoKujtesen, KUJTESA_KEY: KUJTESA_KEY
