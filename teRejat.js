@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 382, versioni: '1.83.1', data: '2026-12-30', titulli: 'Stoku në Google Play', platforma: 'tel', pikat: [
+      'Te Cilësimet, poshtë versionit, është tani butoni i vogël i Google Play.'
+    ] },
     { v: 381, versioni: '1.83.0', data: '2026-12-30', titulli: 'Afatet: filtri te kërkimi', platforma: 'tel', pikat: [
       'Te Afatet, kërkimi rri gjithmonë sipër dhe filtri është brenda tij: zgjidh gjendjen dhe muajin, hiqi me ×.'
     ] },

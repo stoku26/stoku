@@ -56,6 +56,10 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **v382 (1.83.1): butoni i vogël zyrtar i Google Play nën versionin te Cilësimet (30.12.2026, vetëm web telefon)**.
+   - Pronari (ideja 5 nga 6: "Bone nr5 veq qaj version qaty duhet mu kon i web appit"): "Stoku 1.83.1" (versioni i WEB-it, `versioni.js`), poshtë tij butoni (`#njAndroidBtn`, vetëm Chrome Android).
+     E ndali rreshtin me ikonën tonë të gjelbër. `google-play.png` = figura zyrtare anglisht nga play.google.com/intl/en_us/badges, E PANDRYSHUAR: Google lejon butonin e plotë (min. 28 px, hapësirë
+     1/4 e lartësisë), jo trekëndëshin vetëm, jo ndryshime. Shqipja (sq_badge) i ka ngjyrat e vjetra, ndaj s'u përdor. Testi: `teste/v255.js` (B, C).
 0000000. **Android Hyrja 140: karta blu zmadhohej sa ekrani te Afatet (30.12.2026, vetëm Android; 1.0.69 [476] u DËRGUA te Play Production me fjalën e pronarit)**.
    - Pronari, video nga 1.0.65: kur ngjitet lista, "Fotografo fletën" mbushte krejt ekranin; njësoj Shto/Importo/Eksporto ("Jo veq karta blu po edhe tjerat ndjatht"). Shkaku: `rotationX` me `cameraDistance` të vogël (Hyrja 138); kamera varet nga dendësia
      e ekranit dhe Robolectric-u s'e vizaton perspektivën, ndaj pamjet dilnin mirë. Tani `scaleY`/`scaleX` (pa 3D). MOS përdor rotationX/rotationY (`KokaEAfateveTest.paRrotullim3D`).

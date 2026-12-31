@@ -159,12 +159,12 @@
 .sb .ops-av--madh { width: 56px; height: 56px; font-size: 23px; }
 .sb .ops-fundi { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 26px 0 6px; color: var(--sb-muted); font-size: 13px; }
 .sb .ops-fundi img { border-radius: 8px; display: block; }
+.sb .ops-play { display: block; margin: 0 auto 6px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sb .ops-play[hidden] { display: none; }
+.sb .ops-play img { display: block; }
+.sb .ops-play:active { opacity: .7; }
+.sb .ops-fundi:has(+ .ops-play:not([hidden])) { margin: 16px 0 0; }
 .sb .ops-fundi b { color: var(--sb-ink-2); font-weight: 700; }
-.sb .ops-app-btn { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 18px auto 0; padding: 7px 16px; min-height: 34px; border: 1px solid var(--sb-line, rgba(127,127,127,.28)); border-radius: 999px; background: transparent; color: var(--sb-ink-2); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .005em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sb .ops-app-btn[hidden] { display: none; }
-.sb .ops-app-btn svg { color: var(--sb-muted); flex: none; }
-.sb .ops-app-btn:active { background: var(--sb-surface-2); }
-.sb .ops-app-btn + .ops-fundi { margin-top: 12px; }
 
 /* Faqet brenda */
 .sb .opsione-faqet { padding: 2px 0 18px; }
