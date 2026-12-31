@@ -19,7 +19,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import site.stoku.logjika.Json
 import site.stoku.logjika.Marketet
@@ -68,7 +67,7 @@ object Push {
                 .distinctUntilChanged().collect { (u, _, lejaGrupi) ->
                     if (u == null) return@collect
                     try { pastroOrarinEJetim() } catch (e: Exception) { }
-                    if (StokuApp.prefsOse("fcm_pastro", "").isNotEmpty()) try { if (pastroTokenin()) FirebaseMessaging.getInstance().token.await()?.let { tokeniIRi(it) } } catch (e: Exception) { }
+                    if (StokuApp.prefsOse("fcm_pastro", "").isNotEmpty()) try { if (pastroTokenin()) withTimeoutOrNull(20000) { FirebaseMessaging.getInstance().token.await() }?.let { tokeniIRi(it) } } catch (e: Exception) { }
                     try { if (lejaGrupi) aktivizo(false) else hiqNgaGrupi() } catch (e: Exception) { }
                 }
         }
@@ -114,10 +113,11 @@ object Push {
     // ---------------- Kërkesat te Worker-i ----------------
     class Pergjigja(val ok: Boolean, val te: Obj, val arsye: String)
 
-    private suspend fun kerkese(rruga: String, trup: Any?, meToken: Boolean = true): Pergjigja = withContext(Dispatchers.IO) {
+    // Hyrja 142: lidhja bllokuese s'ndalet dot, prandaj bëhet më vete: kur thirrësi s'pret më (p.sh. "Dil" me Wi-Fi pa internet) vazhdon menjëherë
+    private suspend fun kerkese(rruga: String, trup: Any?, meToken: Boolean = true): Pergjigja = scope.async(Dispatchers.IO) {
         try {
             val token = if (meToken) (withTimeoutOrNull(15000) { FirebaseAuth.getInstance().currentUser?.getIdToken(false)?.await()?.token }
-                ?: return@withContext Pergjigja(false, emptyMap(), "pa-hyrje")) else null
+                ?: return@async Pergjigja(false, emptyMap(), "pa-hyrje")) else null
             val c = URL(URL_PUSH + rruga).openConnection() as HttpURLConnection
             c.connectTimeout = 15000; c.readTimeout = 20000
             if (trup != null) {
@@ -133,7 +133,7 @@ object Push {
             if (ok) StokuApp.vendosPref("push_server", System.currentTimeMillis().toString())
             Pergjigja(ok, j, (j["arsye"] as? String) ?: if (ok) "" else "http-$kodi")
         } catch (e: Exception) { Pergjigja(false, emptyMap(), "rrjeti") }
-    }
+    }.await()
 
     /** Hyrja 136: thirrjet /email/… (Emaili.kt) */
     internal suspend fun thirrEmailin(rruga: String, trup: Map<String, Any?>, meToken: Boolean = true): Pergjigja = kerkese(rruga, trup, meToken)

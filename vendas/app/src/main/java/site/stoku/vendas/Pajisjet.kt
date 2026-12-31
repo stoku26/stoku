@@ -70,7 +70,9 @@ object Pajisjet {
         ref(u).set(d, SetOptions.merge()).addOnSuccessListener { if (uid == u) shenjoUid(u) }.addOnFailureListener { shkruar = 0L }
     }
 
-    private fun shkeputur() { shenjoUid(null); ekziston = false; kurShkeputet?.invoke() }
+    // `pajisja_uid` hiqet vetëm kur dilet vërtet (Llogaria.dil → harro): nëse aplikacioni mbyllet para se të mbarojë dalja, hapja e radhës
+    // e gjen sërish që u shkëput (NOT_FOUND) dhe del
+    private fun shkeputur() { ekziston = false; kurShkeputet?.invoke() }
 
     /** Thirret kur ndryshon llogaria (Llogaria.nis); kurShkeputet: kjo pajisje u shkëput nga një tjetër */
     fun nis(u: String?, kurShkeputet: () -> Unit) {
@@ -126,9 +128,11 @@ object Pajisjet {
     fun dilNgaDistanca() {
         if (dukeDale) return
         dukeDale = true
+        val u = uid
         MainScope().launch(StokuApp.trajtuesi(false)) {
             try { kotlinx.coroutines.withTimeoutOrNull(9000) { Push.caktivizo() } } catch (e: Exception) { }
             dukeDale = false
+            if (Llogaria.perdoruesi.value?.uid != u) return@launch // ndërkohë doli vetë ose hyri një llogari tjetër
             Llogaria.dil()
             Toast.trego("U shkëpute nga llogaria nga një pajisje tjetër.", 6000)
         }

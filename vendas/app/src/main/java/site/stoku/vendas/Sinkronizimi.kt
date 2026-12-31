@@ -185,7 +185,12 @@ object Sinkronizimi {
         val versioniPara = Dyqani.versioniLokal
         scope.launch {
             var ok: Obj? = null
-            try { ok = bashkoDheRuaj(u) { cloud -> bashkoPaFshirje(cloud, Dyqani.gjendjaPerCloud()) } } catch (e: Exception) { /* pa internet */ }
+            try {
+                ok = bashkoDheRuaj(u) { cloud ->
+                    check(uid == u) { "llogari tjetër" } // Hyrja 142: transaksioni provohet disa herë; në telefon tani janë të dhënat e dikujt tjetër
+                    bashkoPaFshirje(cloud, Dyqani.gjendjaPerCloud())
+                }
+            } catch (e: Exception) { /* pa internet */ }
             // A ndryshon gjë këtu? Krahasimi i dy dyqaneve të plota bëhet jashtë fillit kryesor (ekrani s'ngrin te dyqanet e mëdha);
             // dukeSinkronizuar mbetet true deri pas tij, që dëgjuesi të presë
             var ndryshe = true
@@ -195,7 +200,7 @@ object Sinkronizimi {
                 ndryshe = try { withContext(Dispatchers.Default) { !Bashkimi.eNjejte(rez, lokal) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { true }
             }
             dukeSinkronizuar = false
-            if (uid != u) return@launch
+            if (uid != u) { if (serish) { serish = false; planifiko(0) }; return@launch } // Hyrja 142: llogaria e re priste këtë: sinkronizohet tani
             if (ok != null) {
                 Dyqani.pastroFshirjet()
                 if (versioniPara == Dyqani.versioniLokal) { if (ndryshe) Dyqani.zbatoBashkimin(ok, dihetQeNdryshon = true) } else planifiko()
