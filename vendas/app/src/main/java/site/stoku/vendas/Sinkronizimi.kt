@@ -162,6 +162,7 @@ object Sinkronizimi {
                     }
                 }
             } catch (e: Exception) {
+                if (uid != u) return@launch // Hyrja 142: ndërkohë u dol ose hyri një llogari tjetër: gjendja e saj s'preket
                 uidISinkronizuar = null // pa internet: provohet sërish kur kthehet lidhja
                 _statusi.value = "S'u sinkronizua (pa internet?) · " + ora()
                 _gabim.value = true

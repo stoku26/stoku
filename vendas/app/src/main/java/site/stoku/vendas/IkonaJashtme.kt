@@ -23,9 +23,9 @@ object IkonaJashtme {
 
     fun perditeso(ctx: Context) {
         try {
-            val erret = eErret(ctx)
-            vendos(ctx, ERRET, erret, true)
-            vendos(ctx, CELET, !erret, false)
+            // Hyrja 142: së pari ndizet ikona e re, pastaj fiket e vjetra (me asnjë të ndezur, disa launcher-a e heqin Stoku-n nga ekrani bazë)
+            if (eErret(ctx)) { vendos(ctx, ERRET, true, true); vendos(ctx, CELET, false, false) }
+            else { vendos(ctx, CELET, true, false); vendos(ctx, ERRET, false, true) }
         } catch (e: Exception) { }
     }
 

@@ -112,12 +112,13 @@ function krijo(uid, emri) {
   // kopja e versioneve para v384: lista globale e krejt përdoruesve
   F.vendosIndeksin({ iHuaj1: 1, iHuaj2: 2, k1: 5 });
   F.perLlogarine('une');
-  ok(!F.kaFoto({ uid: 'iHuaj1' }) && LS.getItem('stoku:fotot:indeksi') === '{}' && LS.getItem('stoku:fotot:uid') === 'une', '8. lista e vjetër e krejt përdoruesve hiqet nga pajisja');
+  ok(F.kaFoto({ uid: 'k1' }) && LS.getItem('stoku:fotot:uid') === 'une', '8. hera e parë pas v383: fotot s\'zhduken para përgjigjes së serverit (p.sh. pa internet)');
   F.vendosEmrat([{ uid: 'une', emri: 'vetja' }, { uid: 'k1', emri: 'arta' }, { uid: 'k2', emri: 'besa' }]);
   const l1 = F.uidetPerServer('une');
   ok(l1[0] === 'une' && l1.length === 3 && l1.includes('k1') && l1.includes('k2'), '8. vetja + kolegët e njohur', l1);
   F.ngaServeri(l1, { k1: 11 });
   ok(F.kaFoto({ uid: 'k1' }) && !F.kaFoto({ uid: 'k2' }), '8. përgjigjja e parë');
+  ok(!F.kaFoto({ uid: 'iHuaj1' }) && LS.getItem('stoku:fotot:indeksi') === '{"k1":11}', '8. dhe lista e vjetër e krejt përdoruesve hiqet nga pajisja', LS.getItem('stoku:fotot:indeksi'));
   F.apliko(el, { uid: 'k1', emri: 'arta' }); F.apliko(el, 'besa'); await prit(900);
   ok(nPanjohur === 0, '8. një person tashmë i kërkuar s\'nis kërkesë të re', nPanjohur);
   F.apliko(el, { uid: 'iRi5', emri: 'dita' }); F.apliko(el, { uid: 'iRi6', emri: 'era' }); await prit(950);

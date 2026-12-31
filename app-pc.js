@@ -3191,10 +3191,12 @@
   $('opsNdryshoEmrin').addEventListener('click', async function () {
     var v = $('opsEmriRi').value.trim();
     if (!/^[a-zA-Z0-9_.-]{3,}$/.test(v)) { $('opsLlGabim').textContent = 'Emri duhet të ketë të paktën 3 shkronja/numra (a–z, 0–9, _ . -).'; return; }
-    if (await ndryshimLlogarie(function () { return window.__stokuCloud.ndryshoEmrin(v); })) {
-      $('opsEmriRi').value = ''; rifreskoLlogarine(); toast('Emri i përdoruesit u ndryshua.');
-      if (typeof ekK !== 'undefined' && ekK && ekK.pasNdryshimitTeEmrit) ekK.pasNdryshimitTeEmrit(); // v302
-    }
+    // v384: grupi dhe ora e marrin emrin e ri menjëherë edhe kur u kërkua fjalëkalimi (më parë vetëm në rrugën pa konfirmim)
+    if (await ndryshimLlogarie(async function () {
+      var r = await window.__stokuCloud.ndryshoEmrin(v);
+      if (r.ok && typeof ekK !== 'undefined' && ekK && ekK.pasNdryshimitTeEmrit) ekK.pasNdryshimitTeEmrit(); // v302
+      return r;
+    })) { $('opsEmriRi').value = ''; rifreskoLlogarine(); toast('Emri i përdoruesit u ndryshua.'); }
   });
 
   // ---------- v351 (Google Play): Cilësimet → Llogaria → "Fshi llogarinë" (vetë përdoruesi; jo administratori) ----------

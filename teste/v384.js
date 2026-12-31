@@ -24,11 +24,12 @@ const MOCK = d => {
     authGati: true, perdoruesiAktual: () => ({ uid: 'uA', email: 'admini@stoku-app.local' }), token: async () => 't', dil: async () => {},
     merr: async () => ({ ok: true, gjendja: null }), bashkoDheRuaj: async fn => ({ ok: true, gjendja: fn(null) }),
     degjo: cb => { W.degjo = cb; return () => {}; }, degjoFletet: cb => { W.fletet = cb; return () => {}; }, fshijFleten: async () => ({ ok: true }),
-    ekipa: kudo({ degjoKrejtLlogarite: (cb, gab) => { W.llog.push({ cb, gab }); return () => {}; }, eshteAdminiIStokut: async () => false }),
+    ekipa: kudo({ emriTeOret: async () => { W.emriTeOret = (W.emriTeOret || 0) + 1; }, degjoKrejtLlogarite: (cb, gab) => { W.llog.push({ cb, gab }); return () => {}; }, eshteAdminiIStokut: async () => false }),
     lejet: kudo({ degjoKrejt: (cb, gab) => { W.lej.push({ cb, gab }); return () => {}; } }),
     pajisjet: { kurShkeputet() {}, degjoListen: (cb, gab) => { W.paj.push({ cb, gab }); return () => {}; }, rifresko() {}, shkeput: async () => ({ ok: true }) },
     merrDyqaninEPerdoruesit: uid => new Promise(z => { W.dyq[uid] = z; }),
-    riautentifikohu: async () => W.riaut, ndryshoFjalekalimin: async () => ({ ok: false, kodi: 'auth/requires-recent-login' }), ndryshoEmrin: async () => ({ ok: true })
+    riautentifikohu: async () => W.riaut, ndryshoFjalekalimin: async () => ({ ok: false, kodi: 'auth/requires-recent-login' }), 
+    ndryshoEmrin: async e => { W.emra = (W.emra || []).concat(e); return W.riaut.ok ? { ok: true } : { ok: false, kodi: 'auth/requires-recent-login' }; }
   };
   if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1');
   localStorage.setItem('stoku:pronari-uid', 'uA'); localStorage.setItem('stoku:porta:hyrja', JSON.stringify({ uid: 'uA', emri: 'admini' })); localStorage.setItem('stoku:te-rejat:pare', '9999');
@@ -157,6 +158,10 @@ const KEQ = [null, 5, 'x', { id: 7, emri: 5, data: { a: 1 }, furnizuesi: ['x'] }
     const provo = async kodi => { await p.evaluate(k => { window.__W.riaut = { ok: false, kodi: k }; document.getElementById('cloudFjalekalimiAktual').value = 'vjetra1'; document.getElementById('btnRiautentifiko').click(); }, kodi); await p.waitForTimeout(250); return p.textContent('#cloudNdryshoGabimHint'); };
     const t1 = await provo('auth/network-request-failed'), t2 = await provo('auth/too-many-requests'), t3 = await provo('auth/wrong-password');
     ok(/S'ka lidhje me internetin/.test(t1) && /Shumë përpjekje/.test(t2) && /s'është i saktë/.test(t3), 'F. tel: mesazhi sipas gabimit', { t1, t2, t3 });
+    const emri = await p.evaluate(async () => { const W = window.__W, e = id => document.getElementById(id), prit = ms => new Promise(z => setTimeout(z, ms));
+      W.riaut = { ok: false, kodi: 'x' }; W.emriTeOret = 0; e('cloudEmriRi').value = 'emri_ri1'; e('cloudNdryshoEmrin').click(); await prit(250); const para = W.emriTeOret;
+      W.riaut = { ok: true }; e('cloudFjalekalimiAktual').value = 'vjetra1'; e('btnRiautentifiko').click(); await prit(350); return { para, pas: W.emriTeOret, emra: W.emra, fusha: e('cloudEmriRi').value }; });
+    ok(emri.para === 0 && emri.pas === 1 && emri.emra.join() === 'emri_ri1,emri_ri1' && emri.fusha === '', 'F. tel: emri i ri shkon te ora edhe kur u kërkua fjalëkalimi', emri);
     await p.context().close();
   });
 
@@ -236,6 +241,10 @@ const KEQ = [null, 5, 'x', { id: 7, emri: 5, data: { a: 1 }, furnizuesi: ['x'] }
     const provo = async kodi => { await p.evaluate(k => { window.__W.riaut = { ok: false, kodi: k }; document.getElementById('opsFjalekalimiAktual').value = 'vjetra1'; document.getElementById('opsKonfirmoRiaut').click(); }, kodi); await p.waitForTimeout(250); return p.textContent('#opsLlGabim'); };
     const t1 = await provo('auth/network-request-failed'), t2 = await provo('auth/too-many-requests'), t3 = await provo('auth/wrong-password');
     ok(/S'ka lidhje me internetin/.test(t1) && /Shumë përpjekje/.test(t2) && /s'është i saktë/.test(t3), 'F. PC: mesazhi sipas gabimit', { t1, t2, t3 });
+    const emri = await p.evaluate(async () => { const W = window.__W, e = id => document.getElementById(id), prit = ms => new Promise(z => setTimeout(z, ms));
+      W.riaut = { ok: false, kodi: 'x' }; W.emriTeOret = 0; e('opsEmriRi').value = 'emri_ri2'; e('opsNdryshoEmrin').click(); await prit(250); const para = W.emriTeOret;
+      W.riaut = { ok: true }; e('opsFjalekalimiAktual').value = 'vjetra1'; e('opsKonfirmoRiaut').click(); await prit(350); return { para, pas: W.emriTeOret, emra: W.emra, fusha: e('opsEmriRi').value }; });
+    ok(emri.para === 0 && emri.pas === 1 && emri.emra.join() === 'emri_ri2,emri_ri2' && emri.fusha === '', 'F. PC: emri i ri shkon te ora edhe kur u kërkua fjalëkalimi', emri);
     await p.context().close();
   });
   await Promise.all([tel, pc]);

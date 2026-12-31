@@ -63,6 +63,9 @@ object Grupi {
     private val degjuesitGrupit = ArrayList<ListenerRegistration>()
     private var ndalAnetaresine: ListenerRegistration? = null
     private var gNdjekur: String? = null
+    /** Hyrja 142 (web v384): kur u futa në grupin (anetaret/{uid}.hyriSe). Kush del dhe futet sërish në të njëjtin grup ka vlerë tjetër:
+     *  dokumentet e tij te grupi (afatet, malli) u fshinë, prandaj publikohen nga e para */
+    private var hyriSe = 0L
     private var treguesi: Any? = null
     private var rikthimiProvuar = false
     private var rikthimiNeRruge = false
@@ -128,6 +131,7 @@ object Grupi {
         degjuesitPerdoruesit.forEach { it.remove() }; degjuesitPerdoruesit.clear()
         ndalGrupin(); ndalAnetaresine?.remove(); ndalAnetaresine = null; gNdjekur = null
         rikthimiProvuar = false; rikthimiNeRruge = false
+        if (uid != p?.uid) { afateTeRejaJob?.cancel(); afateTeRejaN = 0; afateTeRejaFoto = false; afateTeRejaIds.clear() } // "shtoi N afate" s'dërgohet nga llogaria tjetër
         uid = p?.uid; emri = p?.emri ?: ""
         ftesatEMia.value = emptyList(); kerkesatEMia.value = emptyList(); njoftimet.value = emptyList()
         if (p == null) { gjendja.value = Gjendja(); return }
@@ -184,7 +188,7 @@ object Grupi {
         if (g == gNdjekur) return
         gNdjekur = g
         ndalAnetaresine?.remove(); ndalAnetaresine = null
-        ndalGrupin()
+        ndalGrupin(); hyriSe = 0L
         val u0 = uid ?: return
         if (g.isEmpty()) { gjendja.value = Gjendja("pa-grup"); return }
         ndalAnetaresine = db.collection("grupet").document(g).collection("anetaret").document(u0).addSnapshotListener { s, e ->
@@ -205,9 +209,12 @@ object Grupi {
             }
             val roli = if (s.getString("roli") == "pronar") "pronar" else "anetar"
             val para = gjendja.value
+            val hyri = numerOse0(s.get("hyriSe")).toLong(); val uFutaSerish = hyriSe != 0L && hyri != hyriSe
+            hyriSe = hyri
             gjendja.value = Gjendja("anetar", g, roli)
             StokuApp.vendosPref("grupi_i_fundit", g)
             if (para.qasja != "anetar" || para.grupi != g || para.roli != roli) nisGrupin(g, roli)
+            else if (uFutaSerish) { planifikoPublikimin(); planifikoMallin() }
         }
     }
 
@@ -339,7 +346,7 @@ object Grupi {
         if (!Llogaria.leja("afatet")) return
         val dq = Dyqani.g
         val p = GrupiLogjika.permbledhjaEAfateve(Marketet.meEmra(dq.afatet, Marketet.pastro(dq.marketet)))
-        val n = u0 + "|" + g + "|" + emri + "|" + Ruajtja.hash(Json.shkruaj(p)) + ":" + p.size
+        val n = u0 + "|" + g + "|" + hyriSe + "|" + emri + "|" + Ruajtja.hash(Json.shkruaj(p)) + ":" + p.size
         if (n == StokuApp.prefsOse("grupi_publikuar", "")) return
         db.collection("grupet").document(g).collection("afatet").document(u0)
             .set(mapOf("uid" to u0, "emri" to emri, "afatet" to p, "ndryshuarSe" to System.currentTimeMillis()))
@@ -361,7 +368,7 @@ object Grupi {
         val u0 = uid ?: return; val g = grupi() ?: return
         if (!Llogaria.leja("stoku")) return
         val dq = Dyqani.g
-        val emriIm = emri
+        val emriIm = emri; val hyri = hyriSe
         // Hyrja 98: lista (deri 8000 produkte) dhe nënshkrimi përgatiten jashtë fillit të ekranit
         val (p, n) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
         val ef = dq.foldera.associate { (it["id"] as? String).orEmpty() to (it["emri"] as? String).orEmpty() }
@@ -377,7 +384,7 @@ object Grupi {
             for (i in l.indices) { bajte += l[i].toByteArray(Charsets.UTF_8).size + 2; if (bajte > 900_000) { deri = i; break } }
             l.take(deri)
         }
-        p to (u0 + "|" + g + "|" + emriIm + "|" + Ruajtja.hash(Json.shkruaj(p)) + ":" + p.size)
+        p to (u0 + "|" + g + "|" + hyri + "|" + emriIm + "|" + Ruajtja.hash(Json.shkruaj(p)) + ":" + p.size)
         }
         if (n == StokuApp.prefsOse("grupi_malli_publikuar", "") || uid != u0 || grupi() != g) return
         db.collection("grupet").document(g).collection("malli").document(u0)
@@ -486,8 +493,8 @@ object Grupi {
             if (e is AfatiSUGjet || e.cause is AfatiSUGjet) return "nuk-u-gjet"
             return gabimi(e)
         }
-        val afatet = gj["afatet"].siListe().mapNotNull { it.siObj() }
-        val p = GrupiLogjika.permbledhjaEAfateve(afatet)
+        // Hyrja 142 (web v384): me emrat e marketeve të tij, si përmbledhja që e dërgon vetë aplikacioni i tij
+        val p = GrupiLogjika.permbledhjaEAfateve(Marketet.meEmra(gj["afatet"].siListe().mapNotNull { it.siObj() }, Marketet.pastro(gj["marketet"])))
         val prEmri = (a["pronariEmri"] as? String).orEmpty()
         val tani = System.currentTimeMillis()
         permbledhjet.value = (permbledhjet.value ?: emptyMap()) + (pr to mapOf("emri" to prEmri, "afatet" to p, "ndryshuarSe" to tani))
@@ -933,7 +940,7 @@ object Grupi {
             db.collection("grupet").document(g).collection("anetaret").document(u0).delete().await()
             if (!paTregues) vendosTreguesin("")
             StokuApp.vendosPref("grupi_i_fundit", "")
-            StokuApp.vendosPref("grupi_publikuar", "")
+            StokuApp.vendosPref("grupi_publikuar", ""); StokuApp.vendosPref("grupi_malli_publikuar", "")
             return null
         } catch (e: Exception) { return gabimi(e) } finally { veprimeNeGrup-- }
     }

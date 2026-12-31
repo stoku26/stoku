@@ -81,10 +81,20 @@ object Admini {
         }
     }
 
+    // Hyrja 142: pas një gabimi Firestore e ndal dëgjuesin; pa rinisje faqja "Përdoruesit" mbetej e zbrazët deri te rihapja e aplikacionit
+    private var rinisja: kotlinx.coroutines.Job? = null
+    private fun rinis() {
+        rinisja?.cancel()
+        rinisja = scope.launch { kotlinx.coroutines.delay(60_000); if (eshteAdmin()) degjo() }
+    }
+
     private fun degjo() {
+        degjoLlogarite(); degjoLejet()
+    }
+    private fun degjoLlogarite() {
         if (dL != null) return
         dL = db.collection("perdoruesit").addSnapshotListener { s, e ->
-            if (e != null || s == null) { gabimLlogari.value = true; return@addSnapshotListener }
+            if (e != null || s == null) { gabimLlogari.value = true; dL?.remove(); dL = null; rinis(); return@addSnapshotListener }
             gabimLlogari.value = false
             llogarite.value = s.documents.map { d ->
                 val x = d.data ?: emptyMap()
@@ -95,8 +105,11 @@ object Admini {
             njoftoLlogaritEReja()
             zeEmratEVjeter(llogarite.value.orEmpty())
         }
+    }
+    private fun degjoLejet() {
+        if (dLe != null) return
         dLe = db.collection("lejet").addSnapshotListener { s, e ->
-            if (e != null || s == null) { gabimLejet.value = true; if (lejet.value == null) lejet.value = emptyMap(); return@addSnapshotListener }
+            if (e != null || s == null) { gabimLejet.value = true; if (lejet.value == null) lejet.value = emptyMap(); dLe?.remove(); dLe = null; rinis(); return@addSnapshotListener }
             gabimLejet.value = false
             lejet.value = s.documents.associate { it.id to (it.data ?: emptyMap<String, Any?>()) }
             njoftoLlogaritEReja()
@@ -104,6 +117,7 @@ object Admini {
     }
 
     private fun ndal() {
+        rinisja?.cancel(); rinisja = null
         dL?.remove(); dLe?.remove(); dL = null; dLe = null
         llogarite.value = null; lejet.value = null
     }
@@ -152,6 +166,13 @@ object Admini {
             // Ishte admini i vetëm: admin bëhet anëtari më i vjetër (përndryshe askush s'mund të ftojë a të heqë)
             try {
                 val mbet = g.collection("anetaret").get().await().documents
+                // Hyrja 142 (web v384): ishte i vetmi: grupi fshihet krejt (më parë mbetej pa asnjë anëtar, edhe te "Hyr në një grup")
+                if (mbet.isEmpty() && gU != "ekipa" && gU != Grupi.grupi()) {
+                    for (k in listOf("feed", "kujtesa", "push", "afatet", "malli")) fshijTeGjitha(g.collection(k))
+                    fshijTeGjitha(db.collection("ftesat").whereEqualTo("gid", gU))
+                    fshijTeGjitha(db.collection("kerkesat_grupi").whereEqualTo("gid", gU))
+                    fshij(db.collection("grupet_publike").document(gU)); fshij(g)
+                }
                 if (mbet.isNotEmpty() && mbet.none { it.getString("roli") == "pronar" }) {
                     val i = mbet.minByOrNull { (it.get("hyriSe") as? Number)?.toLong() ?: 0L }!!
                     g.collection("anetaret").document(i.id).set(mapOf("roli" to "pronar"), com.google.firebase.firestore.SetOptions.merge()).await()
@@ -173,11 +194,14 @@ object Admini {
         // Hyrja 71 (pronari): krejt emrat e kësaj llogarie (edhe të vjetrit) lirohen; vetëm fshirja nga administratori i liron
         fshijTeGjitha(db.collection("emrat").whereEqualTo("uid", u), numero = false)
         val dq = db.collection("dyqane").document(u)
+        // Hyrja 142 (web v384): edhe skedarët për PC-në (me copat e tyre) dhe lista e pajisjeve
+        try { dq.collection("skedaret").get().await().documents.forEach { fshijTeGjitha(it.reference.collection("pjeset")); fshij(it.reference) } } catch (e: Exception) { mbetur++ }
         fshijTeGjitha(dq.collection("pjeset"))
         fshijTeGjitha(dq.collection("fletet"))
         fshij(dq)
         val pr = db.collection("perdoruesit").document(u)
         fshijTeGjitha(pr.collection("njoftimet"))
+        fshijTeGjitha(pr.collection("pajisjet"))
         fshij(pr)
         try { db.collection("lejet").document(u).delete().await() } catch (e: Exception) { }
         try { db.collection("kujtesa_pritje").document(u).delete().await() } catch (e: Exception) { }

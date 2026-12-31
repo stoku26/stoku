@@ -1,7 +1,6 @@
 package site.stoku.logjika
 
 import java.text.Collator
-import java.util.Locale
 
 /**
  * Furnizuesit te Cilësimet → Stoku (afatet.js: listaEFurnizuesve, renditSipasRuajtjes, furnizuesiEkzistues,
@@ -11,7 +10,7 @@ object Furnizuesit {
     class Rreshti(val emri: String, val afate: Int, val produkte: Int, val nePritje: Boolean, val nga: List<String>, val regjistruar: Boolean, val koha: Long)
     private val HAPESIRAT = Regex("[$JS_HAPESIRAT]+")
     private fun nrm(t: Any?): String = jsTrim((if (t == null || t == false || t == "") "" else jsString(t)).replace(HAPESIRAT, " "))
-    private val BAZA: Collator = Collator.getInstance(Locale.forLanguageTag("sq")).apply { strength = Collator.PRIMARY }
+    private val BAZA = Renditesi(Collator.PRIMARY)
     /** localeCompare(…, 'sq', { sensitivity: 'base' }): si ICU, hapësira vjen para shkronjave (Collator-i i Java-s e injoron) */
     fun krahasoBaze(a: String, b: String): Int {
         val pa = a.split(' '); val pb = b.split(' ')

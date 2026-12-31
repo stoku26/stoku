@@ -3230,10 +3230,16 @@
     if (!emriRi) { $('cloudNdryshoGabimHint').textContent = T('cloudPlotesoEmrinRi'); return; }
     if (!emriEshteVlefshem(emriRi)) { $('cloudNdryshoGabimHint').textContent = T('cloudEmriIShkurter'); return; }
     $('cloudNdryshoGabimHint').textContent = '';
-    var rez = await window.__stokuCloud.ndryshoEmrin(emriRi);
+    // v384: grupi dhe ora e marrin emrin e ri menjëherë edhe kur u kërkua fjalëkalimi (më parë vetëm në rrugën pa konfirmim)
+    var ndryshoje = async function () {
+      var r = await window.__stokuCloud.ndryshoEmrin(emriRi);
+      if (r.ok && typeof ekK !== 'undefined' && ekK && ekK.pasNdryshimitTeEmrit) ekK.pasNdryshimitTeEmrit(); // v302
+      return r;
+    };
+    var rez = await ndryshoje();
     if (!rez.ok) {
       if (rez.kodi === 'auth/requires-recent-login') {
-        veprimiNePritje = function () { return window.__stokuCloud.ndryshoEmrin(emriRi); };
+        veprimiNePritje = ndryshoje;
         veprimiNePritje.mesazhi = 'cloudEmriURiNdryshuar';
         $('cloudRiautSeksion').style.display = '';
         $('cloudFjalekalimiAktual').focus();
@@ -3243,7 +3249,6 @@
       return;
     }
     $('cloudEmriRi').value = '';
-    if (typeof ekK !== 'undefined' && ekK && ekK.pasNdryshimitTeEmrit) ekK.pasNdryshimitTeEmrit(); // v302
     fshehRiautentifikimin();
     rifreskoDukjenECloud();
     toast(T('cloudEmriURiNdryshuar'));

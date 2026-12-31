@@ -261,7 +261,7 @@
   // një, sa të duash) kur janë shtuar afatet (krijuarSe, ora e Kosovës). Asnjë ditë e zgjedhur = të gjitha. Android: EksportiPdf
   // (ditaEShtimit / filtro / tekstiDiteve) + KalendariIDiteve te EksportetUI.kt.
   var AP_MUAJT = ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'];
-  var AP_JAVA = ['H', 'M', 'M', 'E', 'P', 'S', 'D'];
+  var AP_JAVA = ['H', 'M', 'M', 'E', 'P', 'S', 'D'], AP_JAVA_EN = ['M', 'T', 'W', 'T', 'F', 'S', 'S']; // v384: një shkronjë s'përkthehet dot nga fjalori
   // Dita kur u shtua afati ('YYYY-MM-DD', ora e Kosovës); '' kur s'dihet (afatet shumë të vjetra pa krijuarSe)
   function apDitaEShtimit(a) {
     var AF = root.StokuAfatet, k = +(a && a.krijuarSe) || 0;
@@ -299,7 +299,7 @@
     krye.appendChild(para); krye.appendChild(mk('b', null, AP_MUAJT[o.muaji] + ' ' + o.viti)); krye.appendChild(pas);
     el.appendChild(krye);
     var g = mk('div', 'ap-kal-rrjeta');
-    AP_JAVA.forEach(function (d) { g.appendChild(mk('span', 'ap-kal-emer', d)); });
+    (root.StokuGjuha && root.StokuGjuha.eshteEn() ? AP_JAVA_EN : AP_JAVA).forEach(function (d) { g.appendChild(mk('span', 'ap-kal-emer', d)); });
     var e1 = new Date(Date.UTC(o.viti, o.muaji, 1)).getUTCDay(), bosh = (e1 + 6) % 7, nd = new Date(Date.UTC(o.viti, o.muaji + 1, 0)).getUTCDate();
     for (var i = 0; i < bosh; i++) g.appendChild(mk('span'));
     for (var d = 1; d <= nd; d++) {

@@ -244,7 +244,9 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                     items(gr.afatet, key = { "a:" + it["id"] }) { a -> KartaEAfatit(a, zgjedhja, paFurnizues, { hapur = a["id"] as String }, { zgjedhja = ndryshoZgjedhjen(zgjedhja, a["id"] as String) }) }
                 }
             } else if (filtri == "afer" && !paFurnizues) {
-                lista.groupBy { (it["furnizuesi"] as? String).orEmpty() }.toSortedMap { a, b -> if (a.isEmpty()) 1 else if (b.isEmpty()) -1 else Afatet.KOLATORI.compare(a, b) }
+                // Hyrja 142: jo toSortedMap (dy furnizues që renditja i quan të barabartë bëheshin një dhe afatet e njërit zhdukeshin nga lista)
+                lista.groupBy { (it["furnizuesi"] as? String).orEmpty() }.entries
+                    .sortedWith { (a, _), (b, _) -> if (a == b) 0 else if (a.isEmpty()) 1 else if (b.isEmpty()) -1 else Afatet.KOLATORI.compare(a, b) }
                     .forEach { (f, l) ->
                         item(key = "g:$f") { Text(f.ifEmpty { "Pa furnizues" } + " · " + l.size, style = tx(13, 700, n.ink3), modifier = Modifier.padding(top = 6.dp, bottom = 8.dp)) }
                         items(l, key = { "a:" + it["id"] }) { a -> KartaEAfatit(a, zgjedhja, paFurnizues, { hapur = a["id"] as String }, { zgjedhja = ndryshoZgjedhjen(zgjedhja, a["id"] as String) }) }

@@ -97,7 +97,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         site.stoku.vendas.ui.Gjuha.nis(this) // web v355: gjuha e zgjedhur (edhe pas recreate())
-        lexoTabin(intent)
+        // Njoftimi i prekur e hap tabin e vet vetëm herën e parë: jo pas rrotullimit, ndërrimit të gjuhës ose hapjes nga aplikacionet e fundit
+        if (savedInstanceState == null && ((intent?.flags ?: 0) and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) lexoTabin(intent)
         val nate = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
         site.stoku.vendas.ui.Shiritat.ekraniPlote(window, erret = nate, kontrastiPoshte = true) // pa enableEdgeToEdge(): shih Shiritat.kt
         site.stoku.vendas.ui.Shiritat.prapaKameres(window)
@@ -126,6 +127,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize()) {
                     if (rrezimi.isNotEmpty() || !StokuApp.moduletNisur) EkraniIRrezimit(rrezimi) {
                         StokuApp.vendosPref("rrezimi_i_fundit", ""); rrezimi = ""; StokuApp.nisModulet()
+                        Grupi.vendosPerpara(true) // Hyrja 142: onStart kaloi para se të niseshin modulet (prania "Online tani")
                     } else Rrenja(tema) { Opsionet.vendosTemen(it) }
                 }
             }
@@ -146,6 +148,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val n = try { Push.zbatoHeqjetNgaOra(false) } catch (e: Exception) { 0 }
             if (n > 0) site.stoku.vendas.ui.Toast.trego(if (n == 1) "1 produkt u shënua i hequr nga rafti (nga ora)." else "$n produkte u shënuan të hequra nga rafti (nga ora).", 4000)
+            try { Push.kontrolloOrarin() } catch (e: Exception) { } // Hyrja 142: njoftimi ditor që serveri e hoqi rinovohet vetë
         }
     }
 

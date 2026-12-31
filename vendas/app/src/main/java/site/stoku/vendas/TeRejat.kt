@@ -10,6 +10,13 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(142, "2026-12-31", "Siguria dhe rregullime", listOf(
+            "Kur del nga llogaria, njoftimet e saj s'vijnë më në këtë telefon, edhe nëse ishe pa internet.",
+            "Kur hyn sërish në një grup, kolegët i shohin menjëherë afatet dhe produktet e tua.",
+            "Emri i ri i përdoruesit konfirmohet gjithmonë me fjalëkalimin.",
+            "Mesazhet tregojnë qartë kur s'ka internet dhe kur fjalëkalimi s'është i saktë.",
+            "Rregullime të vogla te barkodet, Excel-i dhe fotot."
+        )),
         Hyrja(141, "2026-12-31", "Afatet: njësoj kudo", listOf(
             "Butonat sipër zbehen qetë kur e ngjit listën.",
             "Faqja Afatet duket njësoj si te stoku.site: madhësitë, hija e kartës dhe filtri."

@@ -41,7 +41,7 @@ object Eksportet {
             else -> BAZE.compare(ea, eb).let { if (it != 0) it else ba.compareTo(bb) }
         }
     }
-    private val BAZE = java.text.Collator.getInstance(java.util.Locale.forLanguageTag("sq")).apply { strength = java.text.Collator.PRIMARY }
+    private val BAZE = site.stoku.logjika.Renditesi(java.text.Collator.PRIMARY)
 
     /** Excel-i i folderit: Barkodi, Emri i produktit, Sasia, Furnizuesi (null kur folderi s'ka produkte) */
     fun excelIFolderit(folderId: String): Skedari? {

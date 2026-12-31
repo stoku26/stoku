@@ -126,6 +126,9 @@ object Merchandiseri {
         ruajAktivin(Marketet.Aktivi(id, menyra, System.currentTimeMillis(), _aktivi.value.kontrolluarSe))
     }
 
+    /** Llogari tjetër në këtë telefon: marketi ku ishte e para s'mbetet (si `stoku:marketi:aktiv` te porta.js) */
+    fun harroLlogarine() = ruajAktivin(Marketet.Aktivi(null))
+
     // ---------------- Pikat (pikat/{id}) ----------------
     private fun nisPikat() {
         val u = Llogaria.perdoruesi.value
@@ -139,7 +142,13 @@ object Merchandiseri {
         val kopja = KoleksioniMeKopje(File(StokuApp.app.filesDir, "kopja-pikat.json"))
         ndalPikat = kopja.degjo(ref, ref.limit(3000), { l, serveri ->
             _pikat.value = Marketet.pastroPikat(l); pikatGati = true; pikatOk = true; pikatServeri = serveri; pasPikave()
-        }, { pikatGati = true; pikatOk = false }) // pa leje te rregullat: marketet punojnë si më parë
+        }, {
+            pikatGati = true; pikatOk = false // pa leje te rregullat: marketet punojnë si më parë
+            // Hyrja 142: pas një gabimi Firestore e ndal dëgjuesin; pa rinisje marketet e reja s'vinin më deri te rihapja e aplikacionit
+            ndalPikat?.invoke(); ndalPikat = null
+            val u0 = u.uid
+            scope.launch { delay(60_000); if (ndalPikat == null && Llogaria.perdoruesi.value?.uid == u0) nisPikat() }
+        })
     }
 
     /** Lista e merchandiserit = pikat e Stoku-t (v250): të rejat shtohen, emrat dhe vendet nga pikat, të fshirat hiqen */

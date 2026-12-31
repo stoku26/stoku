@@ -342,10 +342,14 @@ object Dyqani {
         }
         synchronized(fshira) { fshira.keys.forEach { fshira[it] = MObj() } }
         hiqKopjen()
+        harroKujtesen() // prova s'i sheh produktet e llogarisë së mëparshme
         _gjendja.value = Gjendja(foldera = foldera, produktet = produktet, afatet = afatet, pronari = VIZITOR)
         versioniLokal++
         ruajSkedarin()
     }
+
+    /** Hyrja 142 (si CELESAT_E_TE_DHENAVE te porta.js): edhe produktet e mësuara (emri dhe furnizuesi sipas barkodit) dhe marketi ku je */
+    private fun harroKujtesen() { Regjistri.harroLlogarine(); Merchandiseri.harroLlogarine() }
 
     /** Hyrja me një llogari tjetër: të dhënat e llogarisë së vjetër s'i kalojnë asaj (si porta.js) */
     fun vendosPronarin(uid: String) {
@@ -355,6 +359,8 @@ object Dyqani {
             synchronized(fshira) { fshira.keys.forEach { fshira[it] = MObj() } }
             _gjendja.value = Gjendja(pronari = uid)
             versioniLokal++
+            hiqKopjen()
+            harroKujtesen()
         } else _gjendja.value = _gjendja.value.copy(pronari = uid)
         ruajSkedarin()
     }

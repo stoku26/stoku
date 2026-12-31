@@ -48,6 +48,7 @@ internal fun fotoEProfilit(uid: String?): ImageBitmap? {
     val ind by Fotot.indeksi.collectAsState()
     val v = uid?.let { ind[it] }
     var foto by remember(uid, v) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(uid) { Fotot.shfaqet(uid) }
     LaunchedEffect(uid, v) { foto = if (uid != null && v != null) Fotot.foto(ctx, uid)?.asImageBitmap() else null }
     return foto
 }

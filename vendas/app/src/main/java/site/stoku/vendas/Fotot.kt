@@ -13,8 +13,13 @@ import android.os.Build
 import android.util.LruCache
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -37,6 +42,58 @@ object Fotot {
     val indeksi: StateFlow<Map<String, Long>> get() = _indeksi
     private val kujtesa = LruCache<String, Bitmap>(48)
     private var marreSe = 0L
+
+    // Hyrja 142 (web v384, privatësia, Worker 178): serverit i kërkohen vetëm fotot e personave që i njeh ky telefon (vetja, kolegët,
+    // ftesat, kërkesat), jo lista e krejt përdoruesve. Kush del në ekran pa u kërkuar ende, shtohet te kërkesa e radhës.
+    private const val MAKS_UID = 150
+    private val UID_RX = Regex("^[A-Za-z0-9_-]{1,128}$")
+    private val scope = MainScope() + StokuApp.trajtuesi(false)
+    private var pyetur: HashSet<String>? = null // null: ende asnjë përgjigje për këtë llogari
+    private val neEkran = ArrayDeque<String>()
+    private var kohezPanjohur: Job? = null
+
+    internal fun uidetPerServer(vetja: String, neEkran: Collection<String>, teNjohur: Collection<String>): List<String> =
+        (listOf(vetja) + neEkran + teNjohur).filter { UID_RX.matches(it) }.distinct().take(MAKS_UID)
+    private fun teNjohurit(): List<String> =
+        (Grupi.anetaret.value.map { it["uid"] } + Grupi.kerkesatEGrupit.value.map { it["uid"] } + Grupi.ftesatEGrupit.value.map { it["uid"] } +
+            Grupi.ftesatEMia.value.map { it["ngaUid"] }).filterIsInstance<String>()
+
+    /** Llogari tjetër në këtë telefon: fotot e kolegëve të së parës s'mbeten. Hera e parë pas përditësimit (s'dihet e kujt është kopja):
+     *  mbahet, që fotot të mos zhduken pa internet; përgjigjja e parë e serverit e zëvendëson krejt */
+    private fun perLlogarine(u: String) {
+        val para = StokuApp.prefsOse("fotot_uid", "")
+        if (para == u) return
+        StokuApp.vendosPref("fotot_uid", u)
+        if (para.isEmpty()) return
+        pyetur = null; neEkran.clear(); kohezPanjohur?.cancel(); marreSe = 0L; kujtesa.evictAll()
+        vendosIndeksin(emptyMap())
+        val dosja = File(StokuApp.app.cacheDir, "fotot")
+        scope.launch(Dispatchers.IO) { try { dosja.deleteRecursively() } catch (e: Exception) { } }
+    }
+
+    /** Një avatar në ekran (fotoEProfilit): i panjohuri kërkohet një herë, pak më vonë, bashkë me të tjerët */
+    fun shfaqet(u: String?) {
+        if (u == null || StokuApp.neProve || !UID_RX.matches(u) || u in neEkran || pyetur?.contains(u) == true) return
+        if (site.stoku.logjika.Lejet.eshteAdmin(auth()?.currentUser?.uid)) return // administratori i merr krejt
+        neEkran.addFirst(u)
+        if (neEkran.size >= MAKS_UID) neEkran.removeLast() // me veten: gjithmonë brenda kufirit
+        if (pyetur != null) kerkoTePanjohurat()
+    }
+    private fun kerkoTePanjohurat() {
+        kohezPanjohur?.cancel()
+        kohezPanjohur = scope.launch { delay(800); rifresko(true) }
+    }
+    /** l = uid-të që u kërkuan (null = krejt): përgjigjja e parë e zëvendëson krejt listën e telefonit, të tjerat ndryshojnë vetëm ata që u kërkuan */
+    private fun ngaServeri(l: List<String>?, ind: Map<String, Long>) {
+        val para = pyetur
+        val ri = if (l != null && para != null) _indeksi.value - l.toSet() + ind else ind
+        if (l != null) {
+            val te = para ?: HashSet<String>().also { pyetur = it }
+            te.addAll(l)
+            if (neEkran.any { it !in te }) kerkoTePanjohurat() // dolën në ekran ndërsa kërkesa ishte në rrugë
+        }
+        vendosIndeksin(ri)
+    }
     /** null kur Firebase s'është gati (p.sh. testet e pamjeve) */
     private fun auth(): FirebaseAuth? = try { FirebaseAuth.getInstance() } catch (e: Exception) { null }
 
@@ -105,13 +162,16 @@ object Fotot {
         } catch (e: Exception) { mapOf("ok" to false, "arsye" to "rrjeti") }
     }
 
-    /** Indeksi i fotove (GET /fotot), jo më shpesh se një herë në 10 minuta (përveç kur detyrohet) */
+    /** Indeksi i fotove (GET /fotot?uid=…; administratori krejt), jo më shpesh se një herë në 10 minuta (përveç kur detyrohet) */
     suspend fun rifresko(detyro: Boolean = false) {
-        if (auth()?.currentUser == null) return
+        val u0 = auth()?.currentUser?.uid ?: return
+        perLlogarine(u0)
         if (!detyro && System.currentTimeMillis() - marreSe < 10 * 60000) return
         marreSe = System.currentTimeMillis()
-        val j = thirr("GET", "/fotot", null)
-        if (j["ok"] == true) vendosIndeksin(j["fotot"].siObj()?.mapNotNull { (k, v) -> (v as? Number)?.toLong()?.let { k to it } }?.toMap() ?: emptyMap())
+        val l = if (site.stoku.logjika.Lejet.eshteAdmin(u0)) null else uidetPerServer(u0, neEkran, teNjohurit())
+        val j = thirr("GET", "/fotot" + (if (l == null) "" else "?uid=" + l.joinToString(",")), null)
+        if (auth()?.currentUser?.uid != u0) return // ndërkohë hyri një llogari tjetër
+        if (j["ok"] == true) ngaServeri(l, j["fotot"].siObj()?.mapNotNull { (k, v) -> (v as? Number)?.toLong()?.let { k to it } }?.toMap() ?: emptyMap())
         else marreSe = 0
     }
 
@@ -136,7 +196,10 @@ object Fotot {
             ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, kufijte) }
             var hapi = 1
             while (minOf(kufijte.outWidth, kufijte.outHeight) / (hapi * 2) >= 1024) hapi *= 2
-            ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = hapi }) }
+            val b0 = ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = hapi }) }
+            // Hyrja 142: kamera e ruan drejtimin veç (EXIF): ImageDecoder e zbaton vetë, BitmapFactory jo, dhe në Android 8 fotoja dilte anash
+            val kendi = try { ctx.contentResolver.openInputStream(uri)?.use { androidx.exifinterface.media.ExifInterface(it).rotationDegrees } ?: 0 } catch (e: Exception) { 0 }
+            if (b0 != null && kendi != 0) Bitmap.createBitmap(b0, 0, 0, b0.width, b0.height, android.graphics.Matrix().apply { postRotate(kendi.toFloat()) }, true) else b0
         }
         burimi?.let { b ->
             val m = minOf(b.width, b.height)

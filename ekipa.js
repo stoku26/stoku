@@ -215,11 +215,14 @@
       }
       vendosIndeksin(ri);
     }
-    // Llogari tjetër në këtë pajisje: emrat dhe fotot e kolegëve të së parës s'mbeten
+    // Llogari tjetër në këtë pajisje: emrat dhe fotot e kolegëve të së parës s'mbeten. Hera e parë pas v383 (s'dihet e kujt është kopja):
+    // mbahet, që fotot të mos zhduken pa internet; përgjigjja e parë e serverit e zëvendëson krejt
+    var fototEKujt = null; try { fototEKujt = localStorage.getItem(KEY_FOTOT_UID); } catch (e) { /* ok */ }
     function perLlogarine(u) {
-      var para = null; try { para = localStorage.getItem(KEY_FOTOT_UID); } catch (e) { /* ok */ }
+      var para = fototEKujt;
       if (!u || para === u) return;
-      try { localStorage.setItem(KEY_FOTOT_UID, u); } catch (e) { /* ok */ }
+      fototEKujt = u; try { localStorage.setItem(KEY_FOTOT_UID, u); } catch (e) { /* ok */ }
+      if (para === null) return;
       pyetur = null; neEkran = []; clearTimeout(panjohurKohez);
       emrat = iRi(); shkruaj(KEY_FOTOT_EMRAT, emrat);
       vendosIndeksin(iRi());
