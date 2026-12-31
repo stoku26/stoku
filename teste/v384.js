@@ -5,6 +5,7 @@
 //  D. Përdoruesit (administratori): pas gabimit provohet sërish; afatet e B-së hapen edhe kur ato të A-së ende s'kanë ardhur
 //  E. PDF: shkronjat që s'i ka helvetica (č, ć, đ, ş, cirilikja)
 //  F. "Konfirmo dhe vazhdo" pa internet: "S'ka lidhje me internetin", jo "Fjalëkalimi s'është i saktë"; lista e pajisjeve pas gabimit
+//  G. llogaria ndërrohet ndërsa pritet leximi i sinkronizimit: të dhënat e së parës s'shkruhen te dyqani i së dytës
 const { chromium } = require('./pw.js');
 const fs = require('fs');
 let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'GABIM ') + m + (x !== undefined ? '  → ' + JSON.stringify(x).slice(0, 500) : '')); };
@@ -56,6 +57,21 @@ const KEQ = [null, 5, 'x', { id: 7, emri: 5, data: { a: 1 }, furnizuesi: ['x'] }
   }
   const AF = require('../afatet.js');
   ok(AF.gabimiIBarkodit('3890000000011') === null && /"::"/.test(AF.gabimiIBarkodit('38::9')) && /hapësira/.test(AF.gabimiIBarkodit('38 9')) && /gjatë/.test(AF.gabimiIBarkodit('1'.repeat(65))) && /Shkruaj/.test(AF.gabimiIBarkodit('')), 'B. kontrolli i barkodit');
+  // G. ruajtja.js mbi një "Firestore" të rremë, ku llogaria ndërrohet gjatë leximit
+  {
+    const RJ = require('../ruajtja.js');
+    const provo = async (paraLeximit, uidPas) => {
+      let uid = 'A'; const shkruar = [], docs = { 'dyqane/A': { app: 'stoku', version: 3, pjeset: 0, foldera: [], fshira: {} }, 'dyqane/B': { app: 'stoku', version: 3, pjeset: 0, foldera: [], fshira: {} } };
+      const doc = (_, ...r) => r.join('/'), snap = k => ({ exists: () => !!docs[k], data: () => docs[k] });
+      const RU = RJ.krijo({ doc, getDoc: async k => snap(k), collection: doc, onSnapshot: () => () => {},
+        runTransaction: async (_, f) => { const mbaj = []; const r = await f({ get: async k => { const s = snap(k); await null; if (paraLeximit) uid = uidPas; return s; }, set: (k, v) => mbaj.push([k, v]) }); shkruar.push(...mbaj); return r; } }, {}, () => uid);
+      const r = await RU.bashkoDheRuaj(() => ({ app: 'stoku', version: 3, foldera: [{ id: 'f1', emri: 'Sekret i A-së' }], produktet: [], afatet: [], marketet: [], fshira: {}, rendiKoha: 0 }));
+      return { ok: r.ok, ku: shkruar.map(x => x[0]) };
+    };
+    const zak = await provo(false), nd = await provo(true, 'B'), dol = await provo(true, null);
+    ok(zak.ok && zak.ku.length > 0 && zak.ku.every(k => k.startsWith('dyqane/A')), 'G. sinkronizimi i zakonshëm shkruan te dyqani i vet', zak);
+    ok(!nd.ok && !nd.ku.length && !dol.ok && !dol.ku.length, 'G. llogaria u ndërrua ose doli gjatë leximit: s\'shkruhet asgjë', { nd, dol });
+  }
   // A. kujtesa dhe furnizuesit me emra të tillë
   let m = null; global.localStorage = { m: {}, getItem(k) { return k in this.m ? this.m[k] : null; }, setItem(k, v) { this.m[k] = String(v); }, removeItem(k) { delete this.m[k]; } };
   try {

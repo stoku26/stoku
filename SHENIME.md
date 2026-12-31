@@ -72,6 +72,7 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    - **Grupi (ekipa.js + Grupi.kt)**: kur hyn sërish në të NJËJTIN grup, afatet dhe malli dërgohen prapë (`hyriSe` te nënshkrimi i publikimit); grupi i ri e merr edhe mallin; gabimi i një dëgjuesi s'e
      bllokon faqen; hyrjet e prishura të kolegëve pastrohen (`afatetEPastra`, `rreshtiIMallit`); llogaria tjetër në të njëjtën pajisje s'i dërgon të dhënat e së parës; administratori që fshin një
      llogari e fshin edhe grupin e zbrazët, skedarët dhe pajisjet e saj. Testi: `v384-grupi.js`.
+   - **Sinkronizimi (ruajtja.js + Sinkronizimi.kt)**: kur llogaria ndërrohet ndërsa pritet leximi, të dhënat e së parës s'shkruhen te dyqani i së dytës (kontroll pas çdo leximi; `v384.js` pjesa G).
    - **Hartat me çelës nga përdoruesi = `Object.create(null)`** (furnizues, folder, barkod ose emër "constructor" / "__proto__" e rrëzonte faqen): mbaje kështu për çdo hartë të re.
    - **Web**: importet refuzojnë barkodin me hapësirë ose "::" (`AF.gabimiIBarkodit`) dhe sasinë mbi 6 shifra; fshirja e folderit merr edhe produktet që erdhën gjatë pyetjes; PDF: shkronjat jashtë
      WinAnsi (č ć đ ş, cirilikja) kthehen në më të afërtën (`pergatitPdf`); "Konfirmo dhe vazhdo" pa internet s'thotë më "Fjalëkalimi s'është i saktë"; `stoku:email:i-ri` = "emri|email";

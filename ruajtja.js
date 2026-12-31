@@ -155,7 +155,10 @@
 
     // Lexim + bashkim + shkrim në një transaksion (dy pajisje njëkohësisht s'ia fshijnë ndryshimet njëra-tjetrës)
     async function bashkoDheRuaj(fnBashko) {
-      if (!uidFn()) return { ok: false, arsye: 'pa-hyrje' };
+      var u0 = uidFn();
+      if (!u0) return { ok: false, arsye: 'pa-hyrje' };
+      // v384: ndërsa pritej leximi u dol ose hyri një llogari tjetër: të dhënat e kësaj faqeje s'shkruhen te dyqani i saj
+      function njejta() { if (uidFn() !== u0) throw new Error('pa-hyrje'); }
       if (modaPjeseve) {
         try {
           var g = await fs.runTransaction(db, async function (tx) {
@@ -166,6 +169,7 @@
             for (var i = 0; i < nPara; i++) leximet.push(tx.get(refPjesa(i))); // njëkohësisht, jo një nga një
             var teVjetrat = await Promise.all(leximet);
             var pjesetPara = teVjetrat.map(function (x) { return x.exists() ? x.data() : null; });
+            njejta();
             var eRe = fnBashko(bashkoPjeset(k, pjesetPara));
             var nd = ndajNePjese(eRe, nPara);
             // Kryesori rishkruhet vetëm kur ndryshon (jo vetëm "koha"): përndryshe çdo sinkronizim pa ndryshime e
@@ -186,6 +190,7 @@
       try {
         var gj = await fs.runTransaction(db, async function (tx) {
           var s = await tx.get(refKryesor());
+          njejta();
           var eRe = fnBashko(bashkoPjeset(s.exists() ? s.data() : null, []));
           var dok = Object.assign({}, eRe);
           if (s.exists() && s.data().pjeset) dok.pjeset = s.data().pjeset;

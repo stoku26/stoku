@@ -44,7 +44,7 @@ object Sinkronizimi {
     private val _gabim = MutableStateFlow(false)
     val gabim: StateFlow<Boolean> get() = _gabim
 
-    private var uid: String? = null
+    @Volatile private var uid: String? = null // lexohet edhe nga filli i transaksionit
     private var dukeSinkronizuar = false
     private var serish = false
     private var deshtoi = false
@@ -187,8 +187,10 @@ object Sinkronizimi {
             var ok: Obj? = null
             try {
                 ok = bashkoDheRuaj(u) { cloud ->
-                    check(uid == u) { "llogari tjetër" } // Hyrja 142: transaksioni provohet disa herë; në telefon tani janë të dhënat e dikujt tjetër
-                    bashkoPaFshirje(cloud, Dyqani.gjendjaPerCloud())
+                    // Hyrja 142: transaksioni provohet disa herë; ndërkohë në telefon mund të jenë të dhënat e një llogarie tjetër (uid ndryshon para tyre)
+                    val lokal = Dyqani.gjendjaPerCloud()
+                    check(uid == u)
+                    bashkoPaFshirje(cloud, lokal)
                 }
             } catch (e: Exception) { /* pa internet */ }
             // A ndryshon gjë këtu? Krahasimi i dy dyqaneve të plota bëhet jashtë fillit kryesor (ekrani s'ngrin te dyqanet e mëdha);
