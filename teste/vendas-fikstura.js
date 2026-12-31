@@ -1,6 +1,7 @@
 // Aplikacioni Stoku për Android (vendas/): rastet e provës për logjikën në Kotlin, të llogaritura me kodin e VËRTETË të web-it
 // (bashkimi.js, ruajtja.js). Kotlini duhet të japë saktësisht të njëjtin rezultat (vendas/logjika/src/test).
 //   node teste/vendas-fikstura.js   → vendas/logjika/src/test/resources/fikstura.json
+if (!process.env.TZ) process.env.TZ = 'Europe/Belgrade'; // v384: fikstura është llogaritur me orën e Kosovës; në server (UTC) dilte 2 orë ndryshe
 const path = require('path');
 const fs = require('fs');
 const RR = path.resolve(__dirname, '..');
