@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 383, versioni: '1.83.2', data: '2026-12-31', titulli: 'Afatet: njësoj kudo', platforma: 'tel', pikat: [
+      'Butonat sipër zbehen qetë kur e ngjit listën, pa u përkulur, njësoj si te aplikacioni Android.'
+    ] },
     { v: 382, versioni: '1.83.1', data: '2026-12-30', titulli: 'Stoku në Google Play', platforma: 'tel', pikat: [
       'Te Cilësimet, poshtë versionit, është tani butoni i vogël i Google Play.'
     ] },

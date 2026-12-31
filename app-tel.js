@@ -8560,16 +8560,15 @@
   $('affTrego').addEventListener('click', function () { $('dlgAfFiltro').classList.remove('hapur'); $('afFiltro').setAttribute('aria-expanded', 'false'); });
   $('dlgAfFiltro').addEventListener('click', function (ev) { if (ev.target === $('dlgAfFiltro')) $('affTrego').click(); });
 
-  // v379 (pronari, ideja 7): koka e Afateve kur lista ngjitet. Të mëdhenjtë zhduken në vend (.af-ik), të vegjlit dalin te titulli (.vogel).
+  // v379, v383 (pronari, ideja 1 "Vetëm zbehen"): koka e Afateve kur lista ngjitet. Të mëdhenjtë zbehen në vend (.af-ik), të vegjlit dalin te titulli (.vogel).
   // Të njëjtat masa si AfatetEkrani.kt (KokaEAfateve). Kur lista është aq e shkurtër sa s'arrihet pragu, asgjë s'ndryshon.
   // v381 (pronari: "butoni i rrethekum ... sduhet me kon se searchi veq osht"): kërkimi me filtrin rri i ngjitur sipër, pa lupë të vogël.
   var afKoka = (function () {
     var d = $('dlgAfatet'), t = $('afTrup'), v = $('afVeprime'), ng = $('afNgjit'), li = $('afLista');
-    var pjeset = [[v.children[0], 8, 88], [v.children[1], 8, 88], [v.children[2], 20, 88]], vogel = false;
-    Array.prototype.forEach.call(document.querySelectorAll('#afVogel button'), function (b, i) {
+    var pjeset = [v.children[0], v.children[1], v.children[2]], vogel = false;
+    Array.prototype.forEach.call(document.querySelectorAll('#afVogel button'), function (b) {
       var si = $(b.getAttribute('data-si'));
       b.appendChild(si.querySelector('svg').cloneNode(true));
-      b.style.setProperty('--i', i);
       b.addEventListener('click', function () { si.click(); });
     });
     function zbeh(el, u) {
@@ -8579,13 +8578,13 @@
     function kufi(x) { return Math.max(0, Math.min(1, x)); }
     function perditeso() {
       if (!d.classList.contains('hapur')) return;
-      var h = v.offsetHeight, y = t.scrollTop - (h ? v.offsetTop - t.offsetTop - 12 : 0), prag = h ? Math.max(0, h - 80) + 68 : 48;
+      var h = v.offsetHeight, y = t.scrollTop - (h ? v.offsetTop - t.offsetTop - 12 : 0), prag = h ? Math.max(0, h - 80) + 38 : 48;
       if (t.scrollTop <= 0 && li.style.minHeight) li.style.minHeight = '';
       var fund = t.scrollHeight - t.clientHeight - t.scrollTop + y; // sa larg mund të shkojë lista
       if (d.classList.contains('zgjedhje') || fund < prag + 20) y = 0;
       vogel = y > prag || (vogel && y > prag - 24);
       d.classList.toggle('vogel', vogel); ng.classList.toggle('ngjitur', vogel || !h);
-      pjeset.forEach(function (p) { if (p[0]) zbeh(p[0], kufi((y - p[1]) / p[2])); });
+      pjeset.forEach(function (p) { if (p) zbeh(p, kufi(y / 80)); });
     }
     var kerkuar = 0;
     function planifiko() { if (!kerkuar) kerkuar = requestAnimationFrame(function () { kerkuar = 0; perditeso(); }); }

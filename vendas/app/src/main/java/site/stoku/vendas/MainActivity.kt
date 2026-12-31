@@ -240,7 +240,7 @@ internal fun Rrenja(tema: String, ndryshoTemen: (String) -> Unit) {
                     when (tabi) {
                         BALLINA -> BallinaEkrani(skano, hapTabin = { t -> folderi = null; tabi = t }) { skanimiShpejt = it }
                         "malli" -> MalliEkrani(folderi, { folderi = it }, skanoMeNumerim) { skanimiShpejt = it }
-                        "afatet" -> AfatetEkrani(skano)
+                        "afatet" -> site.stoku.vendas.ui.MasatEAfateve { AfatetEkrani(skano) }
                         "grupi" -> GrupiEkrani()
                         else -> CilesimetEkrani(tema, ndryshoTemen)
                     }

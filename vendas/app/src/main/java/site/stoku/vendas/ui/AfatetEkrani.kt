@@ -187,7 +187,7 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                     androidx.compose.runtime.key(koka.vogel) {
                     Row(Modifier.fillMaxWidth().vendiIVeprimeve(koka, dendesia), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         // Karta kryesore: "Fotografo fletën" (afatet lexohen me AI) + galeria; pa këtë leje: "Afat i ri"
-                        if (ai || shto) Column(Modifier.weight(1.4f).perkulet(koka) { koka.zbehjaEButonave(8f) }.heightIn(min = 140.dp).shadow(14.dp, RoundedCornerShape(22.dp), spotColor = n.accent, ambientColor = n.accent)
+                        if (ai || shto) Column(Modifier.weight(1.4f).zbehet(koka) { koka.zbehjaEButonave() }.heightIn(min = 140.dp).shadow(14.dp, RoundedCornerShape(22.dp), spotColor = if (n.erret) Color.Black else n.accent, ambientColor = if (n.erret) Color.Black else n.accent)
                             .clip(RoundedCornerShape(22.dp)).background(n.accent).clickable { if (ai) fotografo() else hapur = "" }.padding(16.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                                 Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).border(1.5.dp, Color(0x80FFFFFF), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
@@ -203,8 +203,8 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
                         }
                         // v277 (Hyrja 38, ideja 10 "B"): "Shto" me kornizë blu; poshtë "Importo" dhe "Eksporto" pranë njëri-tjetrit
                         if (shto || kaExcel) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            if (shto) Box(Modifier.perkulet(koka) { koka.zbehjaEButonave(8f) }) { ButoniShto { shtoAfat() } }
-                            if (kaExcel) Row(Modifier.fillMaxWidth().perkulet(koka) { koka.zbehjaEButonave(20f) }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (shto) Box(Modifier.zbehet(koka) { koka.zbehjaEButonave() }) { ButoniShto { shtoAfat() } }
+                            if (kaExcel) Row(Modifier.fillMaxWidth().zbehet(koka) { koka.zbehjaEButonave() }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (lejaImp) ButoniKatror("Importo", Ik.Importo, Modifier.weight(1f)) { importi = true }
                                 if (kaEks) ButoniKatror("Eksporto", Ik.Eksporto, Modifier.weight(1f)) { eksportoHapur = true }
                             }
@@ -219,7 +219,6 @@ fun AfatetEkrani(skano: ((String) -> Unit) -> Unit) {
             item(key = "filtrat") { Spacer(Modifier.height(koka.kerkimiL.dp)) }
             item(key = "muajt") {
               Column {
-                Hapesire(4.dp)
                 if (lista.isEmpty()) {
                     val (titulli, teksti) = when {
                         te.isEmpty() && idM != null -> "S'ka ende afate te ky market" to "Fotografo fletën ose shtoji me \"Shto\": ruhen te " + Merchandiseri.emri(idM) + "."
@@ -426,7 +425,7 @@ private fun KartaEAfatit(a: Obj, zgjedhja: Set<String>?, paFurnizues: Boolean, h
         else -> Triple(n.cardRem, n.cardRemLine, n.rem)
     }
     val zgjedhur = (a["id"] as? String)?.let { zgjedhja?.contains(it) } == true
-    Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(18.dp)).background(sfondi)
+    Row(Modifier.fillMaxWidth().padding(bottom = 9.dp).clip(RoundedCornerShape(18.dp)).background(sfondi)
         .border(if (zgjedhur) 2.dp else 1.dp, if (zgjedhur) n.accent else vija, RoundedCornerShape(18.dp))
         .combinedClickable(onClick = { if (zgjedhja != null) zgjidh() else hap() }, onLongClick = zgjidh).padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
