@@ -56,13 +56,13 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
-0000000. **v386 (1.84.0) + Android Hyrja 144 + ora + Worker 179: gabimet raportohen vetë te administratori (1.1.2027; telefoni dhe ora GATI por TË PADËRGUARA te Play)**.
+0000000. **v386 (1.84.0) + Android Hyrja 144 + ora + Worker 179: gabimet raportohen vetë te administratori (1.1.2027; telefoni 1.0.92 [499] dhe ora 1.0.71 [1000208] u DËRGUAN te Play Production)**.
    - Pronari: "veq kur jan dergu gabime me dal ky opsion te cilesimet e kur ska mu fsheh ... gabimet crash mu dergu automatikisht edhe me u njoftu perdoruesi ... edhe me thon qe kemi me rregullu se shpejti ... e nese ska internet, kur te lidhet".
    - **Worker 179**: `POST /gabimi` (token, `X-Stoku-Ora` ose pa llogari; KUFIRI_IP), `GET /gabimet` dhe `POST /gabimet/fshi` vetëm administratori. Ruhen te Firestore `gabimet/{id}` (pa rregull = vetëm serveri; rregullat s'ndryshuan). I njëjti gabim = një raport me numër. Vlerat nga mesazhi hiqen (`pastroMesazhin`). Maks. 200 raporte, 90 ditë (Cron), 5 njoftime në orë, njoftim vetëm për gabim TË RI (`nl:'gabim'`). `/admin/fshi` e heq emrin nga raportet.
    - **Web**: `gabimet.js` (radha `stoku:gabimet:radha`, shiriti `#gbShirit`, faqja `#gabimetLista`); dërgon vetëm nga stoku.site (te testet: `__stokuProve.gabimet`).
    - **Android** `Gabimet.kt` (radha `gabimet_radha`, `GabimetJob` me rrjet, ekrani i ri pas rrëzimit në vend të kodit për fotografim, `ui/GabimetUI.kt`); gabimet e ndalura te `StokuApp.trajtuesi` raportohen, përveç atyre të internetit/Firebase. `gabimi_i_fundit` u hoq. **Ora** `Gabimet.kt` + `PasRrezimit`. Emrat e klasave te gjurma janë të shkurtuar nga R8: ktheji me "mapping"-un e AAB-së së atij versioni.
-   - Regresioni: 217 teste OK (1.1.2027); Worker 179 live = GitHub (sha256). Pronari (1.1.2027): MOS e dërgo te Play para se ta plotësojë ai Data safety ("neser e ndreqmi ato tana i dergojm nplay").
-   - Play Console, Data safety: duhet shtuar "Crash logs" (e mbledhur, jo e ndarë) PARA dërgimit të këtij versioni.
+   - Regresioni: 217 teste OK (1.1.2027); Worker 179 live = GitHub (sha256). Pronari (1.1.2027): "dergoje mat rejen"; të dyja u dërguan nga `main` 84c10e7.
+   - Play Console, Data safety: "Crash logs" u shtua 1.1.2027 (collected, jo shared, jo ephemeral, required, qëllimi vetëm Analytics) dhe u dërgua për kontroll.
    - `v386.js` dhe `v366.js` varen nga rrjeti: `v386` kërkon rrjet (navigator.onLine), `v366` s'duhet ta arrijë Firebase-in e vërtetë.
    - Testet: `v386.js`, `wp/gabimet-prova.mjs`, `GabimetTest.kt`, `PamjetTest` (pasRrezimit, gabimetFaqja), `PamjetOraTest`. E patestuar në pajisje të vërteta.
 0000000. **v385 (1.83.4) + Android Hyrja 143: rrëzimi te "Afat i ri" kur viti është 100..999 me 4 shifra (31.12.2026; telefoni 1.0.87 [494] u DËRGUA te Play Production, pronari: "2shin")**.
