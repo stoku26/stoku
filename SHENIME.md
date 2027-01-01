@@ -4432,6 +4432,11 @@ Meqë s'ka akses te Firebase-i i vërtetë as te pajisje fizike, çdo veçori te
   Fletorja, Pazari, Qilimi, Neoni, Luksi, Plastelina, Komiku, Forma, Stadiumi, Vetëm shkronja, Loja, Gjeometria (Stoku i "veshur" si diçka tjetër).
   Pronari: "Katastrof fshi krejta". U fshinë krejt; mos i propozo më, as njërën veç e veç. Mbetet e hapur ankesa e parë: "kombinimi ngjyrave bre spom
   pelqen hiq qysh po doket te stoku si ntel edhe npc ... diqysh identik doket veq pse ngjyrat ndrrojn". Para provës së radhës merr nga ai shembuj që i pëlqejnë.
+- **20 pamjet serioze (1.1.2027, vetëm skica, kurrë në aplikacion)**: Grupe, Tone të buta, Pa kuti, Koka e errët, Numri në mes, Tabela, Lista e punëve,
+  Data në krye, Lista dhe detajet, Një nga një, Unaza, Shiriti, E zezë dhe e bardhë, Rrjeti, Kutitë, Shkronja klasike, Skedat, Kompakt, E madhe dhe e lehtë,
+  Tri fusha (të pastra, bardhë e zi me pak ngjyrë, si iPhone/Gmail/Revolut/Linear). Pronari: "Krejta fshij keq jan". U fshinë krejt; mos i propozo më.
+  Pra s'i pëlqyen as të "veshurat", as të thjeshtat. MOS dërgo më 20 skica përnjëherë dhe MOS e hamendëso shijen me zgjedhje të mia: së pari merr nga pronari
+  një foto (ose emrin) e një aplikacioni që i pëlqen si duket, pastaj bëj VETËM 1 pamje dhe ndryshoje bashkë me të derisa t'i pëlqejë.
 - **Kodi i fjalëkalimit te administratori** (v377, 23.12.2026): kodi shkon vetëm me email te vetë personi.
 - **Animacioni i logos nga barkodi në "stoku."** (v375, 23.12.2026): logoja vetëm e shkruar, pa lëvizje, kudo.
 - **Rinovimi automatik i domenit stoku.site te Hostinger (28.11.2026)**: domeni është "non_renewing", skadon 25.09.2027. Pronari:
