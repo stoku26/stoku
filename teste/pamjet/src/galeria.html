@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="sq" data-m="c">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stoku: 20 pamje</title>
+<style>
+/*FONTET*/
+*{box-sizing:border-box;margin:0;padding:0}
+html{--bg:#d9dde4;--ink:#12151b;--zb:#4c5360;--vj:#b9c0cb;--pl:#eef0f4;--on:#12151b;--ont:#fff;--zm:#cf1239;--kr:#0c0d10;background:var(--bg);color:var(--ink);color-scheme:light;font:500 17px/1.45 Onest,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+html[data-m=e]{--bg:#2b2e35;--ink:#f4f5f8;--zb:#b4bac7;--vj:#474c57;--pl:#3b3f49;--on:#f4f5f8;--ont:#12151b;--zm:#ff8298;--kr:#050608;color-scheme:dark}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
+body.mb{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* Krejt pamjet */
+.kj{max-width:1320px;margin:0 auto;padding:30px 16px calc(120px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(38px,10.5vw,76px);line-height:.98;letter-spacing:-.05em;font-weight:800}
+.hy{max-width:33em;margin-top:14px;color:var(--zb);text-wrap:pretty}
+.sh{position:sticky;top:0;z-index:2;margin:0 -16px;padding:16px 16px 14px;background:var(--bg)}
+.nd{display:inline-flex;gap:3px;padding:4px;border-radius:15px;background:var(--pl)}
+.nd button{display:flex;align-items:center;gap:8px;height:44px;padding:0 17px 0 14px;border-radius:11px;font-weight:600;white-space:nowrap}
+.nd [aria-pressed=true]{background:var(--on);color:var(--ont)}
+.rj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
+.kp{display:block;text-align:left;width:100%;position:relative}
+.kp img{display:block;width:100%;height:auto;aspect-ratio:390/844;border-radius:22px;background:var(--vj);box-shadow:0 10px 26px -12px rgba(8,10,16,.5)}
+.kp>span{display:flex;align-items:baseline;gap:8px;margin-top:10px;font-size:17.5px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+.kp>span b{font-size:32px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.kp i{position:absolute;right:9px;top:9px;width:38px;height:38px;border-radius:50%;display:none;place-items:center;background:#fff;color:#cf1239}
+.kp.pe i{display:grid}
+.fn{margin-top:40px;max-width:33em;color:var(--zb);text-wrap:pretty}
+.pq{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:9px 9px 9px 18px;border-radius:20px;background:var(--on);color:var(--ont);box-shadow:0 14px 34px -10px rgba(5,6,10,.55)}
+.pq span{flex:1;min-width:0;font-weight:600;line-height:1.3}
+.pq button{height:46px;padding:0 20px;border-radius:13px;background:var(--ont);color:var(--on);font-weight:700}
+
+/* Pamja nga afër */
+.dt{position:fixed;inset:0;z-index:10;overflow:hidden auto;background:var(--bg);display:grid;grid-template:"kr" 54px "tb" 46px "sk" 1fr "pz" auto "fj" auto/minmax(0,1fr)}
+.dk{grid-area:kr;display:grid;grid-template-columns:96px minmax(0,1fr) 96px;align-items:center;padding:0 8px}
+.kt{justify-self:start;display:flex;align-items:center;gap:3px;height:46px;padding:0 10px 0 4px;font-weight:600}
+h2{display:flex;justify-content:center;align-items:baseline;gap:7px;font-size:18px;font-weight:600;letter-spacing:-.015em;white-space:nowrap}
+h2 b{font-size:27px;font-weight:800;letter-spacing:-.05em}
+.dk .nd{justify-self:end;padding:3px;border-radius:13px}
+.dk .nd button{width:42px;height:38px;padding:0;justify-content:center;border-radius:10px}
+.dk .nd span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tb{grid-area:tb;display:flex;justify-content:center;gap:4px;padding:0 8px}
+.tb button{height:44px;padding:0 15px;font-weight:600;color:var(--zb);position:relative}
+.tb button::after{content:"";position:absolute;left:15px;right:15px;bottom:3px;height:3px;border-radius:2px;background:transparent}
+.tb [aria-pressed=true]{color:var(--ink)}
+.tb [aria-pressed=true]::after{background:var(--ink)}
+.sk{grid-area:sk;display:flex;justify-content:center;align-items:center;align-content:center;gap:20px;padding:9px 0;min-width:0}
+.ku{position:relative;overflow:hidden;cursor:zoom-in;flex:none;box-shadow:0 0 0 5px var(--kr),0 22px 46px -16px rgba(4,5,9,.6)}
+.ku>div{transform-origin:0 0;user-select:none;-webkit-user-select:none}
+.sk.pc{flex-direction:column;gap:12px}
+.sk p{font-size:15px;font-weight:600;color:var(--zb);margin-bottom:-4px}
+.pz{grid-area:pz;position:sticky;bottom:0;z-index:1;display:grid;grid-template-columns:54px minmax(0,1fr) 54px;gap:8px;padding:6px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+.pz button{height:50px;border-radius:15px;background:var(--pl);display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700}
+.pz .pl[aria-pressed=true]{background:var(--zm);color:#fff}
+html[data-m=e] .pz .pl[aria-pressed=true]{color:#2a0610}
+.fj{grid-area:fj;padding:8px 20px 22px;text-align:center;color:var(--zb);max-width:34em;margin:0 auto;text-wrap:pretty}
+.nr{display:none}
+.hy0{animation:hy .2s ease-out}
+@keyframes hy{from{opacity:.25;transform:translateX(var(--nga,0))}to{opacity:1;transform:none}}
+
+/* Madhësia e vërtetë */
+.md{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--kr);display:flex;overscroll-behavior:contain}
+.md .ku{margin:auto;cursor:zoom-out;box-shadow:none}
+.mm{position:fixed;z-index:21;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);height:50px;padding:0 24px 0 18px;border-radius:25px;display:flex;align-items:center;gap:8px;background:#fff;color:#12151b;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+
+@media(max-width:389px){.dk{grid-template-columns:48px minmax(0,1fr) 92px}.kt{font-size:0;gap:0;padding:0 11px}}
+@media(min-width:620px){.kj{padding:44px 28px 130px}.sh{margin:0 -28px;padding-left:28px;padding-right:28px}.rj{grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 20px}}
+@media(min-width:1000px){
+.kj{padding:56px 40px 130px}.sh{margin:0 -40px;padding-left:40px;padding-right:40px}.hr{display:flex;align-items:flex-end;justify-content:space-between;gap:48px}.hr .hy{margin:0 0 6px;max-width:27em}h1{flex:none}
+.rj{grid-template-columns:repeat(5,minmax(0,1fr));gap:40px 26px}.kp img{border-radius:26px;transition:transform .18s ease-out}.kp:hover img{transform:translateY(-5px)}
+.dt{grid-template:"kr" 76px "sk" minmax(0,1fr) "fj" auto "pz" auto/minmax(0,1fr)}
+.dk{grid-template-columns:auto minmax(0,1fr) auto;gap:22px;padding:0 28px}.kt{padding-right:14px}h2{justify-content:flex-start;font-size:25px}h2 b{font-size:42px}
+.dk .nd{padding:4px;border-radius:15px}.dk .nd button{width:auto;height:44px;padding:0 17px 0 14px;border-radius:11px}.dk .nd span{position:static;width:auto;height:auto;clip-path:none}
+.tb{display:none}.sk{padding:8px 0}.sk.pc{flex-direction:row}
+.fj{padding:14px 28px 0;font-size:19px;color:var(--ink);max-width:none}
+.pz{position:static;display:flex;justify-content:center;align-items:center;gap:8px;padding:14px 28px 24px}.pz button{height:52px;min-width:54px}.pz .pl{padding:0 24px}
+.nr{display:flex;gap:2px;margin:0 10px;order:-1}.nr button{min-width:38px;height:44px;border-radius:11px;background:none;font-weight:700}.nr [aria-pressed=true]{background:var(--on);color:var(--ont)}.nr .pe{color:var(--zm)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<noscript><style>.sh{display:none}</style></noscript>
+</head>
+<body>
+<main class="kj" id="kj">
+  <header class="hr">
+    <h1>20 pamje për Stokun</h1>
+    <p class="hy">Këto nuk janë ngjyra. Çdo numër e ndërron krejt pamjen, edhe në telefon edhe në kompjuter. Prek cilëndo për ta parë nga afër.</p>
+  </header>
+  <div class="sh"><div class="nd" role="group" aria-label="E çelët ose e errët"><button type="button" data-nd="c"></button><button type="button" data-nd="e"></button></div></div>
+  <div class="rj" id="rj"><!--RRJETI--></div>
+  <p class="fn">Te Stoku ende s’ka ndryshuar asgjë. Shkruaj numrat që të pëlqejnë, mund të jenë disa.</p>
+</main>
+
+<div class="pq" id="pq" role="status" hidden><span id="pqt"></span><button type="button" id="pqk">Kopjo</button></div>
+
+<section class="dt" id="dt" aria-label="Pamja nga afër" hidden>
+  <header class="dk">
+    <button type="button" class="kt" id="kt"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Krejt</button>
+    <h2 id="dte" aria-live="polite"></h2>
+    <div class="nd" role="group" aria-label="E çelët ose e errët"><button type="button" data-nd="c"></button><button type="button" data-nd="e"></button></div>
+  </header>
+  <div class="tb" id="tb" role="group" aria-label="Ekrani"><button type="button" data-ek="a">Ballina</button><button type="button" data-ek="b">Afatet</button><button type="button" data-ek="pc">Kompjuteri</button></div>
+  <div class="sk" id="sk"></div>
+  <p class="fj" id="fj"></p>
+  <footer class="pz">
+    <button type="button" id="pa" aria-label="Pamja e kaluar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+    <button type="button" class="pl" id="pl"></button>
+    <button type="button" id="tj" aria-label="Pamja tjetër"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    <div class="nr" id="nr" role="group" aria-label="Numri i pamjes"></div>
+  </footer>
+</section>
+
+<div class="md" id="md" hidden></div>
+<button type="button" class="mm" id="mm" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Mbyll</button>
+
+<script>
+(function () {
+  'use strict';
+  var PAMJET = /*PAMJET*/null;
+  var D = document, R = D.documentElement, $ = function (i) { return D.getElementById(i); };
+  var mod = 'c', akt = null, ek = 'a', hapur = null, shtyre = false, kutite = [], pel = [], CEL = 'stoku-20-pamje';
+  var DIELL = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></svg>';
+  var HENE = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 14.200A8.700 8.700 0 1 1 9.800 3.500a7 7 0 0 0 10.700 10.700z"/></svg>';
+  var ZEMER = function (m, f) { return '<svg width="' + m + '" height="' + m + '" viewBox="0 0 24 24" fill="' + (f ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.300S3.200 15.400 3.200 9.200A4.700 4.700 0 0 1 12 6.900a4.700 4.700 0 0 1 8.800 2.300c0 6.200-8.800 11.100-8.800 11.100z"/></svg>'; };
+  try { pel = (JSON.parse(localStorage.getItem(CEL) || '[]') || []).filter(function (n) { return n >= 1 && n <= PAMJET.length; }); } catch (e) { pel = []; }
+  if (!Array.isArray(pel)) pel = [];
+
+  function gjere() { return window.innerWidth >= 1000; }
+  function gjej(n) { return PAMJET[n - 1]; }
+
+  // Çdo ekran rri në rrënjën e vet, që stilet e 20 pamjeve të mos përzihen
+  function kutia(l, k, m, s, rr) {
+    var w = k === 'pc' ? 1440 : 390, h = k === 'pc' ? 900 : 844, q = D.createElement('div'), i = D.createElement('div'), r;
+    q.className = 'ku'; i.style.width = w + 'px'; i.style.height = h + 'px'; i.setAttribute('m', m); q.appendChild(i);
+    q._k = k; q._mase = function (sh) { q.style.width = Math.floor(w * sh) + 'px'; q.style.height = Math.floor(h * sh) + 'px'; q.style.borderRadius = rr * (k === 'pc' ? 13 : 44) * sh + 'px'; i.style.transform = 'scale(' + sh + ')'; }; q._m = function (x) { i.setAttribute('m', x); }; q._mase(s);
+    r = i.attachShadow({ mode: 'open' }); r.innerHTML = '<style>' + l.css + '</style>' + l[k]; r.querySelectorAll('button').forEach(function (b) { b.tabIndex = -1; });
+    return q;
+  }
+  // Prekja te shiriti i poshtëm i ekranit: Ballina ↔ Afatet, si në aplikacion
+  function shiriti(e) { var p = e.composedPath ? e.composedPath() : [], b = null, n = false, j; for (j = 0; j < p.length && p[j] !== e.currentTarget; j++) { if (p[j].tagName === 'BUTTON' && !b) b = p[j]; if (p[j].tagName === 'NAV') n = true; } if (!b || !n) return ''; return /Afatet/.test(b.textContent) ? 'b' : /Ballina/.test(b.textContent) ? 'a' : ''; }
+
+  function masat() {
+    var W = window.innerWidth, H = window.innerHeight, t, p;
+    if (gjere()) { t = Math.min((W - 96) / 2130, (H - 76 - 50 - 90 - 40) / 844); t = Math.max(t, .36); p = t * 844 / 900; }
+    else { t = Math.min((W - 40) / 390, Math.max(.52, (H - 54 - 46 - 66 - 20) / 844)); p = (W - 30) / 1440; }
+    return { t: t, p: p };
+  }
+  function vizato(nga) {
+    var l = gjej(akt), sk = $('sk'), s = masat(), g = gjere(), el; sk.textContent = ''; kutite = []; sk.className = 'sk' + (ek === 'pc' ? ' pc' : '');
+    function fut(k, m, tx) { if (tx) { el = D.createElement('p'); el.textContent = tx; sk.appendChild(el); } var q = kutia(l, k, m || mod, k === 'pc' ? s.p : s.t, 1); q._vet = m; q.setAttribute('role', 'button'); q.tabIndex = 0; q.setAttribute('aria-label', 'Zmadho: ' + (k === 'pc' ? 'kompjuteri' : k === 'a' ? 'Ballina në telefon' : 'Afatet në telefon')); q.addEventListener('click', function (e) { var ku = g || k === 'pc' ? '' : shiriti(e); if (ku) { if (ku !== ek) { ek = ku; vizato(); } return; } zmadho(k, m || mod); }); q.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zmadho(k, m || mod); } }); sk.appendChild(q); kutite.push(q); }
+    if (g) { fut('a'); fut('b'); fut('pc'); } else if (ek === 'pc') { fut('pc', 'c', 'E çelët'); fut('pc', 'e', 'E errët'); } else fut(ek);
+    $('dte').innerHTML = '<b>' + l.n + '</b>' + l.emri; $('fj').textContent = l.fjalia + (g ? '' : ' Prek ekranin për ta parë në madhësi të vërtetë.');
+    D.querySelectorAll('[data-ek]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.ek === ek); });
+    zemra(); if (nga) { sk.style.setProperty('--nga', nga * 26 + 'px'); sk.classList.remove('hy0'); void sk.offsetWidth; sk.classList.add('hy0'); }
+  }
+  function zmadho(k, m) {
+    var md = $('md'), W = window.innerWidth, H = window.innerHeight, s, q; hapur = k; md.textContent = '';
+    s = k === 'pc' ? (gjere() ? Math.min(W / 1440, H / 900) : Math.max(W / 1440, Math.min(.9, H / 900))) : (gjere() ? Math.min(1.15, H / 844) : W / 390);
+    q = kutia(gjej(akt), k, m, s, 0); q.addEventListener('click', function (e) { var ku = k === 'pc' ? '' : shiriti(e); if (ku && ku !== k) { ek = ku; zmadho(ku, m); return; } if (!ku) mbyllMadh(); }); md.appendChild(q); md.hidden = false; $('mm').hidden = false; md.scrollTop = 0; md.scrollLeft = 0; $('mm').focus({ preventScroll: true });
+  }
+  function mbyllMadh() { if (!hapur) return; hapur = null; $('md').hidden = true; $('md').textContent = ''; $('mm').hidden = true; vizato(); }
+
+  function hap(n) { akt = n; $('dt').hidden = false; D.body.classList.add('mb'); vizato(); $('dt').scrollTop = 0; if (!shtyre) try { history.pushState({ p: 1 }, ''); shtyre = true; } catch (e) { } $('kt').focus({ preventScroll: true }); }
+  function mshef() { var n = akt; akt = null; hapur = null; $('md').hidden = true; $('md').textContent = ''; $('mm').hidden = true; $('dt').hidden = true; $('sk').textContent = ''; kutite = []; D.body.classList.remove('mb'); var k = D.querySelector('.kp[data-n="' + n + '"]'); if (k) { k.focus({ preventScroll: true }); var r = k.getBoundingClientRect(); if (r.bottom < 190 || r.top > window.innerHeight - 120) k.scrollIntoView({ block: 'center' }); } }
+  function mbyll() { if (!akt) return; if (shtyre) { shtyre = false; mshef(); try { history.back(); } catch (e) { } } else mshef(); }
+  function tjetra(d) { if (!akt) return; akt = (akt - 1 + d + PAMJET.length) % PAMJET.length + 1; vizato(d); $('dt').scrollTop = 0; }
+  window.addEventListener('popstate', function () { if (!akt) return; if (hapur) { mbyllMadh(); try { history.pushState({ p: 1 }, ''); } catch (e) { } return; } shtyre = false; mshef(); });
+
+  // Të pëlqyerat
+  function numrat() { return pel.slice().sort(function (a, b) { return a - b; }).join(', '); }
+  function zemra() {
+    var po = pel.indexOf(akt) >= 0, b = $('pl'); b.setAttribute('aria-pressed', po); b.innerHTML = ZEMER(23, po) + 'Më pëlqen';
+    D.querySelectorAll('.kp').forEach(function (k) { k.classList.toggle('pe', pel.indexOf(+k.dataset.n) >= 0); });
+    D.querySelectorAll('#nr button').forEach(function (k) { var n = +k.textContent; k.setAttribute('aria-pressed', n === akt); k.classList.toggle('pe', n !== akt && pel.indexOf(n) >= 0); });
+    $('pq').hidden = !pel.length; $('pqt').textContent = (pel.length === 1 ? 'Të pëlqen numri ' : 'Të pëlqejnë: ') + numrat(); $('pqk').textContent = 'Kopjo';
+  }
+  function kopjo() {
+    var t = (pel.length === 1 ? 'Më pëlqen pamja ' : 'Më pëlqejnë pamjet: ') + numrat(); function gati() { $('pqk').textContent = 'U kopjua'; }
+    function vjeter() { var a = D.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; D.body.appendChild(a); a.select(); var ok = false; try { ok = D.execCommand('copy'); } catch (e) { } a.remove(); if (ok) gati(); else { $('pqt').textContent = 'Shkruaj në bisedë: ' + numrat(); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(gati, vjeter); else vjeter();
+  }
+
+  function modi(m) {
+    mod = m; R.dataset.m = m; D.querySelectorAll('[data-nd]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.nd === m); });
+    D.querySelectorAll('.kp img').forEach(function (i) { var u = gjej(+i.parentNode.dataset.n).mini[m]; if (i.src !== u) i.src = u; }); kutite.forEach(function (q) { if (!q._vet) q._m(m); });
+  }
+
+  D.querySelectorAll('[data-nd]').forEach(function (b) { b.innerHTML = (b.dataset.nd === 'c' ? DIELL : HENE) + '<span>' + (b.dataset.nd === 'c' ? 'E çelët' : 'E errët') + '</span>'; b.addEventListener('click', function () { modi(b.dataset.nd); }); });
+  D.querySelectorAll('.kp').forEach(function (b) { var l = gjej(+b.dataset.n); l.mini.c = b.querySelector('img').src; b.addEventListener('click', function () { hap(l.n); }); });
+  PAMJET.forEach(function (l) { var n = D.createElement('button'); n.type = 'button'; n.textContent = l.n; n.title = l.emri; n.addEventListener('click', function () { var d = l.n > akt ? 1 : -1; if (l.n !== akt) { akt = l.n; vizato(d); } }); $('nr').appendChild(n); });
+  D.querySelectorAll('[data-ek]').forEach(function (b) { b.addEventListener('click', function () { if (ek !== b.dataset.ek) { ek = b.dataset.ek; vizato(); } }); });
+  $('kt').addEventListener('click', mbyll); $('pa').addEventListener('click', function () { tjetra(-1); }); $('tj').addEventListener('click', function () { tjetra(1); }); $('mm').addEventListener('click', mbyllMadh); $('pqk').addEventListener('click', kopjo);
+  $('pl').addEventListener('click', function () { var i = pel.indexOf(akt); if (i < 0) pel.push(akt); else pel.splice(i, 1); try { localStorage.setItem(CEL, JSON.stringify(pel)); } catch (e) { } zemra(); });
+  D.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (hapur) mbyllMadh(); else mbyll(); } else if (akt && !hapur && e.key === 'ArrowRight') tjetra(1); else if (akt && !hapur && e.key === 'ArrowLeft') tjetra(-1); });
+  // Rrëshqitja majtas ose djathtas: pamja tjetër
+  (function () { var x = 0, y = 0, po = false, s = $('sk'); s.addEventListener('touchstart', function (e) { po = e.touches.length === 1; x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true }); s.addEventListener('touchend', function (e) { if (!po) return; var dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) tjetra(dx < 0 ? 1 : -1); }, { passive: true }); })();
+  var kohe = 0, gj0 = gjere(); window.addEventListener('resize', function () { clearTimeout(kohe); kohe = setTimeout(function () { if (!akt) return; if (gjere() !== gj0) { gj0 = gjere(); vizato(); } else { var s = masat(); kutite.forEach(function (q) { q._mase(q._k === 'pc' ? s.p : s.t); }); } if (hapur) zmadho(hapur, mod); }, 90); });
+  modi('c'); zemra();
+})();
+</script>
+</body>
+</html>
