@@ -21,6 +21,13 @@
   'use strict';
 
   var LISTA = [
+    { v: 386, versioni: '1.84.0', data: '2027-01-01', titulli: 'Problemet raportohen vetë', pikat: [
+      'Kur ndodh një gabim, raporti na dërgohet vetë dhe ti e sheh që u dërgua. Pa internet dërgohet kur të lidhesh.',
+      'Raporti s\'përmban fjalëkalime, produkte ose afate.'
+    ] },
+    { v: 386, versioni: '1.84.0', data: '2027-01-01', titulli: 'Cilësimet: Gabimet', vetemAdmini: true, pikat: [
+      'Te Cilësimet del "Gabimet" kur ndonjë aplikacion ka dërguar një raport; kur s\'ka gabime, fshihet.'
+    ] },
     { v: 385, versioni: '1.83.4', data: '2026-12-31', titulli: 'Rregullim te data e afatit', pikat: [
       'Kur viti shkruhet gabim (p.sh. 0202), Stoku e tregon menjëherë dhe s\'e ruan një datë të pasaktë.'
     ] },

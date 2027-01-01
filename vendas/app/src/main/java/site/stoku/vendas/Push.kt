@@ -42,7 +42,7 @@ import java.util.TimeZone
  */
 object Push {
     const val URL_PUSH = "https://stoku-push.mendurb.workers.dev"
-    const val VERSIONI_WORKER = 178 // Hyrja 142: kufijtë e kodit të orës, /fotot?uid= (Worker 178); Hyrja 136: emaili i llogarisë (Worker 177); Hyrja 111: /admin/fshi edhe për veten (Worker 176); Hyrja 103: lista e fotove riparohet vetë (Worker 175); Hyrja 102: /admin/fshi (Worker 174); Hyrja 78: /ora/oret, /ora/shkeput-tel, /ora/emri (Worker 173); Hyrja 68: njoftimi ditor me të skaduarat (Worker 172); 171: /grupi (ftesat/kërkesat si push)
+    const val VERSIONI_WORKER = 179 // Hyrja 142: kufijtë e kodit të orës, /fotot?uid= (Worker 178); Hyrja 136: emaili i llogarisë (Worker 177); Hyrja 111: /admin/fshi edhe për veten (Worker 176); Hyrja 103: lista e fotove riparohet vetë (Worker 175); Hyrja 102: /admin/fshi (Worker 174); Hyrja 78: /ora/oret, /ora/shkeput-tel, /ora/emri (Worker 173); Hyrja 68: njoftimi ditor me të skaduarat (Worker 172); 171: /grupi (ftesat/kërkesat si push)
     private val scope = MainScope() + StokuApp.trajtuesi(false)
     private val _tokeni = MutableStateFlow(StokuApp.prefsOse("fcm", ""))
     val tokeni: StateFlow<String> get() = _tokeni

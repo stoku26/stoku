@@ -3248,6 +3248,7 @@
 
   // ================= Opsionet =================
   function hapOpsionet(faqja) {
+    if (GB) GB.rifresko();
     zgjidhSkeden(faqja || 'pamja');
     rifreskoNenStokut();
     rifreskoOpsionet();
@@ -3542,6 +3543,7 @@
   });
   // ---------- v372 (pronari zgjodhi idenë 8 "Tri kolona"): Cilësimet janë faqe e plotë: kategoria → lista në mes → detajet ----------
   var opsFaqja = 'pamja';
+  var GB = window.StokuGabimet; // v386: gabimet.js; skeda "Gabimet" vetëm te administratori dhe vetëm kur ka gabime
   function opsFaqjaEl(f) { return document.querySelector('.opsione-faqe[data-faqe="' + f + '"]'); }
   // Shigjetat lart/poshtë lëvizin nëpër listën e përdoruesve
   $('opsMes').addEventListener('keydown', function (ev) {
@@ -3554,9 +3556,10 @@
     t.click(); var r = $('opsMes').querySelector('.pd-rresht.aktiv'); if (r) { r.focus(); r.scrollIntoView({ block: 'nearest' }); }
   });
   function zgjidhSkeden(f) {
-    if ((f === 'perdoruesit' && !eshteAdminiIStokut()) || (f === 'stoku' && !leja('stoku')) || (f === 'harta' && !lejaHarta())) f = 'pamja';
+    if ((f === 'perdoruesit' && !eshteAdminiIStokut()) || (f === 'gabimet' && !(eshteAdminiIStokut() && GB && GB.lista().length)) || (f === 'stoku' && !leja('stoku')) || (f === 'harta' && !lejaHarta())) f = 'pamja';
     opsFaqja = f;
     if (f === 'perdoruesit') { pd.uid = null; pdRifillo(); $('pdKerkoInp') && ($('pdKerkoInp').value = ''); pdShenoTeParet(); }
+    if (f === 'gabimet') GB.vizato($('gabimetLista'));
     if (f === 'stoku') {
       furnNeEditim = null; $('opsFurnKerko').value = ''; rifreskoFurnizuesit(); kujNeEditim = null; $('opsKujKerko').value = ''; kujSaShfaqen = pritjeSaShfaqen = KUJ_MAKS; rifreskoKujtesen();
     }
@@ -3609,6 +3612,15 @@
     var r = ops.rendi.split(':'); tab.rendiK = r[0]; tab.rendiD = parseInt(r[1], 10);
     rivizato();
   });
+  if (GB) {
+    GB.kurNdryshon(function (l) {
+      var ka = l.length > 0 && eshteAdminiIStokut();
+      $('opsSkedaGabimet').hidden = !ka; $('opsGabimetNen').textContent = ka ? GB.statusi() : '';
+      if (opsFaqja !== 'gabimet') return;
+      if (ka) GB.vizato($('gabimetLista')); else zgjidhSkeden('pamja');
+    });
+    GB.nisHapjen(function () { hapOpsionet('gabimet'); });
+  }
   $('btnOpsione').addEventListener('click', function () { hapOpsionet(); });
   Array.prototype.forEach.call(document.querySelectorAll('#sbpTema button'), function (b) {
     b.addEventListener('click', function () { ops.tema = b.dataset.v; ruajOps(); zbatoPamjen(); rifreskoOpsionet(); ruajPamjenNeLlogari(); });

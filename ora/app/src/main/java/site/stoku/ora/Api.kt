@@ -162,6 +162,9 @@ object Api {
         }
     }
 
+    /** Web v386: raportet e gabimeve (Gabimet.kt) → statusi HTTP; me sekretin vetëm kur ora është e lidhur (serveri e gjen llogarinë) */
+    fun dergoGabimet(ctx: Context, trup: JSONObject): Int = thirr("POST", "/gabimi", trup, if (lidhur(ctx)) sekreti(ctx) else null).first
+
     // Kthen true kur telefoni e ka lidhur orën me llogarinë
     suspend fun kontrolloLidhjen(ctx: Context): Boolean = withContext(Dispatchers.IO) {
         fun trupi() = JSONObject().put("kodi", kodi(ctx)).put("sekret", sekreti(ctx)).put("model", modeli(ctx)).put("v", versioni(ctx))

@@ -1,3 +1,5 @@
+• Nëse aplikacioni mbyllet papritur, problemi na raportohet vetë, që ta rregullojmë.
+
 • Pasi ta shkëputësh orën, lista e llogarisë së vjetër s'kthehet më te pllaka.
 • Rregullime të vogla për sigurinë dhe qëndrueshmërinë.
 

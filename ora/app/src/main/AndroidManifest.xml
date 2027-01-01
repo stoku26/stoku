@@ -64,5 +64,10 @@
             android:name=".RadhaJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Web v386: raportet e gabimeve që presin internetin -->
+        <service
+            android:name=".GabimetJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

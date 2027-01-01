@@ -10,6 +10,10 @@ object TeRejat {
     class Hyrja(val nr: Int, val data: String, val titulli: String, val pikat: List<String>)
 
     val LISTA = listOf(
+        Hyrja(144, "2027-01-01", "Problemet raportohen vetë", listOf(
+            "Kur aplikacioni mbyllet papritur, raporti na dërgohet vetë dhe ti e sheh që u dërgua. Pa internet dërgohet kur të lidhesh.",
+            "Raporti s'përmban fjalëkalime, produkte ose afate."
+        )),
         Hyrja(143, "2026-12-31", "Rregullim te data e afatit", listOf(
             "Aplikacioni s'mbyllet më kur viti shkruhet gabim (p.sh. 0202): e tregon menjëherë gabimin."
         )),

@@ -346,6 +346,26 @@ class PamjetTest {
     @Test fun grupiECelet() = grupi("light")
     @Test fun grupiEErret() = grupi("dark")
 
+    /** Hyrja 144: ekrani pas rrëzimit dhe Cilësimet → Gabimet (administratori) */
+    @Test fun pasRrezimit() {
+        Gabimet.gjendja.value = "pret"
+        r.setContent { StokuTema("light") { EkraniIRrezimit {} } }
+        r.onNodeWithText("S'ka internet tani.", substring = true).assertExists(); foto("light-60-rrezimi-pa-internet")
+        Gabimet.gjendja.value = "derguar"; r.waitForIdle()
+        r.onNodeWithText("Raporti i problemit u dërgua te ne. Do ta rregullojmë së shpejti.").assertExists(); foto("light-61-rrezimi")
+        Gabimet.gjendja.value = ""
+    }
+    @Test fun gabimetFaqja() {
+        val t = 1798759000000L
+        Gabimet.lista.value = listOf(
+            Gabimet.Gabimi("a", "android", "1.0.76", "samsung SM-S938B", "Android 16 (API 36)", "java.lang.NullPointerException", "thread main\njava.lang.NullPointerException\n" + "at y6.k.a(SourceFile:12)\n".repeat(12), 3, t, t, listOf("agim", "")),
+            Gabimet.Gabimi("b", "ora", "1.0.66", "samsung SM-R960", "Wear OS", "java.lang.IllegalStateException: x", "x", 1, t, t, listOf("besa")))
+        r.setContent { StokuTema("dark") { site.stoku.vendas.ui.GabimetFaqja {} } }
+        r.onNodeWithText("agim, Pa llogari").assertExists(); r.onAllNodesWithText("Shihe krejt")[0].performClick(); r.waitForIdle()
+        r.onNodeWithText("Fshiji të gjitha").assertExists(); foto("dark-62-gabimet")
+        Gabimet.lista.value = emptyList()
+    }
+
     /** Cilësimet: një faqe (Skenimi, Pamja, Llogaria, Çfarë ka të re) */
     private fun cilesimi(rreshti: String, emri: String) {
         mbush()

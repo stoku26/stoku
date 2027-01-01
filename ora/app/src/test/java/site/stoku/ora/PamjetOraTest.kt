@@ -139,6 +139,18 @@ class PamjetOraTest {
     }
 
     /** Ora e vogël (Play: "Wear OS small round", 192 dp; WO-V16): ekrani i kodit, që Google e sheh i pari, dhe lista */
+    /** Web v386: ekrani pas një mbylljeje të papritur; raporti ruhet në orë */
+    @Test fun pasRrezimit() {
+        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+        Gabimet.ngaRrezimi(ctx, "main", IllegalStateException("x")); Gabimet.ngaRrezimi(ctx, "main", Error("y"))
+        org.junit.Assert.assertEquals(2, Gabimet.neRadhe(ctx)); org.junit.Assert.assertTrue(Gabimet.uRrezua(ctx))
+        Gabimet.uPa(ctx); org.junit.Assert.assertFalse(Gabimet.uRrezua(ctx)); org.junit.Assert.assertEquals(2, Gabimet.neRadhe(ctx))
+        Gabimet.gjendja.value = "pret"
+        tema { PasRrezimit {} }
+        r.onRoot().captureRoboImage("build/pamjet/ora-pas-rrezimit.png")
+        Gabimet.gjendja.value = "derguar"
+    }
+
     @Test @Config(qualifiers = "w192dp-h248dp-round-xhdpi") fun lidhjaEVogel() {
         Rikthimi.perpara = false // pa kërkesa te serveri
         tema { Lidhja {} }

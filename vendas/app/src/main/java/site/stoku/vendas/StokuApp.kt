@@ -24,22 +24,19 @@ class StokuApp : Application() {
         Njoftimet.krijoKanalin(this)
         // Pas një mbylljeje të papritur: pjesët e tjera nisen vetëm pasi përdoruesi ta ketë parë arsyen (MainActivity),
         // që aplikacioni të mos mbyllet prapë para se të lexohet
-        if (prefsOse("rrezimi_i_fundit", "").isEmpty()) nisModulet()
+        val rrezimi = prefsOse("rrezimi_i_fundit", "")
+        if (rrezimi.isEmpty()) nisModulet()
+        try { Gabimet.nis(this, rrezimi) } catch (e: Exception) { }
     }
 
-    /** Kur aplikacioni mbyllet nga një gabim, arsyeja ruhet dhe tregohet herën tjetër (s'kemi telefon për ta parë ndryshe) */
+    /** Kur aplikacioni mbyllet nga një gabim: raporti i dërgohet administratorit dhe herën tjetër përdoruesit i tregohet (EkraniIRrezimit) */
     private fun ruajRrezimet() {
         val iMeparshmi = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             try {
-                val sw = java.io.StringWriter(); e.printStackTrace(java.io.PrintWriter(sw))
-                val rreshtat = sw.toString().lines().filter { it.isNotBlank() }.map { it.trim() }
-                val zgjedhur = LinkedHashSet<String>()
-                rreshtat.take(10).forEach { zgjedhur.add(it) } // versioni play: emrat e klasave janë të riemërtuar (R8), prandaj më shumë rreshta
-                rreshtat.forEachIndexed { i, r -> if (r.startsWith("Caused by")) rreshtat.drop(i).take(3).forEach { zgjedhur.add(it) } }
-                rreshtat.filter { it.contains("site.stoku") }.take(8).forEach { zgjedhur.add(it) }
-                val tekst = (listOf("thread " + t.name) + zgjedhur).joinToString("\n").take(2500)
-                prefs(this).edit().putString("rrezimi_i_fundit", "versioni " + BuildConfig.VERSION_NAME + "\n" + tekst).commit()
+                // Hyrja 144 (pronari: "gabimet crash mu dergu automatikisht"): raporti te radha, dërgohet vetë (edhe pa u hapur aplikacioni)
+                prefs(this).edit().putString("rrezimi_i_fundit", "po").commit()
+                Gabimet.ngaRrezimi(this, t.name, e)
             } catch (x: Throwable) { }
             iMeparshmi?.uncaughtException(t, e)
         }
@@ -75,17 +72,14 @@ class StokuApp : Application() {
 
         /**
          * Rrjeta e sigurisë për korutinat: një gabim i papritur (p.sh. nga Firebase ose interneti) s'e mbyll më krejt
-         * aplikacionin. Arsyeja ruhet te "gabimi_i_fundit" (Cilësimet, poshtë versionit); kur vjen nga një veprim i
+         * aplikacionin. Gabimet e kodit raportohen vetë (Gabimet.ngaGabimi, Hyrja 144); kur vjen nga një veprim i
          * përdoruesit (meToast) i del "Diçka s'shkoi mirë".
          */
         fun trajtuesi(meToast: Boolean): CoroutineExceptionHandler = CoroutineExceptionHandler { _, e ->
             if (neProve) throw e // testet: gabimi duhet të duket
             android.util.Log.e("Stoku", "gabim i papritur", e)
-            try {
-                val rreshtat = listOf(e.toString()) + e.stackTrace.filter { it.className.startsWith("site.stoku") }.take(6).map { "at $it" }
-                vendosPref("gabimi_i_fundit", "versioni " + BuildConfig.VERSION_NAME + "\n" + rreshtat.joinToString("\n").take(2000))
-            } catch (x: Throwable) { }
-            if (meToast) site.stoku.vendas.ui.Toast.trego("Diçka s'shkoi mirë. Provo përsëri.", 3500)
+            val raportuar = try { Gabimet.ngaGabimi(app, e) } catch (x: Throwable) { false }
+            if (meToast) site.stoku.vendas.ui.Toast.trego(if (raportuar) "Diçka s'shkoi mirë. Na u raportua vetë dhe do ta rregullojmë së shpejti." else "Diçka s'shkoi mirë. Provo përsëri.", if (raportuar) 5000 else 3500)
         }
 
         private const val PREFS = "stoku"

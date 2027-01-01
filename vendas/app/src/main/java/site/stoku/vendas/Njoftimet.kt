@@ -45,6 +45,7 @@ object Njoftimet {
 
     /** Tabi që hapet kur preket njoftimi, nga adresa e web-it ("./index.html#ekipa-njoftimet" → Grupi) */
     fun tabiNgaUrl(url: String): String = when {
+        url.endsWith("#gabimet") -> "gabimet" // Hyrja 144: raporti i ri i një gabimi (administratori)
         url.contains("ekipa") || url.contains("grupi") -> "grupi"
         url.contains("afat") -> "afatet"
         else -> ""

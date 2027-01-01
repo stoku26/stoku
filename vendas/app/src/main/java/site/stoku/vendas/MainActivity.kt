@@ -7,9 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -86,7 +84,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun lexoTabin(i: android.content.Intent?) {
-        i?.getStringExtra(Njoftimet.EXTRA_TABI)?.takeIf { it.isNotEmpty() }?.let { tabiKerkuar.value = it }
+        val t = i?.getStringExtra(Njoftimet.EXTRA_TABI)?.takeIf { it.isNotEmpty() } ?: return
+        if (t != "gabimet") { tabiKerkuar.value = t; return }
+        // Hyrja 144: njoftimi "Gabim i ri" → Cilësimet → Gabimet (faqja lejohet vetëm pasi të lexohet lista)
+        tabiKerkuar.value = "cilesimet"
+        lifecycleScope.launch { try { Gabimet.rifresko(true) } catch (e: Exception) { }; if (Gabimet.lista.value.isNotEmpty()) cilesimiKerkuar.value = "gabimet" }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -125,7 +127,7 @@ class MainActivity : ComponentActivity() {
                 }
                 var rrezimi by remember { mutableStateOf(StokuApp.prefsOse("rrezimi_i_fundit", "")) }
                 Box(Modifier.fillMaxSize()) {
-                    if (rrezimi.isNotEmpty() || !StokuApp.moduletNisur) EkraniIRrezimit(rrezimi) {
+                    if (rrezimi.isNotEmpty() || !StokuApp.moduletNisur) EkraniIRrezimit {
                         StokuApp.vendosPref("rrezimi_i_fundit", ""); rrezimi = ""; StokuApp.nisModulet()
                         Grupi.vendosPerpara(true) // Hyrja 142: onStart kaloi para se të niseshin modulet (prania "Online tani")
                     } else Rrenja(tema) { Opsionet.vendosTemen(it) }
@@ -303,19 +305,26 @@ private fun Tabi(t: String, ik: ImageVector, aktiv: Boolean, shenja: String?, mo
     }
 }
 
-/** Herën e kaluar aplikacioni u mbyll nga një gabim: arsyeja (që përdoruesi ta fotografojë) para se të niset gjithçka tjetër */
+/** Herën e kaluar aplikacioni u mbyll nga një gabim. Hyrja 144 (pronari: "me u njoftu perdoruesi per problemin edhe me tregu qe u dergu edhe me
+ *  thon qe kemi me rregullu se shpejti"): më parë kodi i gabimit që duhej fotografuar. */
 @Composable
-private fun EkraniIRrezimit(teksti: String, vazhdo: () -> Unit) {
+internal fun EkraniIRrezimit(vazhdo: () -> Unit) {
     val n = N
+    val gj by Gabimet.gjendja.collectAsState()
     Box(Modifier.fillMaxSize().background(n.bg).statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) {
-        Column(Modifier.padding(16.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(n.surface).padding(22.dp)) {
-            Text("Aplikacioni u mbyll papritur herën e kaluar", style = tx(19, 700, n.ink))
-            Text("Bëje një foto të këtij ekrani dhe dërgoja zhvilluesit, që ta rregullojë. Pastaj shtyp \"Vazhdo\".",
-                style = tx(14, 400, n.ink2), modifier = Modifier.padding(top = 8.dp))
-            Text(teksti, style = site.stoku.vendas.ui.txMono(10.5f, n.ink3), modifier = Modifier.padding(top = 12.dp).heightIn(max = 420.dp)
-                .verticalScroll(rememberScrollState()))
-            Text("Vazhdo", style = tx(16, 600, n.accentText), modifier = Modifier.align(Alignment.End).padding(top = 14.dp)
-                .clickable(onClick = vazhdo).padding(10.dp))
+        Column(Modifier.padding(20.dp).widthIn(max = 420.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(n.surface).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).background(n.accentTint), contentAlignment = Alignment.Center) {
+                Icon(Ik.Kujdes, null, Modifier.size(28.dp), tint = n.accentText)
+            }
+            Text("Aplikacioni u mbyll papritur", style = tx(20, 700, n.ink, -0.015), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
+            Text("Na vjen keq. Të dhënat e tua janë të ruajtura.", style = tx(15, 400, n.ink2), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            Text(when (gj) {
+                "duke" -> "Po e dërgojmë raportin e problemit…"
+                "pret" -> "S'ka internet tani. Raporti i problemit dërgohet vetë sapo të lidhesh. Do ta rregullojmë së shpejti."
+                else -> "Raporti i problemit u dërgua te ne. Do ta rregullojmë së shpejti."
+            }, style = tx(15, 400, n.ink2), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            site.stoku.vendas.ui.Buton("Vazhdo", vazhdo, Modifier.fillMaxWidth().padding(top = 20.dp))
         }
     }
 }
