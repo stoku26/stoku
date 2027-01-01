@@ -62,6 +62,7 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    - **Web**: `gabimet.js` (radha `stoku:gabimet:radha`, shiriti `#gbShirit`, faqja `#gabimetLista`); dërgon vetëm nga stoku.site (te testet: `__stokuProve.gabimet`).
    - **Android** `Gabimet.kt` (radha `gabimet_radha`, `GabimetJob` me rrjet, ekrani i ri pas rrëzimit në vend të kodit për fotografim, `ui/GabimetUI.kt`); gabimet e ndalura te `StokuApp.trajtuesi` raportohen, përveç atyre të internetit/Firebase. `gabimi_i_fundit` u hoq. **Ora** `Gabimet.kt` + `PasRrezimit`. Emrat e klasave te gjurma janë të shkurtuar nga R8: ktheji me "mapping"-un e AAB-së së atij versioni.
    - Play Console, Data safety: duhet shtuar "Crash logs" (e mbledhur, jo e ndarë) PARA dërgimit të këtij versioni.
+   - `v386.js` dhe `v366.js` varen nga rrjeti: `v386` kërkon rrjet (navigator.onLine), `v366` s'duhet ta arrijë Firebase-in e vërtetë.
    - Testet: `v386.js`, `wp/gabimet-prova.mjs`, `GabimetTest.kt`, `PamjetTest` (pasRrezimit, gabimetFaqja), `PamjetOraTest`. E patestuar në pajisje të vërteta.
 0000000. **v385 (1.83.4) + Android Hyrja 143: rrëzimi te "Afat i ri" kur viti është 100..999 me 4 shifra (31.12.2026; telefoni 1.0.87 [494] u DËRGUA te Play Production, pronari: "2shin")**.
    - Pronari, foto e ekranit të rrëzimit nga 1.0.76: NullPointerException te `AfatiFlete` (AfatetEkrani.kt, `Afatet.ditetDeri(iso)!!`), gjetur me "mapping"-un e AAB-së 483. "31-12-0202" pranohej si datë dhe
