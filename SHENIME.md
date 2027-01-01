@@ -56,15 +56,6 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
-0000000. **20 pamje krejt të ndryshme për Stokun: vetëm skica, asgjë në aplikacion (1.1.2027), PRESIN ZGJEDHJEN E PRONARIT**.
-   Pronari, me foton e rreshtit "Ngjyrat" te PC-ja: "kombinimi ngjyrave bre spom pelqen hiq qysh po doket te stoku si ntel edhe npc ... qomi njo 20 ide
-   jo kombinime ngjyrave po komplet pamje tre kur ndryshojm ngjyra se diqysh identik doket veq pse ngjyrat ndrrojn."
-   Iu dërgua `20-pamje.html` (interaktiv: Ballina dhe Afatet në telefon + kompjuteri, të çelëta dhe të errëta, zemra, "Kopjo"). Burimet: `teste/pamjet/`
-   (`LEXOME.md`; `bash teste/pamjet/gati.sh` e ndërton prapë të njëjtin skedar; shkronjat vijnë nga npm, të gjitha OFL-1.1, pra lejohen edhe në aplikacion).
-   1 Moti, 2 Banka, 3 Rafti, 4 Kalendari, 5 Aeroporti, 6 Metroja, 7 Kroskoti, 8 Fatura, 9 Fletorja, 10 Pazari, 11 Qilimi, 12 Neoni, 13 Luksi, 14 Plastelina,
-   15 Komiku, 16 Forma, 17 Stadiumi, 18 Vetëm shkronja, 19 Loja, 20 Gjeometria.
-   Hapi i radhës (vetëm pasi t'i thotë numrat): të zgjedhurat zëvendësojnë "Ngjyrat" me "Pamja" te web-i (tel + PC) dhe Androidi: forma, shkronja, lista,
-   navigimi dhe sfondi, jo vetëm ngjyra. 5 skedat dhe radha e tyre mbeten. Play vetëm me fjalën e tij.
 0000000. **v386 (1.84.0) + Android Hyrja 144 + ora + Worker 179: gabimet raportohen vetë te administratori (1.1.2027; telefoni 1.0.92 [499] dhe ora 1.0.71 [1000208] u DËRGUAN te Play Production)**.
    - Pronari: "veq kur jan dergu gabime me dal ky opsion te cilesimet e kur ska mu fsheh ... gabimet crash mu dergu automatikisht edhe me u njoftu perdoruesi ... edhe me thon qe kemi me rregullu se shpejti ... e nese ska internet, kur te lidhet".
    - **Worker 179**: `POST /gabimi` (token, `X-Stoku-Ora` ose pa llogari; KUFIRI_IP), `GET /gabimet` dhe `POST /gabimet/fshi` vetëm administratori. Ruhen te Firestore `gabimet/{id}` (pa rregull = vetëm serveri; rregullat s'ndryshuan). I njëjti gabim = një raport me numër. Vlerat nga mesazhi hiqen (`pastroMesazhin`). Maks. 200 raporte, 90 ditë (Cron), 5 njoftime në orë, njoftim vetëm për gabim TË RI (`nl:'gabim'`). `/admin/fshi` e heq emrin nga raportet.
@@ -4437,6 +4428,10 @@ Meqë s'ka akses te Firebase-i i vërtetë as te pajisje fizike, çdo veçori te
 
 ## Gjëra që përdoruesi i ka refuzuar/anuluar shprehimisht (mos i propozo/rikthe pa pyetur)
 
+- **20 pamjet krejt të ndryshme (1.1.2027, vetëm skica, kurrë në aplikacion)**: Moti, Banka, Rafti, Kalendari, Aeroporti, Metroja, Kroskoti, Fatura,
+  Fletorja, Pazari, Qilimi, Neoni, Luksi, Plastelina, Komiku, Forma, Stadiumi, Vetëm shkronja, Loja, Gjeometria (Stoku i "veshur" si diçka tjetër).
+  Pronari: "Katastrof fshi krejta". U fshinë krejt; mos i propozo më, as njërën veç e veç. Mbetet e hapur ankesa e parë: "kombinimi ngjyrave bre spom
+  pelqen hiq qysh po doket te stoku si ntel edhe npc ... diqysh identik doket veq pse ngjyrat ndrrojn". Para provës së radhës merr nga ai shembuj që i pëlqejnë.
 - **Kodi i fjalëkalimit te administratori** (v377, 23.12.2026): kodi shkon vetëm me email te vetë personi.
 - **Animacioni i logos nga barkodi në "stoku."** (v375, 23.12.2026): logoja vetëm e shkruar, pa lëvizje, kudo.
 - **Rinovimi automatik i domenit stoku.site te Hostinger (28.11.2026)**: domeni është "non_renewing", skadon 25.09.2027. Pronari:
