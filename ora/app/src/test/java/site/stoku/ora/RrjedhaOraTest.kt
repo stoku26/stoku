@@ -45,7 +45,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * fiket ekrani, heqja s'humb pa internet dhe produkti s'kthehet kur serveri vonon.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w227dp-h227dp-round-xhdpi", application = Application::class)
+@Config(sdk = [34], qualifiers = "w227dp-h283dp-round-xhdpi", application = Application::class) // +56 dp për shiritat e Robolectric-ut (si te PamjetOraTest)
 class RrjedhaOraTest {
     @get:Rule val r = createComposeRule()
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
@@ -98,6 +98,7 @@ class RrjedhaOraTest {
         srv.start()
         Api.serveri = "http://127.0.0.1:" + srv.address.port
         Rikthimi.perpara = true; Rikthimi.deshtoi = false
+        Api.humbiLidhja(ctx) // "Zhbëj" i testit të mëparshëm mbahet në memorie 2 minuta (Api.kthyer)
         ctx.getSharedPreferences("stoku", Context.MODE_PRIVATE).edit().clear().putBoolean("lidhur", true).commit()
         gjuha("sq") // testet e tjera (StokuOraApp) e lënë anglisht
     }
@@ -376,7 +377,7 @@ class RrjedhaOraTest {
     /** Asnjë ✓ dhe asnjë "s'…" te tekstet e orës (komentet s'numërohen) */
     @Test fun tekstetPaShenjenDhePaShkurtesa() {
         val f = java.io.File("src/main").walkTopDown().filter { it.extension == "kt" || it.extension == "xml" }.toList(); assertTrue("skedarë: " + f.size, f.size > 15)
-        val vargu = Regex("\"(?:[^\"\\\\\\n]|\\\\.)*\"")
+        val vargu = Regex("\"(?:[^\"\\\\\\n]++|\\\\.)*+\"") // pa kthim mbrapa (++, *+): vizatimet te XML-të kanë vargje shumë të gjata
         for (x in f) {
             val t = x.readText(); assertFalse(x.name, t.any { it in "✓✔☑" })
             val pa = t.replace(Regex("/\\*.*?\\*/", RegexOption.DOT_MATCHES_ALL), "").replace(Regex("(?m)(^|[^:\"])//.*$"), "$1")

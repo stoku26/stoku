@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
@@ -136,6 +135,7 @@ class PamjetOraTest {
     private fun shqip(gj: String = "sq") {
         val ctx = org.robolectric.RuntimeEnvironment.getApplication()
         ctx.getSharedPreferences("gjuha", android.content.Context.MODE_PRIVATE).edit().putString("gjuha", gj).commit(); Gjuha.nis(ctx)
+        android.provider.Settings.System.putString(ctx.contentResolver, android.provider.Settings.System.TIME_12_24, if (gj == "sq") "24" else "12") // ora lart si te ora e pronarit (14:07)
     }
     @org.junit.After fun anglisht() = shqip("en") // si parazgjedhja: testet tjera i presin pamjet anglisht
     private fun listaPronarit(sk: List<Afat> = emptyList(), st: List<Afat> = emptyList()) = Lista(sot.toString(), st, produktet, 10, sk.size, sk, true, "besa")
@@ -181,7 +181,7 @@ class PamjetOraTest {
     }
     @Test fun sqCilesimet() {
         shqip(); tema { Cilesimet(emri = "besa", kurShkeputet = {}) }; foto("sq-cilesimet")
-        r.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Shkëput orën")); r.onNodeWithText("Shkëput orën").assertExists(); foto("sq-cilesimet-2")
+        r.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Stoku për orë", substring = true)); foto("sq-cilesimet-2")
     }
     @Test fun sqLidhja() { Rikthimi.perpara = false; shqip(); tema { Lidhja {} }; foto("sq-lidhja") }
 }

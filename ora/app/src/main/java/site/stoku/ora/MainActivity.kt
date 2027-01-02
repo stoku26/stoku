@@ -688,9 +688,6 @@ fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, ku
                     colors = ChipDefaults.chipColors(backgroundColor = Kartela, contentColor = Color.White, secondaryContentColor = Gri, iconColor = Color.White),
                 )
             }
-            if (pyetja.isNotEmpty()) item {
-                Chip(onClick = { kurNdryshon("") }, label = { Text("✕ Pastro") }, colors = ChipDefaults.childChipColors())
-            }
             if (paHyrje) item {
                 Text("Kjo orë nuk e hap dot hyrjen e tekstit.", fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp))
             }
@@ -707,6 +704,10 @@ fun KerkoEkrani(krejt: Krejt?, duke: Boolean, gabim: String?, pyetja: String, ku
                 RreshtiAfatit(a, poshteMeFurnizues(a, if (skaduar) "Skadoi " else ""), ngjyra) { kurPreket(a, sot, skaduar) }
             }
             gabim?.let { g -> item { Text(g, fontSize = 12.sp, color = Kuqe, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) } }
+            // Në fund (2.1.2027): më parë ishte mbi rezultatet dhe produkti i parë i gjetur dilte jashtë ekranit, pa u parë
+            if (pyetja.isNotEmpty()) item {
+                Chip(onClick = { kurNdryshon("") }, label = { Text("✕ Pastro") }, colors = ChipDefaults.childChipColors())
+            }
         }
     }
 }

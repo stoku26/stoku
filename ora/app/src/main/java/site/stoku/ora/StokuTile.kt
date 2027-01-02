@@ -49,10 +49,10 @@ class StokuTile : TileService() {
             "stoku-burimet"
         }
 
-    private fun teksti(t: String, madhesia: Float, ngjyra: Int, trashe: Boolean = false) =
+    private fun teksti(t: String, madhesia: Float, ngjyra: Int, trashe: Boolean = false, rreshta: Int = 2) =
         LayoutElementBuilders.Text.Builder()
             .setText(Gjuha.t(t))
-            .setMaxLines(2)
+            .setMaxLines(rreshta)
             .setMultilineAlignment(LayoutElementBuilders.TEXT_ALIGN_CENTER)
             .setFontStyle(
                 LayoutElementBuilders.FontStyle.Builder()
@@ -87,7 +87,11 @@ class StokuTile : TileService() {
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
         if (!pakVend) kolona.addContent(teksti("STOKU", if (ngjeshur) 12f else 13f, BARDHE, true)).addContent(hapesire(if (ngjeshur) 2f else 4f))
         if (l == null) {
-            kolona.addContent(teksti(if (Api.lidhur(this)) "Nuk ka lidhje" else "Hape Stoku për ta lidhur me telefonin", 15f, GRI))
+            // Gjerësi e kufizuar: me shkronja të mëdha rreshti i parë e prekte gati skajin e rrumbullakët
+            kolona.addContent(
+                LayoutElementBuilders.Box.Builder().setWidth(dp(lartesia * 0.76f))
+                    .addContent(teksti(if (Api.lidhur(this)) "Nuk ka lidhje" else "Hape Stoku për ta lidhur me telefonin", 15f, GRI, rreshta = 3)).build()
+            )
         } else {
             kolona.addContent(teksti(l.sot.size.toString(), if (ngjeshur) 34f else 52f, if (l.sot.isEmpty()) GJELBER else VERDHE, true))
                 .addContent(teksti(if (l.sot.size == 1) "skadon sot" else "skadojnë sot", if (ngjeshur) 14f else 17f, BARDHE, true))
