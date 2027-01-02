@@ -152,7 +152,7 @@ class PamjetOraTest {
         rreshqit(2); foto("sq-e-levizur-2")
     }
     @Test @Config(fontScale = 1.3f) fun sqELevizurShkronjaTeMedha() = sqELevizur()
-    /** Këtë javë: kartat me barkod; edhe një produkt pa emër (emri është vetë barkodi: s'shkruhet dy herë) */
+    /** Këtë javë; edhe një produkt pa emër (emri është vetë barkodi) */
     @Test fun sqKeteJave() { kryesorja(listaPronarit()); rreshqit(4); foto("sq-kete-jave"); rreshqit(6); foto("sq-pa-emer") }
     @Test @Config(fontScale = 1.3f) fun sqKeteJaveShkronjaTeMedha() = sqKeteJave()
     @Test fun sqSot() { kryesorja(listaPronarit(st = listOf(Afat("t1", "Bukë e bardhë 500g", "3830001234563", d(0), 8)))); foto("sq-skadon-sot") }

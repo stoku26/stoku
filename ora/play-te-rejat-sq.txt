@@ -1,4 +1,4 @@
-• Barkodi del te çdo kartë e produktit, pa e hapur.
+• Kur e hap produktin, barkodi ka rreshtin e vet dhe lexohet lehtë.
 • Ora lart nuk shkruhet më mbi produkte kur lëviz listën.
 • Pa internet lista ndahet sipas datës së sotme, dhe rifreskohet vetë kur kthehet lidhja.
 • Kërkimi gjen edhe me një pjesë të barkodit ose me disa fjalë.

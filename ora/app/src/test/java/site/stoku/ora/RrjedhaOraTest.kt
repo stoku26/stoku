@@ -253,12 +253,12 @@ class RrjedhaOraTest {
         } finally { gjuha("sq") }
     }
 
-    // ---------- 2.1.2027 (pronari: "Hiqja bre qat shenj tick kudo ... bone nuk skadon ... qit barkodin nfusha pa kliku ... gjej gjdo bugs") ----------
+    // ---------- 2.1.2027 (pronari: "Hiqja bre qat shenj tick kudo ... bone nuk skadon ... gjej gjdo bugs"; barkodi: "veq me kliko nto e me pa") ----------
 
-    /** Barkodi shihet te karta, pa hyrë te produkti; te produkti në rresht më vete; asnjë ✓ */
-    @Test fun barkodiTeKarta() {
+    /** Barkodi shihet vetëm kur hapet produkti (rresht më vete), jo te kartat e listës; asnjë ✓ */
+    @Test fun barkodiVetemTeProdukti() {
         hapListen()
-        assertTrue("te lista", ka("3891")); assertTrue(ka("3892")); assertFalse(ka("✓", true))
+        assertTrue(ka("Mars 51g")); assertFalse("te lista s'ka barkod", ka("389", true)); assertFalse(ka("✓", true))
         r.onNodeWithText("Mars 51g").performClick(); r.waitForIdle()
         assertTrue(ka("3891")); assertTrue(ka("Skadoi më " + dataShkurt(d(-2)) + " · 3 copë")); assertTrue(ka("E hoqa nga rafti")); assertFalse(ka("✓", true))
         r.onNodeWithText("E hoqa nga rafti").performClick(); r.waitForIdle()
@@ -356,7 +356,7 @@ class RrjedhaOraTest {
         assertEquals("", l[2].barkodiVec); assertEquals("5901234123457", l[0].barkodiVec)
         assertEquals(200, kerko((1..200).map { Afat("$it", "Kos $it", "", d(1), 1) }, "kos").size)
         r.setContent { KerkoEkrani(Krejt(sot.toString(), d(7), d(30), l), false, null, "5901 234", {}, kurPreket = { _, _, _ -> }) }
-        r.waitForIdle(); assertTrue(ka("1 produkt")); assertTrue(ka("5901234123457")); foto("sq-kerkimi")
+        r.waitForIdle(); assertTrue(ka("1 produkt")); assertTrue(ka("Jaffa Plus Dredhëz 2L")); assertFalse(ka("5901234123457")); foto("sq-kerkimi")
     }
 
     /** "Shkëput orën": konfirmimi vlen 5 sekonda, pastaj prekja e parë s'e shkëput më */
