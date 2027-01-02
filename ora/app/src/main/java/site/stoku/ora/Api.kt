@@ -26,7 +26,7 @@ import java.util.TimeZone
 
 // v241: marketi = emri i marketit (`mk`), kur përdoruesi punon në disa markete (merchandiserët)
 data class Afat(val id: String, val emri: String, val barkodi: String, val data: String, val sasia: Int?, val furnizuesi: String = "", val marketi: String = "") {
-    /** Barkodi si rresht më vete te karta dhe te produkti; "" kur vetë emri është barkodi (produkt pa emër) */
+    /** Barkodi si rresht më vete te faqja e produktit; "" kur vetë emri është barkodi (produkt pa emër) */
     val barkodiVec: String get() = if (barkodi.isBlank() || barkodi == emri) "" else barkodi
 }
 

@@ -561,7 +561,7 @@ private fun TekstNeMes(t: String) = Text(t, fontWeight = FontWeight.Bold, textAl
 
 // Kartela e produktit si te telefoni: e kuqe kur ka skaduar, e verdhë kur skadon së shpejti (ngjyrat s'varen nga Pamja).
 // Emri, furnizuesi dhe marketi shkruhen siç janë (perkthe = false): në anglisht "Mars 51g" dilte "March 51g".
-// Barkodi (pronari, 2.1.2027: "a mujna me qit barkodin nfusha pa kliku nto per me e pa"): rresht më vete, shifrat krejt.
+// Pa barkod (pronari, 2.1.2027, e pa te karta dhe s'e deshi: "Veq hiqja barkodin leje qysh u kon veq me kliko nto e me pa"): vetëm te Detaji.
 @Composable
 fun RreshtiAfatit(a: Afat, poshte: String, ngjyra: Color, kurPreket: () -> Unit) {
     val kuq = ngjyra == Kuqe
@@ -571,12 +571,7 @@ fun RreshtiAfatit(a: Afat, poshte: String, ngjyra: Color, kurPreket: () -> Unit)
         modifier = Modifier.fillMaxWidth(),
         onClick = kurPreket,
         label = { Text(a.emri, maxLines = 3, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, color = Color.White, perkthe = false) },
-        secondaryLabel = {
-            Column {
-                Text(poshte, maxLines = 3, overflow = TextOverflow.Ellipsis, color = dyte, perkthe = false)
-                if (a.barkodiVec.isNotEmpty()) Text(a.barkodiVec, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Color(0xFFD7DBE0), perkthe = false)
-            }
-        },
+        secondaryLabel = { Text(poshte, maxLines = 3, overflow = TextOverflow.Ellipsis, color = dyte, perkthe = false) },
         icon = { Box(Modifier.size(10.dp).background(ngjyra, CircleShape)) },
         colors = ChipDefaults.chipColors(
             backgroundColor = if (kuq) Color(0xFF3A1513) else if (gjelber) Color(0xFF0E2A1A) else Color(0xFF33280A),
@@ -833,7 +828,7 @@ fun celesaUnike(prefiks: String, l: List<Afat>): List<String> {
     }
 }
 
-/** Produktet e sotme: sasia nën emër (data është në titull); barkodi ka rreshtin e vet */
+/** Produktet e sotme: sasia nën emër (data është në titull); barkodi vetëm te Detaji */
 fun pershkrimi(a: Afat): String = (if (a.marketi.isNotBlank()) a.marketi + " · " else "") + Gjuha.t(a.sasia?.let { "$it copë" } ?: "Skadon sot")
 
 fun dataShkurt(iso: String): String {

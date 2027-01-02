@@ -1,4 +1,4 @@
-• The barcode is now on every product card: no need to open the product.
+• Open a product to see its barcode on its own line, easy to read.
 • The time no longer covers the products when you scroll.
 • Without internet the list still follows today's date, and it refreshes by itself when the connection returns.
 • Search finds products by part of the barcode or by several words.

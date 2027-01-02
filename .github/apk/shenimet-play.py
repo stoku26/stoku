@@ -68,7 +68,7 @@ FUNDIT = os.environ.get('PLAY_FUNDIT') or sys.exit('Mungon PLAY_FUNDIT')
 rrenja = 'vendas' if lloji == 'tel' else 'ora'
 ka, shen = telefoni() if lloji == 'tel' else ora()
 kodi = [x for x in (git('diff', '--name-only', FUNDIT, 'HEAD', '--', rrenja) or '').split()
-        if not re.search(r'/src/test[A-Za-z]*/|/assets/en\.json$|\.md$|/play-te-rejat(-sq)?\.txt$', x)]
+        if not re.search(r'^vendas/play/|/src/test[A-Za-z]*/|/assets/en\.json$|\.md$|/play-te-rejat(-sq)?\.txt$', x)]  # vendas/play = pamjet e dyqanit, jo aplikacioni
 publiko = os.environ.get('PUBLIKO') == 'po' and os.environ.get('GITHUB_REF') == 'refs/heads/main'  # edhe "Run workflow" me dorë
 if (kodi or publiko) and not ka:
     m = 'Ka version për Play (%s), por asnjë shënim të ri: shkruaj çka ka të re te %s' % (kodi[0] if kodi else 'nisur me dorë', TER if lloji == 'tel' else ' dhe '.join(ORA.values()))
