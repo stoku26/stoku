@@ -52,6 +52,7 @@ Përditësoje në të njëjtin PR me çdo ndryshim domethënës.
   CSP në meta të 8 faqeve (edhe `kushtet.html` v346, `privacy.html`/`terms.html` v358) + rreshti `CSP_CLOUDFLARE` te SHENIME + pronari e ndryshon rregullën "siguria" te Cloudflare.
 - Ora e dorës: pa fusha teksti brenda aplikacionit (hyrja e sistemit, RemoteInput).
 - Ora e dorës (pronari, 2.1.2027): asnjë shenjë ✓ dhe "nuk …", jo "s'…", te tekstet; barkodi shihet VETËM kur hapet produkti, jo te kartat (e provoi dhe e hoqi).
+- "nuk skadon", jo "s'skadon" (pronari, 2.1.2027: "Po boni kudo"): kudo në web, telefon dhe orë; `v387.js` e ndal kthimin.
 - Mos i ndrysho identifikuesit `stoku:ekipa:*`, grupin "ekipa", `anetaret`. Adresa e PC-së është `#/grupi` (`#/grupi/koleget`, v309);
   `#/ekipa/anetaret` dhe `#/ekipa...` duhet të punojnë gjithmonë.
 - Emrat e përdoruesve (`emrat/{emri}`) mbeten të llogarisë; lirohen vetëm kur administratori e fshin llogarinë (v309).
@@ -71,8 +72,8 @@ Përditësoje në të njëjtin PR me çdo ndryshim domethënës.
 5. Hyrje e re në krye të listës `0000000.` te `SHENIME.md`.
 6. `node teste/gjej-vizat.js index.html pc.html app-tel.js app-pc.js fillimi-tel.js fillimi-pc.js firebase-tel.js
    firebase-pc.js versioni.js porta.js afatet.js privatesia.html kushtet.html privacy.html terms.html 404.html android.html` duhet të japë "gjithsej 0".
-7. Regresioni i plotë: `bash teste/regresioni.sh > teste/regresioni-vNNN.txt` (rreth 30 min, në sfond); krahasoje me
-   të fundit. Mos i ndrysho skedarët ndërsa punon.
+7. Regresioni i plotë: pas commit-it `bash teste/regresioni-shpejt.sh > teste/regresioni-vNNN.txt` (8 pjesë njëkohësisht, rreth 8 min, në sfond);
+   krahasoje me të fundit. Një nga një: `bash teste/regresioni.sh` (rreth 30 min; mos i ndrysho skedarët ndërsa punon).
 8. Commit, push, PR (përshkrim shqip), merge me SHA-në e plotë, sinkronizo degën me main, prit deploy-in e Pages.
 
 Ndryshimet vetëm në `vendas/` ose `ora/` (Kotlin): pa version të web-it, vetëm shënim te SHENIME; AAB-të i ndërton

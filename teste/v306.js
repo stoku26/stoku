@@ -1,6 +1,6 @@
 // v306 (kontrolli i plotë i projektit): (1) njoftimi ditor s'ndizej kurrë vetë te web-i për ata që e kishin lejen e njoftimeve:
 // kushti kontrollohej kur ngarkohej faqja, para Firebase-it (përdoruesi = null). Tani pas 4 s dhe pas çdo hyrjeje.
-// (2) VERSIONI_WORKER 172 (si Android), (3) teksti "s'skadon dhe s'ka skaduar", (4) "Zgjidh marketin" me pozicionin e fundit,
+// (2) VERSIONI_WORKER 172 (si Android), (3) teksti "nuk skadon dhe nuk ka skaduar" (v387), (4) "Zgjidh marketin" me pozicionin e fundit,
 // (5) PC: marketet te dëgjuesi "storage" dhe te fshirjet e pa dërguara, kalendari i Grupit pa "Unë e hoqa" pa lejen.
 const pw = require('./pw.js'); pw.meNjoftime = true;
 const { chromium } = pw;
@@ -16,7 +16,7 @@ const PUSH = 'https://stoku-push.mendurb.workers.dev';
   const vW = (wk.match(/VERSIONI_WORKER = (\d+)/) || [])[1], vE = (ek.match(/VERSIONI_WORKER: (\d+)/) || [])[1];
   const vK = (lexo('vendas/app/src/main/java/site/stoku/vendas/Push.kt').match(/VERSIONI_WORKER = (\d+)/) || [])[1];
   ok(vW && vW === vE && vE === vK, '0. VERSIONI_WORKER i njëjtë: Worker, ekipa.js, Android', [vW, vE, vK]);
-  ok(/s\\'skadon dhe s\\'ka skaduar asnjë produkt/.test(tel) && !/Sot s\\'skadon asnjë produkt, prandaj/.test(tel), '0. teksti i njoftimit ditor përmend të skaduarat');
+  ok(/nuk skadon dhe nuk ka skaduar asnjë produkt/.test(tel) && !/Sot nuk skadon asnjë produkt, prandaj/.test(tel), '0. teksti i njoftimit ditor përmend të skaduarat');
   ok(/\$\('mkZgjidh'\)\.addEventListener\('click', function \(\) \{ hapZgjedhjenEMarketit\(pozEFundit\(\)\); \}\)/.test(tel), '0. "Zgjidh marketin" s\'e jep klikimin si pozicion');
   ok(/MK\.KEY_LISTA\]\.indexOf\(e\.key\)/.test(pc) && /\['produktet', 'foldera', 'afatet', 'marketet'\]\.some/.test(pc), '0. PC: marketet te "storage" dhe te fshirjet');
   ok(/else if \(st === 'skaduar' && ekLejohetHeqja\(a\)\) \{ \/\/ v306/.test(pc), '0. PC: kalendari kontrollon lejen e heqjes');

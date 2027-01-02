@@ -106,7 +106,7 @@ private fun tekstiIServerit(st: Push.Statusi, ora: String): Pair<String, Boolean
             val rez = im["rez"] as? String
             var t: String; var keq = false
             if (sot && rez == "derguar") t = "✓ Sot njoftimi u dërgua në " + oraNga((im["kohaRez"] as? Number)?.toLong() ?: tani) + "."
-            else if (sot && rez == "asgje") t = "✓ Serveri punon. Sot s'skadon dhe s'ka skaduar asnjë produkt, prandaj s'erdhi njoftim."
+            else if (sot && rez == "asgje") t = "✓ Serveri punon. Sot nuk skadon dhe nuk ka skaduar asnjë produkt, prandaj nuk erdhi njoftim."
             else if (sot && rez != null) { keq = true; t = "Sot njoftimi s'u dorëzua në telefon ($rez). Fike dhe ndize sërish \"Njoftimi ditor\"." }
             else t = "✓ Serveri punon. Njoftimi i radhës: " + (if (sot) "nesër" else "sot ose nesër") + " në " + ora + "."
             if ((im["afatet"] as? Number)?.toInt() == 0) t += " (Serveri s'ka ende listën e afateve: hape Stoku-n një herë.)"

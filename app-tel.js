@@ -2243,7 +2243,7 @@
       keq = false;
       var sot = im.dita === sotIso();
       if (sot && im.rez === 'derguar') t = '✓ Sot njoftimi u dërgua në ' + oraNga(im.kohaRez) + '.';
-      else if (sot && im.rez === 'asgje') t = '✓ Serveri punon. Sot s\'skadon dhe s\'ka skaduar asnjë produkt, prandaj s\'erdhi njoftim.';
+      else if (sot && im.rez === 'asgje') t = '✓ Serveri punon. Sot nuk skadon dhe nuk ka skaduar asnjë produkt, prandaj nuk erdhi njoftim.';
       else if (sot && im.rez) { keq = true; t = 'Sot njoftimi s\'u dorëzua në telefon (' + im.rez + '). Fike dhe ndize sërish "Njoftimi ditor".'; }
       else t = '✓ Serveri punon. Njoftimi i radhës: ' + (sot ? 'nesër' : 'sot ose nesër') + ' në ' + o.ora + '.';
       if (im.afatet === 0) t += ' (Serveri s\'ka ende listën e afateve: hape Stoku-n një herë.)';

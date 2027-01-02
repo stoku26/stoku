@@ -870,7 +870,7 @@
       if (nr.skaduar) pjeset.push([nr.skaduar === 1 ? '1 produkt ka skaduar' : nr.skaduar + ' produkte kanë skaduar', 'bl-exp']);
       if (nSot) pjeset.push([nSot === 1 ? '1 produkt skadon sot' : nSot + ' produkte skadojnë sot', '']);
       if (nNeser) pjeset.push([pjeset.length ? nNeser + ' nesër' : (nNeser === 1 ? '1 produkt skadon nesër' : nNeser + ' produkte skadojnë nesër'), 'bl-near']);
-      if (!pjeset.length) pjeset.push(['Asnjë produkt s\'skadon sot as nesër', 'bl-ok']);
+      if (!pjeset.length) pjeset.push(['Asnjë produkt nuk skadon sot as nesër', 'bl-ok']);
       pjeset.forEach(function (x, k) { if (k) fj.appendChild(document.createTextNode(', ')); fj.appendChild(blEl('span', x[1], x[0])); });
     } else fj.textContent = meMall ? num(Object.keys(produktet).length) + ' produkte në mall' : 'Mirë se erdhe';
     majtas.appendChild(fj);
@@ -4725,7 +4725,7 @@
       var dd = AF.ditetDeri(a.data); return dd !== null && dd <= 7;
     }).sort(AF.krahaso);
     if (!gati) { bosh.textContent = 'Duke ngarkuar afatet e grupit…'; bosh.classList.remove('fsheh'); return ekPultAnetaret(anetaret); }
-    if (!lista.length) { bosh.textContent = 'Asgjë për të bërë: asnjë produkt i skaduar dhe asgjë s\'skadon këtë javë.'; bosh.classList.remove('fsheh'); }
+    if (!lista.length) { bosh.textContent = 'Asgjë për të bërë: asnjë produkt i skaduar dhe asgjë nuk skadon këtë javë.'; bosh.classList.remove('fsheh'); }
     else bosh.classList.add('fsheh');
     var frag = document.createDocumentFragment();
     lista.slice(0, 15).forEach(function (x) { frag.appendChild(ekRreshtAfati(x, true, true)); });
@@ -5062,7 +5062,7 @@
     if (!ekV.kal.dita) { $('ekKalDitaTitulli').textContent = 'Zgjidh një ditë'; d.appendChild(el('div', 'bosh-mesazh', 'Kliko një ditë te kalendari për t\'i parë afatet e saj.')); return; }
     var lista = te.filter(function (a) { return a.data === ekV.kal.dita; }).sort(AF.krahaso);
     $('ekKalDitaTitulli').textContent = AF.formato(ekV.kal.dita) + ' · ' + (lista.length ? lista.length + (lista.length === 1 ? ' afat' : ' afate') : 'asnjë afat');
-    if (!lista.length) { d.appendChild(el('div', 'bosh-mesazh', 'Asnjë produkt s\'skadon këtë ditë.')); return; }
+    if (!lista.length) { d.appendChild(el('div', 'bosh-mesazh', 'Asnjë produkt nuk skadon këtë ditë.')); return; }
     lista.forEach(function (a) {
       var st = AF.statusi(a);
       var rr = el('div', 'ek-dita-rresht ' + st);
@@ -5850,7 +5850,7 @@
       x.addEventListener('click', function (ev) { ev.stopPropagation(); fn(); });
       tv.appendChild(x); tv.appendChild(document.createTextNode(' '));
     }
-    // "U hoq" vlen vetëm për produktet e skaduara — ato që ende s'kanë skaduar s'hiqen nga rafti
+    // "U hoq" vlen vetëm për produktet e skaduara — ato që ende nuk kanë skaduar nuk hiqen nga rafti
     var lejaNdr = leja('afatetNdrysho');
     if (st === 'skaduar' && lejaNdr) b('Shëno të hequr', 'kuqe', function () { shenoHequr([a.id]); }, 'Shëno që produkti u hoq nga rafti/pozita');
     else if (st === 'hequr' && lejaNdr) b('↺ Rikthe', 'dyte', function () { riktheAktiv(a.id); });
