@@ -61,8 +61,9 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
      (`NjoftimetUI.kt`), "Çfarë ka të re" dhe çelësat e `perkthimi/en.json` (anglishtja e njëjtë). MOS i rikthe: `v387.js` i kërkon te krejt skedarët (web, `vendas/`, `ora/`, Worker, fjalori; SHENIME jo).
    - Vetëm fjalët e skadimit: "s'…" te fjalitë e tjera (rreth 340 tekste: "s'u ruajt", "s'ka internet") mbetën si ishin, se pronari s'i përmendi. Te ora janë krejt "nuk …".
    - Me këtë version hynë te `perkthimi-en.js` edhe tekstet e reja të orës (`pa-web`).
-   - **`teste/regresioni-shpejt.sh`**: krejt testet e `regresioni.sh` në 8 pjesë njëkohësisht (rreth 8 min në vend të 30), secila me kopjen e commit-it dhe rrjetin e vet
+   - **`teste/regresioni-shpejt.sh`**: krejt testet e `regresioni.sh` në 8 pjesë njëkohësisht (rreth 15 min në vend të 30), secila me kopjen e commit-it dhe rrjetin e vet
      (`unshare -n`, pa internet); ai që s'kalon provohet edhe një herë vetëm, me internet ("(vetëm)"). Testi i ri shtohet, si gjithmonë, te lista e `regresioni.sh`.
+   - Regresioni v387: 218 teste OK. Pesë kaluan vetëm në provën e dytë: `v386`, `v252`, `v351`, `skedaret-e2e-v229` (duan internet) dhe `v263` (kamera, 1,5 sekonda: nga ngarkesa).
 0000000. **Ora: pa ✓, "nuk skadon" dhe kontrolli i plotë (2.1.2027; PA version të web-it; GATI te `main`, te Play PRET FJALËN E PRONARIT)**.
    - Pronari, me foto të orës: "Hiqja bre qat shenj tick kudo ... s'skadon shum lew po tingllon bone nuk skadon ... a mujna me qit barkodin nfusha pa kliku nto ... gjej gjdo bugs, gabime e permirsime te nevojshme edhe rregulloji ... nfund nuk e qojm ne play veq e rujm tkallxoj kur me qu une vet".
    - **Kërkesat**: asnjë ✓ në orë (kartat, butonat, shiriti); "s'…" i shkurtuar u bë "nuk …" te krejt tekstet e orës (`RrjedhaOraTest.tekstetPaShenjenDhePaShkurtesa` e ndal kthimin); MOS i rikthe ✓ te ora.
@@ -4390,7 +4391,7 @@ Android: pref-i `logo_skanuar` u hoq, në vend të tij `SkanimiILogos.kokaLuajti
 Meqë s'ka akses te Firebase-i i vërtetë as te pajisje fizike, çdo veçori testohet me **Playwright**:
 
 - **v240: krejt testet janë te `teste/`** (më parë në scratchpad-in e sesionit, që humbte në çdo bisedë të re):
-  `bash teste/regresioni.sh > teste/regresioni-vNNN.txt` (rreth 30 min; v387: `regresioni-shpejt.sh`, rreth 8 min). Herën e parë: `(cd teste/npm && npm ci)` dhe
+  `bash teste/regresioni.sh > teste/regresioni-vNNN.txt` (rreth 30 min; v387: `regresioni-shpejt.sh`, rreth 15 min). Herën e parë: `(cd teste/npm && npm ci)` dhe
   `(cd teste/wp && npm ci)`. Serveri `teste/server-cloudflare.py` (8765) i shton header-at e Cloudflare (CSP nga
   `CSP_CLOUDFLARE` më lart); `teste/keq/` (8766) është faqja "e huaj" për testin e iframe-it. Testet e reja shkojnë
   te `teste/` dhe te lista e `regresioni.sh`; dalja (`*.png`, `r5-*.txt`) është te `.gitignore`. Shtigjet janë
