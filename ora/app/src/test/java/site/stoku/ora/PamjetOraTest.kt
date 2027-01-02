@@ -4,11 +4,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
@@ -161,7 +159,7 @@ class PamjetOraTest {
     @Test fun sqBosh() { kryesorja(Lista(sot.toString(), emptyList(), emptyList(), 0, 0, emptyList(), true, "besa")); foto("sq-bosh") }
     @Test fun sqPaInternet() {
         kryesorja(listaPronarit(teSkaduara).copy(eMarre = d(-1)), LISTA_E_VJETER); foto("sq-lista-e-vjeter")
-        r.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(LISTA_E_VJETER)); foto("sq-lista-e-vjeter-fundi")
+        r.shko(LISTA_E_VJETER); foto("sq-lista-e-vjeter-fundi")
     }
     @Test fun sqGrupi() {
         shqip(); tema { ListaEGrupit("8 DERI 30 DITË", AfatAfer, produktet.mapIndexed { i, a -> a.copy(data = d(9L + i), furnizuesi = "Vita Sh.p.k", marketi = "Viva Fresh") }, false, null) {} }
@@ -181,7 +179,7 @@ class PamjetOraTest {
     }
     @Test fun sqCilesimet() {
         shqip(); tema { Cilesimet(emri = "besa", kurShkeputet = {}) }; foto("sq-cilesimet")
-        r.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Stoku për orë", substring = true)); foto("sq-cilesimet-2")
+        rreshqit(5); foto("sq-cilesimet-2") // rreshti i fundit: versioni
     }
     @Test fun sqLidhja() { Rikthimi.perpara = false; shqip(); tema { Lidhja {} }; foto("sq-lidhja") }
 }

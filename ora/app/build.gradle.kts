@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -58,7 +60,8 @@ android {
             all {
                 it.systemProperty("robolectric.graphicsMode", "NATIVE")
                 it.systemProperty("roborazzi.test.record", "true")
-                it.testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } // arsyeja te log-u i CI-së
+                it.timeout.set(Duration.ofMinutes(8)) // zgjasin rreth 1 minutë: një test i ngecur s'e mban CI-në me orë (2.1.2027)
+                it.testLogging { events("started", "failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } // arsyeja te log-u i CI-së
             }
         }
     }

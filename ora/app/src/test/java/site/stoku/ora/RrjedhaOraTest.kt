@@ -4,14 +4,11 @@ import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.test.core.app.ApplicationProvider
@@ -115,8 +112,7 @@ class RrjedhaOraTest {
     private fun ka(t: String, pjese: Boolean = false) = r.onAllNodesWithText(t, substring = pjese).fetchSemanticsNodes().isNotEmpty()
     private fun hiqe(emri: String) { r.onNodeWithText(emri).performClick(); r.waitForIdle(); r.onNodeWithText("E hoqa nga rafti").performClick() }
     private fun prit(kushti: () -> Boolean) = r.waitUntil(10_000, kushti)
-    private fun shko(t: String) { r.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(t)); r.waitForIdle() }
-    private fun prek(t: String) { shko(t); r.onNodeWithText(t).performClick() }
+    private fun prek(t: String) { r.shko(t); r.onNodeWithText(t).performClick() }
 
     @Test fun pasHeqjesListaMenjehereDheZhbejIkenPas3s() {
         hapListen()
@@ -214,14 +210,14 @@ class RrjedhaOraTest {
 
     @Test fun hiqiTeGjithaMeZhbej() {
         hapListen()
-        r.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Hiqi të gjitha nga rafti"))
+        r.shko("Hiqi të gjitha nga rafti")
         r.onNodeWithText("Hiqi të gjitha nga rafti").performClick(); r.waitForIdle()
         r.onNodeWithText("Po, i hoqa të gjitha").performClick(); r.waitForIdle()
         assertFalse(ka("Mars 51g")); assertFalse(ka("Jogurt 150g"))
         prit { postimet.isNotEmpty() }
         assertEquals("një kërkesë për krejt", listOf("a1", "a2"), postimet[0].getJSONArray("ids").let { a -> (0 until a.length()).map { a.getString(it) } }.sorted())
         r.onNodeWithText("Zhbëj", substring = true).performClick(); r.waitForIdle()
-        r.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("KANË SKADUAR · 2"))
+        r.shko("Mars 51g")
         assertTrue(ka("Mars 51g") && ka("Jogurt 150g") && ka("KANË SKADUAR · 2"))
         prit { Api.neRadhe(ctx) == 0 }; assertTrue(synchronized(hequr) { hequr.isEmpty() })
     }
@@ -286,7 +282,7 @@ class RrjedhaOraTest {
         r.setContent { ListaEkrani(kurShkeputet = {}, kurHumbetLidhja = {}) }
         prit { ka("Pa lidhje · lista e " + dataShkurt(d(-1))) }
         assertTrue(ka("KANË SKADUAR · 2")); assertTrue(ka("Px")); foto("sq-lista-e-djeshme")
-        r.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("SKADON SOT · 1"))
+        r.shko("SKADON SOT · 1")
     }
 
     /** Pa internet dhe pa listë të ruajtur: s'shkruan "SKADOJNË SOT · 0"; kur kthehet lidhja, lista merret */
@@ -305,7 +301,7 @@ class RrjedhaOraTest {
         krejt = (1..75).map { Triple("k$it", "Produkti $it", -1L - it % 5) }
         r.setContent { ListaEkrani(kurShkeputet = {}, kurHumbetLidhja = {}) }
         prit { ka("KANË SKADUAR · 75") }
-        r.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Hiqi të gjitha nga rafti"))
+        r.shko("Hiqi të gjitha nga rafti")
         assertTrue(ka("75 të skaduara"))
         r.onNodeWithText("Hiqi të gjitha nga rafti").performClick(); r.waitForIdle(); foto("sq-hiqi-krejt")
         r.onNodeWithText("Po, i hoqa të gjitha").performClick(); r.waitForIdle()
