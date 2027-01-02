@@ -72,8 +72,8 @@ Përditësoje në të njëjtin PR me çdo ndryshim domethënës.
 5. Hyrje e re në krye të listës `0000000.` te `SHENIME.md`.
 6. `node teste/gjej-vizat.js index.html pc.html app-tel.js app-pc.js fillimi-tel.js fillimi-pc.js firebase-tel.js
    firebase-pc.js versioni.js porta.js afatet.js privatesia.html kushtet.html privacy.html terms.html 404.html android.html` duhet të japë "gjithsej 0".
-7. Regresioni i plotë: `bash teste/regresioni.sh > teste/regresioni-vNNN.txt` (rreth 30 min, në sfond); krahasoje me
-   të fundit. Mos i ndrysho skedarët ndërsa punon.
+7. Regresioni i plotë: pas commit-it `bash teste/regresioni-shpejt.sh > teste/regresioni-vNNN.txt` (8 pjesë njëkohësisht, rreth 8 min, në sfond);
+   krahasoje me të fundit. Një nga një: `bash teste/regresioni.sh` (rreth 30 min; mos i ndrysho skedarët ndërsa punon).
 8. Commit, push, PR (përshkrim shqip), merge me SHA-në e plotë, sinkronizo degën me main, prit deploy-in e Pages.
 
 Ndryshimet vetëm në `vendas/` ose `ora/` (Kotlin): pa version të web-it, vetëm shënim te SHENIME; AAB-të i ndërton

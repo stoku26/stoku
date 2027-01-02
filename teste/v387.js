@@ -30,8 +30,8 @@ ok(kt.includes(T.serveri) && tel.includes(T.serveri), '1. telefoni: i njëjti te
     F.S.docs.set('grupet/g1/anetaret/u1', { emri: 'arta', roli: 'pronar', hyriSe: tani });
     F.S.docs.set('grupet/g1/anetaret/u2', { emri: 'besa', roli: 'anetar', hyriSe: tani });
     F.S.docs.set('dyqane/u1', { app: 'stoku', version: 3, foldera: [], produktet: [], fshira: {}, afatet: [] });
-    const ctx = await b.newContext(pc ? { viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' }
-      : { userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile', viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    const ctx = await b.newContext(Object.assign({ serviceWorkers: 'block', deviceScaleFactor: process.env.PAMJE ? 2 : 1 }, pc ? { viewport: { width: 1440, height: 900 } }
+      : { userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile', viewport: { width: 390, height: 844 } }));
     await ctx.route(u => !u.href.startsWith(B), r => r.abort());
     await F.lidh(ctx, 'u1', 'arta@stoku-app.local', pc ? 'pc' : 'tel');
     await ctx.addInitScript(x => { try { localStorage.setItem('stoku:gjuha', x); localStorage.setItem('stoku:njoftimet:jo-tani', String(Date.now())); } catch (e) { /* ok */ } }, gj);
