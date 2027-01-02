@@ -52,6 +52,7 @@ Përditësoje në të njëjtin PR me çdo ndryshim domethënës.
   CSP në meta të 8 faqeve (edhe `kushtet.html` v346, `privacy.html`/`terms.html` v358) + rreshti `CSP_CLOUDFLARE` te SHENIME + pronari e ndryshon rregullën "siguria" te Cloudflare.
 - Ora e dorës: pa fusha teksti brenda aplikacionit (hyrja e sistemit, RemoteInput).
 - Ora e dorës (pronari, 2.1.2027): asnjë shenjë ✓ dhe "nuk …", jo "s'…", te tekstet; barkodi shihet VETËM kur hapet produkti, jo te kartat (e provoi dhe e hoqi).
+- "nuk skadon", jo "s'skadon" (pronari, 2.1.2027: "Po boni kudo"): kudo në web, telefon dhe orë; `v387.js` e ndal kthimin.
 - Mos i ndrysho identifikuesit `stoku:ekipa:*`, grupin "ekipa", `anetaret`. Adresa e PC-së është `#/grupi` (`#/grupi/koleget`, v309);
   `#/ekipa/anetaret` dhe `#/ekipa...` duhet të punojnë gjithmonë.
 - Emrat e përdoruesve (`emrat/{emri}`) mbeten të llogarisë; lirohen vetëm kur administratori e fshin llogarinë (v309).

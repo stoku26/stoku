@@ -21,6 +21,9 @@
   'use strict';
 
   var LISTA = [
+    { v: 387, versioni: '1.84.1', data: '2027-01-02', titulli: 'Tekste më të qarta për afatet', pikat: [
+      'Kudo shkruan "nuk skadon", që të lexohet më lehtë.'
+    ] },
     { v: 386, versioni: '1.84.0', data: '2027-01-01', titulli: 'Problemet raportohen vetë', pikat: [
       'Kur ndodh një gabim, raporti na dërgohet vetë dhe ti e sheh që u dërgua. Pa internet dërgohet kur të lidhesh.',
       'Raporti s\'përmban fjalëkalime, produkte ose afate.'
@@ -377,7 +380,7 @@
     ] },
     { v: 306, versioni: '1.58.5', data: '2026-11-15', titulli: 'Njoftimi ditor ndizet vetë', platforma: 'tel', pikat: [
       'Rregullim: kur Stoku e kishte tashmë lejen për njoftime, "Njoftimi ditor" s\'ndizej vetë. Tani ndizet vetë herën e parë që hap Stoku-n (pasi ta fikësh, mbetet i fikur).',
-      'Te Cilësimet → Njoftimet, mesazhi "s\'erdhi njoftim" tani thotë qartë që sot s\'skadon dhe s\'ka skaduar asnjë produkt.'
+      'Te Cilësimet → Njoftimet, mesazhi "nuk erdhi njoftim" tani thotë qartë që sot nuk skadon dhe nuk ka skaduar asnjë produkt.'
     ] },
     { v: 306, versioni: '1.58.5', data: '2026-11-15', titulli: 'Rregullime të vogla', platforma: 'pc', pikat: [
       'Grupi → Kalendari: butoni "Unë e hoqa" del vetëm kur ke leje t\'i heqësh produktet nga rafti (si te lista e afateve).',
@@ -1090,7 +1093,7 @@
       'Afatet që i shton ose i ndryshon në kompjuter futen menjëherë edhe në njoftimin ditor të telefonit, pa pasur nevojë ta hapësh Stoku-n në telefon.'
     ] },
     { v: 158, versioni: '1.4.9', data: '2026-10-02', titulli: 'Njoftimi ditor vetëm për sot', platforma: 'tel', pikat: [
-      'Në orën që zgjedh, njoftimi të tregon vetëm produktet që skadojnë atë ditë. Nëse s\'skadon asnjë, s\'vjen njoftim.'
+      'Në orën që zgjedh, njoftimi të tregon vetëm produktet që skadojnë atë ditë. Nëse nuk skadon asnjë, nuk vjen njoftim.'
     ] },
     { v: 157, versioni: '1.4.8', data: '2026-10-02', titulli: 'Kontroll më i qartë i serverit', platforma: 'tel', pikat: [
       'Te Cilësimet → Njoftimet, kontrolli i serverit tregon me fjalë sa shpesh punon ora automatike dhe, nëse serveri ka gabim, çfarë saktësisht nuk po punon.'

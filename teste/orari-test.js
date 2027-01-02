@@ -95,7 +95,7 @@ const PUSH = 'https://stoku-push.mendurb.workers.dev';
   health = Object.assign({}, health, { cronGabim: { koha: Date.now() - 2 * 3600000, mesazh: 'i vjetër' } });
   health = Object.assign({}, health, { cronShprehja: '* * * * *' });
   await p.click('#btnOpsione'); await p.waitForTimeout(300); await p.click('#tabNjoftimet'); await p.waitForTimeout(1200);
-  ok(/Serveri punon\. Sot s'skadon dhe s'ka skaduar asnjë/.test(await p.textContent('#njOraServer')), '5c. serveri gati → "Serveri punon"', await p.textContent('#njOraServer'));
+  ok(/Serveri punon\. Sot nuk skadon dhe nuk ka skaduar asnjë/.test(await p.textContent('#njOraServer')), '5c. serveri gati → "Serveri punon"', await p.textContent('#njOraServer'));
   await p.screenshot({ path: 'orari-3.png' });
   await p.evaluate(() => { indexedDB.deleteDatabase('stoku-njoftimet'); localStorage.removeItem('stoku:orari:cron-ok'); });
   await p.reload(); await p.waitForTimeout(3500);
