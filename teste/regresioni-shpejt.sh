@@ -1,10 +1,11 @@
 #!/bin/bash
-# Regresioni i plotë, shpejt: krejt testet e regresioni.sh në 8 pjesë njëkohësisht (rreth 8 minuta në vend të 30). Nga rrënja e repo-s:
+# Regresioni i plotë, shpejt: krejt testet e regresioni.sh në 8 pjesë njëkohësisht (rreth 15 minuta në vend të 30). Nga rrënja e repo-s:
 #   bash teste/regresioni-shpejt.sh > teste/regresioni-vNNN.txt
 #   PJESE=4 VETEM="v387.js wp/prova.mjs" bash teste/regresioni-shpejt.sh      (më pak pjesë; vetëm disa teste)
 # - Provohet commit-i i fundit (HEAD), në kopje te $REG_DIR: skedarët e repo-s mund të ndryshohen ndërsa punon. Commit-o para se ta nisësh.
 # - Secila pjesë ka rrjetin e vet (unshare -n), prandaj portat 8765/8766 s'përplasen, por testet s'kanë internet. Testi që s'kalon aty provohet
-#   edhe një herë VETËM, te repo-ja, me internet (v386, v252, v351, skedaret-e2e-v229 dhe orari-test e duan): rreshti i tij merr "(vetëm)".
+#   edhe një herë VETËM, te repo-ja, me internet: rreshti i tij merr "(vetëm)". v386, v252, v351 dhe skedaret-e2e-v229 duan internet; v263 (kamera,
+#   1,5 sekonda) dështon ndonjëherë nga ngarkesa.
 # - Rezultatet ndërsa punon: $REG_DIR/rez/*/. Radha e rreshtave është si te regresioni.sh, prandaj "diff" me versionin e kaluar punon njësoj.
 cd "$(dirname "$0")/.." || exit 1
 RR="$PWD"; N=${PJESE:-8}; D=${REG_DIR:-/tmp/stoku-regresioni}; PUNA="$D/rez/$(date +%s)-$$"
