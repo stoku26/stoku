@@ -87,16 +87,16 @@ class StokuTile : TileService() {
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
         if (!pakVend) kolona.addContent(teksti("STOKU", if (ngjeshur) 12f else 13f, BARDHE, true)).addContent(hapesire(if (ngjeshur) 2f else 4f))
         if (l == null) {
-            kolona.addContent(teksti(if (Api.lidhur(this)) "S'ka lidhje" else "Hape Stoku për ta lidhur me telefonin", 15f, GRI))
+            kolona.addContent(teksti(if (Api.lidhur(this)) "Nuk ka lidhje" else "Hape Stoku për ta lidhur me telefonin", 15f, GRI))
         } else {
             kolona.addContent(teksti(l.sot.size.toString(), if (ngjeshur) 34f else 52f, if (l.sot.isEmpty()) GJELBER else VERDHE, true))
                 .addContent(teksti(if (l.sot.size == 1) "skadon sot" else "skadojnë sot", if (ngjeshur) 14f else 17f, BARDHE, true))
             if (l.skaduara > 0) kolona.addContent(hapesire(2f)).addContent(teksti(if (l.skaduara == 1) "1 ka skaduar" else "${l.skaduara} kanë skaduar", if (ngjeshur) 13f else 14f, KUQE, true))
-            val vjeter = l.dita.isNotBlank() && l.dita != java.time.LocalDate.now().toString()
+            val vjeter = l.eMarre.isNotBlank() && l.eMarre != java.time.LocalDate.now().toString()
             if (l.javaN > 0 && !vjeter && !pakVend) kolona.addContent(hapesire(2f)).addContent(teksti("+ ${l.javaN} këtë javë", if (ngjeshur) 12f else 13f, GRI))
-            // Pa internet: lista e ruajtur mund të jetë e një dite tjetër ("sot" s'është më sot)
+            // Pa internet: lista e ruajtur një ditë tjetër (numrat janë sipas ditës së sotme, por pa produktet e shtuara ndërkohë)
             if (vjeter)
-                kolona.addContent(hapesire(2f)).addContent(teksti("Pa lidhje · lista e " + dataShkurt(l.dita), 12f, GRI))
+                kolona.addContent(hapesire(2f)).addContent(teksti("Pa lidhje · lista e " + dataShkurt(l.eMarre), 12f, GRI))
         }
         kolona.addContent(hapesire(if (ngjeshur) 6f else 10f))
             .addContent(
@@ -114,7 +114,7 @@ class StokuTile : TileService() {
                             .setClickable(klikim)
                             .build()
                     )
-                    .addContent(teksti("Shiko listën", if (ngjeshur) 12f else 14f, ZEZE, true))
+                    .addContent(teksti(if (l == null && !Api.lidhur(this)) "Hap Stoku" else "Shiko listën", if (ngjeshur) 12f else 14f, ZEZE, true)) // e palidhur: s'ka listë
                     .build()
             )
 

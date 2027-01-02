@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Stoku</string>
-    <string name="komplikacioni">Stoku: për t\'u hequr nga rafti</string>
+    <string name="app_name" translatable="false">Stoku</string>
+    <!-- Emri te lista e sistemit (fytyra e orës): sipas gjuhës së orës; shqip te values-sq -->
+    <string name="komplikacioni">Stoku: to remove from shelf</string>
 </resources>

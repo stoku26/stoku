@@ -406,7 +406,9 @@ async function trajtoOren(req, env, rruga, pergjigju) {
     const kohaE = (k) => { k = Number(k); return Number.isFinite(k) && k > 0 && k <= tani && tani - k <= 7 * 864e5 ? Math.floor(k) : tani; };
     const kohet = Array.isArray(t.kohet) ? t.kohet : [];
     if (!t.zhbej) ids.forEach((i, n) => hq.push({ i, koha: kohaE(Array.isArray(t.ids) ? kohet[n] : t.koha) }));
-    hq = hq.slice(-200);
+    // 2.1.2027: deri sa afate mban serveri. Më parë mbeteshin vetëm 200 të fundit: "Hiqi të gjitha" me më shumë, para se telefoni/PC-ja t'i
+    // zbatonte, i humbte të parat pa gabim dhe ato ktheheshin në orë.
+    hq = hq.slice(-AFATET_MAKS);
     if (hq.length) await env.FOTO.put('ora-hequr:' + uid, JSON.stringify(hq)); else await env.FOTO.delete('ora-hequr:' + uid);
     return pergjigju({ ok: true });
   }

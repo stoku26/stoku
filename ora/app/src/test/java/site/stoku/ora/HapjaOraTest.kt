@@ -28,6 +28,7 @@ import java.io.File
 @Config(sdk = [34], application = Application::class)
 class HapjaOraTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
+    @org.junit.Before fun paServer() { Api.serveri = "http://127.0.0.1:1"; Rikthimi.perpara = false } // ekrani i kodit s'guxon ta pyesë serverin e vërtetë
     private fun vlera(attr: Int) = TypedValue().also { assertTrue(ContextThemeWrapper(ctx, R.style.StokuHapja).theme.resolveAttribute(attr, it, true)) }
 
     private fun kontrollo(emri: String) {
@@ -66,4 +67,24 @@ class HapjaOraTest {
     }
     @Test @Config(sdk = [34], qualifiers = "w192dp-h192dp-round-xhdpi") fun hapet14() = hape()
     @Test @Config(sdk = [30], qualifiers = "w192dp-h192dp-round-xhdpi") fun hapet11() = hape()
+
+    /**
+     * Wear OS 6 (2.1.2027): kur ulet dora, aplikacioni mbetet përpara dhe onPause/onResume s'vijnë. Ekrani i fikur/ndezur duhet ta ketë të
+     * njëjtin efekt: "Zhbëj" mbyllet (pauzat), ekrani i kodit pushon (perpara) dhe ngritja e dorës e rifreskon listën (n), vetëm një herë.
+     */
+    private fun doraUletDheNgrihet() {
+        fun dergo(v: String) { ctx.sendBroadcast(android.content.Intent(v)); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle() }
+        ActivityScenario.launch(MainActivity::class.java).use { s ->
+            assertTrue(Rikthimi.perpara); val n = Rikthimi.n; val p = Rikthimi.pauzat
+            dergo(android.content.Intent.ACTION_SCREEN_OFF); assertEquals(false, Rikthimi.perpara); assertEquals(p + 1, Rikthimi.pauzat); assertEquals(n, Rikthimi.n)
+            dergo(android.content.Intent.ACTION_SCREEN_ON); assertTrue(Rikthimi.perpara); assertEquals(n + 1, Rikthimi.n)
+            dergo(android.content.Intent.ACTION_SCREEN_ON); assertEquals("një rifreskim", n + 1, Rikthimi.n)
+            s.moveToState(androidx.lifecycle.Lifecycle.State.STARTED); assertEquals(false, Rikthimi.perpara); assertEquals(p + 2, Rikthimi.pauzat)
+            dergo(android.content.Intent.ACTION_SCREEN_ON); assertEquals("prapa s'dëgjohet", false, Rikthimi.perpara)
+            s.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED); assertTrue(Rikthimi.perpara); assertEquals(n + 2, Rikthimi.n)
+        }
+        assertEquals(false, Rikthimi.perpara)
+    }
+    @Test @Config(sdk = [34], qualifiers = "w227dp-h227dp-round-xhdpi") fun doraUletDheNgrihet14() = doraUletDheNgrihet()
+    @Test @Config(sdk = [30], qualifiers = "w227dp-h227dp-round-xhdpi") fun doraUletDheNgrihet11() = doraUletDheNgrihet()
 }

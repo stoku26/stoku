@@ -1,3 +1,10 @@
+• Barkodi del te çdo kartë e produktit, pa e hapur.
+• Ora lart nuk shkruhet më mbi produkte kur lëviz listën.
+• Pa internet lista ndahet sipas datës së sotme, dhe rifreskohet vetë kur kthehet lidhja.
+• Kërkimi gjen edhe me një pjesë të barkodit ose me disa fjalë.
+• "Hiqi të gjitha nga rafti" i heq krejt të skaduarat, edhe kur janë mbi 60.
+• Tekste më të thjeshta dhe shumë rregullime të vogla.
+
 • Nëse aplikacioni mbyllet papritur, problemi na raportohet vetë, që ta rregullojmë.
 
 • Pasi ta shkëputësh orën, lista e llogarisë së vjetër s'kthehet më te pllaka.
