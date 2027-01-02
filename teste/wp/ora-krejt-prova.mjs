@@ -52,4 +52,11 @@ ok2(gjelbra.join() === 'k5' && muaj.join() === 'k4,k6', 'ndarja: mbi 30 ditë = 
 [s, j] = await th('/ora/hiq', { b: { i: 'k5' }, ora: sekret });
 [s, j] = await th('/ora/krejt', { m: 'GET', ora: sekret }); ok2(!j.krejt.some(x => x.i === 'k5'), 'e hequra nga ora s\'del më');
 [s, j] = await th('/ora/sot', { m: 'GET', ora: sekret }); ok2(s === 200 && j.sot.length === 1, '/ora/sot si më parë', j.sot);
+// 2.1.2027: "Hiqi të gjitha" me 350 të skaduara (ora i dërgon nga 100): asnjë s'humbet derisa telefoni/PC-ja t'i zbatojë (më parë mbeteshin 200)
+await th('/ora/hequrat', { b: { pastro: ['k5'] }, tok: bileta() });
+await th('/orari', { b: { afatet: Array.from({ length: 350 }, (_, n) => ({ i: 'v' + n, e: 'Kos ' + n, b: '38' + n, d: dita(-1 - n % 9) })) }, tok: bileta() });
+[s, j] = await th('/ora/sot', { m: 'GET', ora: sekret }); ok2(j.skaduara === 350 && j.skaduaraL.length === 60, '350 të skaduara: numri i plotë, 60 rreshta', [j.skaduara, j.skaduaraL.length]);
+for (let n = 0; n < 350; n += 100) { const ids = Array.from({ length: Math.min(100, 350 - n) }, (_, k) => 'v' + (n + k)); [s, j] = await th('/ora/hiq', { b: { i: '', ids, zhbej: false, kohet: ids.map(() => Date.now()) }, ora: sekret }); ok2(s === 200 && j.ok, 'heqja e ' + ids.length + ' produkteve'); }
+[s, j] = await th('/ora/sot', { m: 'GET', ora: sekret }); ok2(j.skaduara === 0 && !j.skaduaraL.length, 'krejt të hequra te ora', j.skaduara);
+[s, j] = await th('/ora/hequrat', { b: {}, tok: bileta() }); ok2(j.hequrat.length === 350 && new Set(j.hequrat.map(x => x.i)).size === 350, 'telefoni i merr krejt 350 heqjet', j.hequrat.length);
 console.log(g ? 'GABIME ' + g : 'KREJT OK');

@@ -51,6 +51,7 @@ Përditësoje në të njëjtin PR me çdo ndryshim domethënës.
 - CSP: pa skripta inline dhe pa `onclick=` në HTML; kodi i ri te `app-tel.js` / `app-pc.js`. Shërbim i ri i jashtëm =
   CSP në meta të 8 faqeve (edhe `kushtet.html` v346, `privacy.html`/`terms.html` v358) + rreshti `CSP_CLOUDFLARE` te SHENIME + pronari e ndryshon rregullën "siguria" te Cloudflare.
 - Ora e dorës: pa fusha teksti brenda aplikacionit (hyrja e sistemit, RemoteInput).
+- Ora e dorës (pronari, 2.1.2027): asnjë shenjë ✓ dhe "nuk …", jo "s'…", te tekstet; barkodi shihet te karta e produktit.
 - Mos i ndrysho identifikuesit `stoku:ekipa:*`, grupin "ekipa", `anetaret`. Adresa e PC-së është `#/grupi` (`#/grupi/koleget`, v309);
   `#/ekipa/anetaret` dhe `#/ekipa...` duhet të punojnë gjithmonë.
 - Emrat e përdoruesve (`emrat/{emri}`) mbeten të llogarisë; lirohen vetëm kur administratori e fshin llogarinë (v309).
@@ -75,7 +76,7 @@ Përditësoje në të njëjtin PR me çdo ndryshim domethënës.
 8. Commit, push, PR (përshkrim shqip), merge me SHA-në e plotë, sinkronizo degën me main, prit deploy-in e Pages.
 
 Ndryshimet vetëm në `vendas/` ose `ora/` (Kotlin): pa version të web-it, vetëm shënim te SHENIME; AAB-të i ndërton
-GitHub Actions (në push, vetëm për kontroll).
+GitHub Actions (në push, vetëm për kontroll). Tekste të reja vetëm për telefonin/orën: `python3 teste/perkthimi-gjenero.py pa-web`.
 Vetëm AAB për Google Play (pronari, 22.12.2026: "veq versioni aab na vyn ... Fshije total apk"): versioni `github` (APK) u fshi te `vendas/`
 dhe `ora/`; MOS e rikthe. MOS i riemërto `vendas-apk.yml` / `ora-apk.yml` (versionCode numërohet sipas skedarit). Udhëzuesi `vendas/PLAY.md`.
 Google Play VETËM kur e thotë pronari (29.12.2026: "asniher prej sotit mos dergo ne play automatikisht pa te thon une"): push-i në `main` ndërton dhe provon, por

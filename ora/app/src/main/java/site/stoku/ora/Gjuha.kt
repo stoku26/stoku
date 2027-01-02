@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
@@ -39,6 +40,7 @@ object Gjuha {
     fun nderro(a: Activity) {
         a.getSharedPreferences("gjuha", Context.MODE_PRIVATE).edit().putString("gjuha", if (en) "sq" else "en").apply()
         nis(a)
+        Api.rifreskoTileDheKomplikacionin(a) // edhe pa internet (më parë pllaka mbetej në gjuhën e vjetër derisa të merrej lista)
         a.recreate()
     }
 }
@@ -61,7 +63,10 @@ fun Text(
     style: TextStyle = LocalTextStyle.current,
     perkthe: Boolean = true,
 ) = androidx.wear.compose.material.Text(text = if (perkthe) Gjuha.t(text) else text, modifier = modifier, color = color, fontSize = fontSize, fontWeight = fontWeight,
-    letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, style = style)
+    letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines,
+    // Në mes: rreshtat ndahen në pjesë të barabarta (2.1.2027: "Skadoi më 31.12 · 4 / copë" me shkronja të mëdha, "Ask the group to remove / it")
+    // Me "…" jo: rreshti i parë do të dilte më i shkurtër dhe do të shihej më pak nga emri.
+    style = if (textAlign == TextAlign.Center && overflow != TextOverflow.Ellipsis) style.copy(lineBreak = LineBreak.Heading) else style)
 
 /**
  * Motori i përkthimit: KOPJE e saktë e vendas/logjika/.../Perkthimi.kt (vetëm leximi i JSON-it me org.json të Android-it). Kur ndryshon

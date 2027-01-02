@@ -1,3 +1,10 @@
+• The barcode is now on every product card: no need to open the product.
+• The time no longer covers the products when you scroll.
+• Without internet the list still follows today's date, and it refreshes by itself when the connection returns.
+• Search finds products by part of the barcode or by several words.
+• "Remove all from shelf" removes every expired product, even more than 60.
+• Simpler texts and many small fixes.
+
 • If the app ever closes unexpectedly, the problem is now reported to us automatically so we can fix it.
 
 • After you unlink the watch, the old account's list never comes back to the tile.

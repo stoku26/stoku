@@ -77,9 +77,9 @@ fun BoxScope.ShiritiPoshte(s: Shiriti, mbyll: () -> Unit) {
         Chip(
             modifier = Modifier.fillMaxWidth(),
             onClick = { val z = s.zhbej; mbyll(); z?.invoke() }, // pa "Zhbëj": prekja vetëm e mbyll
-            label = { Text(if (s.zhbej != null) "↶  " + Gjuha.t("Zhbëj") else (if (s.gabim) "" else "✓ ") + Gjuha.t(s.titulli), maxLines = if (s.gabim) 2 else 1, overflow = TextOverflow.Ellipsis,
+            label = { Text(if (s.zhbej != null) "↶  " + Gjuha.t("Zhbëj") else Gjuha.t(s.titulli), maxLines = if (s.gabim) 2 else 1, overflow = TextOverflow.Ellipsis,
                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), color = if (s.zhbej != null) Verdhe else if (s.gabim) Color(0xFFFFA39B) else Color.White, perkthe = false) },
-            secondaryLabel = { Text(if (s.zhbej != null) "✓ " + Gjuha.t(s.titulli) + ": " + s.tekst else s.tekst, maxLines = if (s.zhbej != null || s.gabim) 1 else 2,
+            secondaryLabel = { Text(if (s.zhbej != null) Gjuha.t(s.titulli) + ": " + s.tekst else s.tekst, maxLines = if (s.zhbej != null || s.gabim) 1 else 2,
                 overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), color = if (s.gabim) Color.White else Color(0xFF9BE7B9), perkthe = false) },
             colors = ChipDefaults.chipColors(backgroundColor = Kartela, contentColor = Color.White, secondaryContentColor = Gri),
             border = ChipDefaults.chipBorder(borderStroke = BorderStroke(1.dp, ngjyra.copy(alpha = 0.55f))),

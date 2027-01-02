@@ -7,7 +7,9 @@ let g = 0; const ok = (k, m, x) => { if (!k) g++; console.log((k ? 'OK    ' : 'G
 const w = { localStorage: { getItem: k => k === 'stoku:gjuha' ? 'en' : null, setItem() {} }, navigator: { language: 'en' }, addEventListener() {}, setTimeout, console,
   document: { documentElement: { setAttribute() {} }, write() {}, addEventListener() {}, readyState: 'loading' }, MutationObserver: function () { this.observe = () => {}; } };
 w.window = w; w.self = w; vm.createContext(w);
-['perkthimi-en.js', 'perkthimi.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(RR, f), 'utf8'), w));
+// Fjalori nga burimi (perkthimi/en.json), jo nga perkthimi-en.js: tekstet vetëm të orës/telefonit hyjnë te ai me versionin e radhës të web-it
+vm.runInContext('window.STOKU_FJALORI_EN = ' + fs.readFileSync(path.join(RR, 'perkthimi/en.json'), 'utf8'), w);
+vm.runInContext(fs.readFileSync(path.join(RR, 'perkthimi.js'), 'utf8'), w);
 const T = w.StokuGjuha;
 const SHQIP = /[ëçËÇ]|(^|[^A-Za-z])(dhe|nga|per|nuk|ose|jane|Shto|Ruaj|Fshi|Hiq|Mbyll|Anulo|Krejt|Zgjidh|Afatet|Malli|Grupi|Sot|afat|afate|afati|afatin|rresht|rreshta|produkt|produkte|tani|para|pas|deri|lejet|gjithsej|tjera|skadon|skadoi|skaduar|hoqi|hoqe|shtoi|kolegu|kolege|kolegut|markete|ora|dje|sipas|kur|mos|ka|ke|del|jan|u|te|e|i|copa|kerkesa|raft|rafti|fton|grupin|kodin|telefoni|pritje)(?![A-Za-z'’.])/;
 const EMRAT = /agim|Agim|besa|Kos|Vita Sh\.p\.k|Vita|Pije|duli96|Viva Fly/g;

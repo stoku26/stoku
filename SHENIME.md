@@ -56,6 +56,18 @@ telefonit/PDA-së skanojnë mallin. Të dhënat sinkronizohen automatikisht mes 
    i dritares: "Ekipa • Përmbledhja • Stoku"). Qelizë bosh në tabelë: "–" (vizë e shkurtër). Te komentet e kodit
    s'ka rëndësi. Kontrolli: `gjej-vizat.js` (scratchpad) duhet të japë "gjithsej 0".
 
+0000000. **Ora: pa ✓, "nuk skadon", barkodi te karta dhe kontrolli i plotë (2.1.2027; PA version të web-it; GATI te `main`, te Play PRET FJALËN E PRONARIT)**.
+   - Pronari, me foto të orës: "Hiqja bre qat shenj tick kudo ... s'skadon shum lew po tingllon bone nuk skadon ... a mujna me qit barkodin nfusha pa kliku nto ... gjej gjdo bugs, gabime e permirsime te nevojshme edhe rregulloji ... nfund nuk e qojm ne play veq e rujm tkallxoj kur me qu une vet".
+   - **Kërkesat**: asnjë ✓ në orë (kartat, butonat, shiriti); "s'…" i shkurtuar u bë "nuk …" te krejt tekstet e orës (`RrjedhaOraTest.tekstetPaShenjenDhePaShkurtesa` e ndal kthimin); barkodi te çdo kartë (`Afat.barkodiVec`, rresht më vete 13 sp, pa prerje; kur emri është vetë barkodi s'shkruhet dy herë). MOS i rikthe ✓ te ora.
+   - **Fotoja tregonte edhe një gabim**: ora lart ("14:07") shkruhej MBI kartat. `KohaLart` (scrollAway) e largon bashkë me rreshtin e parë.
+   - **Gabimet e gjetura**: (1) Wear OS 6 me targetSdk 36 e mban aplikacionin përpara kur ulet dora: onPause/onResume s'vijnë, lista s'rifreskohej, "Zhbëj" mbetej, ekrani i kodit e pyeste serverin pa pushim; tani edhe ACTION_SCREEN_OFF/ON (`Rikthimi.para/prapa`). (2) Lista e ruajtur dje i nxirrte të djeshmet te "SKADOJNË SOT" (edhe pllaka/komplikacioni): `Lista.tani()` e ndan sipas ditës së sotme, `eMarre` = dita kur e dha serveri. (3) Serveri jep 60 rreshta për pjesë: me 75 të skaduara "Hiqi të gjitha" i linte 15; plotësohen nga `/ora/krejt`. (4) "Zhbëj": KV-ja vonon deri 60 s dhe produkti i kthyer zhdukej prapë (`kthyer`, 2 min). (5) Kërkimi pa internet i nxirrte prapë të hequrat pas 2 min (`krejtPa`). (6) "Mbrapa" para përgjigjes e ndalte kërkesën te kolegu. (7) Kur kthehej interneti lista s'merrej vetë (`deshtoi`). (8) Pa listë shkruante "SKADOJNË SOT · 0". (9) uid i përsëritur e rrëzonte listën e kolegëve. (10) Konfirmimi "Shkëput orën" s'skadonte kurrë (tani 5 s).
+   - Kërkimi: barkodi me hapësira/viza, disa fjalë pa renditje, krejt rezultatet (më parë 80). Marketi te kartat e listës kryesore (kur ka disa markete). Ekranet me tekst rrëshqiten edhe me bezel. Etiketa e komplikacionit sipas gjuhës (`values-sq`).
+     Rezultati i parë i kërkimit del menjëherë nën kërkimin ("✕ Pastro" kaloi në fund). Tekstet në mes ndahen në rreshta të barabartë (`LineBreak.Heading` te `Text` i Gjuha.kt).
+   - **Worker** (stoku-push, mbetet 179 se asnjë aplikacion s'varet prej tij): `ora-hequr` mban deri `AFATET_MAKS` heqje, jo 200 (`wp/ora-krejt-prova.mjs`).
+   - `python3 teste/perkthimi-gjenero.py pa-web`: kur ndryshojnë vetëm tekstet e orës/telefonit, `perkthimi-en.js` s'preket (v376 do të kërkonte "?v="); hyjnë aty me versionin e radhës të web-it. `v373-anglisht.js` e lexon `perkthimi/en.json`.
+   - Testet: `RrjedhaOraTest` (+11), `HapjaOraTest` (ekrani i fikur/ndezur), `PllakaOraTest`, `PamjetOraTest` (pamjet shqip `ora-sq-*`).
+     Te testet e orës rreshti gjendet me `shko()` (`Ndihma.kt`), KURRË me `performScrollToNode`: te ScalingLazyColumn lëviz pa fund dhe CI-ja ngec; testet kanë kufi 8 minuta (`build.gradle.kts`). E patestuar në orë të vërtetë.
+   - **Kur pronari thotë "dërgoje" për orën**: `ora-apk.yml` në `main` me `dergo=po` (shënimet janë gati: 424/395 shenja) dhe ndërro pamjet e orës te listing-u i Play (`vendas/play/pamjet-ora/` shqip, `pamjet-ora-en/` anglisht).
 0000000. **v386 (1.84.0) + Android Hyrja 144 + ora + Worker 179: gabimet raportohen vetë te administratori (1.1.2027; telefoni 1.0.92 [499] dhe ora 1.0.71 [1000208] u DËRGUAN te Play Production)**.
    - Pronari: "veq kur jan dergu gabime me dal ky opsion te cilesimet e kur ska mu fsheh ... gabimet crash mu dergu automatikisht edhe me u njoftu perdoruesi ... edhe me thon qe kemi me rregullu se shpejti ... e nese ska internet, kur te lidhet".
    - **Worker 179**: `POST /gabimi` (token, `X-Stoku-Ora` ose pa llogari; KUFIRI_IP), `GET /gabimet` dhe `POST /gabimet/fshi` vetëm administratori. Ruhen te Firestore `gabimet/{id}` (pa rregull = vetëm serveri; rregullat s'ndryshuan). I njëjti gabim = një raport me numër. Vlerat nga mesazhi hiqen (`pastroMesazhin`). Maks. 200 raporte, 90 ditë (Cron), 5 njoftime në orë, njoftim vetëm për gabim TË RI (`nl:'gabim'`). `/admin/fshi` e heq emrin nga raportet.
@@ -4428,6 +4440,15 @@ Meqë s'ka akses te Firebase-i i vërtetë as te pajisje fizike, çdo veçori te
 
 ## Gjëra që përdoruesi i ka refuzuar/anuluar shprehimisht (mos i propozo/rikthe pa pyetur)
 
+- **20 pamjet krejt të ndryshme (1.1.2027, vetëm skica, kurrë në aplikacion)**: Moti, Banka, Rafti, Kalendari, Aeroporti, Metroja, Kroskoti, Fatura,
+  Fletorja, Pazari, Qilimi, Neoni, Luksi, Plastelina, Komiku, Forma, Stadiumi, Vetëm shkronja, Loja, Gjeometria (Stoku i "veshur" si diçka tjetër).
+  Pronari: "Katastrof fshi krejta". U fshinë krejt; mos i propozo më, as njërën veç e veç. Mbetet e hapur ankesa e parë: "kombinimi ngjyrave bre spom
+  pelqen hiq qysh po doket te stoku si ntel edhe npc ... diqysh identik doket veq pse ngjyrat ndrrojn". Para provës së radhës merr nga ai shembuj që i pëlqejnë.
+- **20 pamjet serioze (1.1.2027, vetëm skica, kurrë në aplikacion)**: Grupe, Tone të buta, Pa kuti, Koka e errët, Numri në mes, Tabela, Lista e punëve,
+  Data në krye, Lista dhe detajet, Një nga një, Unaza, Shiriti, E zezë dhe e bardhë, Rrjeti, Kutitë, Shkronja klasike, Skedat, Kompakt, E madhe dhe e lehtë,
+  Tri fusha (të pastra, bardhë e zi me pak ngjyrë, si iPhone/Gmail/Revolut/Linear). Pronari: "Krejta fshij keq jan". U fshinë krejt; mos i propozo më.
+  Pra s'i pëlqyen as të "veshurat", as të thjeshtat. MOS dërgo më 20 skica përnjëherë dhe MOS e hamendëso shijen me zgjedhje të mia: së pari merr nga pronari
+  një foto (ose emrin) e një aplikacioni që i pëlqen si duket, pastaj bëj VETËM 1 pamje dhe ndryshoje bashkë me të derisa t'i pëlqejë.
 - **Kodi i fjalëkalimit te administratori** (v377, 23.12.2026): kodi shkon vetëm me email te vetë personi.
 - **Animacioni i logos nga barkodi në "stoku."** (v375, 23.12.2026): logoja vetëm e shkruar, pa lëvizje, kudo.
 - **Rinovimi automatik i domenit stoku.site te Hostinger (28.11.2026)**: domeni është "non_renewing", skadon 25.09.2027. Pronari:
